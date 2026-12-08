@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>12</LangVersion>
+    <RootNamespace>Walkman.Core.SelfTest</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Walkman.Core\Walkman.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="Exists('$(MSBuildThisFileDirectory)..\..\assets\firmware\DseeAi_ICX1293.bin')">
+    <None Include="$(MSBuildThisFileDirectory)..\..\assets\firmware\DseeAi_ICX1293.bin"
+          Link="DseeAi_ICX1293.bin" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(MSBuildThisFileDirectory)..\..\assets\firmware\DseeAi_ICX1293.dcfg"
+          Link="DseeAi_ICX1293.dcfg" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup Condition="Exists('$(MSBuildThisFileDirectory)..\..\assets\firmware\vinylcoeff.csv')">
+    <None Include="$(MSBuildThisFileDirectory)..\..\assets\firmware\vinylcoeff.csv"
+          Link="vinylcoeff.csv" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

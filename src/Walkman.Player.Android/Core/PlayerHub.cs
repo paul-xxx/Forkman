@@ -1,0 +1,721 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Walkman.Core.Sound;
+using Walkman.Player.Droid.Audio;
+
+namespace Walkman.Player.Droid.Core;
+
+/// <summary>
+/// Одна точка состояния плеера — то, чем в Windows-версии были <c>MainWindow</c> + <c>PlayerEngine</c>.
+/// Здесь живут движок, настройки звука, библиотека, очередь, громкость, повтор и перемешивание,
+/// сессия (продолжение с того же места). Экраны только читают состояние и вызывают методы.
+/// </summary>
+public sealed class PlayerHub
+{
+    public static PlayerHub Instance { get; } = new();
+
+    private PlayerHub() { }
+
+    public AudioEngine Engine { get; } = new();
+    public SoundSettings Sound { get; private set; } = new();
+    public PlayerSettings Settings { get; set; } = new();
+
+    // ─── библиотека ──────────────────────────────────────────────────────────
+    private readonly Dictionary<string, LibraryTrack> _byUri = new(StringComparer.Ordinal);
+    public List<LibraryTrack> Library { get; private set; } = new();
+    public List<LibraryTrack> SortedTracks { get; private set; } = new();
+    public List<LibraryGroup> Albums { get; private set; } = new();
+    public List<LibraryGroup> Artists { get; private set; } = new();
+    public List<LibraryGroup> Folders { get; private set; } = new();
+    public HashSet<string> Favorites { get; } = new(StringComparer.Ordinal);
+    /// <summary>Деревья SAF, добавленные пользователем (content://…/tree/…).</summary>
+    public List<string> LibraryTrees { get; } = new();
+    public List<string> ExcludedFolders { get; } = new();
+    public string LibraryScanStatus { get; private set; } = "";
+    public bool IsScanning { get; private set; }
+
+    // ─── очередь ─────────────────────────────────────────────────────────────
+    public List<LibraryTrack> Queue { get; private set; } = new();
+    public int CurrentIndex { get; private set; } = -1;
+    public LibraryTrack? Current => CurrentIndex >= 0 && CurrentIndex < Queue.Count ? Queue[CurrentIndex] : null;
+
+    public string? CoverPath { get; private set; }
+    public string TagTitle { get; private set; } = "";
+    public string TagArtist { get; private set; } = "";
+    public string TagAlbum { get; private set; } = "";
+    public TrackFormat Format => Engine.Format;
+    public string DseeDescription { get; private set; } = "";
+    public string StatusLine { get; private set; } = "";
+
+    public RepeatMode Repeat { get; private set; } = RepeatMode.Off;
+    public bool Shuffle { get; private set; }
+    public double Volume { get; private set; } = 95;
+    public bool Muted { get; private set; }
+    public bool CassetteScreen { get; private set; }
+
+    public bool IsPlaying => Engine.IsPlaying;
+    public double Position => Engine.PositionSeconds;
+    public double Duration => Engine.Duration;
+
+    // ─── события для экранов ─────────────────────────────────────────────────
+    public event EventHandler? TrackChanged;
+    public event EventHandler? StateChanged;
+    public event EventHandler? PositionChanged;
+    public event EventHandler? LibraryChanged;
+    public event EventHandler? QueueChanged;
+    public event EventHandler? EffectsChanged;
+    public event EventHandler? StatusChanged;
+
+    private readonly Random _random = new();
+    private bool _loading;
+    private (int Index, bool Play)? _pendingLoad;
+    private CancellationTokenSource? _saveCts;
+
+    // ─── инициализация ───────────────────────────────────────────────────────
+    public void Init(Android.Content.Context context)
+    {
+        var session = SessionStore.Load();
+        if (session?.Settings is not null) Settings = session.Settings;
+        Sound = session?.Sound ?? new SoundSettings();
+
+        LoadFirmwareData();
+        Engine.Settings = Sound;
+        Engine.Volume = Muted ? 0 : Math.Pow(Volume / 100.0, 2);
+        ApplySound();
+
+        Engine.PositionChanged += (_, _) => PositionChanged?.Invoke(this, EventArgs.Empty);
+        Engine.StateChanged += (_, _) => StateChanged?.Invoke(this, EventArgs.Empty);
+        Engine.Ended += (_, _) => OnTrackEnded();
+
+        if (session is not null) RestoreFrom(session);
+    }
+
+    /// <summary>Данные из прошивки: Vinyl CSV, модель DSEE, ClearPhase под IER-NW510N, отклики VPT.</summary>
+    private void LoadFirmwareData()
+    {
+        try
+        {
+            using var csv = Assets.Open("firmware/vinylcoeff.csv");
+            if (csv is not null)
+            {
+                using var reader = new StreamReader(csv);
+                Engine.Chain.Vinyl.LoadCsv(reader);
+            }
+        }
+        catch (Exception ex) { Files.Log("vinyl csv: " + ex.Message); }
+
+        try
+        {
+            var bin = Assets.ReadAll("firmware/DseeAi_ICX1293.bin");
+            if (bin is not null)
+            {
+                Engine.Chain.Dsee.LoadModel(bin, Assets.ReadAll("firmware/DseeAi_ICX1293.dcfg") ?? new byte[20]);
+                Engine.Chain.Dsee.SetMode(DseeProcessor.Mode.FirmwareModel);
+            }
+        }
+        catch (Exception ex) { Files.Log("dsee model: " + ex.Message); }
+
+        try
+        {
+            foreach (int fs in ClearPhaseFilter.FileRates)
+            {
+                var lps = Assets.ReadAll($"firmware/ClearPhase_HP_NW510N_{fs}.lps");
+                if (lps is not null) Engine.Chain.ClearPhase.AddFile(lps, fs);
+            }
+        }
+        catch (Exception ex) { Files.Log("clearphase: " + ex.Message); }
+
+        try
+        {
+            var vpt = Assets.ReadAll("firmware/vpt_ir.bin");
+            if (vpt is not null) Engine.Chain.Vpt.Load(vpt);
+        }
+        catch (Exception ex) { Files.Log("vpt: " + ex.Message); }
+
+        try { DseeDescription = Engine.Chain.Dsee.Describe(); }
+        catch (Exception) { DseeDescription = ""; }
+    }
+
+    private void RestoreFrom(SessionState session)
+    {
+        Volume = Math.Clamp(session.Volume, 0, 100);
+        Muted = session.Muted;
+        CassetteScreen = session.CassetteScreen;
+        Repeat = Enum.TryParse<RepeatMode>(session.Repeat, true, out var repeat) ? repeat : RepeatMode.Off;
+        Shuffle = session.Shuffle;
+        Favorites.Clear();
+        foreach (var uri in session.Favorites) Favorites.Add(uri);
+        LibraryTrees.Clear();
+        foreach (var tree in session.LibraryFolders) LibraryTrees.Add(tree);
+        ExcludedFolders.Clear();
+        foreach (var folder in session.ExcludedFolders) ExcludedFolders.Add(folder);
+
+        Engine.Settings = Sound;
+        Engine.Volume = Muted ? 0 : Math.Pow(Volume / 100.0, 2);
+    }
+
+    /// <summary>Восстановление библиотеки и очереди после запуска (в фоне).</summary>
+    public async Task RestoreAsync()
+    {
+        var session = SessionStore.Load();
+        if (session is null) { SetStatus("Добавьте музыку: «+ Папка» или «Библиотека»"); return; }
+
+        // 1) библиотека: MediaStore + выбранные деревья SAF
+        IsScanning = true;
+        LibraryScanStatus = "восстанавливаю библиотеку…";
+        LibraryChanged?.Invoke(this, EventArgs.Empty);
+        try
+        {
+            var tracks = await Task.Run(() => ScanAll());
+            SetLibrary(tracks);
+        }
+        catch (Exception ex) { Files.Log("restore library: " + ex.Message); }
+        IsScanning = false;
+        LibraryScanStatus = "";
+        LibraryChanged?.Invoke(this, EventArgs.Empty);
+
+        // 2) очередь
+        var queue = new List<LibraryTrack>();
+        foreach (var uri in session.Queue)
+        {
+            var track = _byUri.TryGetValue(uri, out var known) ? known : MakeTrackFromUri(uri);
+            if (track is not null) queue.Add(track);
+        }
+        if (queue.Count == 0 && session.Track is { } single)
+        {
+            var track = _byUri.TryGetValue(single, out var known) ? known : MakeTrackFromUri(single);
+            if (track is not null) queue.Add(track);
+        }
+        Queue = queue;
+        QueueChanged?.Invoke(this, EventArgs.Empty);
+
+        if (Queue.Count == 0) { SetStatus("Очередь пуста"); return; }
+
+        bool resume = Settings.ResumePosition;
+        int index = resume && session.Track is not null
+            ? Queue.FindIndex(t => string.Equals(t.Uri, session.Track, StringComparison.Ordinal))
+            : 0;
+        if (index < 0) index = 0;
+
+        if (!await LoadIndexAsync(index, play: false)) return;
+        if (resume && session.Position > 1 && Engine.Duration > 0)
+            Engine.SetPositionWhilePaused(session.Position);
+        if (Settings.AutoPlay && !Engine.IsPlaying) TogglePlay(forcePlay: true);
+    }
+
+    private LibraryTrack? MakeTrackFromUri(string uri)
+    {
+        try
+        {
+            var parsed = Android.Net.Uri.Parse(uri);
+            if (parsed is null) return null;
+            var track = new LibraryTrack
+            {
+                Uri = uri,
+                FileName = Path.GetFileName(parsed.Path ?? uri),
+                Folder = parsed.Path is null ? "" : (Path.GetDirectoryName(parsed.Path) ?? ""),
+                Kind = ""
+            };
+            TagCache.Apply(track);
+            _byUri[uri] = track;
+            return track;
+        }
+        catch (Exception) { return null; }
+    }
+
+    // ─── сканирование библиотеки ─────────────────────────────────────────────
+    private List<LibraryTrack> ScanAll()
+    {
+        var tracks = new List<LibraryTrack>();
+        // MediaStore — вся музыка телефона
+        try { tracks.AddRange(LibraryScanner.ScanMediaStore()); }
+        catch (Exception ex) { Files.Log("scan mediastore: " + ex.Message); }
+
+        // выбранные деревья SAF
+        foreach (var tree in LibraryTrees.ToList())
+        {
+            try
+            {
+                var uri = Android.Net.Uri.Parse(tree);
+                if (uri is null) continue;
+                tracks.AddRange(LibraryScanner.ScanTree(uri, ExcludedFolders));
+            }
+            catch (Exception ex) { Files.Log("scan tree: " + ex.Message); }
+        }
+
+        // убираем дубли (один файл мог прийти и из MediaStore, и из папки)
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var unique = new List<LibraryTrack>();
+        foreach (var track in tracks)
+        {
+            if (!seen.Add(track.Uri)) continue;
+            TagCache.Apply(track);
+            unique.Add(track);
+            if (unique.Count >= 20000) break;
+        }
+        return unique;
+    }
+
+    /// <summary>Обновить библиотеку (после сканирования) и пересобрать группы.</summary>
+    public void SetLibrary(List<LibraryTrack> tracks)
+    {
+        var list = new List<LibraryTrack>();
+        _byUri.Clear();
+        foreach (var track in tracks)
+        {
+            _byUri[track.Uri] = track;
+            list.Add(track);
+        }
+        Library = list;
+        RebuildGroups();
+    }
+
+    private void RebuildGroups()
+    {
+        SortedTracks = Library.OrderBy(t => string.IsNullOrEmpty(t.Title) ? t.FileName : t.Title,
+            StringComparer.CurrentCultureIgnoreCase).ToList();
+        Albums = LibraryGrouping.Albums(Library);
+        Artists = LibraryGrouping.Artists(Library);
+        Folders = LibraryGrouping.Folders(Library);
+        LibraryChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Сканирование медиатеки по запросу (кнопка «Библиотека»).</summary>
+    public async Task RescanAsync()
+    {
+        if (IsScanning) return;
+        IsScanning = true;
+        LibraryScanStatus = "сканирую…";
+        LibraryChanged?.Invoke(this, EventArgs.Empty);
+        try
+        {
+            var tracks = await Task.Run(() => ScanAll());
+            SetLibrary(tracks);
+            await StartTagScanAsync();
+            await StartCoverScanAsync();
+            SetStatus($"в библиотеке {Library.Count} {Words.Tracks(Library.Count)}");
+        }
+        catch (Exception ex) { SetStatus("ошибка сканирования: " + ex.Message); }
+        finally
+        {
+            IsScanning = false;
+            LibraryScanStatus = "";
+            LibraryChanged?.Invoke(this, EventArgs.Empty);
+            SaveSession();
+        }
+    }
+
+    /// <summary>Добавить дерево SAF в библиотеку и просканировать его.</summary>
+    public async Task AddTreeAsync(Android.Net.Uri treeUri)
+    {
+        string key = treeUri.ToString()!;
+        if (!LibraryTrees.Contains(key)) LibraryTrees.Add(key);
+        ExcludedFolders.Clear();
+        await RescanAsync();
+    }
+
+    public void RemoveFolder(string folder)
+    {
+        var scope = new[] { folder };
+        Library = Library.Where(t => !IsUnder(t.Folder, scope)).ToList();
+        LibraryTrees.RemoveAll(tree => string.Equals(tree, folder, StringComparison.Ordinal));
+        if (!ExcludedFolders.Contains(folder, StringComparer.OrdinalIgnoreCase)) ExcludedFolders.Add(folder);
+        SetLibrary(Library);
+        SaveSession();
+    }
+
+    public void ClearLibrary()
+    {
+        LibraryTrees.Clear();
+        ExcludedFolders.Clear();
+        SetLibrary(new List<LibraryTrack>());
+        SaveSession();
+    }
+
+    private static bool IsUnder(string path, IEnumerable<string> roots)
+    {
+        foreach (var root in roots)
+        {
+            string trimmed = root.TrimEnd('/', '\\');
+            if (path.Equals(trimmed, StringComparison.OrdinalIgnoreCase)
+                || path.StartsWith(trimmed + "/", StringComparison.OrdinalIgnoreCase)) return true;
+        }
+        return false;
+    }
+
+    /// <summary>Теги в фоне: у SAF-треков их нет, читаем MediaMetadataRetriever по очереди.</summary>
+    private async Task StartTagScanAsync()
+    {
+        if (!Settings.ScanTags) return;
+        var todo = Library.Where(t => !t.HasTags).ToList();
+        if (todo.Count == 0) return;
+        await Task.Run(() =>
+        {
+            int done = 0;
+            foreach (var track in todo)
+            {
+                CoverLoader.ReadTags(track);
+                TagCache.Store(track);
+                done++;
+                if (done % 50 == 0) LibraryChanged?.Invoke(this, EventArgs.Empty);
+            }
+            TagCache.Save();
+        });
+        RebuildGroups();
+    }
+
+    /// <summary>Обложки: сначала у текущего трека, потом у альбомов.</summary>
+    private async Task StartCoverScanAsync()
+    {
+        var albums = Albums.ToList();
+        await Task.Run(() =>
+        {
+            foreach (var album in albums)
+            {
+                var withCover = album.Tracks.FirstOrDefault(t => t.Cover is not null);
+                string? cover = withCover?.Cover ?? (album.Tracks.Count > 0 ? CoverLoader.For(album.Tracks[0]) : null);
+                album.Cover = cover;
+                foreach (var track in album.Tracks) track.Cover ??= cover;
+            }
+        });
+        for (int i = 0; i < Artists.Count; i++)
+            Artists[i].Cover ??= Artists[i].Tracks.FirstOrDefault(t => t.Cover is not null)?.Cover;
+        for (int i = 0; i < Folders.Count; i++)
+            Folders[i].Cover ??= Folders[i].Tracks.FirstOrDefault(t => t.Cover is not null)?.Cover;
+        LibraryChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    public async Task<string?> CoverForCurrentAsync()
+    {
+        var track = Current;
+        if (track is null) return null;
+        if (CoverPath is not null) return CoverPath;
+        CoverPath = await Task.Run(() => CoverLoader.For(track));
+        return CoverPath;
+    }
+
+    // ─── воспроизведение ─────────────────────────────────────────────────────
+    public async Task<bool> PlayFromListAsync(IList<LibraryTrack> tracks, int index)
+    {
+        if (index < 0 || index >= tracks.Count) return false;
+        Queue = tracks.ToList();
+        QueueChanged?.Invoke(this, EventArgs.Empty);
+        return await LoadIndexAsync(index, play: true);
+    }
+
+    public async Task<bool> LoadIndexAsync(int index, bool play, int direction = 0)
+    {
+        if (index < 0 || index >= Queue.Count) return false;
+        if (_loading)
+        {
+            _pendingLoad = (index, play);
+            return false;
+        }
+        _loading = true;
+        CurrentIndex = index;
+        var track = Queue[index];
+        SetStatus("загружаю " + (string.IsNullOrEmpty(track.Title) ? track.FileName : track.Title) + "…");
+
+        bool loaded = false;
+        try
+        {
+            loaded = await Task.Run(async () =>
+            {
+                var source = AudioSource.FromUri(Android.Net.Uri.Parse(track.Uri)!);
+                var probe = AudioProbe.Inspect(source, Files.CoverDir);
+                if (!Engine.Load(source, probe.Format)) return false;
+                CoverPath = probe.CoverPath ?? CoverLoader.For(track);
+                TagTitle = !string.IsNullOrWhiteSpace(probe.Tags.Title) ? probe.Tags.Title
+                         : (!string.IsNullOrWhiteSpace(track.Title) ? track.Title : Path.GetFileNameWithoutExtension(track.FileName));
+                TagArtist = !string.IsNullOrWhiteSpace(probe.Tags.Artist) ? probe.Tags.Artist : track.Artist;
+                TagAlbum = !string.IsNullOrWhiteSpace(probe.Tags.Album) ? probe.Tags.Album : track.Album;
+                if (track.Cover is null) track.Cover = CoverPath;
+                if (!track.HasTags)
+                {
+                    track.Title = TagTitle;
+                    track.Artist = TagArtist;
+                    track.Album = TagAlbum;
+                    track.SampleRate = probe.Format.SampleRate;
+                    track.BitDepth = probe.Format.BitDepth;
+                    track.BitRate = probe.Format.BitRate;
+                    track.HasTags = true;
+                    TagCache.Store(track);
+                }
+                return true;
+            });
+        }
+        finally
+        {
+            _loading = false;
+        }
+
+        if (!loaded)
+        {
+            SetStatus("не удалось открыть: " + (Engine.LastError ?? "неизвестная ошибка"));
+            return false;
+        }
+
+        foreach (var item in Queue) item.IsCurrent = false;
+        if (Current is { } current)
+        {
+            current.IsCurrent = true;
+            current.SampleRate = Engine.Format.SampleRate;
+            current.BitDepth = Engine.Format.BitDepth;
+            current.BitRate = Engine.Format.BitRate;
+            if (current.Kind.Length == 0) current.Kind = Engine.Format.CodecName.ToUpperInvariant();
+        }
+
+        if (play) Engine.Play();
+        TrackChanged?.Invoke(this, EventArgs.Empty);
+        StateChanged?.Invoke(this, EventArgs.Empty);
+        UpdateStatusLine();
+        SaveSession();
+
+        if (_pendingLoad is { } next)
+        {
+            _pendingLoad = null;
+            if (next.Index >= 0 && next.Index < Queue.Count) return await LoadIndexAsync(next.Index, next.Play, direction);
+        }
+        return true;
+    }
+
+    public void TogglePlay(bool forcePlay = false)
+    {
+        if (Queue.Count == 0) return;
+        if (Engine.Duration <= 0 || CurrentIndex < 0)
+        {
+            _ = LoadIndexAsync(Math.Max(0, CurrentIndex), play: true);
+            return;
+        }
+        if (Engine.IsPlaying && !forcePlay)
+        {
+            Engine.Pause();
+        }
+        else
+        {
+            Engine.Play();
+        }
+        StateChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void Play() => TogglePlay(forcePlay: true);
+
+    public void Pause()
+    {
+        if (!Engine.IsPlaying) return;
+        Engine.Pause();
+        StateChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void StopPlayback()
+    {
+        Engine.Stop();
+        StateChanged?.Invoke(this, EventArgs.Empty);
+        SaveSession();
+    }
+
+    public void Next() => StepTrack(1);
+
+    public void Previous() => StepTrack(-1);
+
+    private void StepTrack(int direction)
+    {
+        if (Queue.Count == 0) return;
+        int from = _pendingLoad?.Index ?? CurrentIndex;
+        int index;
+        if (Shuffle && Queue.Count > 1)
+        {
+            do { index = _random.Next(Queue.Count); } while (index == from);
+        }
+        else
+        {
+            index = Math.Clamp(from + direction, 0, Queue.Count - 1);
+        }
+        _ = LoadIndexAsync(index, play: true, direction);
+    }
+
+    public void Seek(double seconds)
+    {
+        Engine.Seek(seconds);
+        PositionChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void SeekRelative(double seconds)
+    {
+        Engine.SeekRelative(seconds);
+        PositionChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void OnTrackEnded()
+    {
+        if (Repeat == RepeatMode.One && CurrentIndex >= 0)
+        {
+            _ = LoadIndexAsync(CurrentIndex, play: true);
+            return;
+        }
+        if (Shuffle) { StepTrack(1); return; }
+
+        bool hasNext = CurrentIndex + 1 < Queue.Count;
+        if (hasNext || Repeat == RepeatMode.All)
+        {
+            _ = LoadIndexAsync(hasNext ? CurrentIndex + 1 : 0, play: true, 1);
+            return;
+        }
+        Engine.Stop();
+        StateChanged?.Invoke(this, EventArgs.Empty);
+        SaveSession();
+    }
+
+    public void CycleRepeat()
+    {
+        Repeat = Repeat switch
+        {
+            RepeatMode.Off => RepeatMode.All,
+            RepeatMode.All => RepeatMode.One,
+            _ => RepeatMode.Off
+        };
+        UpdateStatusLine();
+        SaveSession();
+        StateChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void ToggleShuffle()
+    {
+        Shuffle = !Shuffle;
+        UpdateStatusLine();
+        SaveSession();
+        StateChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void SetCassetteScreen(bool on)
+    {
+        CassetteScreen = on;
+        SaveSession();
+    }
+
+    // ─── громкость ───────────────────────────────────────────────────────────
+    public void SetVolume(double value)
+    {
+        Volume = Math.Clamp(Math.Round(value), 0, 100);
+        if (Muted && Volume > 0) Muted = false;
+        Engine.Volume = Muted ? 0 : Math.Pow(Volume / 100.0, 2);
+        SaveSessionDelayed();
+    }
+
+    public void ToggleMute()
+    {
+        Muted = !Muted;
+        if (!Muted && Volume <= 0) Volume = 30;
+        Engine.Volume = Muted ? 0 : Math.Pow(Volume / 100.0, 2);
+        SaveSession();
+    }
+
+    // ─── избранное ───────────────────────────────────────────────────────────
+    public bool IsFavorite(LibraryTrack? track) => track is not null && Favorites.Contains(track.Uri);
+
+    public void ToggleFavorite()
+    {
+        var track = Current;
+        if (track is null) return;
+        if (!Favorites.Remove(track.Uri)) Favorites.Add(track.Uri);
+        SaveSession();
+        StateChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    public List<LibraryTrack> FavoriteTracks()
+        => Favorites.Select(uri => _byUri.TryGetValue(uri, out var t) ? t : MakeTrackFromUri(uri))
+            .Where(t => t is not null)
+            .Select(t => t!)
+            .OrderBy(t => string.IsNullOrEmpty(t.Title) ? t.FileName : t.Title, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+
+    // ─── звук ────────────────────────────────────────────────────────────────
+    public void ApplySound()
+    {
+        Engine.Settings = Sound;
+        Engine.ApplySettings();
+        EffectsChanged?.Invoke(this, EventArgs.Empty);
+        UpdateStatusLine();
+        SaveSessionDelayed();
+    }
+
+    public void UpdateStatusLine()
+    {
+        var parts = new List<string> { Sound.DseeEnabled ? "DSEE AI" : "DSEE off" };
+        if (Sound.VinylEnabled) parts.Add("Vinyl " + Sound.VinylType);
+        if (Sound.EqualizerEnabled) parts.Add("EQ");
+        if (Sound.ClearBassLevel != 0) parts.Add($"CB {Sound.ClearBassLevel:+#;-#;0}");
+        if (Sound.DcPhaseEnabled) parts.Add("DC");
+        if (Sound.VptMode != VptMode.Off) parts.Add("VPT " + Sound.VptMode);
+        if (Sound.ClearPhaseActive) parts.Add("ClearPhase");
+        if (Sound.NormalizerEnabled) parts.Add("DN");
+        if (Sound.DirectSource) parts.Add("Direct");
+        parts.Add(Repeat == RepeatMode.Off ? "repeat off" : "repeat " + Repeat.ToString().ToLowerInvariant());
+        if (Shuffle) parts.Add("shuffle");
+        StatusLine = string.Join(" · ", parts);
+        StatusChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void SetStatus(string text)
+    {
+        StatusLine = text;
+        StatusChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Открыть файлы извне (ACTION_VIEW / ACTION_SEND / выбор файла).</summary>
+    public async Task OpenUrisAsync(IEnumerable<Android.Net.Uri> uris)
+    {
+        var tracks = new List<LibraryTrack>();
+        foreach (var uri in uris)
+        {
+            string key = uri.ToString()!;
+            if (_byUri.TryGetValue(key, out var known)) { tracks.Add(known); continue; }
+            var track = MakeTrackFromUri(key);
+            if (track is not null) tracks.Add(track);
+        }
+        if (tracks.Count == 0) return;
+        int start = Queue.Count;
+        Queue.AddRange(tracks);
+        QueueChanged?.Invoke(this, EventArgs.Empty);
+        await LoadIndexAsync(start, play: true);
+    }
+
+    // ─── сессия ──────────────────────────────────────────────────────────────
+    public void SaveSession()
+    {
+        _saveCts?.Cancel();
+        var state = new SessionState
+        {
+            LibraryFolders = LibraryTrees.ToList(),
+            ExcludedFolders = ExcludedFolders.ToList(),
+            Queue = Queue.Select(t => t.Uri).ToList(),
+            Track = Current?.Uri,
+            Position = Engine.Duration > 0 ? Engine.PositionSeconds : 0,
+            Repeat = Repeat.ToString(),
+            Shuffle = Shuffle,
+            Favorites = Favorites.ToList(),
+            Volume = Volume,
+            Muted = Muted,
+            CassetteScreen = CassetteScreen,
+            Settings = Settings,
+            Sound = Sound
+        };
+        SessionStore.Save(state);
+    }
+
+    /// <summary>Сохранение через полсекунды после последней правки (ползунок не пишет файл на каждый шаг).</summary>
+    public void SaveSessionDelayed()
+    {
+        _saveCts?.Cancel();
+        var cts = new CancellationTokenSource();
+        _saveCts = cts;
+        _ = Task.Delay(500, cts.Token).ContinueWith(t =>
+        {
+            if (!t.IsCanceled) SaveSession();
+        }, TaskScheduler.Default);
+    }
+}

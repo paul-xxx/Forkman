@@ -1,0 +1,16 @@
+{
+  "cassette/pictures": 9,
+  "cassette/reels/chf": 57,
+  "cassette/reels/metal_master": 57,
+  "cassette/reels/other": 57,
+  "firmware": 3,
+  "sound/equalizer": 28,
+  "sound/dsee": 3,
+  "sound/dcphase": 3,
+  "sound/vinyl": 3,
+  "sound/dynamicnormalizer": 3,
+  "sound/clearaudioplus": 2,
+  "sound/presets": 6,
+  "sound/dsd": 1,
+  "sound/sourcedirect": 6
+}

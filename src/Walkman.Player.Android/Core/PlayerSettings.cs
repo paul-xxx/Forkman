@@ -1,0 +1,103 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Walkman.Core.Sound;
+
+namespace Walkman.Player.Droid.Core;
+
+/// <summary>
+/// Настройки плеера — аналог <c>PlayerSettings</c> Windows-версии. Пункты, которых на телефоне
+/// физически нет (WASAPI-эксклюзив, выбор устройства Windows, ассоциация файлов в реестре,
+/// Discord Rich Presence через IPC), заменены тем, что делает то же самое на Android.
+/// </summary>
+public sealed class PlayerSettings
+{
+    /// <summary>Открывать последний трек на том месте, где остановились.</summary>
+    public bool ResumePosition { get; set; } = true;
+
+    /// <summary>Сразу играть при запуске (иначе — пауза на сохранённом месте).</summary>
+    public bool AutoPlay { get; set; }
+
+    /// <summary>Показывать уведомление с управлением (иначе плеер живёт без foreground-сервиса).</summary>
+    public bool Notification { get; set; } = true;
+
+    /// <summary>Показывать экран кассеты вместо обложки при открытии.</summary>
+    public bool StartOnCassette { get; set; }
+
+    /// <summary>Уважать системную громкость (выкл — только своя громкость плеера).</summary>
+    public bool UseSystemVolume { get; set; } = true;
+
+    /// <summary>Качество вывода: «как в файле» или сведение в 48 кГц (как микшер Windows).</summary>
+    public bool ForceWindowsRate { get; set; }
+
+    /// <summary>Читать теги в фоне при сканировании библиотеки.</summary>
+    public bool ScanTags { get; set; } = true;
+}
+
+public enum RepeatMode { Off, All, One }
+
+/// <summary>Состояние между запусками: очередь, трек, позиция, громкость, настройки, звук.</summary>
+public sealed class SessionState
+{
+    public List<string> LibraryFolders { get; set; } = new();     // деревья SAF и виртуальные корни
+    public List<string> ExcludedFolders { get; set; } = new();
+    public List<string> Queue { get; set; } = new();              // URI треков по порядку
+    public string? Track { get; set; }
+    public double Position { get; set; }
+    public string Repeat { get; set; } = "Off";
+    public bool Shuffle { get; set; }
+    public List<string> Favorites { get; set; } = new();
+    public double Volume { get; set; } = 95;
+    public bool Muted { get; set; }
+    public bool CassetteScreen { get; set; }
+    public PlayerSettings? Settings { get; set; }
+    public SoundSettings? Sound { get; set; }
+}
+
+public static class SessionStore
+{
+    private static readonly JsonSerializerOptions Json = new()
+    {
+        WriteIndented = true,
+        Converters = { new JsonStringEnumConverter() },
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+    };
+
+    public static string LastError { get; private set; } = "";
+
+    public static SessionState? Load()
+    {
+        try
+        {
+            if (!File.Exists(Files.SessionPath)) return null;
+            string text = File.ReadAllText(Files.SessionPath);
+            return JsonSerializer.Deserialize<SessionState>(text, Json);
+        }
+        catch (Exception ex)
+        {
+            LastError = ex.GetType().Name + ": " + ex.Message;
+            Files.Log("session load: " + LastError);
+            return null;
+        }
+    }
+
+    public static bool Save(SessionState state)
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(Files.SessionPath)!);
+            string tmp = Files.SessionPath + ".tmp";
+            File.WriteAllText(tmp, JsonSerializer.Serialize(state, Json));
+            File.Move(tmp, Files.SessionPath, overwrite: true);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            LastError = ex.GetType().Name + ": " + ex.Message;
+            Files.Log("session save: " + LastError);
+            return false;
+        }
+    }
+}

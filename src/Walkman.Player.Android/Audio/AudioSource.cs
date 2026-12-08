@@ -1,0 +1,48 @@
+using System;
+using Stream = System.IO.Stream;
+using System.IO;
+using Android.Content;
+using Android.Media;
+
+namespace Walkman.Player.Droid.Audio;
+
+/// <summary>
+/// Откуда читать трек: обычный путь к файлу или content:// из SAF/MediaStore.
+/// Всё остальное (декодер, MediaExtractor) работает через этот объект.
+/// </summary>
+public sealed class AudioSource
+{
+    public string? FilePath { get; }
+    public Android.Net.Uri? Uri { get; }
+    /// <summary>Для строки формата и выбора кассеты — имя файла.</summary>
+    public string DisplayName { get; }
+
+    private AudioSource(string? path, Android.Net.Uri? uri)
+    {
+        FilePath = path;
+        Uri = uri;
+        DisplayName = path is not null ? Path.GetFileName(path) : (uri?.LastPathSegment ?? "track");
+    }
+
+    public static AudioSource FromFile(string path) => new(path, Android.Net.Uri.FromFile(new Java.IO.File(path)));
+
+    public static AudioSource FromUri(Android.Net.Uri uri) => new(uri.Scheme == "file" ? uri.Path : null, uri);
+
+    public Stream OpenStream()
+    {
+        if (FilePath is not null) return File.OpenRead(FilePath);
+        var stream = App.Ctx.ContentResolver!.OpenInputStream(Uri!);
+        if (stream is null) throw new IOException("не удалось открыть " + Uri);
+        return stream;
+    }
+
+    public MediaExtractor CreateExtractor()
+    {
+        var extractor = new MediaExtractor();
+        if (FilePath is not null) extractor.SetDataSource(FilePath);
+        else extractor.SetDataSource(App.Ctx, Uri!, null);
+        return extractor;
+    }
+
+    public override string ToString() => FilePath ?? Uri?.ToString() ?? "";
+}

@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- РЎР±РѕСЂРєР°: net10.0-android36.0 (РїР°РєРё Microsoft.Android 36.1.53 + РїР»Р°С‚С„РѕСЂРјР° android-36).
+         РњРёРЅРёРјСѓРј вЂ” Android 11 (API 30): scoped storage, content:// Рё SAF Р±РµР· РѕР±С…РѕРґРЅС‹С… РїСѓС‚РµР№.
+         РЎРј. docs/11-BUILD-ANDROID.md. -->
+    <TargetFramework>net10.0-android36.0</TargetFramework>
+    <SupportedOSPlatformVersion>30</SupportedOSPlatformVersion>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+
+    <RootNamespace>Walkman.Player.Droid</RootNamespace>
+    <AssemblyName>WalkmanPlayer</AssemblyName>
+    <ApplicationId>org.walkman.port</ApplicationId>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationLabel>WALKMAN</ApplicationLabel>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <Version>1.0</Version>
+
+    <!-- РўРѕР»СЊРєРѕ РЅСѓР¶РЅС‹Рµ ABI: С‚РµР»РµС„РѕРЅС‹ (arm64/arm) + СЌРјСѓР»СЏС‚РѕСЂ x86_64 -->
+    <RuntimeIdentifiers>android-arm64;android-arm;android-x64</RuntimeIdentifiers>
+
+    <!-- РћР±СЂРµР·РєР° (ILLink) Рё AOT РІС‹РєР»СЋС‡РµРЅС‹: СЃР±РѕСЂРєР° РёРґС‘С‚ Р±РµР· РёРЅС‚РµСЂРЅРµС‚Р°, РїР°РєРµС‚Р° ILLink.Tasks
+         РЅСѓР¶РЅРѕР№ РІРµСЂСЃРёРё РЅР° РјР°С€РёРЅРµ РЅРµС‚; Рє С‚РѕРјСѓ Р¶Рµ РѕС‚СЂР°Р¶РµРЅРёРµ (AssetManager, JSON) РѕСЃС‚Р°С‘С‚СЃСЏ С†РµР»С‹Рј. -->
+    <PublishTrimmed>false</PublishTrimmed>
+    <RunAOTCompilation>false</RunAOTCompilation>
+    <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
+    <AndroidUseAssemblyStore>false</AndroidUseAssemblyStore>
+
+    <!-- РЎРІРѕР№СЃС‚РІР°, РєРѕС‚РѕСЂС‹Рµ РЅСѓР¶РЅС‹ Android-РїР°РєСѓ РїСЂРё СЃР±РѕСЂРєРµ РёР· РєРѕРјР°РЅРґРЅРѕР№ СЃС‚СЂРѕРєРё -->
+    <AndroidUseAapt2>true</AndroidUseAapt2>
+    <AndroidEnableSGenConcurrent>false</AndroidEnableSGenConcurrent>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Walkman.Core\Walkman.Core.csproj" />
+  </ItemGroup>
+
+  <!-- РђСЃСЃРµС‚С‹ (Assets\**\*) .NET Android РІРєР»СЋС‡Р°РµС‚ РєР°Рє AndroidAsset СЃР°Рј:
+       РєР°СЃСЃРµС‚Р° (9 РєРѕСЂРїСѓСЃРѕРІ + 3 РЅР°Р±РѕСЂР° РєР°С‚СѓС€РµРє РїРѕ 57 РєР°РґСЂРѕРІ), РёРєРѕРЅРєРё СЌРєСЂР°РЅР°,
+       РєР°СЂС‚РёРЅРєРё Sound Adjustment Рё РґР°РЅРЅС‹Рµ РїСЂРѕС€РёРІРєРё (vinylcoeff.csv, РјРѕРґРµР»СЊ DSEE,
+       ClearPhase .lps, РѕС‚РєР»РёРєРё VPT). -->
+
+</Project>

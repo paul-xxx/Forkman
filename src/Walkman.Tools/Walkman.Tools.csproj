@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Встроенный ffmpeg для publish-сборки. Сборка грузится только при первом запуске, чтобы
+       распаковать ffmpeg.exe в %LOCALAPPDATA%\WalkmanPlayer\tools (см. FFTools.cs).
+       ffmpeg кладётся только при -p:BundleFfmpeg=true -p:FfmpegExe=<путь> (publish.cmd);
+       в обычной сборке эта dll пустая. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(BundleFfmpeg)' == 'true'">
+    <EmbeddedResource Include="$(FfmpegExe)" LogicalName="ffmpeg.exe" />
+  </ItemGroup>
+  <Target Name="CheckFfmpeg" BeforeTargets="Build" Condition="'$(BundleFfmpeg)' == 'true'">
+    <Error Condition="!Exists('$(FfmpegExe)')" Text="ffmpeg не найден: FfmpegExe='$(FfmpegExe)'" />
+  </Target>
+</Project>

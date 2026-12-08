@@ -1,0 +1,208 @@
+<Window x:Class="Walkman.Player.Win.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Настройки" Height="780" Width="560" MinWidth="420" MinHeight="420"
+        Background="#FF000000" Foreground="#FFFFFFFF" WindowStartupLocation="CenterOwner"
+        WindowStyle="None" ResizeMode="CanResize">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="56" ResizeBorderThickness="6" GlassFrameThickness="0"
+                      CornerRadius="0" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <!-- плоская кнопка-ссылка внутри карточки -->
+        <Style x:Key="CardButton" TargetType="Button">
+            <Setter Property="Foreground" Value="#FFFFFFFF" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="#1AFFFFFF" BorderBrush="#26FFFFFF" BorderThickness="1"
+                                CornerRadius="10" Padding="14,8">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#29FFFFFF" />
+                                <Setter TargetName="bd" Property="BorderBrush" Value="#99C0A565" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Border x:Name="Frame" BorderBrush="#26FFFFFF" BorderThickness="1">
+        <Border.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#FF1E1E1E" Offset="0" />
+                <GradientStop Color="#FF0B0B0B" Offset="0.4" />
+                <GradientStop Color="#FF000000" Offset="1" />
+            </LinearGradientBrush>
+        </Border.Background>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="56" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Grid Margin="20,0,8,0">
+                <TextBlock Text="Настройки" Style="{StaticResource Title20}" VerticalAlignment="Center" />
+                <Button Style="{StaticResource IconButton}" Width="40" Height="40" HorizontalAlignment="Right"
+                        Background="#D9C42B1C" Click="Close_Click" ToolTip="Закрыть">
+                    <Path Data="M0,0 L11,11 M11,0 L0,11" Stroke="#E6FFFFFF" StrokeThickness="1.2" />
+                </Button>
+            </Grid>
+
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="16,4,16,8">
+                <StackPanel x:Name="Cards">
+
+                    <TextBlock Text="ВОСПРОИЗВЕДЕНИЕ" FontSize="11" Foreground="#80FFFFFF" Margin="6,6,0,8" />
+
+                    <Border Style="{StaticResource Card}">
+                        <Grid>
+                            <StackPanel>
+                                <TextBlock Text="Продолжать с того же места" Style="{StaticResource CardTitle}" />
+                                <TextBlock Text="При запуске открывается последний трек на той секунде, где остановились"
+                                           Style="{StaticResource CardText}" Margin="0,3,60,0" />
+                            </StackPanel>
+                            <CheckBox x:Name="ResumeBox" Style="{StaticResource Switch}" HorizontalAlignment="Right"
+                                      Click="Option_Changed" />
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <Grid>
+                            <StackPanel>
+                                <TextBlock Text="Автовоспроизведение" Style="{StaticResource CardTitle}" />
+                                <TextBlock Text="Музыка начинает играть сразу после запуска плеера"
+                                           Style="{StaticResource CardText}" Margin="0,3,60,0" />
+                            </StackPanel>
+                            <CheckBox x:Name="AutoPlayBox" Style="{StaticResource Switch}" HorizontalAlignment="Right"
+                                      Click="Option_Changed" />
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Вывод звука" Style="{StaticResource CardTitle}" />
+                            <Grid Margin="0,12,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="92" />
+                                    <ColumnDefinition />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Режим" Style="{StaticResource CardText}" VerticalAlignment="Center" />
+                                <ComboBox x:Name="OutputModeBox" Grid.Column="1" Style="{StaticResource DarkCombo}"
+                                          SelectionChanged="Output_Changed" />
+                            </Grid>
+                            <TextBlock x:Name="OutputModeHint" Style="{StaticResource CardText}" FontSize="11"
+                                       Foreground="#99FFFFFF" Margin="0,8,0,0" TextWrapping="Wrap" />
+                            <Grid Margin="0,12,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="92" />
+                                    <ColumnDefinition />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Устройство" Style="{StaticResource CardText}" VerticalAlignment="Center" />
+                                <ComboBox x:Name="OutputDeviceBox" Grid.Column="1" Style="{StaticResource DarkCombo}"
+                                          SelectionChanged="Output_Changed" />
+                            </Grid>
+                            <TextBlock x:Name="OutputStatusText" Style="{StaticResource CardText}" FontSize="11"
+                                       Foreground="#99C0A565" Margin="0,10,0,0" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="ОКНО И СИСТЕМА" FontSize="11" Foreground="#80FFFFFF" Margin="6,10,0,8" />
+
+                    <Border Style="{StaticResource Card}">
+                        <Grid>
+                            <StackPanel>
+                                <TextBlock Text="Запоминать положение окна" Style="{StaticResource CardTitle}" />
+                                <TextBlock Text="Окно открывается там же и того же размера, что при закрытии"
+                                           Style="{StaticResource CardText}" Margin="0,3,60,0" />
+                            </StackPanel>
+                            <CheckBox x:Name="WindowBox" Style="{StaticResource Switch}" HorizontalAlignment="Right"
+                                      Click="Option_Changed" />
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock Text="Ассоциировать с аудиофайлами" Style="{StaticResource CardTitle}" />
+                                    <TextBlock Text="MP3, FLAC, WAV, M4A/ALAC, AAC, DSD, WMA, AIFF, OGG, Opus, APE: плеер появится в «Открыть с помощью» и в приложениях по умолчанию"
+                                               Style="{StaticResource CardText}" Margin="0,3,60,0" />
+                                </StackPanel>
+                                <CheckBox x:Name="AssocBox" Style="{StaticResource Switch}" HorizontalAlignment="Right"
+                                          Click="Assoc_Changed" />
+                            </Grid>
+                            <TextBlock x:Name="AssocStatus" Style="{StaticResource CardText}" FontSize="11"
+                                       Foreground="#99C0A565" Margin="0,10,0,0" />
+                            <Button x:Name="DefaultAppsButton" Style="{StaticResource CardButton}" Margin="0,10,0,0"
+                                    Click="DefaultApps_Click" Content="Сделать плеером по умолчанию…" />
+                            <TextBlock Text="Windows разрешает выбрать плеер по умолчанию только самому пользователю: откроются «Параметры → Приложения по умолчанию», там выберите Walkman Player"
+                                       Style="{StaticResource CardText}" FontSize="11" Foreground="#61FFFFFF" Margin="0,8,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock Text="Показывать в Discord" Style="{StaticResource CardTitle}" />
+                                    <TextBlock Text="В профиле Discord видно «Слушает»: название трека, исполнитель, альбом и сколько осталось"
+                                               Style="{StaticResource CardText}" Margin="0,3,60,0" />
+                                </StackPanel>
+                                <CheckBox x:Name="DiscordBox" Style="{StaticResource Switch}" HorizontalAlignment="Right"
+                                          Click="Discord_Changed" />
+                            </Grid>
+                            <Grid Margin="0,12,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="Обложка из интернета" Style="{StaticResource CardTitle}" FontSize="14" />
+                                    <TextBlock Text="Discord показывает только картинки по ссылке, поэтому обложку ищем в iTunes и Deezer по исполнителю и альбому. Не нашлась — будет логотип WALKMAN"
+                                               Style="{StaticResource CardText}" Margin="0,3,60,0" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <CheckBox x:Name="CoversBox" Style="{StaticResource Switch}" HorizontalAlignment="Right"
+                                          VerticalAlignment="Top" Click="Discord_Changed" />
+                            </Grid>
+                            <TextBlock x:Name="DiscordStatus" Style="{StaticResource CardText}" FontSize="11"
+                                       Foreground="#99C0A565" Margin="0,10,0,0" />
+                            <TextBlock x:Name="DiscordMoreLink" Text="Дополнительно ▾" Style="{StaticResource CardText}" FontSize="11"
+                                       Foreground="#80FFFFFF" Margin="0,12,0,0" Cursor="Hand" HorizontalAlignment="Left"
+                                       MouseLeftButtonUp="DiscordMore_Click" />
+                            <StackPanel x:Name="DiscordAdvanced" Visibility="Collapsed">
+                            <Grid Margin="0,12,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Application ID" Style="{StaticResource CardText}" VerticalAlignment="Center" />
+                                <Border Grid.Column="1" Margin="12,0,0,0" Height="32" CornerRadius="8" Background="#1AFFFFFF"
+                                        BorderBrush="#26FFFFFF" BorderThickness="1">
+                                    <TextBox x:Name="DiscordIdBox" Background="Transparent" BorderThickness="0" Foreground="#FFFFFFFF"
+                                             CaretBrush="#FFFFFFFF" FontSize="13" VerticalAlignment="Center" Margin="8,0"
+                                             LostFocus="DiscordId_Changed" KeyDown="DiscordId_KeyDown" />
+                                </Border>
+                            </Grid>
+                            <TextBlock Text="Своё приложение Discord нужно, только если хотите другое название и картинки. Очистите поле, чтобы вернуть «WALKMAN»"
+                                       Style="{StaticResource CardText}" FontSize="11" Foreground="#61FFFFFF" Margin="0,8,0,0"
+                                       TextWrapping="Wrap" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock x:Name="VersionText" Style="{StaticResource CardText}" FontSize="11" Foreground="#4DFFFFFF"
+                               Margin="6,4,6,10" />
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Border>
+</Window>

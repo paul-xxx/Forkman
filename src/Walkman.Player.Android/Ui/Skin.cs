@@ -1,0 +1,225 @@
+using System;
+using Android.Content;
+using Android.Graphics;
+using Android.Graphics.Drawables;
+using Android.Util;
+using Android.Views;
+using Android.Widget;
+
+namespace Walkman.Player.Droid.Ui;
+
+/// <summary>
+/// Токены дизайна NW-A300 v3.0.4 (из App.xaml Windows-плеера и _out/a300/design_tokens.json).
+/// Всё, что рисуется в приложении, берёт цвета, кегли и отступы отсюда — как в оригинале.
+/// </summary>
+public static class Skin
+{
+    // ─── палитра ─────────────────────────────────────────────────────────────
+    public const int Bg = unchecked((int)0xFF000000);          // @color/B0 windowBackground
+    public const int Surface = unchecked((int)0xFF282828);     // @color/B1 диалоги/попапы
+    public const int Row = unchecked((int)0xFF2A2A2A);         // @color/B2 строки списков
+    public const int Accent = unchecked((int)0xFFC0A565);      // @color/A1 золото Walkman
+    public const int AccentDim = unchecked((int)0x66C0A565);
+    public const int Text = unchecked((int)0xFFFFFFFF);        // C1
+    public const int Text2 = unchecked((int)0x99FFFFFF);       // C2
+    public const int Text3 = unchecked((int)0x61FFFFFF);       // C3
+    public const int MetaText = unchecked((int)0xB3FFFFFF);    // второстепенный текст A300
+    public const int DividerColor = unchecked((int)0x33FFFFFF);     // White1
+    public const int Ripple = unchecked((int)0x52FFFFFF);      // R1
+    public const int CardBg = unchecked((int)0x12FFFFFF);
+    public const int CardBorder = unchecked((int)0x1AFFFFFF);
+    public const int PillBg = unchecked((int)0x1AFFFFFF);
+    public const int PillBorder = unchecked((int)0x26FFFFFF);
+    public const int SectionTitle = Accent;
+
+    // фон сцены (библиотека): тёмный градиент сверху вниз
+    public static readonly int[] SceneColors = { unchecked((int)0xFF1C1C1C), unchecked((int)0xFF0A0A0A), Bg };
+    public static readonly float[] SceneStops = { 0f, 0.45f, 1f };
+
+    // ─── плотность ───────────────────────────────────────────────────────────
+    private static float _density = 2f;
+    private static float _scaledDensity = 2f;
+
+    public static void Init(Context context)
+    {
+        var m = context.Resources!.DisplayMetrics!;
+        _density = m.Density <= 0 ? 2f : m.Density;
+        _scaledDensity = m.ScaledDensity <= 0 ? _density : m.ScaledDensity;
+    }
+
+    public static float Density => _density;
+
+    public static int Dp(float dp) => (int)Math.Round(dp * _density);
+
+    public static int Dpi(float dp) => (int)Math.Round(dp * _density);
+
+    // ─── шрифты ──────────────────────────────────────────────────────────────
+    public static readonly Typeface Light = Typeface.Create("sans-serif-light", TypefaceStyle.Normal)!;
+    public static readonly Typeface Regular = Typeface.Create("sans-serif", TypefaceStyle.Normal)!;
+    public static readonly Typeface Medium = Typeface.Create("sans-serif-medium", TypefaceStyle.Normal)!;
+    public static readonly Typeface Bold = Typeface.Create("sans-serif", TypefaceStyle.Bold)!;
+
+    // ─── вспомогательные конструкторы ────────────────────────────────────────
+    public static TextView Label(string? text, float sizeSp, int color, Typeface? face = null)
+    {
+        var tv = new TextView(App.Ctx);
+        tv.Text = text;
+        tv.SetTextSize(ComplexUnitType.Sp, sizeSp);
+        tv.SetTextColor(new Color(color));
+        tv.Typeface = face ?? Regular;
+        tv.SetIncludeFontPadding(false);
+        return tv;
+    }
+
+    /// <summary>Заголовок экрана 56dp — «Library», «Sound adjustments»: 20sp, medium.</summary>
+    public static TextView Title(string text) => Label(text, 20, Text, Medium);
+
+    public static LinearLayout Row2()
+    {
+        var ll = new LinearLayout(App.Ctx) { Orientation = Orientation.Horizontal };
+        ll.SetGravity(GravityFlags.CenterVertical);
+        return ll;
+    }
+
+    public static LinearLayout Column()
+    {
+        var ll = new LinearLayout(App.Ctx) { Orientation = Orientation.Vertical };
+        return ll;
+    }
+
+    public static LinearLayout.LayoutParams Lp(int width, int height, float weight = 0f)
+    {
+        var lp = new LinearLayout.LayoutParams(width, height) { Weight = weight };
+        return lp;
+    }
+
+    public static LinearLayout.LayoutParams LpMatch(float weight = 0f) => Lp(ViewGroup.LayoutParams.MatchParent, 0, weight);
+
+    public static FrameLayout.LayoutParams Flp(int width, int height)
+        => new(width, height);
+
+    public static View Divider()
+    {
+        var v = new View(App.Ctx);
+        v.SetBackgroundColor(new Color(DividerColor));
+        v.LayoutParameters = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, Math.Max(1, Dp(1)));
+        return v;
+    }
+
+    public static View Spacer(int heightDp)
+    {
+        var v = new View(App.Ctx);
+        v.LayoutParameters = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, Dp(heightDp));
+        return v;
+    }
+
+    public static TextView Hint(string text, float sizeSp = 12f)
+    {
+        var tv = Label(text, sizeSp, Text3);
+        return tv;
+    }
+
+    /// <summary>«Карточка» раздела окна звука: скругление 14dp, фон #12FFFFFF, рамка 1dp.</summary>
+    public static LinearLayout Card()
+    {
+        var ll = Column();
+        var bg = new GradientDrawable();
+        bg.SetColor(CardBg);
+        bg.SetCornerRadius(Dp(14));
+        bg.SetStroke(Math.Max(1, Dp(1)), new Color(CardBorder));
+        ll.Background = bg;
+        int p = Dp(18);
+        ll.SetPadding(p, Dp(14), p, Dp(16));
+        var lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent);
+        lp.BottomMargin = Dp(12);
+        ll.LayoutParameters = lp;
+        return ll;
+    }
+
+    /// <summary>«Таблетка» (GlassPill): фон #1AFFFFFF, рамка #26FFFFFF, скругление 16dp, 13sp.</summary>
+    public static Button Pill(string text, Action click)
+    {
+        var b = new Button(App.Ctx);
+        b.Text = text;
+        b.SetTextSize(ComplexUnitType.Sp, 13);
+        b.SetTextColor(new Color(Text));
+        b.Typeface = Regular;
+        b.SetAllCaps(false);
+        b.SetIncludeFontPadding(false);
+        var bg = new GradientDrawable();
+        bg.SetColor(PillBg);
+        bg.SetCornerRadius(Dp(16));
+        bg.SetStroke(Math.Max(1, Dp(1)), new Color(PillBorder));
+        b.Background = bg;
+        b.SetPadding(Dp(16), Dp(6), Dp(16), Dp(6));
+        b.SetMinimumHeight(0);
+        b.SetMinimumWidth(0);
+        b.StateListAnimator = null;
+        var lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent);
+        lp.RightMargin = Dp(8);
+        b.LayoutParameters = lp;
+        b.Click += (_, _) => click();
+        return b;
+    }
+
+    /// <summary>Скруглённый фон строки/плитки.</summary>
+    public static GradientDrawable Round(int color, float radiusDp, int borderWidthDp = 0, int borderColor = 0)
+    {
+        var d = new GradientDrawable();
+        d.SetColor(color);
+        d.SetCornerRadius(Dp(radiusDp));
+        if (borderWidthDp > 0) d.SetStroke(Math.Max(1, Dp(borderWidthDp)), new Color(borderColor));
+        return d;
+    }
+
+    public static GradientDrawable Circle(int color)
+    {
+        var d = new GradientDrawable();
+        d.SetShape(ShapeType.Oval);
+        d.SetColor(color);
+        return d;
+    }
+
+    public static GradientDrawable SceneBackground()
+    {
+        var d = new GradientDrawable(GradientDrawable.Orientation.TopBottom, SceneColors);
+        d.SetGradientType(GradientType.LinearGradient);
+        return d;
+    }
+
+    /// <summary>Дуга/сетка эквалайзера и прочие рисованные линии.</summary>
+    public static Paint Stroke(int color, float widthDp)
+    {
+        var p = new Paint(PaintFlags.AntiAlias);
+        p.SetStyle(Paint.Style.Stroke);
+        p.StrokeCap = Paint.Cap.Round;
+        p.Color = new Color(color);
+        p.StrokeWidth = Dp(widthDp);
+        return p;
+    }
+
+    public static Paint Fill(int color)
+    {
+        var p = new Paint(PaintFlags.AntiAlias);
+        p.SetStyle(Paint.Style.Fill);
+        p.Color = new Color(color);
+        return p;
+    }
+
+    /// <summary>Формат времени как в плеере: 00:12.</summary>
+    public static string Time(double seconds)
+    {
+        if (double.IsNaN(seconds) || seconds < 0) seconds = 0;
+        int total = (int)seconds;
+        return $"{total / 60:00}:{total % 60:00}";
+    }
+
+    /// <summary>Русское склонение: 1 трек / 2 трека / 5 треков.</summary>
+    public static string Tracks(int n)
+    {
+        int mod10 = n % 10, mod100 = n % 100;
+        if (mod10 == 1 && mod100 != 11) return "трек";
+        if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return "трека";
+        return "треков";
+    }
+}

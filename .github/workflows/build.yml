@@ -1,0 +1,134 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+  VERSION: '0.1.0-alpha.1'
+
+jobs:
+  # ------------------------------------------------------------- core + tests
+  core:
+    name: core + self-tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: build core
+        run: dotnet build src/Walkman.Core/Walkman.Core.csproj -c Release
+      - name: self-tests (129 checks)
+        run: dotnet run --project src/Walkman.Core.SelfTest -c Release
+
+  # ----------------------------------------------------------------- windows
+  windows:
+    name: windows player
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: publish single-file exe
+        run: >
+          dotnet publish src/Walkman.Player.Win/Walkman.Player.Win.csproj
+          -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true
+          -p:DebugType=none
+          -o out/win-x64
+
+      - name: pack zip
+        shell: pwsh
+        run: |
+          $name = "WALKMAN-$env:VERSION-win-x64"
+          Copy-Item README.md, README.ru.md, README.kk.md, NOTICE.md, LICENSE out/win-x64 -ErrorAction SilentlyContinue
+          Compress-Archive -Path out/win-x64/* -DestinationPath "out/$name.zip" -Force
+          Get-ChildItem out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WALKMAN-windows-x64
+          path: out/*.zip
+
+  # ----------------------------------------------------------------- android
+  # The Android project targets net10.0-android36.0 and has its own global.json pinning
+  # the .NET 10 SDK, so every step here runs inside that folder: the SDK selected for
+  # "dotnet ..." comes from the nearest global.json to the *current directory*.
+  android:
+    name: android apk
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/Walkman.Player.Android
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: install .NET Android workload
+        run: |
+          dotnet --version
+          dotnet workload install android --skip-sign-check
+
+      - name: install the Android SDK bits the workload needs
+        working-directory: .
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-36" "build-tools;35.0.0" "platform-tools"
+
+      - name: build apk
+        run: dotnet build Walkman.Player.Android.csproj -c Release -p:NuGetAudit=false
+
+      - name: collect apk
+        run: |
+          mkdir -p ../../out
+          find bin/Release -name '*.apk' -exec cp {} "../../out/WALKMAN-$VERSION-android.apk" \;
+          ls -la ../../out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WALKMAN-android
+          path: out/*.apk
+
+  # ----------------------------------------------------------------- release
+  release:
+    name: attach files to the release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [core, windows, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          body: |
+            WALKMAN port ${{ env.VERSION }} — **alpha**.
+
+            * `WALKMAN-${{ env.VERSION }}-win-x64.zip` — Windows 10/11 x64: unzip, run `WalkmanPlayer.exe`
+            * `WALKMAN-${{ env.VERSION }}-android.apk` — Android 11+: sideload (debug-signed)
+
+            The interface is Russian only for now; English and Kazakh are in progress.
+            Unofficial hobby project, not affiliated with any device manufacturer — see NOTICE.md.

@@ -1,0 +1,74 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>12</LangVersion>
+    <RootNamespace>Walkman.Player.Win</RootNamespace>
+    <AssemblyName>WalkmanPlayer</AssemblyName>
+    <ApplicationIcon>assets\app\walkman.ico</ApplicationIcon>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- WPF требует реальные культуры: с InvariantGlobalization=true падает
+         "Cannot find non-neutral culture related to 'en-us'" на первой же привязке -->
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <UICulture>ru-RU</UICulture>
+    <!-- версия alpha-релиза: меняется здесь -->
+    <Version>0.1.0</Version>
+    <AssemblyVersion>0.1.0.1</AssemblyVersion>
+    <FileVersion>0.1.0.1</FileVersion>
+    <InformationalVersion>0.1.0-alpha.1</InformationalVersion>
+    <Product>WALKMAN port</Product>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Walkman.Core\Walkman.Core.csproj" />
+    <ProjectReference Include="..\Walkman.Tools\Walkman.Tools.csproj" />
+  </ItemGroup>
+  <!-- publish со встроенным ffmpeg: метка (хэш файла) — имя папки распаковки -->
+  <Target Name="FfmpegStamp" BeforeTargets="GetAssemblyAttributes" Condition="'$(BundleFfmpeg)' == 'true'">
+    <GetFileHash Files="$(FfmpegExe)">
+      <Output TaskParameter="Hash" PropertyName="_FfmpegHash" />
+    </GetFileHash>
+    <ItemGroup>
+      <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+        <_Parameter1>FfmpegStamp</_Parameter1>
+        <_Parameter2>ffmpeg-$(_FfmpegHash.Substring(0, 16))</_Parameter2>
+      </AssemblyAttribute>
+    </ItemGroup>
+  </Target>
+  <ItemGroup>
+    <!-- Иконки экрана Now Playing из APK NW-A300 v3.0.4 (drawable-xxhdpi):
+         play/pause/prev/next, повтор, перемешивание, избранное, значок HR, затемнение фона -->
+    <Resource Include="assets\ui\*.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Ассеты кассеты и данные из прошивки зашиты в exe (имя ресурса = путь assets/…), см. AppAssets.cs -->
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)..\..\assets\cassette\pictures\*.jpg"
+          LogicalName="assets/cassette/pictures/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)..\..\assets\cassette\reels\chf\*.jpg"
+          LogicalName="assets/cassette/reels/chf/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)..\..\assets\cassette\reels\metal_master\*.jpg"
+          LogicalName="assets/cassette/reels/metal_master/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)..\..\assets\cassette\reels\other\*.jpg"
+          LogicalName="assets/cassette/reels/other/%(Filename)%(Extension)" />
+    <!-- VPT: отклики Студия/Клуб/Зал, снятые с кода Sony (_work/vpt/export.py) -->
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)..\..\assets\firmware\vpt_ir.bin"
+          LogicalName="assets/firmware/vpt_ir.bin" />
+    <!-- ClearPhase: коррекция под IER-NW510N, все 6 частот (NW500N побайтово тот же) -->
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)..\..\assets\firmware\ClearPhase_HP_NW510N_*.lps"
+          LogicalName="assets/firmware/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)..\..\assets\firmware\vinylcoeff.csv"
+          LogicalName="assets/firmware/vinylcoeff.csv"
+          Condition="Exists('$(MSBuildThisFileDirectory)..\..\assets\firmware\vinylcoeff.csv')" />
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)..\..\assets\firmware\DseeAi_ICX1293.bin"
+          LogicalName="assets/firmware/DseeAi_ICX1293.bin"
+          Condition="Exists('$(MSBuildThisFileDirectory)..\..\assets\firmware\DseeAi_ICX1293.bin')" />
+    <!-- Демо-трек нужен только для отладки и автотестов: в Release его в комплекте нет -->
+    <None Include="assets\demo.wav" Link="assets\demo.wav" CopyToOutputDirectory="PreserveNewest"
+          Condition="Exists('assets\demo.wav') And '$(Configuration)' == 'Debug'" />
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)..\..\assets\firmware\DseeAi_ICX1293.dcfg"
+          LogicalName="assets/firmware/DseeAi_ICX1293.dcfg"
+          Condition="Exists('$(MSBuildThisFileDirectory)..\..\assets\firmware\DseeAi_ICX1293.dcfg')" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,996 @@
+using System.Text;
+using Walkman.Core.Cassette;
+using Walkman.Core.Library;
+using Walkman.Core.Sound;
+
+Console.OutputEncoding = Encoding.UTF8;
+int checks = 0, failures = 0;
+
+void Check(string name, bool ok, string? detail = null)
+{
+    checks++;
+    if (!ok) failures++;
+    Console.WriteLine($"  [{(ok ? "ok" : "FAIL")}] {name}{(detail is null ? "" : " — " + detail)}");
+}
+
+// ── 1. Выбор кассеты (порт calculateCassetteTapeImage) ──────────────────────────
+Console.WriteLine("\n1. Кассета по качеству файла");
+var table = new (bool hires, Codec codec, Container container, int bitrate, CassetteKind want)[]
+{
+    (true,  Codec.Flac,       Container.Other, 0,        CassetteKind.Metal),
+    (true,  Codec.Alac,       Container.Other, 0,        CassetteKind.Metal),
+    (true,  Codec.Pcm,        Container.Other, 0,        CassetteKind.Metal),
+    (true,  Codec.Ape,        Container.Other, 0,        CassetteKind.Metal),
+    (true,  Codec.Dsd,        Container.Other, 0,        CassetteKind.MetalMaster),
+    (true,  Codec.Mp3,        Container.Other, 320_000,  CassetteKind.Chf),
+    (false, Codec.Flac,       Container.Other, 0,        CassetteKind.Ucx),
+    (false, Codec.Ape,        Container.Other, 0,        CassetteKind.Ucx),
+    (false, Codec.Pcm,        Container.Other, 0,        CassetteKind.Duad),
+    (false, Codec.Pcm,        Container.Aiff,  0,        CassetteKind.UcxS),
+    (false, Codec.Dsd,        Container.Other, 0,        CassetteKind.Chf),
+    (false, Codec.Mp3,        Container.Other, 128_000,  CassetteKind.Chf),
+    (false, Codec.Mp3,        Container.Other, 128_001,  CassetteKind.Bhf),
+    (false, Codec.AacLc,      Container.Other, 160_000,  CassetteKind.Bhf),
+    (false, Codec.AacLc,      Container.Other, 160_001,  CassetteKind.Ahf),
+    (false, Codec.Wma,        Container.Other, 256_000,  CassetteKind.Ahf),
+    (false, Codec.HeAac,      Container.Other, 256_001,  CassetteKind.Jhf),
+    (false, Codec.Unknown,    Container.Other, 0,        CassetteKind.Chf),
+};
+foreach (var (hires, codec, container, bitrate, want) in table)
+{
+    var got = CassetteChoice.Choose(hires, codec, container, bitrate);
+    Check($"{codec}{(hires ? " hi-res" : "")}{(container == Container.Aiff ? " AIFF" : "")} {bitrate / 1000}к",
+        got.Kind == want, $"→ {got.Kind} ({got.Reason})");
+}
+
+Check("Metal Master — единственная без исполнителя", CassetteLayout.TextModelFor(CassetteKind.MetalMaster).ArtistBaseline is null);
+Check("катушки: chf → chf", CassetteChoice.ReelStyle(CassetteKind.Chf) == "chf");
+Check("катушки: metal → other", CassetteChoice.ReelStyle(CassetteKind.Metal) == "other");
+Check("катушки: metal_master → metal_master", CassetteChoice.ReelStyle(CassetteKind.MetalMaster) == "metal_master");
+
+
+// ── 1b. Параметры потока из заголовка файла ───────────────────────────────────
+Console.WriteLine("\n1b. Заголовки файлов: частота, биты, битрейт");
+string probeDir = Path.Combine(Path.GetTempPath(), "walkman-streaminfo");
+Directory.CreateDirectory(probeDir);
+
+string wav96 = Path.Combine(probeDir, "pcm_96k_24.wav");
+File.WriteAllBytes(wav96, MakeWave(96_000, 24));
+Check("WAV 96к/24: частота и биты из fmt",
+    StreamInfo.TryRead(wav96, out int r1, out int b1, out _) && r1 == 96_000 && b1 == 24, $"{r1} Гц / {b1} бит");
+
+string wav44 = Path.Combine(probeDir, "pcm_44k_16.wav");
+File.WriteAllBytes(wav44, MakeWave(44_100, 16));
+Check("WAV 44.1к/16 читается",
+    StreamInfo.TryRead(wav44, out int r2, out int b2, out _) && r2 == 44_100 && b2 == 16, $"{r2} Гц / {b2} бит");
+
+string flac192 = Path.Combine(probeDir, "flac_192k_24.flac");
+File.WriteAllBytes(flac192, MakeFlac(192_000, 24));
+Check("FLAC 192к/24 из STREAMINFO",
+    StreamInfo.TryRead(flac192, out int r3, out int b3, out _) && r3 == 192_000 && b3 == 24, $"{r3} Гц / {b3} бит");
+
+string flac44 = Path.Combine(probeDir, "flac_44k_16.flac");
+File.WriteAllBytes(flac44, MakeFlac(44_100, 16));
+Check("FLAC 44.1к/16 из STREAMINFO",
+    StreamInfo.TryRead(flac44, out int r4, out int b4, out _) && r4 == 44_100 && b4 == 16, $"{r4} Гц / {b4} бит");
+
+string aiff96 = Path.Combine(probeDir, "pcm_96k_24.aiff");
+File.WriteAllBytes(aiff96, MakeAiff(96_000, 24));
+Check("AIFF 96к/24 из COMM",
+    StreamInfo.TryRead(aiff96, out int r5, out int b5, out _) && Math.Abs(r5 - 96_000) <= 2 && b5 == 24, $"{r5} Гц / {b5} бит");
+
+string mp3hi = Path.Combine(probeDir, "mp3_320.mp3");
+File.WriteAllBytes(mp3hi, MakeMp3Frame(320, 44_100));
+Check("MP3 320 кбит/с из первого кадра",
+    StreamInfo.TryRead(mp3hi, out int r6, out _, out int br6) && r6 == 44_100 && br6 == 320_000, $"{r6} Гц, {br6 / 1000} кбит/с");
+
+string mp3lo = Path.Combine(probeDir, "mp3_128.mp3");
+File.WriteAllBytes(mp3lo, MakeMp3Frame(128, 44_100));
+Check("MP3 128 кбит/с из первого кадра",
+    StreamInfo.TryRead(mp3lo, out _, out _, out int br7) && br7 == 128_000, $"{br7 / 1000} кбит/с");
+
+Check("hi-res FLAC 192/24 → кассета Metal",
+    new TrackInfo { Path = flac192 }.Decision.Kind == CassetteKind.Metal,
+    new TrackInfo { Path = flac192 }.Decision.ToString());
+Check("FLAC 44.1/16 → кассета UCX",
+    new TrackInfo { Path = flac44 }.Decision.Kind == CassetteKind.Ucx,
+    new TrackInfo { Path = flac44 }.Decision.ToString());
+Check("WAV 96/24 → кассета Metal (hi-res PCM)",
+    new TrackInfo { Path = wav96 }.Decision.Kind == CassetteKind.Metal,
+    new TrackInfo { Path = wav96 }.Decision.ToString());
+Check("WAV 44.1/16 → кассета DUAD",
+    new TrackInfo { Path = wav44 }.Decision.Kind == CassetteKind.Duad,
+    new TrackInfo { Path = wav44 }.Decision.ToString());
+Check("MP3 320 → кассета JHF",
+    new TrackInfo { Path = mp3hi }.Decision.Kind == CassetteKind.Jhf,
+    new TrackInfo { Path = mp3hi }.Decision.ToString());
+Check("MP3 128 → кассета CHF",
+    new TrackInfo { Path = mp3lo }.Decision.Kind == CassetteKind.Chf,
+    new TrackInfo { Path = mp3lo }.Decision.ToString());
+
+// ── 2. Геометрия кассеты ──────────────────────────────────────────────────────
+Console.WriteLine("\n2. Геометрия экрана кассеты (720×1280)");
+Check("полотно 720×1280", CassetteLayout.CanvasWidth == 720 && CassetteLayout.CanvasHeight == 1280);
+Check("катушки 175×792 в (240,286)",
+    CassetteLayout.ReelFrame is { Left: 240, Top: 286, Right: 415, Bottom: 1078 });
+Check("рамка other = (114,201,222,1161)", CassetteLayout.Other.Frame == new RectI(114, 201, 222, 1161));
+Check("рамка ucx = (120,216,206,1148)", CassetteLayout.Ucx.Frame == new RectI(120, 216, 206, 1148));
+Check("рамка metal = (66,211,174,1091)", CassetteLayout.Metal.Frame == new RectI(66, 211, 174, 1091));
+Check("рамка metal_master = (108,558,159,1170)", CassetteLayout.MetalMaster.Frame == new RectI(108, 558, 159, 1170));
+Check("кегль metal/other 40, ucx 31.5", Math.Abs(CassetteLayout.Metal.TextSize - 40) < 1e-6 && Math.Abs(CassetteLayout.Ucx.TextSize - 31.5) < 1e-6);
+
+// ── 3. Анимация катушек ──────────────────────────────────────────────────────
+Console.WriteLine("\n3. Анимация катушек");
+Check("57 кадров, 6.3158° на кадр", ReelAnimator.FrameCount == 57 && Math.Abs(ReelAnimator.DegreesPerFrame - 360.0 / 57) < 1e-9);
+Check("19 кадров = визуальный период (3 спицы)", ReelAnimator.FramesPerVisiblePeriod == 19);
+var anim = new ReelAnimator();
+anim.Start(3000, reversed: false);
+Check("play: 3000 мс на оборот", Math.Abs(anim.DurationMillisPerTurn - 3000) < 1e-6);
+anim.Start(1000, reversed: true);
+Check("перемотка назад: 1000 мс и реверс", Math.Abs(anim.DurationMillisPerTurn - 1000) < 1e-6 && anim.IsReversed);
+Check("сдвиг 3 кадра вперёд", ReelAnimator.FrameAfter(0, 3, false) == 3);
+Check("реверс 2 кадра с нуля → 55", ReelAnimator.FrameAfter(0, 2, true) == 55);
+Check("модуль 57: 56 + 2 → 1", ReelAnimator.FrameAfter(56, 2, false) == 1);
+anim.Stop();
+Check("пауза останавливает", !anim.IsRunning);
+
+// ── 4. Эквалайзер ────────────────────────────────────────────────────────────
+Console.WriteLine("\n4. Эквалайзер: 10 полос, ±20 дБ");
+var eq = new Equalizer10();
+eq.Configure(48_000);
+Check("частоты 31…16к", Equalizer10.Frequencies[0] == 31 && Equalizer10.Frequencies[9] == 16_000);
+eq.SetGain(0, 99);
+Check("клип до +20", eq[0] == 20);
+eq.SetGain(0, -99);
+Check("клип до −20", eq[0] == -20);
+eq.ApplyPreset(EqPreset.Bright);
+Check("пресет Bright включает EQ", eq.Enabled && eq.Preset == EqPreset.Bright);
+double low = eq.ResponseDb(31), mid = eq.ResponseDb(1000), high = eq.ResponseDb(16000);
+Check("Bright: ВЧ подняты сильнее НЧ", high > low && high > mid, $"31Гц {low:F1} дБ, 1к {mid:F1} дБ, 16к {high:F1} дБ");
+eq.SetGain(5, 12);
+Check("правка полосы → Custom 1", eq.Preset == EqPreset.Custom1);
+eq.SetEnabled(false);
+Check("выключенный EQ прозрачен", Math.Abs(eq.ResponseDb(1000)) < 1e-9);
+
+// ── 5. Clear Bass / DC Phase / Normalizer ────────────────────────────────────
+Console.WriteLine("\n5. Clear Bass, DC Phase, Dynamic Normalizer");
+var bass = new ClearBass();
+bass.Configure(48_000);
+bass.SetLevel(10);
+Check("Clear Bass +10 поднимает низ (полка)", bass.ResponseDb(20) > 8 && bass.ResponseDb(62) > 3, $"20Гц {bass.ResponseDb(20):F1} дБ, 62Гц {bass.ResponseDb(62):F1} дБ");
+Check("Clear Bass не трогает 4 кГц", Math.Abs(bass.ResponseDb(4000)) < 1.0);
+
+var dc = new DcPhaseLinearizer();
+dc.Configure(48_000);
+dc.SetEnabled(true);
+dc.SetType(DcPhaseType.TypeCStandard);
+Check("DC Phase C: ненулевая групповая задержка на 40 Гц", Math.Abs(dc.GroupDelayMs(40)) > 0.01, $"{dc.GroupDelayMs(40):F3} мс");
+
+var norm = new DynamicNormalizer();
+norm.Configure(48_000);
+norm.SetEnabled(true);
+float peak = 0;
+for (int i = 0; i < 48_000 * 5; i++) { float nl = 0.05f, nr = 0.05f; norm.Process(ref nl, ref nr); peak = Math.Max(peak, Math.Abs(nl)); }
+Check("Normalizer подтягивает тихий сигнал вверх", peak > 0.05f, $"0.05 → {peak:F3}");
+
+// каналы не смешиваются: синус только слева → справа тишина (раньше у EQ / Clear Bass / DC Phase
+// был общий фильтр на L и R — частоты съезжали, разница каналов искажалась)
+{
+    var stereo = new DspChain();
+    stereo.Configure(48_000);
+    stereo.Equalizer.ApplyPreset(EqPreset.Bright);
+    stereo.ClearBass.SetLevel(10);
+    stereo.DcPhase.SetEnabled(true);
+    stereo.DcPhase.SetType(DcPhaseType.TypeCHigh);
+    var buf = new float[2 * 48_000];
+    for (int i = 0; i < 48_000; i++) buf[2 * i] = 0.2f * MathF.Sin(2 * MathF.PI * 100f * i / 48_000f);
+    stereo.ProcessInterleaved(buf);
+    float leak = 0, left = 0;
+    for (int i = 0; i < 48_000; i++) { leak = Math.Max(leak, Math.Abs(buf[2 * i + 1])); left = Math.Max(left, Math.Abs(buf[2 * i])); }
+    Check("EQ + Clear Bass + DC Phase: каналы не смешиваются", leak < 1e-6f && left > 0.05f, $"слева {left:F3}, справа {leak:E1}");
+
+    // Clear Bass +10 точно на своей частоте (с общим фильтром полка съезжала вдвое ниже)
+    var cb = new DspChain();
+    cb.Configure(48_000);
+    cb.ClearBass.SetLevel(10);
+    cb.ProcessInterleaved(new float[2 * 4800]);      // запас по уровню устанавливается плавно — прогрев
+    double Gain(double f)
+    {
+        var b = new float[2 * 48_000];
+        for (int i = 0; i < 48_000; i++) b[2 * i] = b[2 * i + 1] = 0.01f * MathF.Sin((float)(2 * Math.PI * f * i / 48_000));
+        cb.ProcessInterleaved(b);
+        float m = 0;
+        for (int i = 24_000; i < 48_000; i++) m = Math.Max(m, Math.Abs(b[2 * i]));
+        return 20 * Math.Log10(m / 0.01);
+    }
+    double g40 = Gain(40), g1k = Gain(1000);
+    Check("Clear Bass +10 в цепочке: 40 Гц поднят на ≈ ResponseDb", Math.Abs((g40 - g1k) - (cb.ClearBass.ResponseDb(40) - cb.ClearBass.ResponseDb(1000))) < 1.0,
+        $"40 Гц {g40:+0.0;-0.0} дБ, 1 кГц {g1k:+0.0;-0.0} дБ, полка по расчёту {cb.ClearBass.ResponseDb(40) - cb.ClearBass.ResponseDb(1000):+0.0} дБ (запас {cb.HeadroomDb:F1} дБ)");
+
+    // громкий трек + Clear Bass +10 + EQ: на выходе нет перегруза, ограничитель держит потолок
+    var hot = new DspChain();
+    hot.Configure(48_000);
+    hot.ClearBass.SetLevel(10);
+    hot.Equalizer.ApplyPreset(EqPreset.Excited);
+    float outPeak = 0, clipped = 0;
+    for (int blk = 0; blk < 20; blk++)
+    {
+        var b = new float[2 * 4800];
+        for (int i = 0; i < 4800; i++)
+        {
+            int n = blk * 4800 + i;
+            float x = 0.6f * MathF.Sin(2 * MathF.PI * 50f * n / 48_000f) + 0.38f * MathF.Sin(2 * MathF.PI * 3000f * n / 48_000f);
+            b[2 * i] = x; b[2 * i + 1] = -x;
+        }
+        hot.ProcessInterleaved(b);
+        foreach (var v in b) { outPeak = Math.Max(outPeak, Math.Abs(v)); if (Math.Abs(v) >= 0.999f) clipped++; }
+    }
+    Check("громкий трек + Clear Bass +10 + EQ: ниже 0 дБFS без среза", outPeak <= hot.Limiter.Ceiling + 1e-4f && clipped == 0,
+        $"пик {20 * Math.Log10(outPeak):F2} дБFS, запас {hot.HeadroomDb:F1} дБ, ограничитель {hot.Limiter.LastReductionDb:F1} дБ");
+
+    // без эффектов и на тихом сигнале цепочка прозрачна (ограничитель не трогает, только задержка)
+    var clean = new DspChain();
+    clean.Configure(48_000);
+    var cbuf = new float[2 * 4800];
+    for (int i = 0; i < 4800; i++) cbuf[2 * i] = cbuf[2 * i + 1] = 0.5f * MathF.Sin(2 * MathF.PI * 440f * i / 48_000f);
+    var copy = (float[])cbuf.Clone();
+    clean.ProcessInterleaved(cbuf);
+    int lag = (int)Math.Round(48_000 * clean.Limiter.LookaheadMs / 1000);
+    float err = 0;
+    for (int i = lag; i < 4800; i++) err = Math.Max(err, Math.Abs(cbuf[2 * i] - copy[2 * (i - lag)]));
+    Check("без эффектов цепочка прозрачна", err < 1e-6f, $"отличие {err:E1}");
+}
+
+// плавный эквалайзер: полоса 1 кГц 0 → +12 дБ не прыгает, а нарастает за десятки миллисекунд
+{
+    var eqs = new Equalizer10();
+    eqs.Configure(48_000);
+    eqs.SetEnabled(true);
+    eqs.SnapToTarget();
+    for (int i = 0; i < 4800; i++) { float a = 0.05f * MathF.Sin(2 * MathF.PI * 1000f * i / 48_000f), b = a; eqs.Process(ref a, ref b); }
+    eqs.SetGain(5, 12);
+    var after = new float[24_000];
+    for (int i = 0; i < after.Length; i++)
+    {
+        float a = 0.05f * MathF.Sin(2 * MathF.PI * 1000f * (i + 4800) / 48_000f), b = a;
+        eqs.Process(ref a, ref b);
+        after[i] = a;
+    }
+    double Level(int from, int n) { double m = 0; for (int i = from; i < from + n; i++) m = Math.Max(m, Math.Abs(after[i])); return 20 * Math.Log10(m / 0.05); }
+    double early = Level(0, 480), late = Level(19_200, 4800);
+    Check("EQ меняется плавно (первые 10 мс — ещё не полный подъём)", early < 6 && late > 11, $"первые 10 мс {early:+0.0} дБ, через 400 мс {late:+0.0} дБ");
+    Check("EQ доходит до цели", !eqs.IsMoving);
+}
+
+// ведение ползунков: настройки применяются каждые 10 мс (как SoundWindow → ApplySettings),
+// сигнал не должен давать скачков (раньше — сброс фильтров и пропуски = хруст)
+{
+    var live = new DspChain();
+    live.Configure(48_000);
+    var st = new SoundSettings { EqualizerEnabled = true, EqPreset = EqPreset.Custom1, DcPhaseEnabled = true };
+    st.ApplyTo(live);
+    float prev = 0, maxJump = 0;
+    int n = 0;
+    for (int blk = 0; blk < 200; blk++)
+    {
+        st.EqGains[4] = (int)(12 * Math.Sin(blk / 15.0));      // 500 Гц туда-сюда
+        st.ClearBassLevel = (int)(10 * Math.Sin(blk / 23.0));
+        st.ApplyTo(live);
+        var b = new float[2 * 480];
+        for (int i = 0; i < 480; i++, n++) b[2 * i] = b[2 * i + 1] = 0.25f * MathF.Sin(2 * MathF.PI * 200f * n / 48_000f);
+        live.ProcessInterleaved(b);
+        for (int i = 0; i < 480; i++)
+        {
+            if (blk > 2) maxJump = Math.Max(maxJump, Math.Abs(b[2 * i] - prev));
+            prev = b[2 * i];
+        }
+    }
+    // синус 200 Гц с амплитудой до ~0.8 (подъёмы) меняется за отсчёт не больше 2π·200/48000·0.8 ≈ 0.021
+    Check("ползунки во время игры: без скачков сигнала", maxJump < 0.03f, $"наибольший скачок за отсчёт {maxJump:F4}");
+}
+
+// ── 6. Vinyl Processor по настоящему vinylcoeff.csv ─────────────────────────
+Console.WriteLine("\n6. Vinyl Processor: коэффициенты из vendor/etc/vinylcoeff.csv");
+string csvPath = Path.Combine(AppContext.BaseDirectory, "vinylcoeff.csv");
+if (!File.Exists(csvPath)) csvPath = Path.Combine("..", "..", "..", "..", "..", "vendor", "etc", "vinylcoeff.csv");
+if (File.Exists(csvPath))
+{
+    using var reader = new StreamReader(csvPath);
+    var vinyl = new VinylProcessor();
+    vinyl.LoadCsv(reader);
+    vinyl.Configure(48_000);
+    Check("профили прочитаны (20 типов)", vinyl.Profiles.Count == 20, $"{vinyl.Profiles.Count} шт.");
+
+    // соответствие «тип из приложения → строка CSV» и набор включённых блоков
+    var expect = new (VinylType type, int row, string blocks)[]
+    {
+        (VinylType.Standard, 1, "vib+arm+stylus+surface_noise+cartridge"),
+        (VinylType.ArmResonance, 2, "arm+cartridge"),
+        (VinylType.Turntable, 3, "vib+cartridge"),
+        (VinylType.SurfaceNoise, 4, "stylus+surface_noise+cartridge"),
+    };
+    foreach (var (type, row, blocks) in expect)
+    {
+        var profile = vinyl.Profiles.FirstOrDefault(p => p.Index == row);
+        Check($"{type} → строка CSV {row}: блоки {blocks}",
+            profile is not null && profile.EnabledBlocks() == blocks,
+            profile is null ? "нет строки" : "фактически " + profile.EnabledBlocks());
+    }
+
+    vinyl.SetEnabled(true);
+    foreach (var type in new[] { VinylType.Standard, VinylType.ArmResonance, VinylType.Turntable, VinylType.SurfaceNoise })
+    {
+        vinyl.SetType(type);
+        double noise = 0, diff = 0, sig = 0;
+        for (int i = 0; i < 48_000; i++) { float l0 = vinyl.Process(0, 0, out _); noise += l0 * l0; }
+        for (int i = 0; i < 48_000; i++)
+        {
+            float x = 0.3f * MathF.Sin(2 * MathF.PI * 80f * i / 48_000f) + 0.1f * MathF.Sin(2 * MathF.PI * 2600f * i / 48_000f);
+            float y = vinyl.Process(x, x, out _);
+            diff += (y - x) * (y - x); sig += x * x;
+        }
+        double noiseDb = 10 * Math.Log10(noise / 48_000 + 1e-20), diffDb = 10 * Math.Log10(diff / sig + 1e-20);
+        Console.WriteLine($"  {type,-13} шум в паузе {noiseDb:F0} дБFS, отличие от исходника {diffDb:F0} дБ");
+    }
+    vinyl.SetType(VinylType.Standard);
+    {
+        double noise = 0;
+        for (int i = 0; i < 48_000; i++) { float l0 = vinyl.Process(0, 0, out _); noise += l0 * l0; }
+        double noiseDb = 10 * Math.Log10(noise / 48_000 + 1e-20);
+        Check("Vinyl Standard: шум поверхности слышен в паузе", noiseDb > -75 && noiseDb < -35, $"{noiseDb:F0} дБFS");
+    }
+    Check("тип Standard берёт строку 1", vinyl.Current?.Index == 1, "строка " + (vinyl.Current?.Index.ToString() ?? "?"));
+    var standard = vinyl.ResponseDb(50);
+    vinyl.SetType(VinylType.ArmResonance);
+    Check("тип Arm resonance берёт строку 2", vinyl.Current?.Index == 2);
+    var arm = vinyl.ResponseDb(50);
+    Check("у типов разные АЧХ", Math.Abs(standard - arm) > 0.01,
+        $"Standard {standard:F2} дБ, Arm {arm:F2} дБ (50 Гц)");
+
+    // прогон сигнала: не должно быть NaN и разноса
+    vinyl.SetType(VinylType.SurfaceNoise);
+    float vinylPeak = 0;
+    for (int i = 0; i < 48000; i++)
+    {
+        float x = 0.3f * MathF.Sin(2 * MathF.PI * 1000f * i / 48000f);
+        float l = vinyl.Process(x, x, out float r);
+        vinylPeak = Math.Max(vinylPeak, Math.Max(Math.Abs(l), Math.Abs(r)));
+    }
+    Check("обработка без NaN и без разноса", !float.IsNaN(vinylPeak) && vinylPeak < 8f, $"пик {vinylPeak:F2}");
+
+    // громкий источник (синус 1 кГц, −1 дБFS — как мастеринг современной музыки) не должен
+    // перегружать Vinyl: уровень почти не меняется, 3-я гармоника (признак клиппинга) ниже −60 дБ
+    static double Tone(float[] y, double f, double fs)
+    {
+        double re = 0, im = 0;
+        for (int i = 0; i < y.Length; i++) { re += y[i] * Math.Cos(2 * Math.PI * f * i / fs); im += y[i] * Math.Sin(2 * Math.PI * f * i / fs); }
+        return 2 * Math.Sqrt(re * re + im * im) / y.Length;
+    }
+    foreach (var type in new[] { VinylType.Standard, VinylType.ArmResonance, VinylType.Turntable, VinylType.SurfaceNoise })
+    {
+        vinyl.SetAmount(0);      // выраженность 0 % — уровни строго из CSV
+        // АЧХ всего Vinyl по синусам: окраска картриджа и вибрации, без сильных подъёмов
+        // (раньше «резонанс тонарма» поднимал верха до +9 дБ и громкие треки хрипели)
+        vinyl.SetType(type);
+        var row = new System.Text.StringBuilder();
+        double worst = 0;
+        foreach (double f in new[] { 20.0, 60, 150, 500, 1000, 2000, 5000, 10000, 16000 })
+        {
+            for (int i = 0; i < 24000; i++) vinyl.Process(0, 0, out _);
+            var yy = new float[48000];
+            for (int i = 0; i < yy.Length; i++) { float x = 0.1f * MathF.Sin((float)(2 * Math.PI * f * i / 48000)); yy[i] = vinyl.Process(x, x, out _); }
+            double db = 20 * Math.Log10(Tone(yy, f, 48000) / 0.1);
+            worst = Math.Max(worst, Math.Abs(db));
+            row.Append($" {f / 1000:0.##}k:{db:+0.0;-0.0}");
+        }
+        Check($"Vinyl {type} (0 %): окраска умеренная (±4 дБ)", worst < 4, row.ToString().Trim());
+    }
+    // выраженность по умолчанию (50 %): «виниловый» подъём верхов слышен, но без перебора
+    vinyl.SetAmount(0.5);
+    vinyl.SetType(VinylType.Standard);
+    {
+        double At(double f)
+        {
+            for (int i = 0; i < 24000; i++) vinyl.Process(0, 0, out _);
+            var yy = new float[48000];
+            for (int i = 0; i < yy.Length; i++) { float x = 0.1f * MathF.Sin((float)(2 * Math.PI * f * i / 48000)); yy[i] = vinyl.Process(x, x, out _); }
+            return 20 * Math.Log10(Tone(yy, f, 48000) / 0.1);
+        }
+        double hi = At(10000), oneK = At(1000);
+        Check("Vinyl Standard 50 %: верха подняты на 3…10 дБ", hi - oneK > 3 && hi - oneK < 10, $"10 кГц {hi:+0.0} дБ, 1 кГц {oneK:+0.0} дБ");
+    }
+    vinyl.SetAmount(0);
+    foreach (var type in new[] { VinylType.Standard, VinylType.ArmResonance, VinylType.Turntable, VinylType.SurfaceNoise })
+    {
+        vinyl.SetType(type);
+        for (int i = 0; i < 48000; i++) vinyl.Process(0, 0, out _);      // прогрев фильтров
+        const float amp = 0.891f;
+        var y = new float[48000];
+        for (int i = 0; i < y.Length; i++)
+        {
+            float x = amp * MathF.Sin(2 * MathF.PI * 1000f * i / 48000f);
+            y[i] = vinyl.Process(x, x, out _);
+        }
+        double fund = Tone(y, 1000, 48000), h3 = Tone(y, 3000, 48000);
+        double gainDb = 20 * Math.Log10(fund / amp), h3Db = 20 * Math.Log10(Math.Max(h3, 1e-9) / fund);
+        Check($"Vinyl {type}: громкий источник без перегруза", Math.Abs(gainDb) < 3 && h3Db < -50,
+            $"усиление {gainDb:+0.0;-0.0} дБ, 3-я гармоника {h3Db:F0} дБ");
+    }
+}
+else
+{
+    Console.WriteLine("  (vinylcoeff.csv не найден — проверка Vinyl пропущена)");
+}
+
+// ── 6b. ClearPhase по настоящим .lps ────────────────────────────────────────
+Console.WriteLine("\n6b. ClearPhase: vendor/etc/ClearPhase_HP_NW510N_*.lps");
+{
+    // vendor/etc ищем вверх от папки сборки (и от текущей) — запуск из любого места
+    string etc = "";
+    foreach (var start in new[] { AppContext.BaseDirectory, Directory.GetCurrentDirectory() })
+        for (var d = new DirectoryInfo(start); d is not null && etc.Length == 0; d = d.Parent)
+            if (File.Exists(Path.Combine(d.FullName, "vendor", "etc", "ClearPhase_HP_NW510N_48000.lps")))
+                etc = Path.Combine(d.FullName, "vendor", "etc");
+    string f48 = Path.Combine(etc, "ClearPhase_HP_NW510N_48000.lps");
+    if (File.Exists(f48))
+    {
+        foreach (int fs in ClearPhaseFilter.FileRates)
+        {
+            string path = Path.Combine(etc, $"ClearPhase_HP_NW510N_{fs}.lps");
+            var lps = ClearPhaseLps.Parse(File.ReadAllBytes(path), fs);
+            Check($"ClearPhase {fs}: контрольная сумма, DC ≈ 1.0 (Q12)", lps.ChecksumOk && Math.Abs(lps.Body[0] - 4096) < 128,
+                  $"sum ok={lps.ChecksumOk}, int16[0]={lps.Body[0]}");
+        }
+        var cp = new ClearPhaseFilter();
+        foreach (int fs in ClearPhaseFilter.FileRates)
+            cp.AddFile(File.ReadAllBytes(Path.Combine(etc, $"ClearPhase_HP_NW510N_{fs}.lps")), fs);
+        cp.Configure(48_000);
+        Check("ClearPhase 48 кГц: выбран файл 48000", cp.ActiveFileRate == 48_000, cp.ActiveFileRate.ToString());
+
+        // АЧХ обрезанного КИХ совпадает с полной партицией 0 (|H| из файла) — до 0,3 дБ
+        var full = ClearPhaseLps.Parse(File.ReadAllBytes(f48), 48_000);
+        double worst = 0, maxDb = -99, minDb = 99;
+        for (int k = 2; k < 480; k++)
+        {
+            double re = full.Body[2 * k + 1] / 4096.0, im = full.Body[2 * k] / 4096.0;
+            double fileDb = 10 * Math.Log10(re * re + im * im);
+            double firDb = cp.ResponseDbRaw(k * 48_000.0 / 1024);
+            worst = Math.Max(worst, Math.Abs(fileDb - firDb));
+            maxDb = Math.Max(maxDb, firDb); minDb = Math.Min(minDb, firDb);
+        }
+        Check("ClearPhase: КИХ 256 отводов повторяет АЧХ файла (±0,3 дБ)", worst < 0.3, $"макс. ошибка {worst:F2} дБ");
+        Check("ClearPhase: коррекция −6…+7 дБ (как в разборе)", maxDb is > 5.5 and < 7.5 && minDb is < -4 and > -7,
+              $"{minDb:F1}…{maxDb:F1} дБ");
+        Check("ClearPhase: 0 дБ на низах (100 Гц)", Math.Abs(cp.ResponseDbRaw(100)) < 0.5, $"{cp.ResponseDbRaw(100):F2} дБ");
+
+        // выключен — сигнал не меняется; включён — импульс даёт ИХ с задержкой 64
+        float l = 0.5f, r = -0.25f;
+        cp.Process(ref l, ref r);
+        Check("ClearPhase выключен — сигнал без изменений", l == 0.5f && r == -0.25f);
+        cp.SetEnabled(true);
+        var outL = new float[ClearPhaseFilter.Taps];
+        for (int i = 0; i < outL.Length; i++)
+        {
+            float a = i == 0 ? 1f : 0f, b = 0f;
+            cp.Process(ref a, ref b);
+            outL[i] = a;
+        }
+        int cpPeak = 0;
+        for (int i = 1; i < outL.Length; i++) if (Math.Abs(outL[i]) > Math.Abs(outL[cpPeak])) cpPeak = i;
+        Check("ClearPhase: пик ИХ на задержке 64 отсчёта", cpPeak == ClearPhaseFilter.Delay, $"пик на {cpPeak}");
+        var cpChain = new DspChain();
+        cpChain.Configure(48_000);
+        foreach (int fs in ClearPhaseFilter.FileRates)
+            cpChain.ClearPhase.AddFile(File.ReadAllBytes(Path.Combine(etc, $"ClearPhase_HP_NW510N_{fs}.lps")), fs);
+        new SoundSettings { ClearPhaseEnabled = true, Headphones = HeadphoneType.IerNw510n }.ApplyTo(cpChain);
+        Check("ClearPhase в цепочке: включается настройкой и учитывается в запасе",
+              cpChain.ClearPhase.Enabled && cpChain.MaxBoostDb() > 5, $"запас {cpChain.MaxBoostDb():F1} дБ");
+        new SoundSettings { ClearPhaseEnabled = true, Headphones = HeadphoneType.IerNw510n, DirectSource = true }.ApplyTo(cpChain);
+        Check("ClearPhase: Direct Source выключает", !cpChain.ClearPhase.Enabled);
+        new SoundSettings { ClearPhaseEnabled = true, Headphones = HeadphoneType.Other }.ApplyTo(cpChain);
+        Check("ClearPhase: с «другими» наушниками не включается", !cpChain.ClearPhase.Enabled);
+    }
+    else Console.WriteLine("  (.lps не найдены — проверка ClearPhase пропущена)");
+}
+
+// ── 6c. VPT: сверка с кодом Sony (эталон из эмулятора) ──────────────────────
+Console.WriteLine("\n6c. VPT: _out/vpt/vpt_ir.bin + эталон vpt_ref48.bin (код Sony в эмуляторе ARM64)");
+{
+    string? dir = null;
+    for (var d = new DirectoryInfo(AppContext.BaseDirectory); d is not null && dir is null; d = d.Parent)
+        if (File.Exists(Path.Combine(d.FullName, "_out", "vpt", "vpt_ir.bin"))) dir = Path.Combine(d.FullName, "_out", "vpt");
+    if (dir is not null && File.Exists(Path.Combine(dir, "vpt_ref48.bin")))
+    {
+        var irBytes = File.ReadAllBytes(Path.Combine(dir, "vpt_ir.bin"));
+        var data = VptData.Parse(irBytes);
+        Check("VPT: 8 записей (Студия/Клуб/Зал/линеаризация × 44,1/48)", data.Count == 8, data.Count.ToString());
+        var refb = File.ReadAllBytes(Path.Combine(dir, "vpt_ref48.bin"));
+        int frames = BitConverter.ToInt32(refb, 4);
+        float[] Read(int block) { var a = new float[frames * 2]; Buffer.BlockCopy(refb, 8 + block * frames * 8, a, 0, frames * 8); return a; }
+        var input = Read(0);
+        var modes = new[] { (VptMode.Studio, 1, -40.0), (VptMode.Club, 2, -40.0), (VptMode.Hall, 3, -35.0) };
+        foreach (var (mode, idx, limit) in modes)
+        {
+            var expect = Read(idx);
+            var v = new VptProcessor();
+            v.Load(irBytes);
+            v.Configure(48_000);
+            v.SetMode(mode);
+            var got = new float[frames * 2];
+            for (int n = 0; n < frames; n++)
+            {
+                float l = input[2 * n], r = input[2 * n + 1];
+                v.Process(ref l, ref r);
+                got[2 * n] = l; got[2 * n + 1] = r;
+            }
+            double err = 0, sig = 0;
+            int lat = VptProcessor.Block;
+            for (int n = 4 * lat; n < frames - lat; n++)
+                for (int c = 0; c < 2; c++)
+                {
+                    double e = got[2 * (n + lat) + c] - expect[2 * n + c];
+                    err += e * e; sig += expect[2 * n + c] * expect[2 * n + c];
+                }
+            double db = 10 * Math.Log10(err / sig + 1e-30);
+            Check($"VPT {mode}: повторяет код Sony (ошибка < {limit} дБ)", db < limit, $"{db:F1} дБ");
+        }
+        // выключено — без изменений и без задержки
+        var off = new VptProcessor(); off.Load(irBytes); off.Configure(48_000);
+        float ol = 0.3f, or = -0.2f; off.Process(ref ol, ref or);
+        Check("VPT выключен — сигнал без изменений", ol == 0.3f && or == -0.2f && off.LatencySamples == 0);
+
+        // 96 кГц: отклик пересчитан, АЧХ на 1/5 кГц как на 48 кГц
+        double Resp(double fs, double f)
+        {
+            var v = new VptProcessor(); v.Load(irBytes); v.Configure(fs); v.SetMode(VptMode.Studio);
+            int n = 16 * VptProcessor.Block;
+            double re = 0, im = 0;
+            for (int i = 0; i < n; i++)
+            {
+                float l = i == 0 ? 1f : 0f, r = l;
+                v.Process(ref l, ref r);
+                double w = 2 * Math.PI * f / fs * (i - VptProcessor.Block);
+                re += l * Math.Cos(w); im -= l * Math.Sin(w);
+            }
+            return 10 * Math.Log10(re * re + im * im);
+        }
+        double d1 = Resp(96_000, 1000) - Resp(48_000, 1000), d5 = Resp(96_000, 5000) - Resp(48_000, 5000);
+        Check("VPT 96 кГц: АЧХ как на 48 кГц (1 и 5 кГц, ±0,5 дБ)", Math.Abs(d1) < 0.5 && Math.Abs(d5) < 0.5, $"{d1:F2} / {d5:F2} дБ");
+
+        var vChain = new DspChain();
+        vChain.Configure(48_000);
+        vChain.Vpt.Load(irBytes);
+        new SoundSettings { VptMode = VptMode.Hall }.ApplyTo(vChain);
+        Check("VPT в цепочке: режим из настроек", vChain.Vpt.Enabled && vChain.Vpt.Mode == VptMode.Hall);
+        new SoundSettings { VptMode = VptMode.Hall, DirectSource = true }.ApplyTo(vChain);
+        Check("VPT: Direct Source выключает", !vChain.Vpt.Enabled);
+        var js = SoundSettings.FromJson(new SoundSettings { VptMode = VptMode.Club, Headphones = HeadphoneType.IerNw500n }.ToJson());
+        Check("VPT и наушники сохраняются в настройках", js.VptMode == VptMode.Club && js.Headphones == HeadphoneType.IerNw500n);
+    }
+    else Console.WriteLine("  (vpt_ir.bin / vpt_ref48.bin не найдены — проверка VPT пропущена)");
+}
+
+// ── 7. DSEE и цепочка ───────────────────────────────────────────────────────
+Console.WriteLine("\n7. DSEE (эмуляция) и цепочка эффектов");
+var dseeEmu = new DseeProcessor();
+dseeEmu.Configure(48_000);
+dseeEmu.SetMode(DseeProcessor.Mode.Emulated);
+Check("DSEE ×2 апсемплинг", Math.Abs(dseeEmu.UpsampleFactor - 2) < 1e-9);
+float energy = 0;
+for (int i = 0; i < 4000; i++)
+{
+    float x = MathF.Sin(2 * MathF.PI * 1000f * i / 48_000f);
+    energy += Math.Abs(dseeEmu.ProcessMono(x));
+}
+Check("DSEE выдаёт сигнал (не тишину)", energy > 1, $"сумма |y| = {energy:F1}");
+
+var chain = new DspChain();
+chain.Configure(48_000);
+var settings = new SoundSettings
+{
+    EqualizerEnabled = true, EqPreset = EqPreset.Vocal, DseeEnabled = true,
+    DcPhaseEnabled = true, VinylEnabled = true, NormalizerEnabled = true, ClearBassLevel = 4
+};
+settings.ApplyTo(chain);
+Check("настройки применились", chain.Equalizer.Enabled && chain.DcPhase.Enabled && chain.Normalizer.Enabled);
+var block = new float[960];
+for (int i = 0; i < block.Length; i += 2)
+{
+    block[i] = MathF.Sin(i * 0.01f) * 0.3f;
+    block[i + 1] = block[i];
+}
+chain.ProcessInterleaved(block);
+Check("блок обработан без NaN", block.All(v => !float.IsNaN(v) && Math.Abs(v) < 4f));
+
+var json = settings.ToJson();
+var back = SoundSettings.FromJson(json);
+Check("настройки сериализуются", back.EqPreset == EqPreset.Vocal && back.ClearBassLevel == 4, $"{json.Length} байт JSON");
+
+// ── 8. Библиотека ───────────────────────────────────────────────────────────
+Console.WriteLine("\n8. Определение кодека по файлу");
+var t1 = new TrackInfo { Path = "music/song.flac", Bitrate = 900_000, BitDepth = 24, SampleRate = 96_000 };
+Check("FLAC 24/96 → hi-res + Metal", t1.Decision.Kind == CassetteKind.Metal, t1.Decision.Reason);
+var t2 = new TrackInfo { Path = "music/song.flac", BitDepth = 16, SampleRate = 44_100 };
+Check("FLAC 16/44.1 → UCX", t2.Decision.Kind == CassetteKind.Ucx);
+var t3 = new TrackInfo { Path = "music/song.mp3", Bitrate = 96_000 };
+Check("MP3 96к → CHF", t3.Decision.Kind == CassetteKind.Chf);
+var t4 = new TrackInfo { Path = "music/song.mp3", Bitrate = 320_000 };
+Check("MP3 320к → JHF", t4.Decision.Kind == CassetteKind.Jhf);
+var t5 = new TrackInfo { Path = "music/take.dsf" };
+Check(".dsf → DSD → Metal Master", t5.Decision.Kind == CassetteKind.MetalMaster);
+var t6 = new TrackInfo { Path = "music/rec.aiff", BitDepth = 16, SampleRate = 44_100 };
+Check(".aiff → UCX-S", t6.Decision.Kind == CassetteKind.UcxS);
+Check("APE не декодируется платформой", !TrackInfo.IsPlayableByPlatform("x.ape") && TrackInfo.IsPlayableByPlatform("x.flac"));
+
+
+// ── 9. DSEE AI: настоящая модель из прошивки ────────────────────────────────
+Console.WriteLine("\n9. DSEE AI: разбор vendor/etc/DseeAi_ICX1293.bin и прогон сети");
+string binPath = Path.Combine(AppContext.BaseDirectory, "DseeAi_ICX1293.bin");
+string dcfgPath = Path.Combine(AppContext.BaseDirectory, "DseeAi_ICX1293.dcfg");
+if (!File.Exists(binPath))
+{
+    binPath = Path.Combine("..", "..", "..", "..", "..", "vendor", "etc", "DseeAi_ICX1293.bin");
+    dcfgPath = Path.Combine("..", "..", "..", "..", "..", "vendor", "etc", "DseeAi_ICX1293.dcfg");
+}
+if (File.Exists(binPath))
+{
+    byte[] bin = File.ReadAllBytes(binPath);
+    byte[] dcfg = File.Exists(dcfgPath) ? File.ReadAllBytes(dcfgPath) : new byte[20];
+    Check("файл 60 000 байт", bin.Length == 60000, bin.Length.ToString());
+
+    var container = Walkman.Core.Sound.Dsee.DseeAiContainer.Parse(bin, dcfg);
+    Check("контейнер: 8 моделей stdres", container.StandardModels.Count == 8, container.StandardModels.Count.ToString());
+    Check("контейнер: highres-модель есть", container.HighResModel is not null);
+    Check("dcfg = 5 полей", container.Dcfg.Length == 5, string.Join(",", container.Dcfg));
+
+    var first = container.StandardModels[0];
+    Check("сеть: 12 свёрток", first.ConvolutionCount == 12, first.ConvolutionCount.ToString());
+    Check("сеть: 24 полосы на входе", first.BandCount == 24, first.BandCount.ToString());
+    Check("сеть: регрессия и число предсказываемых полос", first.Regression is not null && first.PredictedBands == 8,
+        "A=" + first.PredictedBands);
+
+    // структурная проверка «A = C» (у последней свёртки out_ch == вход регрессии) по всем 8 моделям
+    bool acOk = true;
+    var areas = new List<int>();
+    foreach (var net in container.StandardModels)
+    {
+        var lastConv = net.Layers.OfType<Walkman.Core.Sound.Dsee.ConvLayer>().LastOrDefault();
+        if (lastConv is null || net.Regression is null) { acOk = false; break; }
+        if (lastConv.OutChannels != net.Regression.Inputs) acOk = false;
+        areas.Add(net.Regression.Inputs);
+    }
+    Check("во всех 8 моделях out_ch последней свёртки = C регрессии", acOk, "A = " + string.Join(",", areas));
+
+    // веса первой свёртки: у автора разбора min −57, max 67, std 9.27 (int8 до де-квантования)
+    var conv0 = first.Layers.OfType<Walkman.Core.Sound.Dsee.ConvLayer>().First();
+    int wmin = conv0.Weights.Min(), wmax = conv0.Weights.Max();
+    double wmean = conv0.Weights.Average(w => (double)w);
+    double wstd = Math.Sqrt(conv0.Weights.Average(w => (w - wmean) * (w - wmean)));
+    Check("веса первой свёртки 576 int8", conv0.Weights.Length == 576, conv0.Weights.Length.ToString());
+    Check("диапазон весов как в отчёте (−57…67)", wmin == -57 && wmax == 67, $"{wmin}…{wmax}, std {wstd:F2}");
+    Check("де-квантование 2^G", Math.Abs(conv0.DequantScale - MathF.Pow(2, conv0.QuantExp)) < 1e-9,
+        $"G={conv0.QuantExp} → {conv0.DequantScale}");
+
+    // прогон сети: 8 измеренных полос + нули
+    var bands = new float[24];
+    for (int i = 0; i < 8; i++) bands[i] = -20f - i * 5f;
+    var predicted = first.Forward(bands);
+    Check("прямой проход даёт 24 значения", predicted.Length == 24, predicted.Length.ToString());
+    Check("выход без NaN/Inf", predicted.All(v => !float.IsNaN(v) && !float.IsInfinity(v)));
+    Check("выход в разумном диапазоне (дБ)", predicted.All(v => Math.Abs(v) < 500),
+        $"min {predicted.Min():F1}, max {predicted.Max():F1}");
+
+    // сквозная проверка STFT/ISTFT: при Strength = 0 сигнал должен вернуться почти без изменений
+    var ext = new Walkman.Core.Sound.Dsee.DseeBandExtender(48_000, container) { Strength = 0f };
+    int nrt = 4096;
+    var rt = new float[nrt];
+    for (int i = 0; i < nrt; i++) rt[i] = 0.3f * MathF.Sin(2 * MathF.PI * 1000f * i / 48_000f);
+    var rtBefore = (float[])rt.Clone();
+    ext.Process(rt);
+    double e0 = 0, e1 = 0;
+    for (int i = nrt / 4; i < nrt - nrt / 4; i++) { e0 += rtBefore[i] * rtBefore[i]; e1 += rt[i] * rt[i]; }
+    double rtRatio = Math.Sqrt(e1 / Math.Max(e0, 1e-12));
+    Check("STFT/ISTFT без обработки сохраняет уровень", Math.Abs(rtRatio - 1) < 0.15, $"отношение {rtRatio:F3}");
+
+    // качество на «сжатом» материале: шумоподобный сигнал с жёстким срезом 16 кГц (как MP3 128).
+    // Верх должен восстановиться ШУМОПОДОБНЫМ (не линиями — линии и были «металлом»),
+    // по уровню — продолжением спектра, низ — без изменений.
+    {
+        static float[] BandNoise(int len, double topHz, int seed)
+        {
+            var rnd = new Random(seed);
+            var x = new double[len];
+            for (int s = 0; s < 600; s++)
+            {
+                double f = 200 * Math.Pow(topHz / 200, rnd.NextDouble());       // равномерно по октавам
+                double a = 0.02 * Math.Pow(1000 / f, 0.35), ph = rnd.NextDouble() * 2 * Math.PI;
+                double w = 2 * Math.PI * f / 48_000;
+                for (int i = 0; i < len; i++) x[i] += a * Math.Sin(w * i + ph);
+            }
+            double peak = x.Max(Math.Abs);
+            return x.Select(v => (float)(v * 0.5 / peak)).ToArray();          // пик 0,5
+        }
+
+        double Flatness(float[] sig, double lo, double hi)
+        {
+            const int n = 2048;
+            double logSum = 0, linSum = 0; int cnt = 0;
+            for (int start = 4096; start + n <= sig.Length; start += n)
+            {
+                var re = new double[n]; var im = new double[n];
+                var spec = new System.Numerics.Complex[n];
+                for (int i = 0; i < n; i++) spec[i] = sig[start + i] * (0.5 - 0.5 * Math.Cos(2 * Math.PI * i / (n - 1)));
+                spec = Dft(spec);
+                for (int k = (int)(lo / 48_000 * n); k < (int)(hi / 48_000 * n); k++)
+                {
+                    double pw = spec[k].Magnitude * spec[k].Magnitude + 1e-24;
+                    logSum += Math.Log(pw); linSum += pw; cnt++;
+                }
+            }
+            return Math.Exp(logSum / cnt) / (linSum / cnt);
+        }
+
+        int len = 48_000;
+        var probe = BandNoise(len, 16_000, 1);
+        var probeBefore = (float[])probe.Clone();
+        var probeExt = new Walkman.Core.Sound.Dsee.DseeBandExtender(48_000, container) { Strength = 0.8f };
+        probeExt.Process(probe);
+        int lat0 = Walkman.Core.Sound.Dsee.DseeBandExtender.LatencySamples;
+        // первые ~0,25 с — поиск среза и прогрев сети (12 кадров по 128 отсчётов + удержание границы)
+        var aligned = probe.Skip(lat0 + 12_000).ToArray();
+        var reference = probeBefore.Skip(12_000).Take(aligned.Length).ToArray();
+
+        double lowBefore = BandLevelOf(reference, 48_000, 2000);
+        double lowAfter = BandLevelOf(aligned, 48_000, 2000);
+        double edgeBefore = 10 * Math.Log10(Walkman.Core.Sound.Dsee.DseeBandExtender.HighBandEnergy(reference, 48_000, 13_000)
+                                            - Walkman.Core.Sound.Dsee.DseeBandExtender.HighBandEnergy(reference, 48_000, 15_000) + 1e-20);
+        double hfBefore0 = Walkman.Core.Sound.Dsee.DseeBandExtender.HighBandEnergy(reference, 48_000, 17_000);
+        double hfAfter0 = Walkman.Core.Sound.Dsee.DseeBandExtender.HighBandEnergy(aligned, 48_000, 17_000)
+                        - Walkman.Core.Sound.Dsee.DseeBandExtender.HighBandEnergy(aligned, 48_000, 19_000);
+        double restoredDb = 10 * Math.Log10(hfAfter0 + 1e-20);
+        double flat = Flatness(aligned, 16_500, 20_000);
+        double probePeak = aligned.Max(v => Math.Abs(v));
+
+        // синтез начинается с полосы Sony (Fs/32) не выше настоящего среза: 16 кГц → полоса 10 = 15,0 кГц
+        Check("DSEE: срез найден, синтез с полосы под ним (≈15 кГц)", probeExt.LastCutoffHz > 13_400 && probeExt.LastCutoffHz <= 16_000, $"{probeExt.LastCutoffHz / 1000:F1} кГц, полоса {probeExt.DebugCutoffBand}");
+        Check("DSEE: низ (2 кГц) не тронут", Math.Abs(lowAfter - lowBefore) < 0.3, $"{lowBefore:F2} → {lowAfter:F2} дБ");
+        Check("DSEE: верх 17–19 кГц восстановлен продолжением спектра",
+            hfAfter0 > hfBefore0 * 1000 && restoredDb > edgeBefore - 20 && restoredDb < edgeBefore + 3,
+            $"было {10 * Math.Log10(hfBefore0 + 1e-20):F0} дБ, стало {restoredDb:F1} дБ (13–15 кГц: {edgeBefore:F1} дБ)");
+        Check("DSEE: восстановленный верх шумоподобный, без тональных линий", flat > 0.3, $"плоскостность {flat:F2} (шум ≈ 0,5, линии → 0)");
+        Check("DSEE: без клиппинга", probePeak < 0.99, $"пик {probePeak:F2}");
+
+        // банк анализа Sony: синус в центре полосы m даёт максимум именно в полосе m
+        {
+            bool allOk = true; string worst = "";
+            for (int m = 0; m < 16; m++)
+            {
+                var an = new Walkman.Core.Sound.Dsee.SonyBandAnalyzer();
+                double w = 2 * Math.PI * (2 * m + 1) / 64.0;                        // центр полосы, рад/отсчёт
+                for (int i = 0; i < 1024; i++) an.Push((float)(0.5 * Math.Sin(w * i)));
+                int best = Array.IndexOf(an.LevelDb, an.LevelDb.Max());
+                double lvl = an.LevelDb[m];
+                // усиление в центре = Σ прототипа ≈ 0,66 → −12,65 дБ; у крайних полос (0, 15) добавляется зеркало: −10,3
+                double expect = m is 0 or 15 ? -10.33 : -12.65;
+                if (best != m || Math.Abs(lvl - expect) > 0.5) { allOk = false; worst = $"m={m}: максимум в {best}, {lvl:F1} дБ"; }
+            }
+            Check("DSEE: банк Sony — синус в полосе m ↦ максимум в m, уровень −12,65 дБ (как в прошивке)", allOk, allOk ? "16/16" : worst);
+        }
+
+        // таблицы прошивки: кодек и битрейт → полоса среза (модель сети set1_(полоса−8))
+        {
+            var t = Walkman.Core.Sound.Dsee.DseeCodecTable.CutoffBand;
+            bool ok = t("mp3", 128_000) == 11 && t("mp3", 320_000) == 13 && t("mp3", 64_000) == 8 && t("mp3", 32_000) == 16
+                   && t("aac", 256_000) == 14 && t("aac", 128_000) == 11 && t("aac", 64_000) == 8
+                   && t("flac", 900_000) == 16 && t("vorbis", 192_000) == -1;
+            Check("DSEE: таблица кодек/битрейт → полоса среза как в прошивке", ok,
+                $"mp3 128→{t("mp3", 128_000)}, 320→{t("mp3", 320_000)}, 64→{t("mp3", 64_000)}; aac 256→{t("aac", 256_000)}, 128→{t("aac", 128_000)}; flac→{t("flac", 0)}");
+        }
+
+        // lossless по кодеку — синтез выключен, даже если у материала есть срез
+        {
+            var p2 = BandNoise(len, 16_000, 3);
+            var losslessExt = new Walkman.Core.Sound.Dsee.DseeBandExtender(48_000, container) { CutoffHintHz = double.PositiveInfinity };
+            losslessExt.Process(p2);
+            Check("DSEE: кодек lossless — синтез выключен", losslessExt.FramesSynthesized == 0, $"кадров с синтезом {losslessExt.FramesSynthesized}");
+        }
+
+        // полнополосный материал (lossless) — DSEE ничего не добавляет
+        var full = BandNoise(len, 23_000, 2);
+        var fullExt = new Walkman.Core.Sound.Dsee.DseeBandExtender(48_000, container) { Strength = 0.8f };
+        fullExt.Process(full);
+        Check("DSEE: lossless без среза не трогается", fullExt.FramesSynthesized == 0, $"кадров с синтезом {fullExt.FramesSynthesized}");
+    }
+
+    var dseeAi = new Walkman.Core.Sound.DseeProcessor();
+    dseeAi.Configure(48_000);
+    dseeAi.LoadModel(bin, dcfg);
+    dseeAi.SetMode(Walkman.Core.Sound.DseeProcessor.Mode.FirmwareModel);
+    Check("режим FirmwareModel включается", dseeAi.CurrentMode == Walkman.Core.Sound.DseeProcessor.Mode.FirmwareModel, dseeAi.Describe());
+
+    // блочная обработка: «MP3 128» — набор тонов 300 Гц…15,8 кГц со срезом 16 кГц; верх
+    // выше среза должен досинтезироваться
+    int n4 = 16384;
+    var aiBlock = new float[n4 * 2];
+    {
+        var rnd = new Random(5);
+        var tones = Enumerable.Range(0, 300).Select(_ => (f: 300 * Math.Pow(15_800 / 300.0, rnd.NextDouble()), ph: rnd.NextDouble() * 6.283)).ToArray();
+        for (int i = 0; i < n4; i++)
+        {
+            double v = 0;
+            foreach (var (f, ph) in tones) v += 0.004 * Math.Sin(2 * Math.PI * f * i / 48_000 + ph);
+            aiBlock[2 * i] = (float)v;
+            aiBlock[2 * i + 1] = (float)v;
+        }
+    }
+    var before = (float[])aiBlock.Clone();
+    dseeAi.ProcessBlock(aiBlock);
+    double energyBefore = 0, energyAfter = 0, diff = 0;
+    for (int i = 0; i < aiBlock.Length; i++)
+    {
+        energyBefore += before[i] * before[i];
+        energyAfter += aiBlock[i] * aiBlock[i];
+        diff += Math.Abs(aiBlock[i] - before[i]);
+    }
+    Check("DSEE AI меняет сигнал (работает)", diff > 1e-3, $"Δ={diff:F3}, энергия {Math.Sqrt(energyBefore / aiBlock.Length):F4} → {Math.Sqrt(energyAfter / aiBlock.Length):F4}");
+    Check("DSEE AI не разносит тракт (нет NaN)", aiBlock.All(v => !float.IsNaN(v) && Math.Abs(v) < 8f));
+
+    // главное свойство: сеть добавляет верхние частоты, которых в исходнике почти нет
+    // тракт DSEE имеет постоянную задержку — сравниваем с учётом неё
+    int lat = Walkman.Core.Sound.Dsee.DseeBandExtender.LatencySamples;
+    int cmpN = n4 - lat;
+    var monoBefore = new float[cmpN];
+    var monoAfter = new float[cmpN];
+    for (int i = 0; i < cmpN; i++) { monoBefore[i] = before[2 * (i + lat)]; monoAfter[i] = aiBlock[2 * (i + lat)]; }
+    double hfBefore = Walkman.Core.Sound.Dsee.DseeBandExtender.HighBandEnergy(monoBefore, 48_000, 16_500);
+    double hfAfter = Walkman.Core.Sound.Dsee.DseeBandExtender.HighBandEnergy(monoAfter, 48_000, 16_500);
+    Check("DSEE AI досинтезирует верх выше среза 16 кГц", hfAfter > hfBefore * 100,
+        $"{10 * Math.Log10(hfBefore + 1e-20):F1} дБ → {10 * Math.Log10(hfAfter + 1e-20):F1} дБ");
+
+    // ── стыки блоков и бюджет реального времени ───────────────────────────────
+    // Плеер отдаёт звук кусками по 2048 кадров (42,7 мс). Если на стыке кусков
+    // появляется ступенька — это слышно как треск, даже когда процессор свободен.
+    const int chunkFrames = 2048;
+    var chunkChain = new Walkman.Core.Sound.DspChain();
+    chunkChain.Configure(48_000);
+    chunkChain.Dsee.LoadModel(bin, dcfg);
+    chunkChain.Dsee.SetMode(Walkman.Core.Sound.DseeProcessor.Mode.FirmwareModel);
+    chunkChain.Dsee.OutputTrimDb = 0f;
+    chunkChain.Dsee.Strength = 0.8f;
+
+    int streamFrames = chunkFrames * 24;
+    var streamBuf = new float[streamFrames * 2];
+    for (int i = 0; i < streamFrames; i++)
+    {
+        float v = 0.25f * MathF.Sin(2 * MathF.PI * 1000f * i / 48_000f);
+        streamBuf[2 * i] = v;
+        streamBuf[2 * i + 1] = v;
+    }
+
+    var sw = System.Diagnostics.Stopwatch.StartNew();
+    for (int i = 0; i < streamFrames * 2; i += chunkFrames * 2)
+        chunkChain.ProcessInterleaved(streamBuf.AsSpan(i, chunkFrames * 2));
+    sw.Stop();
+
+    double chunks = streamFrames / (double)chunkFrames;
+    double msPerChunk = sw.Elapsed.TotalMilliseconds / chunks;
+    Check("DSEE успевает в реальном времени (блок 2048 = 42,7 мс)", msPerChunk < 42.7,
+        $"{msPerChunk:F1} мс на блок, это ×{msPerChunk / 42.7:F2} бюджета");
+
+    double boundaryJump = 0, innerJump = 0;
+    for (int i = 1; i < streamFrames; i++)
+    {
+        double d = Math.Abs(streamBuf[2 * i] - streamBuf[2 * (i - 1)]);
+        if (i % chunkFrames == 0) boundaryJump = Math.Max(boundaryJump, d);
+        else if (i > 2 * chunkFrames) innerJump = Math.Max(innerJump, d);
+    }
+    Check("нет ступенек на стыках блоков", boundaryJump < innerJump * 1.5 + 0.005,
+        $"стык {boundaryJump:F4}, внутри {innerJump:F4}");
+}
+else
+{
+    Console.WriteLine("  (DseeAi_ICX1293.bin не найден — проверки модели пропущены)");
+}
+
+static double BandLevelOf(float[] data, int sampleRate, double freq)
+{
+    int n = Math.Min(16384, data.Length);
+    double re = 0, im = 0, w = 2 * Math.PI * freq / sampleRate;
+    for (int i = 0; i < n; i++)
+    {
+        double win = 0.5 - 0.5 * Math.Cos(2 * Math.PI * i / (n - 1));
+        re += data[i] * win * Math.Cos(w * i);
+        im += data[i] * win * Math.Sin(w * i);
+    }
+    double mag = Math.Sqrt(re * re + im * im) / n * 2;
+    return 20 * Math.Log10(mag + 1e-12);
+}
+
+
+static byte[] MakeWave(int rate, int bits)
+{
+    using var ms = new MemoryStream();
+    using var w = new BinaryWriter(ms);
+    const int channels = 2;
+    int blockAlign = channels * bits / 8;
+    w.Write("RIFF"u8); w.Write(36); w.Write("WAVE"u8);
+    w.Write("fmt "u8); w.Write(16); w.Write((short)1); w.Write((short)channels);
+    w.Write(rate); w.Write(rate * blockAlign); w.Write((short)blockAlign); w.Write((short)bits);
+    w.Write("data"u8); w.Write(0);
+    w.Flush();
+    return ms.ToArray();
+}
+
+static byte[] MakeFlac(int rate, int bits)
+{
+    // «fLaC» + единственный блок STREAMINFO (последний, тип 0, длина 34)
+    var b = new byte[42];
+    b[0] = (byte)'f'; b[1] = (byte)'L'; b[2] = (byte)'a'; b[3] = (byte)'C';
+    b[4] = 0x80; b[5] = 0; b[6] = 0; b[7] = 34;
+    ulong packed = ((ulong)rate << 44) | (1UL << 41) | ((ulong)(bits - 1) << 36);
+    for (int i = 0; i < 8; i++) b[18 + i] = (byte)(packed >> (56 - 8 * i));
+    return b;
+}
+
+static byte[] MakeAiff(int rate, int bits)
+{
+    using var ms = new MemoryStream();
+    using var w = new BinaryWriter(ms);
+    w.Write("FORM"u8); w.Write(26 + 18); w.Write("AIFF"u8);
+    w.Write("COMM"u8); w.Write(18);
+    w.Write(new byte[] { 0x00, 0x02 });                      // каналы (BE)
+    w.Write(new byte[] { 0x00, 0x00, 0x00, 0x00 });          // кадров (BE)
+    w.Write(new byte[] { (byte)(bits >> 8), (byte)bits });   // биты (BE)
+    foreach (byte x in Ext80(rate)) w.Write(x);
+    w.Flush();
+    return ms.ToArray();
+}
+
+static byte[] Ext80(double value)
+{
+    if (value <= 0) return new byte[10];
+    int exp = (int)Math.Floor(Math.Log2(value));
+    double mant = value / Math.Pow(2, exp);          // 1..2
+    ulong m = (ulong)(mant * Math.Pow(2, 63));
+    int e = 16383 + exp;
+    var b = new byte[10];
+    b[0] = (byte)(e >> 8);
+    b[1] = (byte)(e & 0xFF);
+    for (int i = 0; i < 8; i++) b[2 + i] = (byte)(m >> (56 - 8 * i));
+    return b;
+}
+
+static byte[] MakeMp3Frame(int kbps, int rate)
+{
+    int[] bitrates = { 0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 0 };
+    int index = Array.IndexOf(bitrates, kbps);
+    int rateIndex = rate switch { 44_100 => 0, 48_000 => 1, 32_000 => 2, _ => 0 };
+    var frame = new byte[512];
+    frame[0] = 0xFF;
+    frame[1] = 0xFB;                                  // MPEG1, Layer III, без CRC
+    frame[2] = (byte)((index << 4) | (rateIndex << 2));
+    frame[3] = 0x64;
+    return frame;
+}
+
+Console.WriteLine($"\n════ ИТОГО: {checks - failures} из {checks} проверок пройдено" + (failures == 0 ? " — всё зелёное" : $" — ПРОВАЛОВ {failures}"));
+return failures == 0 ? 0 : 1;
+
+// БПФ по основанию 2 (рекурсивно) — для проверок спектра в тестах
+static System.Numerics.Complex[] Dft(System.Numerics.Complex[] x)
+{
+    int n = x.Length;
+    if (n == 1) return new[] { x[0] };
+    var even = new System.Numerics.Complex[n / 2];
+    var odd = new System.Numerics.Complex[n / 2];
+    for (int i = 0; i < n / 2; i++) { even[i] = x[2 * i]; odd[i] = x[2 * i + 1]; }
+    var e = Dft(even); var o = Dft(odd);
+    var y = new System.Numerics.Complex[n];
+    for (int k = 0; k < n / 2; k++)
+    {
+        var t = System.Numerics.Complex.FromPolarCoordinates(1, -2 * Math.PI * k / n) * o[k];
+        y[k] = e[k] + t;
+        y[k + n / 2] = e[k] - t;
+    }
+    return y;
+}

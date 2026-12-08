@@ -1,0 +1,31 @@
+# build output
+bin/
+obj/
+out/
+artifacts/
+publish/
+*.user
+*.suo
+.vs/
+.vscode/
+.idea/
+
+# maintainer scratch space (never committed)
+_stage/
+*.log
+
+# local nuget cache used by the offline build
+.nuget/
+
+# android signing material and intermediate packages
+*.keystore
+*.aab
+*.idsig
+*.apk
+# ...except the release APK that goes into the Releases tab
+!Build/*.apk
+
+# os noise
+Thumbs.db
+desktop.ini
+.DS_Store

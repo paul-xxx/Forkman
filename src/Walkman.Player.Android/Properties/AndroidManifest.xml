@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+  <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+  <uses-permission android:name="android.permission.WAKE_LOCK" />
+  <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+
+  <application android:label="WALKMAN"
+               android:icon="@drawable/ic_launcher"
+               android:hardwareAccelerated="true"
+               android:theme="@android:style/Theme.Material.NoActionBar"
+               android:allowBackup="true" />
+
+  <!-- Activity/Service объявляются атрибутами [Activity]/[Service] в коде:
+       так пакет Java-обёрток всегда совпадает с манифестом. -->
+</manifest>
