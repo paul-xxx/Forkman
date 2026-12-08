@@ -66,6 +66,7 @@ public class MainActivity : Activity
 
     private Handler _ticker = null!;
     private bool _showCassette;
+    private LinearLayout _infoBlock = null!;
 
     private readonly Java.Lang.Runnable _tick = null!;
 
@@ -160,6 +161,8 @@ public class MainActivity : Activity
         _stage.AddView(_cassette, Match());
 
         // строка формата + значок HR
+        // формат/название/исполнитель/альбом — один блок: на экране кассеты он не нужен
+        _infoBlock = Skin.Column();
         var formatRow = Skin.Row2();
         formatRow.SetGravity(GravityFlags.CenterHorizontal);
         formatRow.SetPadding(Skin.Dp(20), Skin.Dp(10), Skin.Dp(20), 0);
@@ -173,7 +176,7 @@ public class MainActivity : Activity
         var hrLp = Skin.Lp(Skin.Dp(24), Skin.Dp(14));
         hrLp.LeftMargin = Skin.Dp(7);
         formatRow.AddView(_hr, hrLp);
-        column.AddView(formatRow);
+        _infoBlock.AddView(formatRow);
 
         // название / исполнитель / альбом
         _title = Skin.Label("", 22, Skin.Text, Skin.Medium);
@@ -181,7 +184,7 @@ public class MainActivity : Activity
         _title.SetPadding(Skin.Dp(20), Skin.Dp(6), Skin.Dp(20), 0);
         _title.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
         _title.Clickable = true;
-        column.AddView(_title);
+        _infoBlock.AddView(_title);
 
         var under = Skin.Row2();
         under.SetGravity(GravityFlags.CenterHorizontal);
@@ -197,18 +200,19 @@ public class MainActivity : Activity
         var favLp = Skin.Lp(Skin.Dp(26), Skin.Dp(26));
         favLp.LeftMargin = Skin.Dp(10);
         under.AddView(_favoriteIcon, favLp);
-        column.AddView(under);
+        _infoBlock.AddView(under);
 
         _album = Skin.Label("", 13, Skin.Text3);
         _album.Gravity = GravityFlags.Center;
         _album.SetPadding(Skin.Dp(20), Skin.Dp(2), Skin.Dp(20), 0);
         _album.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
-        column.AddView(_album);
+        _infoBlock.AddView(_album);
 
         _status = Skin.Label("", 11, Skin.Text3);
         _status.Gravity = GravityFlags.Center;
         _status.SetPadding(Skin.Dp(20), Skin.Dp(4), Skin.Dp(20), 0);
-        column.AddView(_status);
+        _infoBlock.AddView(_status);
+        column.AddView(_infoBlock, Skin.Lp(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent));
 
         // полоса перемотки и время
         _seek = new SeekLine(this);
@@ -331,9 +335,17 @@ public class MainActivity : Activity
     private void ToggleCassette()
     {
         _showCassette = !_showCassette;
+        _hub.SetCassetteScreen(_showCassette);
+        ApplyCassetteLayout();
+        UpdateNowPlaying();
+    }
+
+    /// <summary>На экране кассеты под ней ничего не печатаем — только полоса и транспорт, как на Windows.</summary>
+    private void ApplyCassetteLayout()
+    {
         _cassette.Visibility = _showCassette ? ViewStates.Visible : ViewStates.Gone;
         _cover.Visibility = _showCassette ? ViewStates.Gone : ViewStates.Visible;
-        UpdateNowPlaying();
+        _infoBlock.Visibility = _showCassette ? ViewStates.Gone : ViewStates.Visible;
     }
 
     private void ShowMenu()
@@ -410,6 +422,8 @@ public class MainActivity : Activity
         try { await _hub.RestoreAsync(); }
         catch (Exception ex) { Files.Log("restore: " + ex.Message); }
 
+        _showCassette = _hub.CassetteScreen;
+        ApplyCassetteLayout();
         if (_hub.Current is not null && (_hub.Settings.AutoPlay || _hub.IsPlaying)) ShowPlayer();
         else ShowLibrary();
 
@@ -453,8 +467,7 @@ public class MainActivity : Activity
             _miniTitle.Text = "Ничего не играет";
             _miniArtist.Text = "";
             _miniCover.SetImageBitmap(null);
-            _cassette.Visibility = ViewStates.Gone;
-            _cover.Visibility = ViewStates.Visible;
+            ApplyCassetteLayout();
             return;
         }
 
