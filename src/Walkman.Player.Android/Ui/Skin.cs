@@ -62,7 +62,7 @@ public static class Skin
     // ─── вспомогательные конструкторы ────────────────────────────────────────
     public static TextView Label(string? text, float sizeSp, int color, Typeface? face = null)
     {
-        var tv = new TextView(App.Ctx);
+        var tv = new TextView(Boot.Ctx);
         tv.Text = text;
         tv.SetTextSize(ComplexUnitType.Sp, sizeSp);
         tv.SetTextColor(new Color(color));
@@ -76,14 +76,14 @@ public static class Skin
 
     public static LinearLayout Row2()
     {
-        var ll = new LinearLayout(App.Ctx) { Orientation = Orientation.Horizontal };
+        var ll = new LinearLayout(Boot.Ctx) { Orientation = Orientation.Horizontal };
         ll.SetGravity(GravityFlags.CenterVertical);
         return ll;
     }
 
     public static LinearLayout Column()
     {
-        var ll = new LinearLayout(App.Ctx) { Orientation = Orientation.Vertical };
+        var ll = new LinearLayout(Boot.Ctx) { Orientation = Orientation.Vertical };
         return ll;
     }
 
@@ -100,7 +100,7 @@ public static class Skin
 
     public static View Divider()
     {
-        var v = new View(App.Ctx);
+        var v = new View(Boot.Ctx);
         v.SetBackgroundColor(new Color(DividerColor));
         v.LayoutParameters = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, Math.Max(1, Dp(1)));
         return v;
@@ -108,7 +108,7 @@ public static class Skin
 
     public static View Spacer(int heightDp)
     {
-        var v = new View(App.Ctx);
+        var v = new View(Boot.Ctx);
         v.LayoutParameters = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, Dp(heightDp));
         return v;
     }
@@ -139,7 +139,7 @@ public static class Skin
     /// <summary>«Таблетка» (GlassPill): фон #1AFFFFFF, рамка #26FFFFFF, скругление 16dp, 13sp.</summary>
     public static Button Pill(string text, Action click)
     {
-        var b = new Button(App.Ctx);
+        var b = new Button(Boot.Ctx);
         b.Text = text;
         b.SetTextSize(ComplexUnitType.Sp, 13);
         b.SetTextColor(new Color(Text));

@@ -11,23 +11,31 @@ using Walkman.Player.Droid.Ui;
 namespace Walkman.Player.Droid;
 
 /// <summary>
-/// Приложение целиком: один экземпляр настроек, движка и медиатеки — как одно окно на Windows.
+/// Старт приложения: контекст, дизайн-токены, каталоги и движок.
+/// Раньше это был класс-наследник Android.App.Application, но на OnePlus/ColorOS (Android 13)
+/// активация managed-Application падала с «Unable to activate instance of type …App from
+/// native handle». Поэтому инициализация идёт из MainActivity и строго один раз.
 /// </summary>
-[Application(Label = "WALKMAN", HardwareAccelerated = true, AllowBackup = true)]
-public class App : Application
+public static class Boot
 {
-    private static App? _self;
+    private static readonly object Gate = new();
+    private static bool _done;
 
     /// <summary>Контекст приложения (не Activity): живёт всё время работы процесса.</summary>
-    public static Context Ctx => _self!;
+    public static Context Ctx { get; private set; } = null!;
 
-    public override void OnCreate()
+    public static void Init(Context context)
     {
-        base.OnCreate();
-        _self = this;
-        Skin.Init(this);
+        lock (Gate)
+        {
+            if (_done) return;
+            _done = true;
+        }
+
+        Ctx = context.ApplicationContext ?? context;
+        Skin.Init(Ctx);
         Files.PrepareDirectories();
-        PlayerHub.Instance.Init(this);
+        PlayerHub.Instance.Init(Ctx);
     }
 }
 
@@ -36,7 +44,7 @@ public static class Assets
 {
     public static Stream? Open(string path)
     {
-        try { return App.Ctx.Assets!.Open(path.Replace('\\', '/').TrimStart('/')); }
+        try { return Boot.Ctx.Assets!.Open(path.Replace('\\', '/').TrimStart('/')); }
         catch (Exception) { return null; }
     }
 
@@ -44,7 +52,7 @@ public static class Assets
     {
         try
         {
-            using var s = App.Ctx.Assets!.Open(path.Replace('\\', '/').TrimStart('/'));
+            using var s = Boot.Ctx.Assets!.Open(path.Replace('\\', '/').TrimStart('/'));
             return s is not null;
         }
         catch (Exception) { return false; }
@@ -96,9 +104,16 @@ public static class Files
 
     public static void PrepareDirectories()
     {
-        BaseDir = App.Ctx.FilesDir!.AbsolutePath!;
-        Directory.CreateDirectory(BaseDir);
-        Directory.CreateDirectory(CoverDir);
+        try
+        {
+            BaseDir = Boot.Ctx.FilesDir!.AbsolutePath!;
+            Directory.CreateDirectory(BaseDir);
+            Directory.CreateDirectory(CoverDir);
+        }
+        catch (Exception)
+        {
+            BaseDir = Boot.Ctx.CacheDir!.AbsolutePath!;
+        }
     }
 
     private static readonly object LogLock = new();
@@ -106,6 +121,7 @@ public static class Files
     /// <summary>Журнал в файле: сбои видны без adb logcat (в UI показываем короткую строку).</summary>
     public static void Log(string message)
     {
+        try { Android.Util.Log.Info("WALKMAN", message); } catch (Exception) { }
         try
         {
             lock (LogLock)

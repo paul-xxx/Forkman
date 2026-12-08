@@ -262,7 +262,7 @@ public static class AudioProbe
     private static void SetSource(MediaMetadataRetriever retriever, AudioSource source)
     {
         if (source.FilePath is not null) retriever.SetDataSource(source.FilePath);
-        else retriever.SetDataSource(App.Ctx, source.Uri!);
+        else retriever.SetDataSource(Boot.Ctx, source.Uri!);
     }
 
     public static TrackTags ReadTags(AudioSource source)

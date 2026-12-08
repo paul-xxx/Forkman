@@ -51,7 +51,7 @@ public static class LibraryScanner
     public static List<LibraryTrack> ScanMediaStore(int limit = MaxTracks)
     {
         var result = new List<LibraryTrack>();
-        var resolver = App.Ctx.ContentResolver!;
+        var resolver = Boot.Ctx.ContentResolver!;
         string[] projection =
         {
             MediaStore.Audio.Media.InterfaceConsts.Id,
@@ -67,7 +67,10 @@ public static class LibraryScanner
         try
         {
             using var cursor = resolver.Query(MediaStore.Audio.Media.ExternalContentUri!, projection,
-                MediaStore.Audio.Media.InterfaceConsts.IsMusic + " != 0", null,
+                // Не требуем is_music: на телефоне музыка часто лежит в Telegram/Record, где флаг = 0.
+                // Отсекаем только короткие звуки (меньше 10 с) - рингтоны и уведомления.
+                "(" + MediaStore.Audio.Media.InterfaceConsts.IsMusic + " != 0 OR " +
+                MediaStore.Audio.Media.InterfaceConsts.Duration + " > 10000)", null,
                 MediaStore.Audio.Media.InterfaceConsts.Title + " COLLATE NOCASE ASC");
             if (cursor is null) return result;
 
@@ -113,7 +116,7 @@ public static class LibraryScanner
         CancellationToken token = default)
     {
         var result = new List<LibraryTrack>();
-        var resolver = App.Ctx.ContentResolver!;
+        var resolver = Boot.Ctx.ContentResolver!;
         string? rootId = null;
         try { rootId = Android.Provider.DocumentsContract.GetTreeDocumentId(treeUri); }
         catch (Exception ex) { Files.Log("saf tree id: " + ex.Message); }
@@ -179,7 +182,7 @@ public static class LibraryScanner
             string? docId = Android.Provider.DocumentsContract.GetDocumentId(dirUri);
             if (docId is null) return list;
             var childrenUri = Android.Provider.DocumentsContract.BuildChildDocumentsUriUsingTree(dirUri, docId)!;
-            using var cursor = App.Ctx.ContentResolver!.Query(childrenUri, new[]
+            using var cursor = Boot.Ctx.ContentResolver!.Query(childrenUri, new[]
             {
                 Android.Provider.DocumentsContract.Document.ColumnDocumentId,
                 Android.Provider.DocumentsContract.Document.ColumnDisplayName,
@@ -214,7 +217,7 @@ public static class LibraryScanner
             string? id = Android.Provider.DocumentsContract.GetTreeDocumentId(treeUri);
             if (id is null) return treeUri.ToString()!;
             var docUri = Android.Provider.DocumentsContract.BuildDocumentUriUsingTree(treeUri, id)!;
-            return QueryDisplayName(App.Ctx.ContentResolver!, docUri) ?? id;
+            return QueryDisplayName(Boot.Ctx.ContentResolver!, docUri) ?? id;
         }
         catch (Exception)
         {
@@ -257,7 +260,7 @@ public static class CoverLoader
                 try
                 {
                     using var original = Android.Net.Uri.Parse($"content://media/external/audio/albumart/{AlbumId(track.Uri)}")!;
-                    using var input = App.Ctx.ContentResolver!.OpenInputStream(original);
+                    using var input = Boot.Ctx.ContentResolver!.OpenInputStream(original);
                     if (input is not null)
                     {
                         using var bmp = BitmapFactory.DecodeStream(input);

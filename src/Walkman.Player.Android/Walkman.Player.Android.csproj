@@ -29,7 +29,8 @@
     <PublishTrimmed>false</PublishTrimmed>
     <RunAOTCompilation>false</RunAOTCompilation>
     <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
-    <AndroidUseAssemblyStore>false</AndroidUseAssemblyStore>
+    <!-- сборки всегда внутри APK: иначе Debug-сборка ждёт fast-deployment через adb -->
+    <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
 
     <!-- РЎРІРѕР№СЃС‚РІР°, РєРѕС‚РѕСЂС‹Рµ РЅСѓР¶РЅС‹ Android-РїР°РєСѓ РїСЂРё СЃР±РѕСЂРєРµ РёР· РєРѕРјР°РЅРґРЅРѕР№ СЃС‚СЂРѕРєРё -->
     <AndroidUseAapt2>true</AndroidUseAapt2>

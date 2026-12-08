@@ -31,7 +31,7 @@ public sealed class AudioSource
     public Stream OpenStream()
     {
         if (FilePath is not null) return File.OpenRead(FilePath);
-        var stream = App.Ctx.ContentResolver!.OpenInputStream(Uri!);
+        var stream = Boot.Ctx.ContentResolver!.OpenInputStream(Uri!);
         if (stream is null) throw new IOException("не удалось открыть " + Uri);
         return stream;
     }
@@ -40,7 +40,7 @@ public sealed class AudioSource
     {
         var extractor = new MediaExtractor();
         if (FilePath is not null) extractor.SetDataSource(FilePath);
-        else extractor.SetDataSource(App.Ctx, Uri!, null);
+        else extractor.SetDataSource(Boot.Ctx, Uri!, null);
         return extractor;
     }
 

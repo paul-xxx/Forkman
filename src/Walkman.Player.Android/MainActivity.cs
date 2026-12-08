@@ -76,6 +76,7 @@ public class MainActivity : Activity
 
     protected override void OnCreate(Bundle? savedInstanceState)
     {
+        Boot.Init(this);            // контекст, токены, каталоги, движок
         base.OnCreate(savedInstanceState);
 
         _root = new FrameLayout(this);
@@ -279,7 +280,7 @@ public class MainActivity : Activity
     {
         var bar = Skin.Row2();
         bar.SetBackgroundColor(new Color(unchecked((int)0xFF121212)));
-        bar.SetPadding(Skin.Dp(14), Skin.Dp(8), Skin.Dp(12), Skin.Dp(8));
+        bar.SetPadding(Skin.Dp(14), Skin.Dp(8), Skin.Dp(6), Skin.Dp(8));
         bar.Clickable = true;
         bar.Click += (_, _) => ShowPlayer();
 
@@ -302,9 +303,9 @@ public class MainActivity : Activity
         _miniPlay.SetScaleType(ImageView.ScaleType.FitCenter);
         _miniPlay.Clickable = true;
         _miniPlay.Click += (_, _) => { _hub.TogglePlay(); UpdateTransport(); };
-        bar.AddView(_miniPlay, Skin.Lp(Skin.Dp(44), Skin.Dp(44)));
-        bar.AddView(TransportIcon("prev", 36, () => { _hub.Previous(); UpdateNowPlaying(); }), Skin.Lp(Skin.Dp(44), Skin.Dp(44)));
-        bar.AddView(TransportIcon("next", 36, () => { _hub.Next(); UpdateNowPlaying(); }), Skin.Lp(Skin.Dp(44), Skin.Dp(44)));
+        bar.AddView(_miniPlay, Skin.Lp(Skin.Dp(38), Skin.Dp(38)));
+        bar.AddView(TransportIcon("prev", 26, () => { _hub.Previous(); UpdateNowPlaying(); }), Skin.Lp(Skin.Dp(38), Skin.Dp(38)));
+        bar.AddView(TransportIcon("next", 26, () => { _hub.Next(); UpdateNowPlaying(); }), Skin.Lp(Skin.Dp(44), Skin.Dp(44)));
 
         var lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent);
         bar.LayoutParameters = lp;
@@ -543,6 +544,7 @@ public class MainActivity : Activity
         catch (Exception ex) { Files.Log("scan: " + ex.Message); }
         finally
         {
+            Files.Log($"scan done: {_hub.Library.Count} треков");
             _library.Busy = false;
             _library.Refresh();
         }
@@ -611,6 +613,7 @@ public class MainActivity : Activity
         catch (Exception ex) { Files.Log("add tree: " + ex.Message); }
         finally
         {
+            Files.Log($"scan done: {_hub.Library.Count} треков");
             _library.Busy = false;
             _library.Refresh();
         }
