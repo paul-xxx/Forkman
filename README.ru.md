@@ -104,7 +104,7 @@
 | Платформа | Файл | Что делать |
 |---|---|---|
 | Windows 10/11 x64 | [`Build/WALKMAN-0.1.0-alpha.1-win-x64.zip`](Build/) | распаковать куда угодно, запустить `WalkmanPlayer.exe`. .NET ставить не нужно. |
-| Android 11+ | `Build/WALKMAN-0.1.0-alpha.1-android.apk` | собирается в CI по тегу (см. [CI](#4-непрерывная-сборка-ci)), ставится как обычный APK |
+| Android 11+ | [`Build/WALKMAN-0.1.0-alpha.1-android.apk`](Build/) | минимум Android 11 (API 30), собран под API 34; `adb install` либо скинуть на телефон и нажать. **Экраны те же, что на Windows** |
 
 APK подписан одноразовым отладочным ключом — для альфы это нормально: обновиться поверх
 него из магазина нельзя, магазинной версии и нет.
@@ -117,7 +117,7 @@ APK подписан одноразовым отладочным ключом �
 
 * **.NET SDK 8.0** — Windows-плеер, ядро и самопроверки (`global.json` фиксирует 8.0.410 с
   `rollForward: latestFeature`, подойдёт любой 8.0.4xx).
-* **.NET SDK 10.0** + **workload .NET Android** + **Android SDK platform 36** и
+* **.NET SDK 8.0** + **workload .NET Android** + **Android SDK platform 34** и
   **Build-Tools** — для APK (проще всего через Android Studio → SDK Manager).
 * **JDK 17** — для сборки Android.
 * Пакеты NuGet не нужны вообще: в `NuGet.config` список источников очищен, сборка идёт
@@ -169,12 +169,13 @@ WalkmanPlayer.exe --shot out.png [--cassette|--queue] [файл]   снимок 
 # указать сборке на SDK
 export ANDROID_HOME="$HOME/Android/Sdk"     # Windows: set ANDROID_HOME=C:\Users\<вы>\AppData\Local\Android\Sdk
 
+dotnet workload install android     # один раз: ставит пакет .NET Android для SDK 8
 dotnet build src/Walkman.Player.Android/Walkman.Player.Android.csproj -c Release
-# → src/Walkman.Player.Android/bin/Release/net10.0-android36.0/*-Signed.apk
+# → src/Walkman.Player.Android/bin/Release/net8.0-android34.0/*-Signed.apk
 ```
 
 Если `dotnet build` ругается на Android SDK, хотя Android Studio стоит — откройте
-Android Studio → **SDK Manager** и поставьте *Android 16 (API 36)* **и** *Android SDK
+Android Studio → **SDK Manager** и поставьте *Android 14 (API 34)* **и** *Android SDK
 Build-Tools*: workload нужны `aapt2`, `zipalign` и `apksigner` из Build-Tools, одной
 платформы мало.
 

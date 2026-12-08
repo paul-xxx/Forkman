@@ -109,7 +109,7 @@
 | Платформа | Файл | Ескертпелер |
 |---|---|---|
 | Windows 10/11 x64 | [`Build/WALKMAN-0.1.0-alpha.1-win-x64.zip`](Build/) | кез келген жерге архивтен шығарып, `WalkmanPlayer.exe` іске қосыңыз. .NET орнатудың қажеті жоқ. |
-| Android 11+ | `Build/WALKMAN-0.1.0-alpha.1-android.apk` | тег бойынша CI жинайды — [Үздіксіз интеграция](#4-үздіксіз-интеграция) бөлімін қараңыз; sideload арқылы орнатылады |
+| Android 11+ | [`Build/WALKMAN-0.1.0-alpha.1-android.apk`](Build/) | кемінде Android 11 (API 30), API 34-ке жиналған; `adb install` немесе телефонға көшіріп басу. **Экрандары Windows нұсқасымен бірдей** |
 
 APK бір реттік debug кілтімен қол қойылған — альфа үшін бұл қалыпты: оның үстінен ешбір
 дүкеннен жаңарту мүмкін емес, әрі дүкендік жинақ деген де жоқ.
@@ -123,7 +123,7 @@ APK бір реттік debug кілтімен қол қойылған — ал�
 * **.NET SDK 8.0** — Windows ойнатқышы, ядро және өзін-өзі тексеру тесттері үшін
   (`global.json` 8.0.410 нұсқасын `rollForward: latestFeature` күйінде бекітеді, кез келген
   8.0.4xx жарайды).
-* **.NET SDK 10.0** + **.NET Android workload** + **Android SDK platform 36** және
+* **.NET SDK 8.0** + **.NET Android workload** + **Android SDK platform 34** және
   **Build-Tools** — APK үшін (ең оңай жолы — Android Studio → SDK Manager).
 * **JDK 17** — Android жинағы үшін.
 * NuGet пакеттері мүлдем жоқ: `NuGet.config` пакет көздерін тазалайды, сондықтан бүкіл жинау
@@ -178,12 +178,13 @@ WalkmanPlayer.exe --shot out.png [--cassette|--queue] [file]   screenshot of the
 # point the build at your SDK
 export ANDROID_HOME="$HOME/Android/Sdk"     # Windows: set ANDROID_HOME=C:\Users\<you>\AppData\Local\Android\Sdk
 
+dotnet workload install android     # бір рет: SDK 8 ушін .NET Android пакетін орнатады
 dotnet build src/Walkman.Player.Android/Walkman.Player.Android.csproj -c Release
-# → src/Walkman.Player.Android/bin/Release/net10.0-android36.0/*-Signed.apk
+# → src/Walkman.Player.Android/bin/Release/net8.0-android34.0/*-Signed.apk
 ```
 
 Егер Android Studio орнатылып тұрса да `dotnet build` Android SDK-ға шағымданса, Android
-Studio → **SDK Manager** ашып, *Android 16 (API 36)* **және** *Android SDK Build-Tools*-ты
+Studio → **SDK Manager** ашып, *Android 14 (API 34)* **және** *Android SDK Build-Tools*-ты
 орнатыңыз: workload-ке Build-Tools ішіндегі `aapt2`, `zipalign` және `apksigner` қажет,
 платформаның өзі жеткіліксіз.
 

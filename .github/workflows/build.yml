@@ -67,15 +67,12 @@ jobs:
   android:
     name: android apk
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: src/Walkman.Player.Android
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: '8.0.x'
 
       - uses: actions/setup-java@v4
         with:
@@ -88,14 +85,13 @@ jobs:
           dotnet workload install android --skip-sign-check
 
       - name: install the Android SDK bits the workload needs
-        working-directory: .
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
-            "platforms;android-36" "build-tools;35.0.0" "platform-tools"
+            "platforms;android-34" "build-tools;34.0.0" "platform-tools"
 
       - name: build apk
-        run: dotnet build Walkman.Player.Android.csproj -c Release -p:NuGetAudit=false
+        run: dotnet build src/Walkman.Player.Android/Walkman.Player.Android.csproj -c Release -p:NuGetAudit=false
 
       - name: collect apk
         run: |

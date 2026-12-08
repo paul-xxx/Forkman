@@ -104,7 +104,7 @@ cover, a play/pause badge and the playback progress bar.
 | Platform | File | Notes |
 |---|---|---|
 | Windows 10/11 x64 | [`Build/WALKMAN-0.1.0-alpha.1-win-x64.zip`](Build/) | unzip anywhere, run `WalkmanPlayer.exe`. No .NET install needed. |
-| Android 11+ | `Build/WALKMAN-0.1.0-alpha.1-android.apk` | built by CI on a tag — see [Continuous integration](#4-continuous-integration); sideload it |
+| Android 11+ | [`Build/WALKMAN-0.1.0-alpha.1-android.apk`](Build/) | Android 11 (API 30) minimum, compiled against API 34; `adb install` or copy to the phone and tap. **Same screens as the Windows build** |
 
 The APK is signed with a throwaway debug key, which is normal for an alpha: you cannot
 update over it from any store, and there is no store build.
@@ -117,7 +117,7 @@ What you need:
 
 * **.NET SDK 8.0** for the Windows player, the core and the self-tests (`global.json` pins
   8.0.410 with `rollForward: latestFeature`, any 8.0.4xx works).
-* **.NET SDK 10.0** + the **.NET Android workload** + **Android SDK platform 36** and
+* **.NET SDK 8.0** + the **.NET Android workload** + **Android SDK platform 34** and
   **Build-Tools** for the APK (Android Studio → SDK Manager is the easy way).
 * **JDK 17** for the Android build.
 * No NuGet packages at all: `NuGet.config` clears the package sources, so the whole build
@@ -169,12 +169,13 @@ WalkmanPlayer.exe --shot out.png [--cassette|--queue] [file]   screenshot of the
 # point the build at your SDK
 export ANDROID_HOME="$HOME/Android/Sdk"     # Windows: set ANDROID_HOME=C:\Users\<you>\AppData\Local\Android\Sdk
 
+dotnet workload install android     # once: installs the .NET Android pack for SDK 8
 dotnet build src/Walkman.Player.Android/Walkman.Player.Android.csproj -c Release
-# → src/Walkman.Player.Android/bin/Release/net10.0-android36.0/*-Signed.apk
+# → src/Walkman.Player.Android/bin/Release/net8.0-android34.0/*-Signed.apk
 ```
 
 If `dotnet build` complains about the Android SDK although Android Studio is installed, open
-Android Studio → **SDK Manager** and install *Android 16 (API 36)* **and** *Android SDK
+Android Studio → **SDK Manager** and install *Android 14 (API 34)* **and** *Android SDK
 Build-Tools*: the workload needs `aapt2`, `zipalign` and `apksigner` from Build-Tools, the
 platform alone is not enough.
 

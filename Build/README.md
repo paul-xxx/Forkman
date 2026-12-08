@@ -5,7 +5,7 @@
 | Файл | Что это | Чем собирается |
 |---|---|---|
 | `WALKMAN-0.1.0-alpha.1-win-x64.zip` | плеер для Windows 10/11 x64, один самодостаточный `.exe` | `tools/make-release.ps1` (или job `windows` в CI) |
-| `WALKMAN-0.1.0-alpha.1-android.apk` | APK для Android 11+, подпись отладочным ключом | job `android` в CI по тегу `v*` |
+| `WALKMAN-0.1.0-alpha.1-android.apk` | APK для Android 11+ (API 30), подпись отладочным ключом | `build.cmd apk` локально или job `android` в CI |
 
 ## Почему APK здесь нет
 

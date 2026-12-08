@@ -5,6 +5,8 @@ using Android.Runtime;
 using Android.Views;
 using Walkman.Core.Cassette;
 
+using Path = Android.Graphics.Path;
+
 namespace Walkman.Player.Droid.Ui;
 
 /// <summary>

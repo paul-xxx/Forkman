@@ -42,6 +42,19 @@ public static class StreamInfo
             return false;
         }
 
+        return TryReadHeader(head, out sampleRate, out bitDepth, out bitRate);
+    }
+
+    /// <summary>
+    /// Разбор уже прочитанного заголовка: на Android файл бывает content:// и открыть его
+    /// по пути нельзя, поэтому поток читается вызывающей стороной.
+    /// </summary>
+    public static bool TryReadHeader(byte[] head, out int sampleRate, out int bitDepth, out int bitRate)
+    {
+        sampleRate = 0;
+        bitDepth = 0;
+        bitRate = 0;
+
         try
         {
             if (IsFlac(head)) return ReadFlac(head, out sampleRate, out bitDepth, out bitRate);

@@ -34,8 +34,8 @@ goto :eof
 
 :apk
 echo === Android APK ===
-rem The Android project targets net10.0-android36.0: it needs the .NET 10 SDK (the repository
-rem root pins 8.0.410 in global.json, the project folder has its own global.json) and the
+rem The Android project targets net8.0-android34.0: it needs the .NET 10 SDK (the repository
+rem root global.json) and the
 rem android workload:  dotnet workload install android
 cd /d "%ROOT%src\Walkman.Player.Android"
 if "%ANDROID_HOME%"=="" if "%ANDROID_SDK_ROOT%"=="" (
