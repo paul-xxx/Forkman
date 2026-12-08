@@ -21,7 +21,8 @@ public abstract class Sheet
 {
     protected readonly Activity Host;
     protected readonly PlayerHub Hub = PlayerHub.Instance;
-    protected readonly LinearLayout Panel;
+    protected readonly FrameLayout Panel;
+    protected readonly LinearLayout Body;
 
     public FrameLayout Root { get; }
 
@@ -45,9 +46,15 @@ public abstract class Sheet
         bg.SetCornerRadii(new[] { (float)Skin.Dp(18), (float)Skin.Dp(18), (float)Skin.Dp(18), (float)Skin.Dp(18),
                                   0f, 0f, 0f, 0f });
 
-        Panel = Skin.Column();
+        Panel = new FrameLayout(host);
         Panel.Background = bg;
         Panel.ClipToOutline = true;
+
+        Body = Skin.Column();
+        var bodyLp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent,
+                                                  ViewGroup.LayoutParams.MatchParent);
+        bodyLp.TopMargin = Skin.Dp(56);
+        Panel.AddView(Body, bodyLp);
 
         Root = new FrameLayout(host);
         Root.AddView(backdrop, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent,
@@ -99,6 +106,9 @@ public abstract class Sheet
         glyph.Clicked += (_, _) => Hide();
         close.AddView(glyph, new FrameLayout.LayoutParams(Skin.Dp(24), Skin.Dp(24), GravityFlags.Center));
         row.AddView(close, Skin.Lp(Skin.Dp(40), Skin.Dp(40)));
+        row.LayoutParameters = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, Skin.Dp(56),
+                                                            GravityFlags.Top);
+        Panel.AddView(row);
         return row;
     }
 
@@ -173,7 +183,6 @@ public sealed class QueueSheet : Sheet
     {
         var head = Header("Очередь");
         _title = (TextView)head.GetChildAt(0);
-        Panel.AddView(head);
 
         var actions = Skin.Row2();
         actions.SetPadding(Skin.Dp(20), 0, Skin.Dp(20), Skin.Dp(10));
@@ -185,7 +194,8 @@ public sealed class QueueSheet : Sheet
             Hub.StopPlayback();
             Refresh();
         }));
-        Panel.AddView(actions);
+        Body.AddView(actions, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent,
+                                                           ViewGroup.LayoutParams.WrapContent));
 
         _list = new ListView(host)
         {
@@ -197,10 +207,8 @@ public sealed class QueueSheet : Sheet
         };
         _list.SetBackgroundColor(Color.Transparent);
         _list.ItemClick += (_, e) => _ = Hub.LoadIndexAsync(e.Position, play: true);
-        var queueStage = new FrameLayout(host);
-        queueStage.AddView(_list, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent,
-                                                               ViewGroup.LayoutParams.MatchParent));
-        Panel.AddView(queueStage, Skin.LpMatch());
+        _list.LayoutParameters = Skin.Lp(ViewGroup.LayoutParams.MatchParent, 0, 1f);
+        Body.AddView(_list);
     }
 
     public override void Show()
@@ -300,23 +308,21 @@ public sealed class SoundSheet : Sheet
     public SoundSheet(Activity host, Action vptRequested) : base(host, 0.94f, gradientBackground: true)
     {
         _vptRequested = vptRequested;
-        Panel.AddView(Header("Sound adjustment", redClose: true));
+        Header("Sound adjustment", redClose: true);
 
         var scroll = new ScrollView(host) { VerticalScrollBarEnabled = false };
         _content = Skin.Column();
         _content.SetPadding(Skin.Dp(16), Skin.Dp(4), Skin.Dp(16), Skin.Dp(8));
         scroll.AddView(_content, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent,
                                                              ViewGroup.LayoutParams.WrapContent));
-        var soundStage = new FrameLayout(host);
-        soundStage.AddView(scroll, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent,
-                                                                ViewGroup.LayoutParams.MatchParent));
-        Panel.AddView(soundStage, Skin.LpMatch());
+        scroll.LayoutParameters = Skin.Lp(ViewGroup.LayoutParams.MatchParent, 0, 1f);
+        Body.AddView(scroll);
 
         // ── эквалайзер ────────────────────────────────────────────────────────
         var eq = Card();
         var eqHead = Skin.Row2();
         eqHead.AddView(CardTitle("Эквалайзер"), Skin.Lp(0, ViewGroup.LayoutParams.WrapContent, 1f));
-        _preset = new PickerButton(host, "");
+        _preset = new PickerButton(host, EqPresets.Name(Hub.Sound.EqPreset));
         _preset.Picked += ChoosePreset;
         eqHead.AddView(_preset, Skin.Lp(Skin.Dp(170), Skin.Dp(36)));
         eq.AddView(eqHead);
@@ -595,23 +601,23 @@ public sealed class SpatialSheet : Sheet
 
     public SpatialSheet(Activity host) : base(host, 0.86f, gradientBackground: true)
     {
-        Panel.AddView(Header("Окружение (VPT)"));
+        Header("Окружение (VPT)");
 
         _scene = new VptSceneView(host);
         var sceneLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, 0, 1f);
         sceneLp.LeftMargin = Skin.Dp(20);
         sceneLp.RightMargin = Skin.Dp(20);
-        Panel.AddView(_scene, sceneLp);
+        Body.AddView(_scene, sceneLp);
 
         _name = Skin.Label("", 18, Skin.Text, Skin.Medium);
         _name.Gravity = GravityFlags.Center;
         _name.SetPadding(0, Skin.Dp(12), 0, Skin.Dp(4));
-        Panel.AddView(_name);
+        Body.AddView(_name);
 
         _description = Skin.Label("", 12.5f, Skin.Text2);
         _description.Gravity = GravityFlags.Center;
         _description.SetPadding(Skin.Dp(30), 0, Skin.Dp(30), Skin.Dp(10));
-        Panel.AddView(_description);
+        Body.AddView(_description);
 
         var nav = Skin.Row2();
         nav.SetGravity(GravityFlags.Center);
@@ -624,12 +630,12 @@ public sealed class SpatialSheet : Sheet
         nav.AddView(left, Skin.Lp(Skin.Dp(44), Skin.Dp(44)));
         nav.AddView(_counter);
         nav.AddView(right, Skin.Lp(Skin.Dp(44), Skin.Dp(44)));
-        Panel.AddView(nav);
+        Body.AddView(nav);
 
         var hint = Skin.Label("Листайте — звук меняется сразу · «Применить» сохраняет", 11.5f, Skin.Text3);
         hint.Gravity = GravityFlags.Center;
         hint.SetPadding(0, Skin.Dp(8), 0, Skin.Dp(14));
-        Panel.AddView(hint);
+        Body.AddView(hint);
 
         var buttons = Skin.Row2();
         var cancel = new Button(host) { Text = "Отмена" };
@@ -647,7 +653,7 @@ public sealed class SpatialSheet : Sheet
         apply.SetTextColor(new Color(Skin.Text));
         buttons.AddView(cancel, new LinearLayout.LayoutParams(0, Skin.Dp(52), 1f));
         buttons.AddView(apply, new LinearLayout.LayoutParams(0, Skin.Dp(52), 1f));
-        Panel.AddView(buttons, Skin.Lp(ViewGroup.LayoutParams.MatchParent, Skin.Dp(52)));
+        Body.AddView(buttons, Skin.Lp(ViewGroup.LayoutParams.MatchParent, Skin.Dp(52)));
     }
 
     private static void Style(Button button, bool transparent)
