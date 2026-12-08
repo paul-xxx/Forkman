@@ -66,6 +66,7 @@ public class MainActivity : Activity
 
     private Handler _ticker = null!;
     private bool _showCassette;
+    private Walkman.Player.Droid.Core.LibraryTrack? _shownTrack;
     private LinearLayout _infoBlock = null!;
 
     private readonly Java.Lang.Runnable _tick = null!;
@@ -86,9 +87,8 @@ public class MainActivity : Activity
         _library = new LibraryScreen(this);
         _library.TrackPicked += track => _ = PlayTrackAsync(track);
         _library.AddFolderRequested += PickFolder;
-        _library.QueueRequested += () => _queue.Show();
-        _library.SoundRequested += () => _sound.Show();
         _library.SettingsRequested += ShowSettings;
+        _library.SearchRequested += () => _library.SetTab(0);
         _root.AddView(_library.Root, Match());
 
         _player = BuildPlayer();
@@ -110,6 +110,12 @@ public class MainActivity : Activity
         _root.AddView(_sound.Root, Match());
 
         SetContentView(_root);
+
+        // шапка не должна уезжать под строку состояния (в Windows её просто нет)
+        int statusBar = 0;
+        int resId = Resources!.GetIdentifier("status_bar_height", "dimen", "android");
+        if (resId > 0) statusBar = Resources.GetDimensionPixelSize(resId);
+        _root.SetPadding(0, statusBar, 0, 0);
 
         _ticker = new Handler(Looper.MainLooper!);
         _ticker.PostDelayed(_tick, 250);
@@ -166,7 +172,7 @@ public class MainActivity : Activity
         var formatRow = Skin.Row2();
         formatRow.SetGravity(GravityFlags.CenterHorizontal);
         formatRow.SetPadding(Skin.Dp(20), Skin.Dp(10), Skin.Dp(20), 0);
-        _format = Skin.Label("", 12, Skin.Accent, Skin.Medium);
+        _format = Skin.Label("", 13, Skin.Accent, Skin.Regular);
         _format.Gravity = GravityFlags.Center;
         formatRow.AddView(_format);
         _hr = new ImageView(this);
@@ -179,7 +185,7 @@ public class MainActivity : Activity
         _infoBlock.AddView(formatRow);
 
         // название / исполнитель / альбом
-        _title = Skin.Label("", 22, Skin.Text, Skin.Medium);
+        _title = Skin.Label("", 23, Skin.Text, Skin.Light);
         _title.Gravity = GravityFlags.Center;
         _title.SetPadding(Skin.Dp(20), Skin.Dp(6), Skin.Dp(20), 0);
         _title.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
@@ -236,27 +242,27 @@ public class MainActivity : Activity
         transport.SetGravity(GravityFlags.Center);
         transport.SetPadding(0, Skin.Dp(6), 0, Skin.Dp(18));
 
-        _repeatIcon = TransportIcon("repeat_all", 34, () => { _hub.CycleRepeat(); UpdateTransport(); }, 0.55f);
-        transport.AddView(_repeatIcon, Square(52));
+        _repeatIcon = TransportIcon("repeat_all", 36, () => { _hub.CycleRepeat(); UpdateTransport(); }, 0.5f);
+        transport.AddView(_repeatIcon, Square(46));
 
-        transport.AddView(TransportIcon("prev", 44, () => { _hub.Previous(); UpdateNowPlaying(); }), Square(64));
+        transport.AddView(TransportIcon("prev", 48, () => { _hub.Previous(); UpdateNowPlaying(); }), Square(48));
 
         var playHolder = new FrameLayout(this);
-        playHolder.Background = Skin.Circle(Skin.Accent);
+        playHolder.Background = null;
         _playIcon = new ImageView(this);
         _playIcon.SetScaleType(ImageView.ScaleType.FitCenter);
         playHolder.AddView(_playIcon, Match());
         playHolder.Clickable = true;
         playHolder.Click += (_, _) => { _hub.TogglePlay(); UpdateTransport(); };
         var playLp = new LinearLayout.LayoutParams(Skin.Dp(64), Skin.Dp(64));
-        playLp.LeftMargin = Skin.Dp(10);
-        playLp.RightMargin = Skin.Dp(10);
+        playLp.LeftMargin = Skin.Dp(18);
+        playLp.RightMargin = Skin.Dp(18);
         transport.AddView(playHolder, playLp);
 
-        transport.AddView(TransportIcon("next", 44, () => { _hub.Next(); UpdateNowPlaying(); }), Square(64));
+        transport.AddView(TransportIcon("next", 48, () => { _hub.Next(); UpdateNowPlaying(); }), Square(48));
 
-        _shuffleIcon = TransportIcon("shuffle", 34, () => { _hub.ToggleShuffle(); UpdateTransport(); }, 0.55f);
-        transport.AddView(_shuffleIcon, Square(52));
+        _shuffleIcon = TransportIcon("shuffle", 36, () => { _hub.ToggleShuffle(); UpdateTransport(); }, 0.55f);
+        transport.AddView(_shuffleIcon, Square(46));
 
         column.AddView(transport);
 
@@ -283,7 +289,7 @@ public class MainActivity : Activity
     private View BuildMiniBar()
     {
         var bar = Skin.Row2();
-        bar.SetBackgroundColor(new Color(unchecked((int)0xFF121212)));
+        bar.SetBackgroundColor(new Color(unchecked((int)0xF2161616)));
         bar.SetPadding(Skin.Dp(14), Skin.Dp(8), Skin.Dp(6), Skin.Dp(8));
         bar.Clickable = true;
         bar.Click += (_, _) => ShowPlayer();
@@ -291,12 +297,12 @@ public class MainActivity : Activity
         _miniCover = new ImageView(this);
         _miniCover.SetScaleType(ImageView.ScaleType.CenterCrop);
         _miniCover.ClipToOutline = true;
-        bar.AddView(_miniCover, Skin.Lp(Skin.Dp(44), Skin.Dp(44)));
+        bar.AddView(_miniCover, Skin.Lp(Skin.Dp(48), Skin.Dp(48)));
 
         var text = Skin.Column();
         _miniTitle = Skin.Label("", 14, Skin.Text);
         _miniTitle.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
-        _miniArtist = Skin.Label("", 11.5f, Skin.Text3);
+        _miniArtist = Skin.Label("", 12, unchecked((int)0x99FFFFFF));
         text.AddView(_miniTitle);
         text.AddView(_miniArtist);
         var textLp = Skin.Lp(0, ViewGroup.LayoutParams.WrapContent, 1f);
@@ -321,23 +327,51 @@ public class MainActivity : Activity
     {
         _library.Root.Visibility = ViewStates.Gone;
         _player.Visibility = ViewStates.Visible;
+        int height = _player.Height > 0 ? _player.Height : Skin.Dp(600);
+        _player.TranslationY = height;
+        _player.Animate()!.Cancel();
+        _player.Animate()!.TranslationY(0f).SetDuration(230).Start();
         UpdateNowPlaying();
         UpdateTransport();
     }
 
     private void ShowLibrary()
     {
-        _player.Visibility = ViewStates.Gone;
-        _library.Root.Visibility = ViewStates.Visible;
-        _library.Refresh();
+        int height = _player.Height > 0 ? _player.Height : Skin.Dp(600);
+        _player.Animate()!.Cancel();
+        _player.Animate()!.TranslationY(height).SetDuration(210)
+            .WithEndAction(new Java.Lang.Runnable(() =>
+            {
+                _player.Visibility = ViewStates.Gone;
+                _player.TranslationY = 0f;
+                _library.Root.Visibility = ViewStates.Visible;
+                _library.Busy = _library.Busy;   // пересобрать список
+            }))!.Start();
     }
 
     private void ToggleCassette()
     {
         _showCassette = !_showCassette;
         _hub.SetCassetteScreen(_showCassette);
-        ApplyCassetteLayout();
-        UpdateNowPlaying();
+        FlipStage(() =>
+        {
+            ApplyCassetteLayout();
+            UpdateNowPlaying();
+        });
+    }
+
+    /// <summary>Переворот сцены: обложка «уходит» на 90°, на её месте появляется кассета.</summary>
+    private void FlipStage(Action swap)
+    {
+        _stage.SetCameraDistance(Skin.Density * 12000f);
+        _stage.Animate()!.Cancel();
+        _stage.Animate()!.RotationY(90f).SetDuration(130)
+            .WithEndAction(new Java.Lang.Runnable(() =>
+            {
+                swap();
+                _stage.RotationY = -90f;
+                _stage.Animate()!.RotationY(0f).SetDuration(150).Start();
+            }))!.Start();
     }
 
     /// <summary>На экране кассеты под ней ничего не печатаем — только полоса и транспорт, как на Windows.</summary>
@@ -436,6 +470,7 @@ public class MainActivity : Activity
     {
         UpdateProgress();
         UpdateTransport();
+        if (!ReferenceEquals(_hub.Current, _shownTrack)) UpdateNowPlaying();
         _ticker.PostDelayed(_tick, 250);
     }
 
@@ -502,6 +537,7 @@ public class MainActivity : Activity
         _cassette.PlayState = _hub.IsPlaying
             ? PlayState.Playing
             : (_hub.Engine.IsPaused ? PlayState.Paused : PlayState.Paused);
+        _shownTrack = track;
 
         UpdateProgress();
     }

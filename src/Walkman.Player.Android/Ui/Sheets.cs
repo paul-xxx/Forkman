@@ -21,12 +21,11 @@ public abstract class Sheet
 {
     protected readonly Activity Host;
     protected readonly PlayerHub Hub = PlayerHub.Instance;
-
     protected readonly LinearLayout Panel;
 
     public FrameLayout Root { get; }
 
-    protected Sheet(Activity host, float heightPercent = 0.78f)
+    protected Sheet(Activity host, float heightPercent = 0.78f, bool gradientBackground = false)
     {
         Host = host;
 
@@ -36,7 +35,13 @@ public abstract class Sheet
         backdrop.Click += (_, _) => Hide();
 
         var bg = new GradientDrawable();
-        bg.SetColor(unchecked((int)0xFF121212));
+        if (gradientBackground)
+        {
+            bg.SetGradientType(GradientType.LinearGradient);
+            bg.SetColors(new[] { unchecked((int)0xFF1E1E1E), unchecked((int)0xFF0B0B0B), unchecked((int)0xFF000000) });
+            bg.SetOrientation(GradientDrawable.Orientation.TopBottom);
+        }
+        else bg.SetColor(unchecked((int)0xFF121212));
         bg.SetCornerRadii(new[] { (float)Skin.Dp(18), (float)Skin.Dp(18), (float)Skin.Dp(18), (float)Skin.Dp(18),
                                   0f, 0f, 0f, 0f });
 
@@ -60,124 +65,105 @@ public abstract class Sheet
         Root.Visibility = ViewStates.Visible;
         Root.BringToFront();
         Root.Alpha = 0f;
-        Root.Animate()!.Alpha(1f).SetDuration(160).Start();
+        int height = Panel.Height > 0 ? Panel.Height : Skin.Dp(600);
+        Panel.TranslationY = height * 0.12f;
+        Panel.Animate()!.Cancel();
+        Root.Animate()!.Alpha(1f).SetDuration(180).Start();
+        Panel.Animate()!.TranslationY(0f).SetDuration(260).Start();
     }
 
     public virtual void Hide()
     {
-        Root.Visibility = ViewStates.Gone;
+        Panel.Animate()!.Cancel();
+        Panel.Animate()!.TranslationY(Skin.Dp(40)).SetDuration(150)
+            .WithEndAction(new Java.Lang.Runnable(() =>
+            {
+                Root.Visibility = ViewStates.Gone;
+                Panel.TranslationY = 0f;
+                Root.Alpha = 1f;
+            }))!.Start();
     }
 
-    // ── мелкие конструкторы строк ────────────────────────────────────────────
-    protected LinearLayout Header(string title, Action? onClose = null)
+    // ── шапка 56 dp, как в Windows-окнах ─────────────────────────────────────
+    protected LinearLayout Header(string title, bool redClose = false)
     {
         var row = Skin.Row2();
-        row.SetPadding(Skin.Dp(20), Skin.Dp(16), Skin.Dp(12), Skin.Dp(8));
-        var tv = Skin.Label(title, 19, Skin.Text, Skin.Medium);
-        row.AddView(tv, Skin.Lp(0, ViewGroup.LayoutParams.WrapContent, 1f));
-        var close = new GlyphButton(Host, Glyph.Close, 40, 16, Skin.Text2);
-        close.Clicked += (_, _) => (onClose ?? Hide)();
+        row.SetPadding(Skin.Dp(20), 0, Skin.Dp(12), 0);
+        var tv = Skin.Label(title, 20, Skin.Text, Skin.Medium);
+        row.AddView(tv, Skin.Lp(0, Skin.Dp(56), 1f));
+
+        var close = new FrameLayout(Host);
+        close.Background = Skin.Circle(redClose ? unchecked((int)0xD9C42B1C) : unchecked((int)0x1FFFFFFF));
+        close.Clickable = true;
+        var glyph = new GlyphButton(Host, Glyph.Close, 24, 14, unchecked((int)0xE6FFFFFF));
+        glyph.Clicked += (_, _) => Hide();
+        close.AddView(glyph, new FrameLayout.LayoutParams(Skin.Dp(24), Skin.Dp(24), GravityFlags.Center));
         row.AddView(close, Skin.Lp(Skin.Dp(40), Skin.Dp(40)));
         return row;
     }
 
-    protected TextView CardTitle(string text) => Skin.Label(text, 16, Skin.Text, Skin.Medium);
+    // ── карточка и текст карточки (Card / CardTitle / CardText) ──────────────
+    protected static LinearLayout Card() => Skin.Card();
 
-    protected LinearLayout SwitchRow(string title, string? subtitle, bool value, Action<bool> changed)
+    protected static TextView CardTitle(string text) => Skin.Label(text, 16, Skin.Text, Skin.Medium);
+
+    protected static TextView CardText(string text, float size = 12f, int color = unchecked((int)0x80FFFFFF))
+        => Skin.Label(text, size, color);
+
+    protected LinearLayout TitleRow(string title, string? subtitle, View? right)
     {
         var row = Skin.Row2();
         var text = Skin.Column();
         text.AddView(CardTitle(title));
         if (!string.IsNullOrEmpty(subtitle))
         {
-            var hint = Skin.Label(subtitle, 11.5f, Skin.Text3);
-            hint.SetPadding(0, Skin.Dp(3), 0, 0);
+            var hint = CardText(subtitle);
+            hint.SetPadding(0, Skin.Dp(3), Skin.Dp(60), 0);
             text.AddView(hint);
         }
         row.AddView(text, Skin.Lp(0, ViewGroup.LayoutParams.WrapContent, 1f));
-
-        var sw = new Switch(Host) { Checked = value };
-        sw.ThumbTintList = Android.Content.Res.ColorStateList.ValueOf(new Color(Skin.Accent));
-        sw.TrackTintList = Android.Content.Res.ColorStateList.ValueOf(new Color(unchecked((int)0x66C0A565)));
-        sw.CheckedChange += (_, e) => changed(e.IsChecked);
-        row.AddView(sw, Skin.Lp(ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent));
+        if (right is not null) row.AddView(right, Skin.Lp(ViewGroup.LayoutParams.WrapContent,
+                                                          ViewGroup.LayoutParams.WrapContent));
         return row;
     }
 
-    private readonly List<(TextView Label, Func<string> Text)> _refreshers = new();
-
-    /// <summary>Обновить все «значения» в шторке после внешнего изменения.</summary>
-    protected void RefreshValues()
+    protected ToggleSwitch Switch(bool value, Action<bool> changed)
     {
-        foreach (var (label, text) in _refreshers) label.Text = text();
+        var sw = new ToggleSwitch(Host) { Checked = value };
+        sw.Toggled += on => changed(on);
+        return sw;
     }
 
-    protected LinearLayout SliderRow(string title, string valueText, int min, int max, int value,
-                                     Func<int, string> format, Action<int> changed, bool enabled = true)
+    /// <summary>Строка «заголовок + золотое значение» (например «Сила … 0 дБ»).</summary>
+    protected LinearLayout ValueRow(string title, string value, out TextView valueLabel)
     {
-        var column = Skin.Column();
-        var head = Skin.Row2();
-        head.AddView(CardTitle(title), Skin.Lp(0, ViewGroup.LayoutParams.WrapContent, 1f));
-        var valueLabel = Skin.Label(valueText, 13, Skin.Accent, Skin.Medium);
-        head.AddView(valueLabel);
-        column.AddView(head);
-
-        var bar = new SeekBar(Host) { Max = max - min, Progress = Math.Clamp(value - min, 0, max - min), Enabled = enabled };
-        bar.ProgressTintList = Android.Content.Res.ColorStateList.ValueOf(new Color(Skin.Accent));
-        bar.ThumbTintList = Android.Content.Res.ColorStateList.ValueOf(new Color(Skin.Accent));
-        bar.ProgressBackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(new Color(unchecked((int)0x44FFFFFF)));
-        bar.ProgressChanged += (_, e) =>
-        {
-            if (!e.FromUser) return;
-            int v = e.Progress + min;
-            valueLabel.Text = format(v);
-            changed(v);
-        };
-        var lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent);
-        lp.TopMargin = Skin.Dp(6);
-        column.AddView(bar, lp);
-
-        var scale = Skin.Row2();
-        var left = Skin.Label(format(min), 11, Skin.Text3);
-        var right = Skin.Label(format(max), 11, Skin.Text3);
-        right.Gravity = GravityFlags.Right;
-        scale.AddView(left, Skin.Lp(0, ViewGroup.LayoutParams.WrapContent, 1f));
-        scale.AddView(right, Skin.Lp(0, ViewGroup.LayoutParams.WrapContent, 1f));
-        column.AddView(scale);
-        return column;
+        var row = Skin.Row2();
+        row.AddView(Skin.Label(title, 13, unchecked((int)0xCCFFFFFF)), Skin.Lp(0, ViewGroup.LayoutParams.WrapContent, 1f));
+        valueLabel = Skin.Label(value, 13, Skin.Accent, Skin.Medium);
+        row.AddView(valueLabel);
+        return row;
     }
 
-    protected Button Picker(string text, Action click)
+    protected void Choose(string title, IList<string> items, Action<int> picked)
     {
-        var button = Skin.Pill(text, click);
-        button.LayoutParameters = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WrapContent,
-                                                                ViewGroup.LayoutParams.WrapContent);
-        return button;
-    }
-
-    protected void Choose(string title, IList<string> items, int selected, Action<int> picked)
-    {
-        var dialog = new AlertDialog.Builder(Host);
-        dialog.SetTitle(title);
+        var builder = new AlertDialog.Builder(Host);
+        builder.SetTitle(title);
         var sequence = items.Select(i => (Java.Lang.ICharSequence)new Java.Lang.String(i)).ToArray();
-        dialog.SetItems(sequence, (s, e) => picked(e.Which));
-        var d = dialog.Create()!;
-        d.Show();
-        _ = selected;
+        builder.SetItems(sequence, (_, e) => picked(e.Which));
+        builder.Show();
     }
 
-    protected TextView Hint(string text)
+    protected static string Db(float value)
     {
-        var tv = Skin.Label(text, 11.5f, Skin.Text3);
-        tv.SetPadding(0, Skin.Dp(6), 0, 0);
-        return tv;
+        int v = (int)Math.Round(value);
+        return v > 0 ? "+" + v + " дБ" : v + " дБ";
     }
 }
 
 /// <summary>Очередь воспроизведения: «+ Файл», «+ Папка», «Очистить» и список треков.</summary>
 public sealed class QueueSheet : Sheet
 {
-    private readonly LinearLayout _list;
+    private readonly ListView _list;
     private readonly TextView _title;
 
     public event Action? AddFileRequested;
@@ -185,15 +171,15 @@ public sealed class QueueSheet : Sheet
 
     public QueueSheet(Activity host) : base(host, 0.72f)
     {
-        var head = Header("Очередь", Hide);
+        var head = Header("Очередь");
         _title = (TextView)head.GetChildAt(0);
         Panel.AddView(head);
 
         var actions = Skin.Row2();
         actions.SetPadding(Skin.Dp(20), 0, Skin.Dp(20), Skin.Dp(10));
-        actions.AddView(Picker("+ Файл", () => AddFileRequested?.Invoke()));
-        actions.AddView(Picker("+ Папка", () => AddFolderRequested?.Invoke()));
-        actions.AddView(Picker("Очистить", () =>
+        actions.AddView(Skin.Pill("+ Файл", () => AddFileRequested?.Invoke()));
+        actions.AddView(Skin.Pill("+ Папка", () => AddFolderRequested?.Invoke()));
+        actions.AddView(Skin.Pill("Очистить", () =>
         {
             Hub.Queue.Clear();
             Hub.StopPlayback();
@@ -201,11 +187,20 @@ public sealed class QueueSheet : Sheet
         }));
         Panel.AddView(actions);
 
-        var scroll = new ScrollView(host) { VerticalScrollBarEnabled = false };
-        _list = Skin.Column();
-        scroll.AddView(_list, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent,
-                                                          ViewGroup.LayoutParams.WrapContent));
-        Panel.AddView(scroll, Skin.LpMatch());
+        _list = new ListView(host)
+        {
+            Divider = null,
+            DividerHeight = 0,
+            CacheColorHint = Color.Transparent,
+            VerticalScrollBarEnabled = false,
+            ItemsCanFocus = false
+        };
+        _list.SetBackgroundColor(Color.Transparent);
+        _list.ItemClick += (_, e) => _ = Hub.LoadIndexAsync(e.Position, play: true);
+        var queueStage = new FrameLayout(host);
+        queueStage.AddView(_list, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent,
+                                                               ViewGroup.LayoutParams.MatchParent));
+        Panel.AddView(queueStage, Skin.LpMatch());
     }
 
     public override void Show()
@@ -217,71 +212,120 @@ public sealed class QueueSheet : Sheet
     public void Refresh()
     {
         _title.Text = "Очередь · " + Hub.Queue.Count + " " + Skin.Tracks(Hub.Queue.Count);
-        _list.RemoveAllViews();
-        for (int i = 0; i < Hub.Queue.Count; i++)
+        var adapter = new QueueAdapter(this);
+        _list.Adapter = adapter;
+        _list.SetSelection(Math.Max(0, Hub.CurrentIndex - 1));
+        Files.Log($"queue: items={Hub.Queue.Count}, adapter={adapter.Count}, panel={Panel.Height}");
+        _list.Post(() => Files.Log($"queue layout: list={_list.Height}x{_list.Width}, " +
+                                   $"children={_list.ChildCount}, vis={_list.Visibility}, adapterCount={_list.Adapter?.Count ?? -1}"));
+    }
+
+    /// <summary>Строка очереди: обложка 40, название 14, «исполнитель · вид» 11.5; играющий — золотом.</summary>
+    private sealed class QueueAdapter : BaseAdapter
+    {
+        private readonly QueueSheet _sheet;
+
+        public QueueAdapter(QueueSheet sheet) { _sheet = sheet; }
+
+        public override int Count => _sheet.Hub.Queue.Count;
+
+        public override Java.Lang.Object? GetItem(int position) => null;
+
+        public override long GetItemId(int position) => position;
+
+        public override View? GetView(int position, View? convertView, ViewGroup? parent)
         {
-            var track = Hub.Queue[i];
-            bool current = i == Hub.CurrentIndex;
+            if (position < 0 || position >= Count) return null;
+            var track = _sheet.Hub.Queue[position];
+            bool current = position == _sheet.Hub.CurrentIndex;
 
             var row = Skin.Row2();
-            row.SetPadding(Skin.Dp(20), Skin.Dp(8), Skin.Dp(20), Skin.Dp(8));
-            row.Clickable = true;
-            if (current) row.Background = Skin.Round(unchecked((int)0x14FFFFFF), 6);
+            row.SetPadding(Skin.Dp(20), Skin.Dp(8), Skin.Dp(18), Skin.Dp(8));
+            if (current) row.Background = Skin.Round(unchecked((int)0x14FFFFFF), 10);
+
+            var cover = new ImageView(_sheet.Host);
+            cover.SetScaleType(ImageView.ScaleType.CenterCrop);
+            var bmp = LibraryScreen.LoadBitmap(track.Cover);
+            cover.SetImageBitmap(bmp ?? Assets.Bitmap("ui/no_track.png"));
+            cover.ClipToOutline = true;
+            cover.OutlineProvider = new CoverOutline();
+            var coverLp = Skin.Lp(Skin.Dp(40), Skin.Dp(40));
+            coverLp.RightMargin = Skin.Dp(14);
+            row.AddView(cover, coverLp);
 
             var text = Skin.Column();
-            var title = Skin.Label(track.FileTitle, 14.5f, current ? Skin.Accent : Skin.Text);
+            var title = Skin.Label(track.FileTitle, 14, current ? Skin.Accent : Skin.Text, Skin.Regular);
+            title.SetSingleLine(true);
             title.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
+            var sub = Skin.Label(track.Subtitle, 11.5f, unchecked((int)0x80FFFFFF));
+            sub.SetSingleLine(true);
+            sub.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
             text.AddView(title);
-            text.AddView(Skin.Label(track.Subtitle, 11.5f, Skin.Text3));
+            text.AddView(sub);
             row.AddView(text, Skin.Lp(0, ViewGroup.LayoutParams.WrapContent, 1f));
 
             if (current)
             {
-                var bars = new GlyphButton(Host, Glyph.PlayBars, 24, 14, Skin.Accent);
-                row.AddView(bars, Skin.Lp(Skin.Dp(24), Skin.Dp(32)));
+                var bars = new GlyphButton(_sheet.Host, Glyph.PlayBars, 20, 14, Skin.Accent);
+                row.AddView(bars, Skin.Lp(Skin.Dp(20), Skin.Dp(32)));
             }
 
-            int index = i;
-            row.Click += (_, _) => _ = Hub.LoadIndexAsync(index, play: true);
-            _list.AddView(row);
+            row.LayoutParameters = new AbsListView.LayoutParams(ViewGroup.LayoutParams.MatchParent, Skin.Dp(56));
+            return row;
         }
-        _list.AddView(Skin.Spacer(20));
+    }
+
+    private sealed class CoverOutline : ViewOutlineProvider
+    {
+        public override void GetOutline(View? view, Outline? outline)
+        {
+            if (view is null || outline is null) return;
+            outline.SetRoundRect(0, 0, view.Width, view.Height, Skin.Dp(5));
+            outline.Alpha = 1f;
+        }
     }
 }
 
-/// <summary>«Sound adjustment»: эквалайзер, Clear Bass, DSEE, Vinyl, DC Phase, VPT, ClearPhase, Normalizer.</summary>
+/// <summary>
+/// «Sound adjustment» — повторяет SoundWindow.xaml: карточки Card, заголовки 16 sp,
+/// текст 12 sp, свитчи 42×24, слайдеры-линии 28 dp, выпадающие списки 36 dp.
+/// </summary>
 public sealed class SoundSheet : Sheet
 {
     private readonly LinearLayout _content;
     private readonly EqBoard _board;
-    private readonly TextView _presetName;
+    private readonly PickerButton _preset;
     private readonly Action _vptRequested;
 
-    public SoundSheet(Activity host, Action vptRequested) : base(host, 0.92f)
+    public SoundSheet(Activity host, Action vptRequested) : base(host, 0.94f, gradientBackground: true)
     {
         _vptRequested = vptRequested;
-        Panel.AddView(Header("Sound adjustment", Hide));
+        Panel.AddView(Header("Sound adjustment", redClose: true));
 
         var scroll = new ScrollView(host) { VerticalScrollBarEnabled = false };
         _content = Skin.Column();
-        _content.SetPadding(Skin.Dp(14), 0, Skin.Dp(14), Skin.Dp(24));
+        _content.SetPadding(Skin.Dp(16), Skin.Dp(4), Skin.Dp(16), Skin.Dp(8));
         scroll.AddView(_content, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent,
                                                              ViewGroup.LayoutParams.WrapContent));
-        Panel.AddView(scroll, Skin.LpMatch());
+        var soundStage = new FrameLayout(host);
+        soundStage.AddView(scroll, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent,
+                                                                ViewGroup.LayoutParams.MatchParent));
+        Panel.AddView(soundStage, Skin.LpMatch());
 
         // ── эквалайзер ────────────────────────────────────────────────────────
-        var eq = Skin.Card();
+        var eq = Card();
         var eqHead = Skin.Row2();
         eqHead.AddView(CardTitle("Эквалайзер"), Skin.Lp(0, ViewGroup.LayoutParams.WrapContent, 1f));
-        _presetName = Skin.Label("", 13, Skin.Accent, Skin.Medium);
-        _presetName.Clickable = true;
-        _presetName.SetPadding(Skin.Dp(10), Skin.Dp(4), Skin.Dp(4), Skin.Dp(4));
-        _presetName.Click += (_, _) => ChoosePreset();
-        eqHead.AddView(_presetName);
+        _preset = new PickerButton(host, "");
+        _preset.Picked += ChoosePreset;
+        eqHead.AddView(_preset, Skin.Lp(Skin.Dp(170), Skin.Dp(36)));
         eq.AddView(eqHead);
 
+        var eqInner = Skin.Column();
+        eqInner.Background = Skin.Round(unchecked((int)0x0FFFFFFF), 10);
+        eqInner.SetPadding(Skin.Dp(10), Skin.Dp(10), Skin.Dp(10), Skin.Dp(6));
         _board = new EqBoard(host);
-        eq.AddView(_board, Skin.Lp(ViewGroup.LayoutParams.MatchParent, Skin.Dp(190)));
+        eqInner.AddView(_board, Skin.Lp(ViewGroup.LayoutParams.MatchParent, Skin.Dp(140)));
         _board.Changed += (band, db) =>
         {
             var gains = Hub.Sound.EqGains;
@@ -289,118 +333,206 @@ public sealed class SoundSheet : Sheet
             Hub.Sound.EqGains = gains;
             Hub.Sound.EqualizerEnabled = true;
             Hub.Sound.EqPreset = EqPreset.Custom1;
-            _presetName.Text = EqPresets.Name(EqPreset.Custom1);
+            _preset.Text = EqPresets.Name(EqPreset.Custom1);
             Hub.ApplySound();
         };
-        eq.AddView(SwitchRow("Включён", null, Hub.Sound.EqualizerEnabled, on =>
-        {
-            Hub.Sound.EqualizerEnabled = on;
-            Hub.ApplySound();
-        }));
-        eq.AddView(Hint("10 полос от 31 Гц до 16 кГц, шаг 1 дБ, ±20 дБ"));
+        var eqLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent);
+        eqLp.TopMargin = Skin.Dp(14);
+        eq.AddView(eqInner, eqLp);
+
+        var eqHint = CardText("10 полос от 31 Гц до 16 кГц, шаг 1 дБ, ±20 дБ");
+        eqHint.SetPadding(Skin.Dp(2), Skin.Dp(8), 0, 0);
+        eq.AddView(eqHint);
         _content.AddView(eq);
 
         // ── Clear Bass ────────────────────────────────────────────────────────
-        var bass = Skin.Card();
-        bass.AddView(SwitchRow("Clear Bass", "Полка низких частот, ±10 дБ",
-            Hub.Sound.ClearBassLevel != 0 || true, _ => { }));
-        bass.AddView(SliderRow("Уровень", Db(Hub.Sound.ClearBassLevel), -10, 10, Hub.Sound.ClearBassLevel,
-            v => Db(v), v => { Hub.Sound.ClearBassLevel = v; Hub.ApplySound(); }));
+        var bass = Card();
+        var bassHead = Skin.Row2();
+        bassHead.AddView(CardTitle("Clear Bass"), Skin.Lp(0, ViewGroup.LayoutParams.WrapContent, 1f));
+        var bassValue = Skin.Label(Db(Hub.Sound.ClearBassLevel), 14, Skin.Accent);
+        bassHead.AddView(bassValue);
+        bass.AddView(bassHead);
+
+        var bassSlider = new LineSlider(host, -10, 10) { Value = Hub.Sound.ClearBassLevel };
+        bassSlider.ValueChanged += v =>
+        {
+            Hub.Sound.ClearBassLevel = v;
+            bassValue.Text = Db(v);
+            Hub.ApplySound();
+        };
+        var bassLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent);
+        bassLp.TopMargin = Skin.Dp(8);
+        bass.AddView(bassSlider, bassLp);
+
+        var bassScale = Skin.Row2();
+        bassScale.AddView(CardText("−10"), Skin.Lp(0, ViewGroup.LayoutParams.WrapContent, 1f));
+        var plus10 = CardText("+10");
+        plus10.Gravity = GravityFlags.Right;
+        bassScale.AddView(plus10, Skin.Lp(0, ViewGroup.LayoutParams.WrapContent, 1f));
+        bass.AddView(bassScale);
         _content.AddView(bass);
 
-        // ── DSEE ──────────────────────────────────────────────────────────────
-        var dsee = Skin.Card();
-        dsee.AddView(SwitchRow("DSEE Ultimate · AI", "Восстанавливает верха сжатых файлов (сеть из прошивки)",
-            Hub.Sound.DseeEnabled, on => { Hub.Sound.DseeEnabled = on; Hub.ApplySound(); }));
-        dsee.AddView(SliderRow("Сила", Db((int)Math.Round(Hub.Sound.DseeLevelDb)), -12, 12,
-            (int)Math.Round(Hub.Sound.DseeLevelDb),
-            v => Db(v), v => { Hub.Sound.DseeLevelDb = v; Hub.ApplySound(); }));
-        dsee.AddView(Hint(string.IsNullOrEmpty(Hub.DseeDescription)
-            ? "8 моделей stdres + 1 highres, 12 свёрток"
-            : Hub.DseeDescription));
+        // ── DSEE Ultimate · AI ────────────────────────────────────────────────
+        var dsee = Card();
+        var dseeSwitch = Switch(Hub.Sound.DseeEnabled, on => { Hub.Sound.DseeEnabled = on; Hub.ApplySound(); });
+        dsee.AddView(TitleRow("DSEE Ultimate · AI", "Восстанавливает верха сжатых файлов (сеть из прошивки)", dseeSwitch));
+
+        var dseeBody = Skin.Column();
+        var dseeStrength = ValueRow("Сила", Db(Hub.Sound.DseeLevelDb), out var dseeValue);
+        var strengthLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent);
+        strengthLp.TopMargin = Skin.Dp(12);
+        dseeBody.AddView(dseeStrength, strengthLp);
+        var dseeSlider = new LineSlider(host, -12, 12) { Value = (int)Math.Round(Hub.Sound.DseeLevelDb) };
+        dseeSlider.ValueChanged += v =>
+        {
+            Hub.Sound.DseeLevelDb = v;
+            dseeValue.Text = Db(v);
+            Hub.ApplySound();
+        };
+        var dseeSliderLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent);
+        dseeSliderLp.TopMargin = Skin.Dp(4);
+        dseeBody.AddView(dseeSlider, dseeSliderLp);
+        dseeBody.AddView(CardText(string.IsNullOrEmpty(Hub.DseeDescription)
+            ? "8 моделей stdres + 1 highres, 12 свёрток, 24 полосы"
+            : Hub.DseeDescription, 11f, unchecked((int)0x61FFFFFF)));
+        dsee.AddView(dseeBody);
+        Apply(dseeBody, Hub.Sound.DseeEnabled);
+        dseeSwitch.Toggled += on => Apply(dseeBody, on);
         _content.AddView(dsee);
 
-        // ── Vinyl ─────────────────────────────────────────────────────────────
-        var vinyl = Skin.Card();
-        vinyl.AddView(SwitchRow("Vinyl Processor", "Тёплый звук проигрывателя: резонанс тонарма, шум поверхности",
-            Hub.Sound.VinylEnabled, on => { Hub.Sound.VinylEnabled = on; Hub.ApplySound(); }));
-        var vinylType = Skin.Label(VinylName(Hub.Sound.VinylType), 13, Skin.Accent, Skin.Medium);
-        vinylType.Clickable = true;
-        vinylType.SetPadding(0, Skin.Dp(6), 0, Skin.Dp(6));
-        vinylType.Click += (_, _) => ChooseVinyl(vinylType);
-        vinyl.AddView(vinylType);
-        vinyl.AddView(SliderRow("Выраженность", Hub.Sound.VinylAmount + " %", 0, 100, Hub.Sound.VinylAmount,
-            v => v + " %", v => { Hub.Sound.VinylAmount = v; Hub.ApplySound(); }));
+        // ── Vinyl Processor ───────────────────────────────────────────────────
+        var vinyl = Card();
+        var vinylSwitch = Switch(Hub.Sound.VinylEnabled, on => { Hub.Sound.VinylEnabled = on; Hub.ApplySound(); });
+        vinyl.AddView(TitleRow("Vinyl Processor", "Тёплый звук проигрывателя: резонанс тонарма, шум поверхности", vinylSwitch));
+
+        var vinylBody = Skin.Column();
+        var vinylPicker = new PickerButton(host, VinylName(Hub.Sound.VinylType));
+        vinylPicker.Picked += () =>
+        {
+            var values = Enum.GetValues<VinylType>();
+            Choose("Vinyl Processor", values.Select(VinylName).ToArray(), i =>
+            {
+                Hub.Sound.VinylType = values[i];
+                vinylPicker.Text = VinylName(values[i]);
+                Hub.ApplySound();
+            });
+        };
+        var vinylPickerLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, Skin.Dp(36));
+        vinylPickerLp.TopMargin = Skin.Dp(12);
+        vinylBody.AddView(vinylPicker, vinylPickerLp);
+
+        var vinylAmount = ValueRow("Выраженность", Hub.Sound.VinylAmount + " %", out var vinylValue);
+        var vinylAmountLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent);
+        vinylAmountLp.TopMargin = Skin.Dp(12);
+        vinylBody.AddView(vinylAmount, vinylAmountLp);
+        var vinylSlider = new LineSlider(host, 0, 100) { Value = Hub.Sound.VinylAmount };
+        vinylSlider.ValueChanged += v =>
+        {
+            Hub.Sound.VinylAmount = v;
+            vinylValue.Text = v + " %";
+            Hub.ApplySound();
+        };
+        var vinylSliderLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent);
+        vinylSliderLp.TopMargin = Skin.Dp(4);
+        vinylBody.AddView(vinylSlider, vinylSliderLp);
+        vinylBody.AddView(CardText("0 % — строго как в прошивке (очень тонко). Больше — ярче верха, сильнее окраска, шум и щелчки",
+            11f, unchecked((int)0x61FFFFFF)));
+        vinyl.AddView(vinylBody);
+        Apply(vinylBody, Hub.Sound.VinylEnabled);
+        vinylSwitch.Toggled += on => Apply(vinylBody, on);
         _content.AddView(vinyl);
 
-        // ── DC Phase ──────────────────────────────────────────────────────────
-        var phase = Skin.Card();
-        phase.AddView(SwitchRow("DC Phase Linearizer", "Фазовая коррекция низких частот, 9 типов",
-            Hub.Sound.DcPhaseEnabled, on => { Hub.Sound.DcPhaseEnabled = on; Hub.ApplySound(); }));
-        var phaseType = Skin.Label(PhaseName(Hub.Sound.DcPhaseType), 13, Skin.Accent, Skin.Medium);
-        phaseType.Clickable = true;
-        phaseType.SetPadding(0, Skin.Dp(6), 0, Skin.Dp(6));
-        phaseType.Click += (_, _) => ChoosePhase(phaseType);
-        phase.AddView(phaseType);
+        // ── DC Phase Linearizer ───────────────────────────────────────────────
+        var phase = Card();
+        var phaseSwitch = Switch(Hub.Sound.DcPhaseEnabled, on => { Hub.Sound.DcPhaseEnabled = on; Hub.ApplySound(); });
+        phase.AddView(TitleRow("DC Phase Linearizer", "Фазовая коррекция низких частот, 9 типов", phaseSwitch));
+        var phaseBody = Skin.Column();
+        var phasePicker = new PickerButton(host, PhaseName(Hub.Sound.DcPhaseType));
+        phasePicker.Picked += () =>
+        {
+            var values = Enum.GetValues<DcPhaseType>();
+            Choose("DC Phase Linearizer", values.Select(PhaseName).ToArray(), i =>
+            {
+                Hub.Sound.DcPhaseType = values[i];
+                phasePicker.Text = PhaseName(values[i]);
+                Hub.ApplySound();
+            });
+        };
+        var phasePickerLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, Skin.Dp(36));
+        phasePickerLp.TopMargin = Skin.Dp(12);
+        phaseBody.AddView(phasePicker, phasePickerLp);
+        phase.AddView(phaseBody);
+        Apply(phaseBody, Hub.Sound.DcPhaseEnabled);
+        phaseSwitch.Toggled += on => Apply(phaseBody, on);
         _content.AddView(phase);
 
-        // ── VPT ───────────────────────────────────────────────────────────────
-        var vpt = Skin.Card();
+        // ── Окружение (VPT) ───────────────────────────────────────────────────
+        var vpt = Card();
         var vptRow = Skin.Row2();
-        vptRow.Clickable = true;
         vptRow.AddView(CardTitle("Окружение (VPT)"), Skin.Lp(0, ViewGroup.LayoutParams.WrapContent, 1f));
         var vptValue = Skin.Label(VptName(Hub.Sound.VptMode), 13, Skin.Accent, Skin.Medium);
         vptRow.AddView(vptValue);
+        vptRow.Clickable = true;
         vptRow.Click += (_, _) => _vptRequested();
         vpt.AddView(vptRow);
-        vpt.AddView(Hint("Студия / Клуб / Концертный зал — виртуальные колонки для наушников"));
+        vpt.AddView(CardText("Студия / Клуб / Концертный зал — виртуальные колонки для наушников"));
         _content.AddView(vpt);
+        _vptValue = vptValue;
 
         // ── ClearPhase ────────────────────────────────────────────────────────
-        var clear = Skin.Card();
-        clear.AddView(SwitchRow("ClearPhase", "Коррекция под комплектные наушники",
-            Hub.Sound.ClearPhaseEnabled, on => { Hub.Sound.ClearPhaseEnabled = on; Hub.ApplySound(); }));
-        var hp = Skin.Label(HeadphoneName(Hub.Sound.Headphones), 13, Skin.Accent, Skin.Medium);
-        hp.Clickable = true;
-        hp.SetPadding(0, Skin.Dp(6), 0, Skin.Dp(6));
-        hp.Click += (_, _) =>
+        var clear = Card();
+        var clearSwitch = Switch(Hub.Sound.ClearPhaseEnabled, on => { Hub.Sound.ClearPhaseEnabled = on; Hub.ApplySound(); });
+        clear.AddView(TitleRow("ClearPhase", "Коррекция под комплектные наушники", clearSwitch));
+        var clearBody = Skin.Column();
+        var hpPicker = new PickerButton(host, HeadphoneName(Hub.Sound.Headphones));
+        hpPicker.Picked += () => Choose("Наушники", new[] { "Другие", "IER-NW500N", "IER-NW510N" }, i =>
         {
-            Choose("Наушники", new[] { "Другие", "IER-NW500N", "IER-NW510N" },
-                (int)Hub.Sound.Headphones, i =>
-                {
-                    Hub.Sound.Headphones = (HeadphoneType)i;
-                    hp.Text = HeadphoneName(Hub.Sound.Headphones);
-                    Hub.ApplySound();
-                });
-        };
-        clear.AddView(hp);
-        clear.AddView(Hint("Коэффициенты прошивки .lps: сетка 100 Гц, 1 кГц, 10 кГц"));
+            Hub.Sound.Headphones = (HeadphoneType)i;
+            hpPicker.Text = HeadphoneName(Hub.Sound.Headphones);
+            Hub.ApplySound();
+        });
+        var hpLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, Skin.Dp(36));
+        hpLp.TopMargin = Skin.Dp(12);
+        clearBody.AddView(hpPicker, hpLp);
+        clearBody.AddView(CardText("Коэффициенты прошивки .lps: сетка 100 Гц, 1 кГц, 10 кГц", 11f, unchecked((int)0x61FFFFFF)));
+        clear.AddView(clearBody);
+        Apply(clearBody, Hub.Sound.ClearPhaseEnabled);
+        clearSwitch.Toggled += on => Apply(clearBody, on);
         _content.AddView(clear);
 
-        // ── Normalizer ────────────────────────────────────────────────────────
-        var norm = Skin.Card();
-        norm.AddView(SwitchRow("Dynamic Normalizer", "Выравнивает громкость между треками",
-            Hub.Sound.NormalizerEnabled, on => { Hub.Sound.NormalizerEnabled = on; Hub.ApplySound(); }));
+        // ── Dynamic Normalizer ────────────────────────────────────────────────
+        var norm = Card();
+        norm.AddView(TitleRow("Dynamic Normalizer", "Выравнивает громкость между треками",
+            Switch(Hub.Sound.NormalizerEnabled, on => { Hub.Sound.NormalizerEnabled = on; Hub.ApplySound(); })));
         _content.AddView(norm);
 
         // ── Direct Source ─────────────────────────────────────────────────────
-        var direct = Skin.Card();
-        direct.AddView(SwitchRow("Direct Source", "Звук без обработки: все эффекты выключены",
-            Hub.Sound.DirectSource, on => { Hub.Sound.DirectSource = on; Hub.ApplySound(); }));
+        var direct = Card();
+        direct.AddView(TitleRow("Direct Source", "Звук без обработки: все эффекты выключены",
+            Switch(Hub.Sound.DirectSource, on => { Hub.Sound.DirectSource = on; Hub.ApplySound(); })));
         _content.AddView(direct);
+    }
+
+    private TextView? _vptValue;
+
+    private static void Apply(View body, bool enabled)
+    {
+        body.Enabled = enabled;
+        body.Alpha = enabled ? 1f : 0.45f;
     }
 
     public override void Show()
     {
-        _presetName.Text = EqPresets.Name(Hub.Sound.EqPreset);
+        _preset.Text = EqPresets.Name(Hub.Sound.EqPreset);
         _board.Gains = Hub.Sound.EqGains;
+        if (_vptValue is not null) _vptValue.Text = VptName(Hub.Sound.VptMode);
         base.Show();
     }
 
     private void ChoosePreset()
     {
         var presets = Enum.GetValues<EqPreset>();
-        Choose("Эквалайзер", presets.Select(p => EqPresets.Name(p)).ToArray(), (int)Hub.Sound.EqPreset, i =>
+        Choose("Эквалайзер", presets.Select(p => EqPresets.Name(p)).ToArray(), i =>
         {
             var preset = presets[i];
             Hub.Sound.EqPreset = preset;
@@ -410,35 +542,11 @@ public sealed class SoundSheet : Sheet
                 Hub.Sound.EqGains = curve;
                 _board.Gains = curve;
             }
-            Hub.Sound.EqualizerEnabled = preset != EqPreset.Off && Hub.Sound.EqualizerEnabled;
-            _presetName.Text = EqPresets.Name(preset);
+            Hub.Sound.EqualizerEnabled = preset != EqPreset.Off;
+            _preset.Text = EqPresets.Name(preset);
             Hub.ApplySound();
         });
     }
-
-    private void ChooseVinyl(TextView label)
-    {
-        var values = Enum.GetValues<VinylType>();
-        Choose("Vinyl Processor", values.Select(VinylName).ToArray(), (int)Hub.Sound.VinylType - 1, i =>
-        {
-            Hub.Sound.VinylType = values[i];
-            label.Text = VinylName(values[i]);
-            Hub.ApplySound();
-        });
-    }
-
-    private void ChoosePhase(TextView label)
-    {
-        var values = Enum.GetValues<DcPhaseType>();
-        Choose("DC Phase Linearizer", values.Select(PhaseName).ToArray(), (int)Hub.Sound.DcPhaseType, i =>
-        {
-            Hub.Sound.DcPhaseType = values[i];
-            label.Text = PhaseName(values[i]);
-            Hub.ApplySound();
-        });
-    }
-
-    private static string Db(int value) => value > 0 ? "+" + value + " дБ" : value + " дБ";
 
     public static string VinylName(VinylType type) => type switch
     {
@@ -483,10 +591,11 @@ public sealed class SpatialSheet : Sheet
     private readonly TextView _description;
     private readonly TextView _counter;
     private int _index;
+    private int _saved;
 
-    public SpatialSheet(Activity host) : base(host, 0.86f)
+    public SpatialSheet(Activity host) : base(host, 0.86f, gradientBackground: true)
     {
-        Panel.AddView(Header("Окружение (VPT)", Hide));
+        Panel.AddView(Header("Окружение (VPT)"));
 
         _scene = new VptSceneView(host);
         var sceneLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, 0, 1f);
@@ -536,16 +645,12 @@ public sealed class SpatialSheet : Sheet
         apply.Click += (_, _) => Hide();
         cancel.SetTextColor(new Color(Skin.Text));
         apply.SetTextColor(new Color(Skin.Text));
-        var lpLeft = new LinearLayout.LayoutParams(0, Skin.Dp(52), 1f);
-        var lpRight = new LinearLayout.LayoutParams(0, Skin.Dp(52), 1f);
-        buttons.AddView(cancel, lpLeft);
-        buttons.AddView(apply, lpRight);
+        buttons.AddView(cancel, new LinearLayout.LayoutParams(0, Skin.Dp(52), 1f));
+        buttons.AddView(apply, new LinearLayout.LayoutParams(0, Skin.Dp(52), 1f));
         Panel.AddView(buttons, Skin.Lp(ViewGroup.LayoutParams.MatchParent, Skin.Dp(52)));
     }
 
-    private int _saved;
-
-    private void Style(Button button, bool transparent)
+    private static void Style(Button button, bool transparent)
     {
         button.SetAllCaps(false);
         button.SetTextSize(Android.Util.ComplexUnitType.Sp, 14);
