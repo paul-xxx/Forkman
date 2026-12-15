@@ -43,6 +43,11 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
+      # NuGet.config в репозитории очищает источники (локальная сборка идёт офлайн);
+      # на чистой машине CI рантаймы и workload берутся из nuget.org
+      - name: allow nuget.org
+        run: dotnet nuget add source https://api.nuget.org/v3/index.json -n nuget.org --configfile NuGet.config
+
       - name: publish single-file exe
         run: >
           dotnet publish src/Walkman.Player.Win/Walkman.Player.Win.csproj
@@ -81,10 +86,15 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
+
+      # NuGet.config в репозитории очищает источники (локальная сборка идёт офлайн);
+      # на чистой машине CI рантаймы и workload берутся из nuget.org
+      - name: allow nuget.org
+        run: dotnet nuget add source https://api.nuget.org/v3/index.json -n nuget.org --configfile NuGet.config
 
       - name: install .NET Android workload
         run: |
