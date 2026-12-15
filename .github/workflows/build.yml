@@ -10,7 +10,7 @@ on:
 
 concurrency:
   group: build-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false   # сборки встают в очередь, а не отменяют друг друга
 
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
