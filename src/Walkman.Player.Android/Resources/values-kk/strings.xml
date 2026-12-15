@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- generated: interface strings (kk); placeholders {0} are filled in C# (Tr.F) -->
+<resources>
+    <string name="app_name" formatted="false">WALKMAN</string>
+    <string name="menu_sound" formatted="false">Дыбыс баптаулары</string>
+    <string name="menu_visualizer" formatted="false">Визуализатор</string>
+    <string name="menu_settings" formatted="false">Баптаулар</string>
+    <string name="no_file_manager" formatted="false">Файл менеджері жоқ: {0}</string>
+    <string name="folder_no_music" formatted="false">Бұл қалтадан музыка табылмады</string>
+    <string name="output_desc" formatted="false">AudioTrack: {0} кГц / float 32 бит / стерео</string>
+    <string name="unit_khz" formatted="false">{0} кГц</string>
+    <string name="unit_bit" formatted="false">{0} бит</string>
+    <string name="unit_kbps" formatted="false">{0} кбит/с</string>
+    <string name="media_library" formatted="false">Медиатека</string>
+    <string name="no_album" formatted="false">Альбомсыз</string>
+    <string name="unknown_artist" formatted="false">Белгісіз орындаушы</string>
+    <string name="notif_channel" formatted="false">Ойнату</string>
+    <string name="notif_channel_desc" formatted="false">Қазір ойнап тұр: хабарландыру тақтасынан және құлып экранынан басқару</string>
+    <string name="notif_prev" formatted="false">Алдыңғы</string>
+    <string name="notif_pause" formatted="false">Кідірту</string>
+    <string name="notif_play" formatted="false">Ойнату</string>
+    <string name="notif_next" formatted="false">Келесі</string>
+    <string name="status_add_music" formatted="false">Музыка қосыңыз: «+ Қалта» немесе музыкаға рұқсат беріңіз</string>
+    <string name="status_restoring" formatted="false">кітапхана қалпына келтірілуде…</string>
+    <string name="status_queue_empty" formatted="false">Кезек бос</string>
+    <string name="status_scanning" formatted="false">сканерленуде…</string>
+    <string name="status_library_count" formatted="false">кітапханада: {0}</string>
+    <string name="status_scan_error" formatted="false">сканерлеу қатесі: {0}</string>
+    <string name="status_loading" formatted="false">{0} жүктелуде…</string>
+    <string name="status_open_failed" formatted="false">ашу мүмкін болмады: {0}</string>
+    <string name="unknown_error" formatted="false">белгісіз қате</string>
+    <string name="folders_title" formatted="false">Кітапханадағы қалталар</string>
+    <string name="folders_intro" formatted="false">Көргіңіз келмейтін қалталарды өшіріңіз: олардың ішіндегінің бәрі де тректерден, альбомдардан, орындаушылардан және қалталардан жоғалады. Телефондағы файлдар жойылмайды.</string>
+    <string name="show_all" formatted="false">Бәрін көрсету</string>
+    <string name="storage_phone" formatted="false">Телефон жады</string>
+    <string name="storage_card" formatted="false">Жад картасы</string>
+    <string name="storage_added" formatted="false">Қосылған қалталар</string>
+    <string name="storage_root" formatted="false">Жадтың түбірі</string>
+    <string name="folders_all_shown" formatted="false">Бәрі көрсетілген</string>
+    <string name="folders_hidden_tracks" formatted="false">Жасырылған: {0}</string>
+    <string name="folders_none" formatted="false">Әзірге музыкасы бар қалта жоқ — музыкаға рұқсат беріңіз немесе қалта қосыңыз.</string>
+    <string name="folders_here" formatted="false">мұнда {0}</string>
+    <string name="tab_tracks" formatted="false">Тректер</string>
+    <string name="tab_albums" formatted="false">Альбомдар</string>
+    <string name="tab_artists" formatted="false">Орындаушылар</string>
+    <string name="tab_folders" formatted="false">Қалталар</string>
+    <string name="tab_favorites" formatted="false">Таңдаулылар</string>
+    <string name="library_title" formatted="false">Кітапхана</string>
+    <string name="search_hint" formatted="false">Атауы, орындаушы, альбом</string>
+    <string name="listen" formatted="false">▶  Тыңдау</string>
+    <string name="library_empty" formatted="false">Кітапхана бос</string>
+    <string name="add_music_folder" formatted="false">+ Музыка қалтасы</string>
+    <string name="scanning_title" formatted="false">Сканерленуде…</string>
+    <string name="nothing_found" formatted="false">Ештеңе табылмады</string>
+    <string name="try_another" formatted="false">Басқа сөзді қолданып көріңіз</string>
+    <string name="no_favorites" formatted="false">Әзірге таңдаулылар жоқ</string>
+    <string name="favorites_hint" formatted="false">Трек атауының жанындағы ☆ белгісін басыңыз</string>
+    <string name="library_empty_hint" formatted="false">Музыка қалтасын қосыңыз — немесе телефондағы музыкаға рұқсат беріңіз</string>
+    <string name="hide_folder" formatted="false">«{0}» жасыру</string>
+    <string name="choose_folders" formatted="false">Қалталарды таңдау…</string>
+    <string name="files_not_deleted" formatted="false">телефондағы файлдар жойылмайды</string>
+    <string name="nothing_playing" formatted="false">Ештеңе ойнап тұрған жоқ</string>
+    <string name="queue_title" formatted="false">Кезек</string>
+    <string name="add_file" formatted="false">+ Файл</string>
+    <string name="add_folder" formatted="false">+ Қалта</string>
+    <string name="clear" formatted="false">Тазалау</string>
+    <string name="queue_empty" formatted="false">бос</string>
+    <string name="db" formatted="false">{0} дБ</string>
+    <string name="sound_title" formatted="false">Дыбыс баптаулары</string>
+    <string name="equalizer" formatted="false">Эквалайзер</string>
+    <string name="eq_hint" formatted="false">31 Гц-тен 16 кГц-ке дейін 10 жолақ, қадамы 1 дБ, ±20 дБ</string>
+    <string name="dsee_desc" formatted="false">Сығылған файлдардың жоғары жиіліктерін қалпына келтіреді (микробағдарламадағы нейрожелі)</string>
+    <string name="strength" formatted="false">Күші</string>
+    <string name="vinyl_desc" formatted="false">Ойнатқыштың жылы дыбысы: тонарм резонансы, бет шуы</string>
+    <string name="amount" formatted="false">Айқындылығы</string>
+    <string name="vinyl_hint" formatted="false">0 % — дәл микробағдарламадағыдай (өте нәзік). Көбірек — жоғарғы жиіліктер жарқынырақ, бояуы күштірек, шу мен шықыл</string>
+    <string name="dc_desc" formatted="false">Аналогтық күшейткіштегідей төменгі жиіліктер фазасы</string>
+    <string name="vpt_title" formatted="false">Орта (VPT)</string>
+    <string name="vpt_desc" formatted="false">Студия, клуб немесе концерт залы</string>
+    <string name="clearphase_desc" formatted="false">IER-NW500N / NW510N құлаққаптары үшін тегіс АЖС және фаза</string>
+    <string name="headphones" formatted="false">Құлаққаптар</string>
+    <string name="headphones_other" formatted="false">Басқалары</string>
+    <string name="normalizer_desc" formatted="false">Тректер арасындағы дыбыс қаттылығын теңестіреді</string>
+    <string name="direct_desc" formatted="false">Өңдеусіз дыбыс: барлық эффектілер өшірулі</string>
+    <string name="dsee_info" formatted="false">8 stdres моделі + 1 highres, 12 үйірткі, 24 жолақтың 8-ін болжайды</string>
+    <string name="clearphase_pick" formatted="false">Құлаққапты таңдаңыз — түзету тек IER-NW500N / NW510N үшін жұмыс істейді</string>
+    <string name="clearphase_info" formatted="false">Микробағдарламаның .lps коэффициенттері (256 есеп), файл жиілігіне сай таңдалады</string>
+    <string name="vpt_hint" formatted="false">Парақтаңыз — дыбыс бірден өзгереді · «Қолдану» сақтайды</string>
+    <string name="cancel" formatted="false">Бас тарту</string>
+    <string name="apply" formatted="false">Қолдану</string>
+    <string name="vpt_off" formatted="false">Өшірулі</string>
+    <string name="vpt_studio" formatted="false">Студия</string>
+    <string name="vpt_club" formatted="false">Клуб</string>
+    <string name="vpt_hall" formatted="false">Концерт залы</string>
+    <string name="vpt_off_desc" formatted="false">Кеңістік қосылмаған бастапқы дыбыс.</string>
+    <string name="vpt_studio_desc" formatted="false">Дыбыс жазу студиясының үні.</string>
+    <string name="vpt_club_desc" formatted="false">Тірі музыкасы бар клуб атмосферасы.</string>
+    <string name="vpt_hall_desc" formatted="false">Концерт залының кеңдігі.</string>
+    <string name="settings_title" formatted="false">Баптаулар</string>
+    <string name="sec_playback" formatted="false">ОЙНАТУ</string>
+    <string name="resume" formatted="false">Тоқтаған жерден жалғастыру</string>
+    <string name="resume_desc" formatted="false">Іске қосқанда соңғы трек тоқтаған секундынан ашылады</string>
+    <string name="autoplay" formatted="false">Автоматты ойнату</string>
+    <string name="autoplay_desc" formatted="false">Ойнатқыш ашылғаннан кейін музыка бірден ойнай бастайды</string>
+    <string name="output" formatted="false">Дыбыс шығысы</string>
+    <string name="output_playing" formatted="false">{0}. Эффектілер файл жиілігінде, қайта дискреттеусіз есептеледі.</string>
+    <string name="output_idle" formatted="false">AudioTrack, float 32 бит, стерео, файл жиілігінде (қайта дискреттеусіз).</string>
+    <string name="sec_screen" formatted="false">ЭКРАН</string>
+    <string name="open_cassette" formatted="false">Кассетаны ашу</string>
+    <string name="open_cassette_desc" formatted="false">Іске қосқанда мұқаба орнына бірден кассета (визуализатор) көрсетіледі</string>
+    <string name="sec_library" formatted="false">КІТАПХАНА</string>
+    <string name="read_tags" formatted="false">Тегтерді оқу</string>
+    <string name="read_tags_desc" formatted="false">Файлдардағы атауы, орындаушы және альбом — қолмен қосылған қалталар үшін</string>
+    <string name="visible_folders" formatted="false">Қай қалталарды көрсету</string>
+    <string name="visible_all" formatted="false">Музыкасы бар барлық қалталар көрсетіледі. Рингтондарды, ойын дыбыстарын және басқа қоқысты өшіріңіз</string>
+    <string name="visible_hidden" formatted="false">Жасырылған қалталар: {0}</string>
+    <string name="music_folders" formatted="false">Музыка қалталары</string>
+    <string name="music_folders_desc" formatted="false">Телефондағы музыка Android медиатекасынан алынады; мұнда өз қалталарыңызды қоса аласыз</string>
+    <string name="rescan" formatted="false">Қайта сканерлеу</string>
+    <string name="clear_library" formatted="false">Кітапхананы тазалау</string>
+    <string name="no_own_folders" formatted="false">Өз қалталарыңыз жоқ</string>
+    <string name="internal_storage" formatted="false">Ішкі жад</string>
+    <string name="sec_language" formatted="false">ТІЛ</string>
+    <string name="language" formatted="false">Интерфейс тілі</string>
+    <string name="language_system" formatted="false">Жүйедегідей</string>
+    <string name="sec_about" formatted="false">ОЙНАТҚЫШ ТУРАЛЫ</string>
+    <string name="about_text" formatted="false">Sony Walkman NW-A100 / A300 ойнатқышының порты: кассета, Sound adjustment және микробағдарламаның дыбыс эффектілері (DSEE HX AI, Vinyl Processor, DC Phase, ClearPhase, VPT) — Windows нұсқасымен бірдей ядрода.</string>
+    <plurals name="albums">
+        <item quantity="one" formatted="false">{0} альбом</item>
+        <item quantity="other" formatted="false">{0} альбом</item>
+    </plurals>
+    <plurals name="tracks">
+        <item quantity="one" formatted="false">{0} трек</item>
+        <item quantity="other" formatted="false">{0} трек</item>
+    </plurals>
+</resources>

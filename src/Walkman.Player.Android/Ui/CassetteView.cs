@@ -34,7 +34,7 @@ public sealed class CassetteView : View
     /// <summary>Прозрачный фон: под кассетой видно размытую обложку.</summary>
     public bool TransparentBackground { get; set; } = true;
 
-    private static readonly RectF BodyRect = new(0, 104, 720, 1260);
+    private static readonly RectF BodyRect = new(0, 104, 720, 1252);   // корпус в картинках: строки 107…1248
 
     public CassetteView(Context context) : base(context)
     {

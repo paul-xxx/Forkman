@@ -11,7 +11,9 @@ for both a Windows desktop and Android.
 
 **Русский:** [README.ru.md](README.ru.md) · **Қазақша:** [README.kk.md](README.kk.md)
 
-`0.1.0-alpha.1` · Windows 10/11 x64 · Android 11+ (API 30) · C# / .NET
+`0.2.0` · Windows 10/11 x64 · Android 11+ (API 30) · C# / .NET
+
+**[⬇ Download the latest release](https://github.com/paul-xxx/Forkman/releases/latest)**
 
 </div>
 
@@ -19,16 +21,19 @@ for both a Windows desktop and Android.
 
 > ## ⚠️ This is an ALPHA
 >
-> Everything here is `0.1.0-alpha.1`. It plays music, but expect rough edges: no playlist
-> editing, no gapless, no background playback on Android yet, and the settings format may
-> still change. Issue reports and patches are welcome — that is what an alpha is for.
+> It plays music, but expect rough edges: no playlist editing, no gapless yet, and the
+> settings format may still change. Issue reports and patches are welcome — that is what an
+> alpha is for.
 
-> ## 🌍 The interface is **not translated yet**
+> ## 🌍 Languages
 >
-> The player UI is **Russian only** at the moment. English and Kazakh interface
-> localisation is in progress and is the first item on the [roadmap](#roadmap). Numbers,
-> icons, file names and the transport buttons do not depend on the language, so the player
-> is perfectly usable today even if you do not read Russian.
+> **Android:** 18 interface languages — English, Русский, Українська, Беларуская, Қазақша,
+> Deutsch, Français, Español, Português, Italiano, Polski, Türkçe, 中文, 日本語, 한국어,
+> Bahasa Indonesia, Tiếng Việt, हिन्दी. The phone language is used by default; any of them
+> can be picked in *Settings → Language*.
+>
+> **Windows:** the interface is still Russian only; localisation is next on the
+> [roadmap](#roadmap). Numbers, icons and the transport buttons do not depend on the language.
 
 ---
 
@@ -64,8 +69,18 @@ playback and 1 s while seeking.
 - Reads the real stream parameters out of the file headers (FLAC `STREAMINFO`, WAV `fmt `,
   AIFF `COMM`, DSF, the first MP3 frame) — those decide the cassette and the "hi-res" badge.
 - Own decoders and DSP: the Windows build is a single self-contained `.exe`, nothing to install.
-- **Discord Rich Presence**: the track, artist, album, format and playback progress in your
-  Discord profile, with the album cover looked up online. Both can be switched off in Settings.
+- **Discord Rich Presence** (Windows): the track, artist, album, format and playback progress
+  in your Discord profile, with the album cover looked up online. Both can be switched off in Settings.
+
+**Android**
+- The same screens as the Windows build: Now Playing with a blurred-cover backdrop, the
+  cassette visualizer, library with search, queue sheet, Sound adjustment, Settings.
+- Plays in the background: notification with cover, ◀◀ / ▶ / ▶▶ and a seek bar, lock-screen
+  and headset / Bluetooth controls; pauses on a call and when headphones are unplugged.
+- Gestures: swipe the player down to the library, swipe the mini player up to open it.
+- **Folders to show**: a tree of every folder with music, with switches — hide ringtones,
+  game sounds or messenger voice notes in one tap (files are never deleted).
+- Two custom equalizer presets that are saved between runs.
 
 **Sound**
 - 10-band equalizer, 31 Hz … 16 kHz, ±20 dB, presets.
@@ -101,13 +116,17 @@ cover, a play/pause badge and the playback progress bar.
 
 ## Download
 
+Everything is on the **[Releases](https://github.com/paul-xxx/Forkman/releases)** page — every
+push to `main` is built by GitHub Actions and published there automatically, nothing to build
+yourself.
+
 | Platform | File | Notes |
 |---|---|---|
-| Windows 10/11 x64 | [`Build/WALKMAN-0.1.0-alpha.1-win-x64.zip`](Build/) | unzip anywhere, run `WalkmanPlayer.exe`. No .NET install needed. |
-| Android 11+ | [`Build/WALKMAN-0.1.0-alpha.1-android.apk`](Build/) | Android 11 (API 30) minimum, compiled against API 34; `adb install` or copy to the phone and tap. **Same screens as the Windows build** |
+| Android 11+ | `WALKMAN-<version>-android.apk` | open it on the phone and install; a newer APK installs over the old one and keeps your settings |
+| Windows 10/11 x64 | `WALKMAN-<version>-win-x64.zip` | unzip anywhere, run `WalkmanPlayer.exe`; no .NET install needed. For MP3/FLAC/AAC put `ffmpeg.exe` next to it or in `PATH` (see NOTICE.md) |
 
-The APK is signed with a throwaway debug key, which is normal for an alpha: you cannot
-update over it from any store, and there is no store build.
+There is no store build. Android may ask once to allow installing apps from your browser or
+file manager.
 
 ---
 
@@ -179,16 +198,20 @@ Android Studio → **SDK Manager** and install *Android 14 (API 34)* **and** *An
 Build-Tools*: the workload needs `aapt2`, `zipalign` and `apksigner` from Build-Tools, the
 platform alone is not enough.
 
-### 4. Continuous integration
+### 4. Continuous integration — releases build themselves
 
-`.github/workflows/build.yml` builds both artefacts on a tag:
+`.github/workflows/build.yml` runs on **every push to `main`**:
 
-* job `windows` — `dotnet publish` single file, zipped, uploaded as an artifact;
-* job `android` — installs the .NET Android workload and the Android SDK, builds the APK,
-  uploads it;
-* job `release` — on a `v*` tag, attaches both files to the GitHub release.
+* job `core` — the core and its self-tests;
+* job `windows` — `dotnet publish` single file, zipped;
+* job `android` — installs the .NET Android workload and Android SDK 34, builds the APK with
+  `versionCode` = build number, so each new APK updates the previous one;
+* job `release` — creates the release `v<version>.<build>` with both files and marks it latest.
 
-So a release is: `git tag v0.1.0-alpha.1 && git push --tags`.
+So a release is just `git push`. APK signing: if the repository secrets
+`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD` (and optionally `ANDROID_KEY_ALIAS`)
+are set, that key is used; otherwise a debug key kept in the Actions cache, the same from
+build to build.
 
 ---
 
@@ -207,7 +230,7 @@ src/Walkman.Tools/           helpers shared by the Windows build
 assets/                      cassette art, screen icons, DSP data (see NOTICE.md)
 docs/                        technical write-up of every block
 tools/assemble.ps1           maintainer script: rebuilds src/ and assets/ from the working trees
-tools/make-release.ps1       publishes the Windows build and packs Build/*.zip
+tools/make-release.ps1       local Windows release zip into Build/ (not committed; CI publishes releases)
 build.cmd                    one entry point: build.cmd test | win | apk | release
 ```
 
@@ -215,10 +238,9 @@ build.cmd                    one entry point: build.cmd test | win | apk | relea
 
 ## Roadmap
 
-1. **Interface localisation** — English first, then Kazakh; the strings are being moved into
-   resources so a translation never touches the DSP.
-2. Background playback on Android (MediaSession + foreground service), lock-screen controls.
-3. Playlists, search, gapless playback.
+1. **Windows interface localisation** — the same 18 languages as Android (done on Android).
+2. Playlists, gapless playback.
+3. A single "now playing" state shared by the Windows and Android players.
 4. DSD → PCM decoder so DSD files play on both platforms.
 5. Deeper sound chain work: exact preset curves, normalizer tables, headphone profiles.
 6. Exact parity with the reference for the top-end synthesis filters.

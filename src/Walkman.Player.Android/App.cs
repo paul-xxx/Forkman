@@ -33,9 +33,11 @@ public static class Boot
         }
 
         Ctx = context.ApplicationContext ?? context;
+        Tr.Init(Ctx);
         Skin.Init(Ctx);
         Files.PrepareDirectories();
         PlayerHub.Instance.Init(Ctx);
+        MediaControl.Init(Ctx);
     }
 }
 
@@ -133,4 +135,93 @@ public static class Files
         }
         catch (Exception) { }
     }
+}
+
+/// <summary>
+/// Строки интерфейса на выбранном языке. Тексты лежат в Resources/values-*/strings.xml
+/// (английский — по умолчанию, плюс 17 переводов); склонения «1 трек / 2 трека / 5 треков» —
+/// через &lt;plurals&gt;, по правилам каждого языка. Язык — «как в системе» или выбранный в настройках.
+/// </summary>
+public static class Tr
+{
+    /// <summary>Языки интерфейса: тег (BCP 47) и самоназвание. Пустой тег — как в системе.</summary>
+    public static readonly (string Tag, string Name)[] Languages =
+    {
+        ("en", "English"), ("ru", "Русский"), ("uk", "Українська"), ("be", "Беларуская"), ("kk", "Қазақша"),
+        ("de", "Deutsch"), ("fr", "Français"), ("es", "Español"), ("pt", "Português"), ("it", "Italiano"),
+        ("pl", "Polski"), ("tr", "Türkçe"), ("zh", "中文"), ("ja", "日本語"), ("ko", "한국어"),
+        ("id", "Bahasa Indonesia"), ("vi", "Tiếng Việt"), ("hi", "हिन्दी")
+    };
+
+    private const string PrefsName = "walkman-ui";
+    private const string KeyLanguage = "language";
+    private static Context? _ctx;
+    private static bool _loaded;
+
+    /// <summary>Выбранный язык ("" — как в системе).</summary>
+    public static string Language { get; private set; } = "";
+
+    private static void Load(Context context)
+    {
+        if (_loaded) return;
+        _loaded = true;
+        try
+        {
+            var prefs = context.ApplicationContext!.GetSharedPreferences(PrefsName, FileCreationMode.Private);
+            Language = prefs?.GetString(KeyLanguage, "") ?? "";
+        }
+        catch (Exception) { Language = ""; }
+    }
+
+    /// <summary>Контекст с нужным языком (для Activity — в AttachBaseContext).</summary>
+    public static Context Wrap(Context context)
+    {
+        Load(context);
+        if (string.IsNullOrEmpty(Language)) return context;
+        var config = new Android.Content.Res.Configuration(context.Resources!.Configuration);
+        var locale = Java.Util.Locale.ForLanguageTag(Language)!;
+        config.SetLocale(locale);
+        config.SetLayoutDirection(locale);
+        return context.CreateConfigurationContext(config) ?? context;
+    }
+
+    public static void Init(Context appContext)
+    {
+        Load(appContext);
+        _ctx = Wrap(appContext);
+    }
+
+    /// <summary>Сменить язык (Activity после этого пересоздаётся).</summary>
+    public static void SetLanguage(Context context, string tag)
+    {
+        Language = tag ?? "";
+        try
+        {
+            context.ApplicationContext!.GetSharedPreferences(PrefsName, FileCreationMode.Private)!
+                .Edit()!.PutString(KeyLanguage, Language)!.Apply();
+        }
+        catch (Exception) { }
+        _ctx = Wrap(context.ApplicationContext ?? context);
+    }
+
+    private static Context Ctx => _ctx ?? Boot.Ctx;
+
+    public static string S(int id) => Ctx.GetString(id) ?? "";
+
+    public static string F(int id, params object?[] args)
+    {
+        try { return string.Format(S(id), args); }
+        catch (FormatException) { return S(id); }
+    }
+
+    private static string Plural(int id, int n)
+    {
+        try { return string.Format(Ctx.Resources!.GetQuantityString(id, n) ?? "{0}", n); }
+        catch (Exception) { return n.ToString(); }
+    }
+
+    /// <summary>«5 треков», «1 track», «3 canciones».</summary>
+    public static string Tracks(int n) => Plural(Resource.Plurals.tracks, n);
+
+    public static string Albums(int n) => Plural(Resource.Plurals.albums, n);
 }

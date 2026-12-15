@@ -17,9 +17,18 @@ public sealed class LibraryTrack
     public string Folder { get; init; } = "";
     /// <summary>Кассета по качеству файла: «FLAC», «MP3»… — как в списке Windows-плеера.</summary>
     public string Kind { get; set; } = "";
-    public string Title { get; set; } = "";
-    public string Artist { get; set; } = "";
-    public string Album { get; set; } = "";
+    private string _title = "";
+    public string Title { get => _title; set => _title = Unescape(value); }
+    private string _artist = "", _album = "";
+    public string Artist { get => _artist; set => _artist = CleanTag(value); }
+    public string Album { get => _album; set => _album = CleanTag(value); }
+
+    /// <summary>MediaStore пишет «&lt;unknown&gt;», когда тега нет: для нас это просто пусто.</summary>
+    public static string CleanTag(string? value)
+    {
+        string v = (value ?? "").Trim();
+        return v.Equals("<unknown>", StringComparison.OrdinalIgnoreCase) ? "" : v;
+    }
     public int SampleRate { get; set; }
     public int BitDepth { get; set; }
     public int BitRate { get; set; }
@@ -29,7 +38,23 @@ public sealed class LibraryTrack
     public string? Cover { get; set; }
     public bool IsCurrent { get; set; }
 
-    public string FileTitle => string.IsNullOrEmpty(Title) ? System.IO.Path.GetFileNameWithoutExtension(FileName) : Title;
+    public string FileTitle => string.IsNullOrEmpty(Title) ? Unescape(System.IO.Path.GetFileNameWithoutExtension(FileName)) : Title;
+
+    /// <summary>
+    /// «%D0%9A%D0%BE%D0%BC…» → «Ком…»: файлы из браузера и мессенджеров часто называются
+    /// в URL-кодировке. Расшифровываем, только если строка действительно так выглядит.
+    /// </summary>
+    public static string Unescape(string? value)
+    {
+        string v = value ?? "";
+        if (v.Length < 3 || !System.Text.RegularExpressions.Regex.IsMatch(v, "%[0-9A-Fa-f]{2}")) return v;
+        try
+        {
+            string decoded = System.Uri.UnescapeDataString(v.Replace('+', ' '));
+            return decoded.Contains('\uFFFD') ? v : decoded;
+        }
+        catch (Exception) { return v; }
+    }
 
     /// <summary>Вторая строка в списке: исполнитель · качество.</summary>
     public string Subtitle
@@ -88,7 +113,7 @@ public static class LibraryGrouping
         foreach (var t in tracks)
         {
             string album = string.IsNullOrWhiteSpace(t.Album) ? System.IO.Path.GetFileName(t.Folder) : t.Album;
-            if (string.IsNullOrWhiteSpace(album)) album = "Без альбома";
+            if (string.IsNullOrWhiteSpace(album)) album = Tr.S(Resource.String.no_album);
             string key = album + "|" + t.Artist;
             if (!map.TryGetValue(key, out var group))
             {
@@ -110,7 +135,7 @@ public static class LibraryGrouping
         var map = new Dictionary<string, LibraryGroup>(StringComparer.CurrentCultureIgnoreCase);
         foreach (var t in tracks)
         {
-            string artist = string.IsNullOrWhiteSpace(t.Artist) ? "Неизвестный исполнитель" : t.Artist;
+            string artist = string.IsNullOrWhiteSpace(t.Artist) ? Tr.S(Resource.String.unknown_artist) : t.Artist;
             if (!map.TryGetValue(artist, out var group))
             {
                 group = new LibraryGroup { Kind = GroupKind.Artist, Title = artist };
@@ -121,7 +146,7 @@ public static class LibraryGrouping
         foreach (var g in map.Values)
         {
             var albums = g.Tracks.Select(t => t.Album).Where(a => !string.IsNullOrWhiteSpace(a)).Distinct().Count();
-            g.Subtitle = $"{g.Tracks.Count} {Words.Tracks(g.Tracks.Count)}" + (albums > 1 ? $" · {albums} альбомов" : "");
+            g.Subtitle = Tr.Tracks(g.Tracks.Count) + (albums > 1 ? " · " + Tr.Albums(albums) : "");
             g.Cover = g.Tracks.FirstOrDefault(t => t.Cover is not null)?.Cover;
         }
         return map.Values.OrderBy(g => g.Title, StringComparer.CurrentCultureIgnoreCase).ToList();
@@ -154,14 +179,3 @@ public static class LibraryGrouping
     }
 }
 
-/// <summary>Русские склонения для счётчиков.</summary>
-public static class Words
-{
-    public static string Tracks(int n)
-    {
-        int mod10 = n % 10, mod100 = n % 100;
-        if (mod10 == 1 && mod100 != 11) return "трек";
-        if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return "трека";
-        return "треков";
-    }
-}

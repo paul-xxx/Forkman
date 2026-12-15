@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- generated: interface strings (ja); placeholders {0} are filled in C# (Tr.F) -->
+<resources>
+    <string name="app_name" formatted="false">WALKMAN</string>
+    <string name="menu_sound" formatted="false">サウンド設定</string>
+    <string name="menu_visualizer" formatted="false">ビジュアライザー</string>
+    <string name="menu_settings" formatted="false">設定</string>
+    <string name="no_file_manager" formatted="false">ファイルマネージャーがありません: {0}</string>
+    <string name="folder_no_music" formatted="false">このフォルダーに音楽が見つかりません</string>
+    <string name="output_desc" formatted="false">AudioTrack: {0} kHz / float 32 ビット / ステレオ</string>
+    <string name="unit_khz" formatted="false">{0} kHz</string>
+    <string name="unit_bit" formatted="false">{0} ビット</string>
+    <string name="unit_kbps" formatted="false">{0} kbps</string>
+    <string name="media_library" formatted="false">メディアライブラリ</string>
+    <string name="no_album" formatted="false">アルバムなし</string>
+    <string name="unknown_artist" formatted="false">不明なアーティスト</string>
+    <string name="notif_channel" formatted="false">再生</string>
+    <string name="notif_channel_desc" formatted="false">再生中: 通知パネルとロック画面から操作</string>
+    <string name="notif_prev" formatted="false">前へ</string>
+    <string name="notif_pause" formatted="false">一時停止</string>
+    <string name="notif_play" formatted="false">再生</string>
+    <string name="notif_next" formatted="false">次へ</string>
+    <string name="status_add_music" formatted="false">音楽を追加:「+ フォルダー」をタップするか、音楽へのアクセスを許可してください</string>
+    <string name="status_restoring" formatted="false">ライブラリを復元中…</string>
+    <string name="status_queue_empty" formatted="false">再生キューは空です</string>
+    <string name="status_scanning" formatted="false">スキャン中…</string>
+    <string name="status_library_count" formatted="false">ライブラリ内: {0}</string>
+    <string name="status_scan_error" formatted="false">スキャンエラー: {0}</string>
+    <string name="status_loading" formatted="false">{0} を読み込み中…</string>
+    <string name="status_open_failed" formatted="false">開けませんでした: {0}</string>
+    <string name="unknown_error" formatted="false">不明なエラー</string>
+    <string name="folders_title" formatted="false">ライブラリのフォルダー</string>
+    <string name="folders_intro" formatted="false">表示したくないフォルダーをオフにします。中身もすべて曲・アルバム・アーティスト・フォルダーから消えます。スマートフォン上のファイルは削除されません。</string>
+    <string name="show_all" formatted="false">すべて表示</string>
+    <string name="storage_phone" formatted="false">本体ストレージ</string>
+    <string name="storage_card" formatted="false">メモリーカード</string>
+    <string name="storage_added" formatted="false">追加したフォルダー</string>
+    <string name="storage_root" formatted="false">ストレージのルート</string>
+    <string name="folders_all_shown" formatted="false">すべて表示中</string>
+    <string name="folders_hidden_tracks" formatted="false">非表示: {0}</string>
+    <string name="folders_none" formatted="false">音楽のフォルダーはまだありません。音楽へのアクセスを許可するか、フォルダーを追加してください。</string>
+    <string name="folders_here" formatted="false">ここに {0}</string>
+    <string name="tab_tracks" formatted="false">曲</string>
+    <string name="tab_albums" formatted="false">アルバム</string>
+    <string name="tab_artists" formatted="false">アーティスト</string>
+    <string name="tab_folders" formatted="false">フォルダー</string>
+    <string name="tab_favorites" formatted="false">お気に入り</string>
+    <string name="library_title" formatted="false">ライブラリ</string>
+    <string name="search_hint" formatted="false">曲名、アーティスト、アルバム</string>
+    <string name="listen" formatted="false">▶  再生</string>
+    <string name="library_empty" formatted="false">ライブラリは空です</string>
+    <string name="add_music_folder" formatted="false">+ 音楽フォルダー</string>
+    <string name="scanning_title" formatted="false">スキャン中…</string>
+    <string name="nothing_found" formatted="false">見つかりませんでした</string>
+    <string name="try_another" formatted="false">別の言葉で試してください</string>
+    <string name="no_favorites" formatted="false">お気に入りはまだありません</string>
+    <string name="favorites_hint" formatted="false">曲名の横の ☆ をタップします</string>
+    <string name="library_empty_hint" formatted="false">音楽フォルダーを追加するか、スマートフォンの音楽へのアクセスを許可してください</string>
+    <string name="hide_folder" formatted="false">「{0}」を非表示</string>
+    <string name="choose_folders" formatted="false">フォルダーを選択…</string>
+    <string name="files_not_deleted" formatted="false">スマートフォン上のファイルは削除されません</string>
+    <string name="nothing_playing" formatted="false">再生していません</string>
+    <string name="queue_title" formatted="false">再生キュー</string>
+    <string name="add_file" formatted="false">+ ファイル</string>
+    <string name="add_folder" formatted="false">+ フォルダー</string>
+    <string name="clear" formatted="false">クリア</string>
+    <string name="queue_empty" formatted="false">空</string>
+    <string name="db" formatted="false">{0} dB</string>
+    <string name="sound_title" formatted="false">サウンド設定</string>
+    <string name="equalizer" formatted="false">イコライザー</string>
+    <string name="eq_hint" formatted="false">31 Hz〜16 kHz の 10 バンド、1 dB 刻み、±20 dB</string>
+    <string name="dsee_desc" formatted="false">圧縮ファイルの高音域を復元します（ファームウェアのニューラルネットワーク）</string>
+    <string name="strength" formatted="false">強さ</string>
+    <string name="vinyl_desc" formatted="false">レコードプレーヤーの温かい音: トーンアームの共振、盤面ノイズ</string>
+    <string name="amount" formatted="false">かかり具合</string>
+    <string name="vinyl_hint" formatted="false">0 % — ファームウェアそのまま（ごく控えめ）。上げると高音が明るくなり、色付け・ノイズ・プチノイズが強まります</string>
+    <string name="dc_desc" formatted="false">アナログアンプのような低音の位相</string>
+    <string name="vpt_title" formatted="false">サラウンド (VPT)</string>
+    <string name="vpt_desc" formatted="false">スタジオ、クラブ、コンサートホール</string>
+    <string name="clearphase_desc" formatted="false">IER-NW500N / NW510N ヘッドホン向けのフラットな周波数特性と位相</string>
+    <string name="headphones" formatted="false">ヘッドホン</string>
+    <string name="headphones_other" formatted="false">その他</string>
+    <string name="normalizer_desc" formatted="false">曲ごとの音量差をそろえます</string>
+    <string name="direct_desc" formatted="false">処理なしの音: すべてのエフェクトをオフ</string>
+    <string name="dsee_info" formatted="false">stdres モデル 8 個 + highres 1 個、畳み込み 12 層、24 バンド中 8 バンドを予測</string>
+    <string name="clearphase_pick" formatted="false">ヘッドホンを選んでください — 補正は IER-NW500N / NW510N のみ有効です</string>
+    <string name="clearphase_info" formatted="false">ファームウェアの .lps 係数（256 タップ）、ファイルのサンプリング周波数に合わせて選択</string>
+    <string name="vpt_hint" formatted="false">スワイプで音がすぐ変わります ·「適用」で保存</string>
+    <string name="cancel" formatted="false">キャンセル</string>
+    <string name="apply" formatted="false">適用</string>
+    <string name="vpt_off" formatted="false">オフ</string>
+    <string name="vpt_studio" formatted="false">スタジオ</string>
+    <string name="vpt_club" formatted="false">クラブ</string>
+    <string name="vpt_hall" formatted="false">コンサートホール</string>
+    <string name="vpt_off_desc" formatted="false">空間を加えない元の音。</string>
+    <string name="vpt_studio_desc" formatted="false">レコーディングスタジオの響き。</string>
+    <string name="vpt_club_desc" formatted="false">ライブ演奏のあるクラブの雰囲気。</string>
+    <string name="vpt_hall_desc" formatted="false">コンサートホールの広がり。</string>
+    <string name="settings_title" formatted="false">設定</string>
+    <string name="sec_playback" formatted="false">再生</string>
+    <string name="resume" formatted="false">前回の続きから再生</string>
+    <string name="resume_desc" formatted="false">起動時に最後の曲を止めた秒数から開きます</string>
+    <string name="autoplay" formatted="false">自動再生</string>
+    <string name="autoplay_desc" formatted="false">プレーヤーを開くとすぐに音楽が始まります</string>
+    <string name="output" formatted="false">オーディオ出力</string>
+    <string name="output_playing" formatted="false">{0}。エフェクトはファイルのサンプリング周波数のまま、リサンプリングなしで処理します。</string>
+    <string name="output_idle" formatted="false">AudioTrack、float 32 ビット、ステレオ、ファイルのサンプリング周波数（リサンプリングなし）。</string>
+    <string name="sec_screen" formatted="false">画面</string>
+    <string name="open_cassette" formatted="false">カセットを表示</string>
+    <string name="open_cassette_desc" formatted="false">起動時にジャケットではなくカセット（ビジュアライザー）を表示します</string>
+    <string name="sec_library" formatted="false">ライブラリ</string>
+    <string name="read_tags" formatted="false">タグを読み込む</string>
+    <string name="read_tags_desc" formatted="false">ファイルから曲名・アーティスト・アルバムを取得 — 手動で追加したフォルダー用</string>
+    <string name="visible_folders" formatted="false">表示するフォルダー</string>
+    <string name="visible_all" formatted="false">音楽のあるフォルダーをすべて表示中。着信音やゲームの効果音などはオフにできます</string>
+    <string name="visible_hidden" formatted="false">非表示のフォルダー: {0}</string>
+    <string name="music_folders" formatted="false">音楽フォルダー</string>
+    <string name="music_folders_desc" formatted="false">スマートフォンの音楽は Android のメディアライブラリから取得します。ここで独自のフォルダーを追加できます</string>
+    <string name="rescan" formatted="false">再スキャン</string>
+    <string name="clear_library" formatted="false">ライブラリをクリア</string>
+    <string name="no_own_folders" formatted="false">追加したフォルダーはありません</string>
+    <string name="internal_storage" formatted="false">内部ストレージ</string>
+    <string name="sec_language" formatted="false">言語</string>
+    <string name="language" formatted="false">表示言語</string>
+    <string name="language_system" formatted="false">システムのデフォルト</string>
+    <string name="sec_about" formatted="false">このプレーヤーについて</string>
+    <string name="about_text" formatted="false">Sony Walkman NW-A100 / A300 プレーヤーの移植版: カセット、Sound adjustment、ファームウェアのサウンドエフェクト（DSEE HX AI、Vinyl Processor、DC Phase、ClearPhase、VPT）— Windows 版と同じコアで動作します。</string>
+    <plurals name="albums">
+        <item quantity="other" formatted="false">{0} 枚のアルバム</item>
+    </plurals>
+    <plurals name="tracks">
+        <item quantity="other" formatted="false">{0} 曲</item>
+    </plurals>
+</resources>

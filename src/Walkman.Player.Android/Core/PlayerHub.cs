@@ -35,6 +35,8 @@ public sealed class PlayerHub
     /// <summary>Деревья SAF, добавленные пользователем (content://…/tree/…).</summary>
     public List<string> LibraryTrees { get; } = new();
     public List<string> ExcludedFolders { get; } = new();
+    /// <summary>Скрытые папки: треки в них и во всех вложенных не показываются в библиотеке.</summary>
+    public HashSet<string> HiddenFolders { get; } = new(StringComparer.OrdinalIgnoreCase);
     public string LibraryScanStatus { get; private set; } = "";
     public bool IsScanning { get; private set; }
 
@@ -47,7 +49,6 @@ public sealed class PlayerHub
     public string TagTitle { get; private set; } = "";
     public string TagArtist { get; private set; } = "";
     public string TagAlbum { get; private set; } = "";
-    public TrackFormat Format => Engine.Format;
     public string DseeDescription { get; private set; } = "";
     public string StatusLine { get; private set; } = "";
 
@@ -69,6 +70,8 @@ public sealed class PlayerHub
     public event EventHandler? QueueChanged;
     public event EventHandler? EffectsChanged;
     public event EventHandler? StatusChanged;
+    /// <summary>Перемотка пользователем (для MediaSession: позиция в шторке прыгает только тогда).</summary>
+    public event EventHandler? Seeked;
 
     private readonly Random _random = new();
     private bool _loading;
@@ -89,7 +92,10 @@ public sealed class PlayerHub
 
         Engine.PositionChanged += (_, _) => PositionChanged?.Invoke(this, EventArgs.Empty);
         Engine.StateChanged += (_, _) => StateChanged?.Invoke(this, EventArgs.Empty);
-        Engine.Ended += (_, _) => OnTrackEnded();
+        // конец трека приходит из звукового потока: дальше всё делаем в главном потоке,
+        // как Dispatcher.InvokeAsync(OnTrackEnded) в Windows-плеере
+        var main = new Android.OS.Handler(Android.OS.Looper.MainLooper!);
+        Engine.Ended += (_, _) => main.Post(OnTrackEnded);
 
         if (session is not null) RestoreFrom(session);
     }
@@ -153,6 +159,8 @@ public sealed class PlayerHub
         foreach (var tree in session.LibraryFolders) LibraryTrees.Add(tree);
         ExcludedFolders.Clear();
         foreach (var folder in session.ExcludedFolders) ExcludedFolders.Add(folder);
+        HiddenFolders.Clear();
+        foreach (var folder in session.HiddenFolders ?? new List<string>()) HiddenFolders.Add(folder);
 
         Engine.Settings = Sound;
         Engine.Volume = Muted ? 0 : Math.Pow(Volume / 100.0, 2);
@@ -162,11 +170,11 @@ public sealed class PlayerHub
     public async Task RestoreAsync()
     {
         var session = SessionStore.Load();
-        if (session is null) { SetStatus("Добавьте музыку: «+ Папка» или «Библиотека»"); return; }
+        if (session is null) { SetStatus(Tr.S(Resource.String.status_add_music)); return; }
 
         // 1) библиотека: MediaStore + выбранные деревья SAF
         IsScanning = true;
-        LibraryScanStatus = "восстанавливаю библиотеку…";
+        LibraryScanStatus = Tr.S(Resource.String.status_restoring);
         LibraryChanged?.Invoke(this, EventArgs.Empty);
         try
         {
@@ -193,7 +201,7 @@ public sealed class PlayerHub
         Queue = queue;
         QueueChanged?.Invoke(this, EventArgs.Empty);
 
-        if (Queue.Count == 0) { SetStatus("Очередь пуста"); return; }
+        if (Queue.Count == 0) { SetStatus(Tr.S(Resource.String.status_queue_empty)); return; }
 
         bool resume = Settings.ResumePosition;
         int index = resume && session.Track is not null
@@ -274,13 +282,54 @@ public sealed class PlayerHub
         RebuildGroups();
     }
 
+    /// <summary>Трек виден в библиотеке: его папка не скрыта и не лежит внутри скрытой.</summary>
+    public bool IsVisible(LibraryTrack track) => !IsFolderHidden(track.Folder);
+
+    public bool IsFolderHidden(string folder)
+    {
+        if (HiddenFolders.Count == 0 || string.IsNullOrEmpty(folder)) return false;
+        foreach (var hidden in HiddenFolders)
+        {
+            if (folder.Equals(hidden, StringComparison.OrdinalIgnoreCase)) return true;
+            if (folder.Length > hidden.Length && folder[hidden.Length] == '/'
+                && folder.StartsWith(hidden, StringComparison.OrdinalIgnoreCase)) return true;
+        }
+        return false;
+    }
+
+    /// <summary>Показать / скрыть папку (со всем, что внутри) и пересобрать вкладки.</summary>
+    public void SetFolderHidden(string folder, bool hidden)
+    {
+        bool changed = hidden ? HiddenFolders.Add(folder) : HiddenFolders.Remove(folder);
+        if (!hidden)
+        {
+            // включили папку — включаются и вложенные, скрытые раньше по отдельности
+            changed |= HiddenFolders.RemoveWhere(h => h.StartsWith(folder + "/", StringComparison.OrdinalIgnoreCase)) > 0;
+        }
+        if (!changed) return;
+        RebuildGroups();
+        SaveSession();
+    }
+
+    public void ShowAllFolders()
+    {
+        if (HiddenFolders.Count == 0) return;
+        HiddenFolders.Clear();
+        RebuildGroups();
+        SaveSession();
+    }
+
+    /// <summary>Язык сменился: названия групп («Без альбома», «Неизвестный исполнитель») пересобираются.</summary>
+    public void Relocalize() => RebuildGroups();
+
     private void RebuildGroups()
     {
-        SortedTracks = Library.OrderBy(t => string.IsNullOrEmpty(t.Title) ? t.FileName : t.Title,
+        var visible = Library.Where(IsVisible).ToList();
+        SortedTracks = visible.OrderBy(t => string.IsNullOrEmpty(t.Title) ? t.FileName : t.Title,
             StringComparer.CurrentCultureIgnoreCase).ToList();
-        Albums = LibraryGrouping.Albums(Library);
-        Artists = LibraryGrouping.Artists(Library);
-        Folders = LibraryGrouping.Folders(Library);
+        Albums = LibraryGrouping.Albums(visible);
+        Artists = LibraryGrouping.Artists(visible);
+        Folders = LibraryGrouping.Folders(visible);
         LibraryChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -289,7 +338,7 @@ public sealed class PlayerHub
     {
         if (IsScanning) return;
         IsScanning = true;
-        LibraryScanStatus = "сканирую…";
+        LibraryScanStatus = Tr.S(Resource.String.status_scanning);
         LibraryChanged?.Invoke(this, EventArgs.Empty);
         try
         {
@@ -297,9 +346,9 @@ public sealed class PlayerHub
             SetLibrary(tracks);
             await StartTagScanAsync();
             await StartCoverScanAsync();
-            SetStatus($"в библиотеке {Library.Count} {Words.Tracks(Library.Count)}");
+            SetStatus(Tr.F(Resource.String.status_library_count, Tr.Tracks(Library.Count)));
         }
-        catch (Exception ex) { SetStatus("ошибка сканирования: " + ex.Message); }
+        catch (Exception ex) { SetStatus(Tr.F(Resource.String.status_scan_error, ex.Message)); }
         finally
         {
             IsScanning = false;
@@ -407,38 +456,67 @@ public sealed class PlayerHub
         return await LoadIndexAsync(index, play: true);
     }
 
+    /// <summary>
+    /// Формат для экрана: пока трек грузится — то, что известно из библиотеки (кодек, частота,
+    /// разрядность), чтобы при перелистывании сразу стояла строка нового трека, а не старого.
+    /// </summary>
+    public TrackFormat Format => _preview ?? Engine.Format;
+    private TrackFormat? _preview;
+
+    /// <summary>Сразу показать известное о треке: название, исполнитель, альбом, обложка, формат.</summary>
+    private void Preview(LibraryTrack track)
+    {
+        TagTitle = track.FileTitle;
+        TagArtist = track.Artist;
+        TagAlbum = track.Album;
+        CoverPath = track.Cover;
+        _preview = new TrackFormat
+        {
+            CodecName = track.Kind,
+            SampleRate = track.SampleRate,
+            BitDepth = track.BitDepth,
+            BitRate = track.BitRate
+        };
+        TrackChanged?.Invoke(this, EventArgs.Empty);
+    }
+
     public async Task<bool> LoadIndexAsync(int index, bool play, int direction = 0)
     {
         if (index < 0 || index >= Queue.Count) return false;
+        // экран переключается сразу — до того, как файл открылся
+        CurrentIndex = index;
+        var track = Queue[index];
+        Preview(track);
         if (_loading)
         {
+            // предыдущий ещё грузится: запоминаем последнее нажатие и грузим его следом
             _pendingLoad = (index, play);
             return false;
         }
         _loading = true;
-        CurrentIndex = index;
-        var track = Queue[index];
-        SetStatus("загружаю " + (string.IsNullOrEmpty(track.Title) ? track.FileName : track.Title) + "…");
+        SetStatus(Tr.F(Resource.String.status_loading, track.FileTitle));
 
         bool loaded = false;
+        string? cover = null;
+        string title = "", artist = "", album = "";
         try
         {
-            loaded = await Task.Run(async () =>
+            loaded = await Task.Run(() =>
             {
                 var source = AudioSource.FromUri(Android.Net.Uri.Parse(track.Uri)!);
                 var probe = AudioProbe.Inspect(source, Files.CoverDir);
                 if (!Engine.Load(source, probe.Format)) return false;
-                CoverPath = probe.CoverPath ?? CoverLoader.For(track);
-                TagTitle = !string.IsNullOrWhiteSpace(probe.Tags.Title) ? probe.Tags.Title
-                         : (!string.IsNullOrWhiteSpace(track.Title) ? track.Title : Path.GetFileNameWithoutExtension(track.FileName));
-                TagArtist = !string.IsNullOrWhiteSpace(probe.Tags.Artist) ? probe.Tags.Artist : track.Artist;
-                TagAlbum = !string.IsNullOrWhiteSpace(probe.Tags.Album) ? probe.Tags.Album : track.Album;
-                if (track.Cover is null) track.Cover = CoverPath;
+                cover = probe.CoverPath ?? CoverLoader.For(track);
+                title = !string.IsNullOrWhiteSpace(probe.Tags.Title) ? probe.Tags.Title
+                      : (!string.IsNullOrWhiteSpace(track.Title) ? track.Title : Path.GetFileNameWithoutExtension(track.FileName));
+                artist = LibraryTrack.CleanTag(!string.IsNullOrWhiteSpace(probe.Tags.Artist) ? probe.Tags.Artist : track.Artist);
+                album = LibraryTrack.CleanTag(!string.IsNullOrWhiteSpace(probe.Tags.Album) ? probe.Tags.Album : track.Album);
+                if (track.Cover is null) track.Cover = cover;
                 if (!track.HasTags)
                 {
-                    track.Title = TagTitle;
-                    track.Artist = TagArtist;
-                    track.Album = TagAlbum;
+                    track.Title = title;
+                    track.Artist = artist;
+                    track.Album = album;
                     track.SampleRate = probe.Format.SampleRate;
                     track.BitDepth = probe.Format.BitDepth;
                     track.BitRate = probe.Format.BitRate;
@@ -453,33 +531,38 @@ public sealed class PlayerHub
             _loading = false;
         }
 
+        // пока грузился этот трек, пользователь уже перелистнул дальше — грузим последний выбранный
+        if (_pendingLoad is { } next)
+        {
+            _pendingLoad = null;
+            if (next.Index >= 0 && next.Index < Queue.Count) return await LoadIndexAsync(next.Index, next.Play, direction);
+        }
+
         if (!loaded)
         {
-            SetStatus("не удалось открыть: " + (Engine.LastError ?? "неизвестная ошибка"));
+            _preview = null;
+            SetStatus(Tr.F(Resource.String.status_open_failed, Engine.LastError ?? Tr.S(Resource.String.unknown_error)));
+            TrackChanged?.Invoke(this, EventArgs.Empty);
             return false;
         }
 
+        CoverPath = cover;
+        TagTitle = title;
+        TagArtist = artist;
+        TagAlbum = album;
+        _preview = null;
         foreach (var item in Queue) item.IsCurrent = false;
-        if (Current is { } current)
-        {
-            current.IsCurrent = true;
-            current.SampleRate = Engine.Format.SampleRate;
-            current.BitDepth = Engine.Format.BitDepth;
-            current.BitRate = Engine.Format.BitRate;
-            if (current.Kind.Length == 0) current.Kind = Engine.Format.CodecName.ToUpperInvariant();
-        }
+        track.IsCurrent = true;
+        track.SampleRate = Engine.Format.SampleRate;
+        track.BitDepth = Engine.Format.BitDepth;
+        track.BitRate = Engine.Format.BitRate;
+        if (track.Kind.Length == 0) track.Kind = Engine.Format.CodecName.ToUpperInvariant();
 
         if (play) Engine.Play();
         TrackChanged?.Invoke(this, EventArgs.Empty);
         StateChanged?.Invoke(this, EventArgs.Empty);
         UpdateStatusLine();
         SaveSession();
-
-        if (_pendingLoad is { } next)
-        {
-            _pendingLoad = null;
-            if (next.Index >= 0 && next.Index < Queue.Count) return await LoadIndexAsync(next.Index, next.Play, direction);
-        }
         return true;
     }
 
@@ -518,6 +601,21 @@ public sealed class PlayerHub
         SaveSession();
     }
 
+    /// <summary>«Очистить» в очереди: звук останавливается, очередь пуста.</summary>
+    public void ClearQueue()
+    {
+        Engine.Stop();
+        foreach (var item in Queue) item.IsCurrent = false;
+        Queue = new List<LibraryTrack>();
+        CurrentIndex = -1;
+        CoverPath = null;
+        TagTitle = TagArtist = TagAlbum = "";
+        QueueChanged?.Invoke(this, EventArgs.Empty);
+        TrackChanged?.Invoke(this, EventArgs.Empty);
+        StateChanged?.Invoke(this, EventArgs.Empty);
+        SaveSession();
+    }
+
     public void Next() => StepTrack(1);
 
     public void Previous() => StepTrack(-1);
@@ -542,12 +640,14 @@ public sealed class PlayerHub
     {
         Engine.Seek(seconds);
         PositionChanged?.Invoke(this, EventArgs.Empty);
+        Seeked?.Invoke(this, EventArgs.Empty);
     }
 
     public void SeekRelative(double seconds)
     {
         Engine.SeekRelative(seconds);
         PositionChanged?.Invoke(this, EventArgs.Empty);
+        Seeked?.Invoke(this, EventArgs.Empty);
     }
 
     private void OnTrackEnded()
@@ -557,7 +657,7 @@ public sealed class PlayerHub
             _ = LoadIndexAsync(CurrentIndex, play: true);
             return;
         }
-        if (Shuffle) { StepTrack(1); return; }
+        if (Shuffle && Queue.Count > 1) { StepTrack(1); return; }
 
         bool hasNext = CurrentIndex + 1 < Queue.Count;
         if (hasNext || Repeat == RepeatMode.All)
@@ -565,8 +665,10 @@ public sealed class PlayerHub
             _ = LoadIndexAsync(hasNext ? CurrentIndex + 1 : 0, play: true, 1);
             return;
         }
+        // очередь кончилась: стоп и возврат в начало трека (полоса — в ноль, Play играет заново)
         Engine.Stop();
         StateChanged?.Invoke(this, EventArgs.Empty);
+        PositionChanged?.Invoke(this, EventArgs.Empty);
         SaveSession();
     }
 
@@ -692,6 +794,7 @@ public sealed class PlayerHub
         {
             LibraryFolders = LibraryTrees.ToList(),
             ExcludedFolders = ExcludedFolders.ToList(),
+            HiddenFolders = HiddenFolders.ToList(),
             Queue = Queue.Select(t => t.Uri).ToList(),
             Track = Current?.Uri,
             Position = Engine.Duration > 0 ? Engine.PositionSeconds : 0,

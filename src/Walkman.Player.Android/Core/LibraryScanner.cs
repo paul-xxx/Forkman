@@ -93,7 +93,7 @@ public static class LibraryScanner
                     Uri = uri.ToString()!,
                     FilePath = path,
                     FileName = name,
-                    Folder = path is not null ? (Path.GetDirectoryName(path) ?? "") : "Медиатека",
+                    Folder = path is not null ? (Path.GetDirectoryName(path) ?? "") : Tr.S(Resource.String.media_library),
                     Title = cursor.GetString(titleCol) ?? "",
                     Artist = cursor.GetString(artistCol) ?? "",
                     Album = cursor.GetString(albumCol) ?? "",

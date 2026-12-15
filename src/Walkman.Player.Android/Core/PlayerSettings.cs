@@ -34,6 +34,10 @@ public sealed class PlayerSettings
 
     /// <summary>Читать теги в фоне при сканировании библиотеки.</summary>
     public bool ScanTags { get; set; } = true;
+
+    /// <summary>Свои пресеты эквалайзера: у Custom 1 и Custom 2 — отдельные 10 полос, сохраняются между запусками.</summary>
+    public int[] EqCustom1 { get; set; } = new int[10];
+    public int[] EqCustom2 { get; set; } = new int[10];
 }
 
 public enum RepeatMode { Off, All, One }
@@ -43,6 +47,8 @@ public sealed class SessionState
 {
     public List<string> LibraryFolders { get; set; } = new();     // деревья SAF и виртуальные корни
     public List<string> ExcludedFolders { get; set; } = new();
+    /// <summary>Папки, скрытые из библиотеки (вместе со всем, что внутри). Файлы не трогаются.</summary>
+    public List<string> HiddenFolders { get; set; } = new();
     public List<string> Queue { get; set; } = new();              // URI треков по порядку
     public string? Track { get; set; }
     public double Position { get; set; }

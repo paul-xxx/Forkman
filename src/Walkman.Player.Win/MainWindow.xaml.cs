@@ -1198,7 +1198,9 @@ public partial class MainWindow : Window
         if (Library.SelectedItem is not LibraryTrack item) return false;
         if (_loading)
         {
+            // предыдущий ещё грузится: экран сразу показывает выбранный, загрузка — следом
             _pendingLoad = (Library.SelectedIndex, play, direction);
+            PreviewTrack(item);
             return false;
         }
 
@@ -1207,28 +1209,40 @@ public partial class MainWindow : Window
         StatusLine.Text = "загружаю " + Path.GetFileName(item.Path) + "…";
 
         bool animate = _playerOpen && _engine.Duration > 0 && !_cassetteScreen;
-        var outro = animate ? AnimateTrackOutAsync(direction) : Task.CompletedTask;
         bool loaded;
         try
         {
-            loaded = await Task.Run(() => _engine.Load(item.Path));
-            await outro;
+            // файл декодируется в фоне, а экран тем временем уже переключается на новый трек
+            var load = Task.Run(() => _engine.Load(item.Path));
+            if (animate) await AnimateTrackOutAsync(direction);
+            PreviewTrack(item);
+            if (animate) AnimateTrackIn(direction);
+            loaded = await load;
         }
         finally
         {
             _loading = false;
         }
 
+        // пока грузился этот трек, перелистнули дальше — грузим последний выбранный
+        if (_pendingLoad is { } next)
+        {
+            _pendingLoad = null;
+            if (next.Index >= 0 && next.Index < _items.Count)
+            {
+                Library.SelectedIndex = next.Index;
+                return await LoadSelectedAsync(next.Play, next.Direction);
+            }
+        }
+
         if (!loaded)
         {
-            AnimateTrackIn(0);
             MessageBox.Show(this, _engine.LastError ?? "не удалось открыть файл", "Файл",
                 MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
 
         ApplyTrackPresentation();
-        if (animate) AnimateTrackIn(direction);
         UpdateEffectStatus();
 
         if (play)
@@ -1245,17 +1259,28 @@ public partial class MainWindow : Window
         }
 
         SaveSession();
-
-        if (_pendingLoad is { } next)
-        {
-            _pendingLoad = null;
-            if (next.Index >= 0 && next.Index < _items.Count)
-            {
-                Library.SelectedIndex = next.Index;
-                return await LoadSelectedAsync(next.Play, next.Direction);
-            }
-        }
         return true;
+    }
+
+    /// <summary>
+    /// Сразу при перелистывании — то, что уже известно о треке из списка (название, исполнитель,
+    /// альбом, обложка), не дожидаясь, пока ffmpeg разберёт файл. После загрузки всё уточняется.
+    /// </summary>
+    private void PreviewTrack(LibraryTrack item)
+    {
+        TrackTitle.Text = item.Title;
+        TrackArtist.Text = item.Artist.Length > 0 ? item.Artist : item.FolderName;
+        AlbumLine.Text = item.Album;
+        FormatLine.Text = "";
+        HrBadge.Visibility = Visibility.Collapsed;
+        CoverImage.Source = item.Cover;
+        BackdropImage.Source = item.Cover;
+        CoverPlaceholder.Visibility = item.Cover is null ? Visibility.Visible : Visibility.Collapsed;
+        TimeNow.Text = "00:00";
+        Seek.Value = 0;
+        Cassette.TitleText = TrackTitle.Text;
+        Cassette.ArtistText = TrackArtist.Text;
+        UpdateMiniPlayer();
     }
 
     /// <summary>Старый трек уезжает в сторону переключения и гаснет (≈ 150 мс, пока грузится новый).</summary>

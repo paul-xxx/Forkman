@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- generated: interface strings (vi); placeholders {0} are filled in C# (Tr.F) -->
+<resources>
+    <string name="app_name" formatted="false">WALKMAN</string>
+    <string name="menu_sound" formatted="false">Cài đặt âm thanh</string>
+    <string name="menu_visualizer" formatted="false">Hiệu ứng hình ảnh</string>
+    <string name="menu_settings" formatted="false">Cài đặt</string>
+    <string name="no_file_manager" formatted="false">Không có trình quản lý tệp: {0}</string>
+    <string name="folder_no_music" formatted="false">Không tìm thấy nhạc trong thư mục này</string>
+    <string name="output_desc" formatted="false">AudioTrack: {0} kHz / float 32-bit / stereo</string>
+    <string name="unit_khz" formatted="false">{0} kHz</string>
+    <string name="unit_bit" formatted="false">{0}-bit</string>
+    <string name="unit_kbps" formatted="false">{0} kbps</string>
+    <string name="media_library" formatted="false">Thư viện phương tiện</string>
+    <string name="no_album" formatted="false">Không có album</string>
+    <string name="unknown_artist" formatted="false">Nghệ sĩ không xác định</string>
+    <string name="notif_channel" formatted="false">Phát nhạc</string>
+    <string name="notif_channel_desc" formatted="false">Đang phát: điều khiển từ bảng thông báo và màn hình khóa</string>
+    <string name="notif_prev" formatted="false">Bài trước</string>
+    <string name="notif_pause" formatted="false">Tạm dừng</string>
+    <string name="notif_play" formatted="false">Phát</string>
+    <string name="notif_next" formatted="false">Bài tiếp</string>
+    <string name="status_add_music" formatted="false">Thêm nhạc: “+ Thư mục” hoặc cho phép truy cập nhạc</string>
+    <string name="status_restoring" formatted="false">đang khôi phục thư viện…</string>
+    <string name="status_queue_empty" formatted="false">Danh sách chờ trống</string>
+    <string name="status_scanning" formatted="false">đang quét…</string>
+    <string name="status_library_count" formatted="false">trong thư viện: {0}</string>
+    <string name="status_scan_error" formatted="false">lỗi quét: {0}</string>
+    <string name="status_loading" formatted="false">đang tải {0}…</string>
+    <string name="status_open_failed" formatted="false">không mở được: {0}</string>
+    <string name="unknown_error" formatted="false">lỗi không xác định</string>
+    <string name="folders_title" formatted="false">Thư mục trong thư viện</string>
+    <string name="folders_intro" formatted="false">Tắt những thư mục bạn không muốn thấy: mọi thứ bên trong cũng biến mất khỏi bài hát, album, nghệ sĩ và thư mục. Tệp trên điện thoại không bị xóa.</string>
+    <string name="show_all" formatted="false">Hiện tất cả</string>
+    <string name="storage_phone" formatted="false">Bộ nhớ điện thoại</string>
+    <string name="storage_card" formatted="false">Thẻ nhớ</string>
+    <string name="storage_added" formatted="false">Thư mục đã thêm</string>
+    <string name="storage_root" formatted="false">Gốc bộ nhớ</string>
+    <string name="folders_all_shown" formatted="false">Đang hiện tất cả</string>
+    <string name="folders_hidden_tracks" formatted="false">Đã ẩn: {0}</string>
+    <string name="folders_none" formatted="false">Chưa có thư mục nhạc — hãy cho phép truy cập nhạc hoặc thêm thư mục.</string>
+    <string name="folders_here" formatted="false">{0} ở đây</string>
+    <string name="tab_tracks" formatted="false">Bài hát</string>
+    <string name="tab_albums" formatted="false">Album</string>
+    <string name="tab_artists" formatted="false">Nghệ sĩ</string>
+    <string name="tab_folders" formatted="false">Thư mục</string>
+    <string name="tab_favorites" formatted="false">Yêu thích</string>
+    <string name="library_title" formatted="false">Thư viện</string>
+    <string name="search_hint" formatted="false">Tên bài, nghệ sĩ, album</string>
+    <string name="listen" formatted="false">▶  Phát</string>
+    <string name="library_empty" formatted="false">Thư viện trống</string>
+    <string name="add_music_folder" formatted="false">+ Thư mục nhạc</string>
+    <string name="scanning_title" formatted="false">Đang quét…</string>
+    <string name="nothing_found" formatted="false">Không tìm thấy gì</string>
+    <string name="try_another" formatted="false">Hãy thử từ khác</string>
+    <string name="no_favorites" formatted="false">Chưa có bài yêu thích</string>
+    <string name="favorites_hint" formatted="false">Nhấn ☆ cạnh tên bài hát</string>
+    <string name="library_empty_hint" formatted="false">Thêm thư mục nhạc — hoặc cho phép truy cập nhạc trên điện thoại</string>
+    <string name="hide_folder" formatted="false">Ẩn “{0}”</string>
+    <string name="choose_folders" formatted="false">Chọn thư mục…</string>
+    <string name="files_not_deleted" formatted="false">tệp trên điện thoại không bị xóa</string>
+    <string name="nothing_playing" formatted="false">Không phát gì</string>
+    <string name="queue_title" formatted="false">Danh sách chờ</string>
+    <string name="add_file" formatted="false">+ Tệp</string>
+    <string name="add_folder" formatted="false">+ Thư mục</string>
+    <string name="clear" formatted="false">Xóa hết</string>
+    <string name="queue_empty" formatted="false">trống</string>
+    <string name="db" formatted="false">{0} dB</string>
+    <string name="sound_title" formatted="false">Cài đặt âm thanh</string>
+    <string name="equalizer" formatted="false">Bộ cân bằng</string>
+    <string name="eq_hint" formatted="false">10 dải từ 31 Hz đến 16 kHz, bước 1 dB, ±20 dB</string>
+    <string name="dsee_desc" formatted="false">Khôi phục âm cao của tệp nén (mạng nơ-ron từ firmware)</string>
+    <string name="strength" formatted="false">Cường độ</string>
+    <string name="vinyl_desc" formatted="false">Âm thanh ấm của máy hát đĩa than: cộng hưởng cần đọc, tiếng ồn mặt đĩa</string>
+    <string name="amount" formatted="false">Mức độ</string>
+    <string name="vinyl_hint" formatted="false">0 % — đúng như firmware (rất nhẹ). Cao hơn — âm cao sáng hơn, màu âm đậm hơn, tiếng ồn và tiếng lách tách</string>
+    <string name="dc_desc" formatted="false">Pha âm trầm như bộ khuếch đại analog</string>
+    <string name="vpt_title" formatted="false">Không gian (VPT)</string>
+    <string name="vpt_desc" formatted="false">Phòng thu, câu lạc bộ hoặc phòng hòa nhạc</string>
+    <string name="clearphase_desc" formatted="false">Đáp tuyến và pha phẳng cho tai nghe IER-NW500N / NW510N</string>
+    <string name="headphones" formatted="false">Tai nghe</string>
+    <string name="headphones_other" formatted="false">Khác</string>
+    <string name="normalizer_desc" formatted="false">Cân bằng âm lượng giữa các bài hát</string>
+    <string name="direct_desc" formatted="false">Âm thanh không xử lý: tắt mọi hiệu ứng</string>
+    <string name="dsee_info" formatted="false">8 mô hình stdres + 1 highres, 12 lớp tích chập, dự đoán 8 trong 24 dải</string>
+    <string name="clearphase_pick" formatted="false">Chọn tai nghe — chỉnh sửa chỉ hoạt động với IER-NW500N / NW510N</string>
+    <string name="clearphase_info" formatted="false">Hệ số .lps của firmware (256 điểm), chọn theo tần số lấy mẫu của tệp</string>
+    <string name="vpt_hint" formatted="false">Vuốt — âm thanh đổi ngay · “Áp dụng” để lưu</string>
+    <string name="cancel" formatted="false">Hủy</string>
+    <string name="apply" formatted="false">Áp dụng</string>
+    <string name="vpt_off" formatted="false">Tắt</string>
+    <string name="vpt_studio" formatted="false">Phòng thu</string>
+    <string name="vpt_club" formatted="false">Câu lạc bộ</string>
+    <string name="vpt_hall" formatted="false">Phòng hòa nhạc</string>
+    <string name="vpt_off_desc" formatted="false">Âm thanh gốc, không thêm không gian.</string>
+    <string name="vpt_studio_desc" formatted="false">Âm thanh của phòng thu âm.</string>
+    <string name="vpt_club_desc" formatted="false">Không khí câu lạc bộ có nhạc sống.</string>
+    <string name="vpt_hall_desc" formatted="false">Sự rộng mở của phòng hòa nhạc.</string>
+    <string name="settings_title" formatted="false">Cài đặt</string>
+    <string name="sec_playback" formatted="false">PHÁT NHẠC</string>
+    <string name="resume" formatted="false">Tiếp tục từ chỗ đã dừng</string>
+    <string name="resume_desc" formatted="false">Khi mở, bài cuối cùng bắt đầu từ giây bạn đã dừng</string>
+    <string name="autoplay" formatted="false">Tự động phát</string>
+    <string name="autoplay_desc" formatted="false">Nhạc phát ngay sau khi mở trình phát</string>
+    <string name="output" formatted="false">Đầu ra âm thanh</string>
+    <string name="output_playing" formatted="false">{0}. Hiệu ứng được xử lý ở tần số lấy mẫu của tệp, không lấy mẫu lại.</string>
+    <string name="output_idle" formatted="false">AudioTrack, float 32-bit, stereo, ở tần số lấy mẫu của tệp (không lấy mẫu lại).</string>
+    <string name="sec_screen" formatted="false">MÀN HÌNH</string>
+    <string name="open_cassette" formatted="false">Mở băng cassette</string>
+    <string name="open_cassette_desc" formatted="false">Khi mở, băng cassette (hiệu ứng hình ảnh) hiện ngay thay cho ảnh bìa</string>
+    <string name="sec_library" formatted="false">THƯ VIỆN</string>
+    <string name="read_tags" formatted="false">Đọc thẻ</string>
+    <string name="read_tags_desc" formatted="false">Tên bài, nghệ sĩ và album từ tệp — cho thư mục thêm thủ công</string>
+    <string name="visible_folders" formatted="false">Hiện những thư mục nào</string>
+    <string name="visible_all" formatted="false">Đang hiện mọi thư mục nhạc. Hãy tắt nhạc chuông, âm thanh trò chơi và các thứ linh tinh khác</string>
+    <string name="visible_hidden" formatted="false">Thư mục đã ẩn: {0}</string>
+    <string name="music_folders" formatted="false">Thư mục nhạc</string>
+    <string name="music_folders_desc" formatted="false">Nhạc trên điện thoại lấy từ thư viện phương tiện của Android; bạn có thể thêm thư mục riêng ở đây</string>
+    <string name="rescan" formatted="false">Quét lại</string>
+    <string name="clear_library" formatted="false">Xóa thư viện</string>
+    <string name="no_own_folders" formatted="false">Chưa có thư mục riêng</string>
+    <string name="internal_storage" formatted="false">Bộ nhớ trong</string>
+    <string name="sec_language" formatted="false">NGÔN NGỮ</string>
+    <string name="language" formatted="false">Ngôn ngữ giao diện</string>
+    <string name="language_system" formatted="false">Theo hệ thống</string>
+    <string name="sec_about" formatted="false">GIỚI THIỆU</string>
+    <string name="about_text" formatted="false">Bản chuyển thể trình phát Sony Walkman NW-A100 / A300: băng cassette, Sound adjustment và hiệu ứng âm thanh của firmware (DSEE HX AI, Vinyl Processor, DC Phase, ClearPhase, VPT) — dùng chung lõi với bản Windows.</string>
+    <plurals name="albums">
+        <item quantity="other" formatted="false">{0} album</item>
+    </plurals>
+    <plurals name="tracks">
+        <item quantity="other" formatted="false">{0} bài hát</item>
+    </plurals>
+</resources>

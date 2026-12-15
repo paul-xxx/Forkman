@@ -22,8 +22,9 @@ _stage/
 *.aab
 *.idsig
 *.apk
-# ...except the release APK that goes into the Releases tab
-!Build/*.apk
+
+# release files are built by GitHub Actions and published in Releases, not committed
+Build/
 
 # os noise
 Thumbs.db

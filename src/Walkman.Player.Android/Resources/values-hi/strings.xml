@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- generated: interface strings (hi); placeholders {0} are filled in C# (Tr.F) -->
+<resources>
+    <string name="app_name" formatted="false">WALKMAN</string>
+    <string name="menu_sound" formatted="false">साउंड सेटिंग्स</string>
+    <string name="menu_visualizer" formatted="false">विज़ुअलाइज़र</string>
+    <string name="menu_settings" formatted="false">सेटिंग्स</string>
+    <string name="no_file_manager" formatted="false">कोई फ़ाइल मैनेजर नहीं: {0}</string>
+    <string name="folder_no_music" formatted="false">इस फ़ोल्डर में कोई संगीत नहीं मिला</string>
+    <string name="output_desc" formatted="false">AudioTrack: {0} kHz / float 32-बिट / स्टीरियो</string>
+    <string name="unit_khz" formatted="false">{0} kHz</string>
+    <string name="unit_bit" formatted="false">{0}-बिट</string>
+    <string name="unit_kbps" formatted="false">{0} kbps</string>
+    <string name="media_library" formatted="false">मीडिया लाइब्रेरी</string>
+    <string name="no_album" formatted="false">बिना एल्बम</string>
+    <string name="unknown_artist" formatted="false">अज्ञात कलाकार</string>
+    <string name="notif_channel" formatted="false">प्लेबैक</string>
+    <string name="notif_channel_desc" formatted="false">अभी चल रहा है: नोटिफ़िकेशन पैनल और लॉक स्क्रीन से नियंत्रण</string>
+    <string name="notif_prev" formatted="false">पिछला</string>
+    <string name="notif_pause" formatted="false">रोकें</string>
+    <string name="notif_play" formatted="false">चलाएँ</string>
+    <string name="notif_next" formatted="false">अगला</string>
+    <string name="status_add_music" formatted="false">संगीत जोड़ें: “+ फ़ोल्डर” या संगीत तक पहुँच की अनुमति दें</string>
+    <string name="status_restoring" formatted="false">लाइब्रेरी बहाल की जा रही है…</string>
+    <string name="status_queue_empty" formatted="false">कतार खाली है</string>
+    <string name="status_scanning" formatted="false">स्कैन हो रहा है…</string>
+    <string name="status_library_count" formatted="false">लाइब्रेरी में: {0}</string>
+    <string name="status_scan_error" formatted="false">स्कैन त्रुटि: {0}</string>
+    <string name="status_loading" formatted="false">{0} लोड हो रहा है…</string>
+    <string name="status_open_failed" formatted="false">नहीं खुल सका: {0}</string>
+    <string name="unknown_error" formatted="false">अज्ञात त्रुटि</string>
+    <string name="folders_title" formatted="false">लाइब्रेरी के फ़ोल्डर</string>
+    <string name="folders_intro" formatted="false">जो फ़ोल्डर नहीं देखने हैं उन्हें बंद करें: उनके अंदर का सब कुछ भी ट्रैक, एल्बम, कलाकार और फ़ोल्डर से गायब हो जाएगा। फ़ोन की फ़ाइलें हटाई नहीं जातीं।</string>
+    <string name="show_all" formatted="false">सब दिखाएँ</string>
+    <string name="storage_phone" formatted="false">फ़ोन स्टोरेज</string>
+    <string name="storage_card" formatted="false">मेमोरी कार्ड</string>
+    <string name="storage_added" formatted="false">जोड़े गए फ़ोल्डर</string>
+    <string name="storage_root" formatted="false">स्टोरेज रूट</string>
+    <string name="folders_all_shown" formatted="false">सब कुछ दिख रहा है</string>
+    <string name="folders_hidden_tracks" formatted="false">छिपाए गए: {0}</string>
+    <string name="folders_none" formatted="false">अभी कोई संगीत फ़ोल्डर नहीं है — संगीत तक पहुँच की अनुमति दें या फ़ोल्डर जोड़ें।</string>
+    <string name="folders_here" formatted="false">यहाँ {0}</string>
+    <string name="tab_tracks" formatted="false">ट्रैक</string>
+    <string name="tab_albums" formatted="false">एल्बम</string>
+    <string name="tab_artists" formatted="false">कलाकार</string>
+    <string name="tab_folders" formatted="false">फ़ोल्डर</string>
+    <string name="tab_favorites" formatted="false">पसंदीदा</string>
+    <string name="library_title" formatted="false">लाइब्रेरी</string>
+    <string name="search_hint" formatted="false">शीर्षक, कलाकार, एल्बम</string>
+    <string name="listen" formatted="false">▶  सुनें</string>
+    <string name="library_empty" formatted="false">लाइब्रेरी खाली है</string>
+    <string name="add_music_folder" formatted="false">+ संगीत फ़ोल्डर</string>
+    <string name="scanning_title" formatted="false">स्कैन हो रहा है…</string>
+    <string name="nothing_found" formatted="false">कुछ नहीं मिला</string>
+    <string name="try_another" formatted="false">कोई दूसरा शब्द आज़माएँ</string>
+    <string name="no_favorites" formatted="false">अभी कोई पसंदीदा नहीं</string>
+    <string name="favorites_hint" formatted="false">ट्रैक के नाम के पास ☆ पर टैप करें</string>
+    <string name="library_empty_hint" formatted="false">संगीत फ़ोल्डर जोड़ें — या फ़ोन के संगीत तक पहुँच की अनुमति दें</string>
+    <string name="hide_folder" formatted="false">“{0}” छिपाएँ</string>
+    <string name="choose_folders" formatted="false">फ़ोल्डर चुनें…</string>
+    <string name="files_not_deleted" formatted="false">फ़ोन की फ़ाइलें हटाई नहीं जातीं</string>
+    <string name="nothing_playing" formatted="false">कुछ नहीं चल रहा</string>
+    <string name="queue_title" formatted="false">कतार</string>
+    <string name="add_file" formatted="false">+ फ़ाइल</string>
+    <string name="add_folder" formatted="false">+ फ़ोल्डर</string>
+    <string name="clear" formatted="false">खाली करें</string>
+    <string name="queue_empty" formatted="false">खाली</string>
+    <string name="db" formatted="false">{0} dB</string>
+    <string name="sound_title" formatted="false">साउंड सेटिंग्स</string>
+    <string name="equalizer" formatted="false">इक्वलाइज़र</string>
+    <string name="eq_hint" formatted="false">31 Hz से 16 kHz तक 10 बैंड, 1 dB का अंतर, ±20 dB</string>
+    <string name="dsee_desc" formatted="false">कंप्रेस्ड फ़ाइलों की ऊँची आवृत्तियाँ लौटाता है (फ़र्मवेयर का न्यूरल नेटवर्क)</string>
+    <string name="strength" formatted="false">तीव्रता</string>
+    <string name="vinyl_desc" formatted="false">टर्नटेबल की गर्म आवाज़: टोनआर्म अनुनाद, सतह का शोर</string>
+    <string name="amount" formatted="false">मात्रा</string>
+    <string name="vinyl_hint" formatted="false">0 % — बिल्कुल फ़र्मवेयर जैसा (बहुत हल्का)। ज़्यादा — तेज़ ऊँची आवृत्तियाँ, गहरा रंग, शोर और चटचटाहट</string>
+    <string name="dc_desc" formatted="false">एनालॉग एम्पलीफ़ायर जैसा बास फ़ेज़</string>
+    <string name="vpt_title" formatted="false">परिवेश (VPT)</string>
+    <string name="vpt_desc" formatted="false">स्टूडियो, क्लब या कॉन्सर्ट हॉल</string>
+    <string name="clearphase_desc" formatted="false">IER-NW500N / NW510N हेडफ़ोन के लिए समतल रिस्पॉन्स और फ़ेज़</string>
+    <string name="headphones" formatted="false">हेडफ़ोन</string>
+    <string name="headphones_other" formatted="false">अन्य</string>
+    <string name="normalizer_desc" formatted="false">ट्रैकों के बीच आवाज़ बराबर करता है</string>
+    <string name="direct_desc" formatted="false">बिना प्रोसेसिंग की आवाज़: सभी इफ़ेक्ट बंद</string>
+    <string name="dsee_info" formatted="false">8 stdres मॉडल + 1 highres, 12 कन्वोल्यूशन, 24 में से 8 बैंड का अनुमान</string>
+    <string name="clearphase_pick" formatted="false">हेडफ़ोन चुनें — सुधार केवल IER-NW500N / NW510N के लिए काम करता है</string>
+    <string name="clearphase_info" formatted="false">फ़र्मवेयर के .lps गुणांक (256 टैप), फ़ाइल की सैंपल रेट के अनुसार</string>
+    <string name="vpt_hint" formatted="false">स्वाइप करें — आवाज़ तुरंत बदलती है · “लागू करें” सहेजता है</string>
+    <string name="cancel" formatted="false">रद्द करें</string>
+    <string name="apply" formatted="false">लागू करें</string>
+    <string name="vpt_off" formatted="false">बंद</string>
+    <string name="vpt_studio" formatted="false">स्टूडियो</string>
+    <string name="vpt_club" formatted="false">क्लब</string>
+    <string name="vpt_hall" formatted="false">कॉन्सर्ट हॉल</string>
+    <string name="vpt_off_desc" formatted="false">बिना अतिरिक्त स्पेस की मूल आवाज़।</string>
+    <string name="vpt_studio_desc" formatted="false">रिकॉर्डिंग स्टूडियो की आवाज़।</string>
+    <string name="vpt_club_desc" formatted="false">लाइव संगीत वाले क्लब का माहौल।</string>
+    <string name="vpt_hall_desc" formatted="false">कॉन्सर्ट हॉल का विस्तार।</string>
+    <string name="settings_title" formatted="false">सेटिंग्स</string>
+    <string name="sec_playback" formatted="false">प्लेबैक</string>
+    <string name="resume" formatted="false">जहाँ छोड़ा था वहीं से चलाएँ</string>
+    <string name="resume_desc" formatted="false">शुरू करने पर आख़िरी ट्रैक उसी सेकंड से खुलता है जहाँ रुका था</string>
+    <string name="autoplay" formatted="false">ऑटोप्ले</string>
+    <string name="autoplay_desc" formatted="false">प्लेयर खुलते ही संगीत चलने लगता है</string>
+    <string name="output" formatted="false">ऑडियो आउटपुट</string>
+    <string name="output_playing" formatted="false">{0}। इफ़ेक्ट फ़ाइल की सैंपल रेट पर, बिना रीसैंपलिंग के प्रोसेस होते हैं।</string>
+    <string name="output_idle" formatted="false">AudioTrack, float 32-बिट, स्टीरियो, फ़ाइल की सैंपल रेट पर (बिना रीसैंपलिंग)।</string>
+    <string name="sec_screen" formatted="false">स्क्रीन</string>
+    <string name="open_cassette" formatted="false">कैसेट खोलें</string>
+    <string name="open_cassette_desc" formatted="false">शुरू करने पर कवर की जगह सीधे कैसेट (विज़ुअलाइज़र) दिखता है</string>
+    <string name="sec_library" formatted="false">लाइब्रेरी</string>
+    <string name="read_tags" formatted="false">टैग पढ़ें</string>
+    <string name="read_tags_desc" formatted="false">फ़ाइलों से शीर्षक, कलाकार और एल्बम — हाथ से जोड़े गए फ़ोल्डरों के लिए</string>
+    <string name="visible_folders" formatted="false">कौन से फ़ोल्डर दिखाएँ</string>
+    <string name="visible_all" formatted="false">संगीत वाले सभी फ़ोल्डर दिख रहे हैं। रिंगटोन, गेम की आवाज़ें और बाकी कचरा बंद कर दें</string>
+    <string name="visible_hidden" formatted="false">छिपे फ़ोल्डर: {0}</string>
+    <string name="music_folders" formatted="false">संगीत फ़ोल्डर</string>
+    <string name="music_folders_desc" formatted="false">फ़ोन का संगीत Android मीडिया लाइब्रेरी से आता है; यहाँ आप अपने फ़ोल्डर जोड़ सकते हैं</string>
+    <string name="rescan" formatted="false">फिर से स्कैन करें</string>
+    <string name="clear_library" formatted="false">लाइब्रेरी खाली करें</string>
+    <string name="no_own_folders" formatted="false">आपके अपने कोई फ़ोल्डर नहीं</string>
+    <string name="internal_storage" formatted="false">आंतरिक स्टोरेज</string>
+    <string name="sec_language" formatted="false">भाषा</string>
+    <string name="language" formatted="false">इंटरफ़ेस की भाषा</string>
+    <string name="language_system" formatted="false">सिस्टम डिफ़ॉल्ट</string>
+    <string name="sec_about" formatted="false">जानकारी</string>
+    <string name="about_text" formatted="false">Sony Walkman NW-A100 / A300 प्लेयर का पोर्ट: कैसेट, Sound adjustment और फ़र्मवेयर के साउंड इफ़ेक्ट (DSEE HX AI, Vinyl Processor, DC Phase, ClearPhase, VPT) — Windows संस्करण वाले उसी कोर पर।</string>
+    <plurals name="albums">
+        <item quantity="one" formatted="false">{0} एल्बम</item>
+        <item quantity="other" formatted="false">{0} एल्बम</item>
+    </plurals>
+    <plurals name="tracks">
+        <item quantity="one" formatted="false">{0} ट्रैक</item>
+        <item quantity="other" formatted="false">{0} ट्रैक</item>
+    </plurals>
+</resources>

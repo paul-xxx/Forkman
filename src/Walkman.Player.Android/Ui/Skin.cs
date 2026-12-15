@@ -38,13 +38,11 @@ public static class Skin
 
     // ─── плотность ───────────────────────────────────────────────────────────
     private static float _density = 2f;
-    private static float _scaledDensity = 2f;
 
     public static void Init(Context context)
     {
         var m = context.Resources!.DisplayMetrics!;
         _density = m.Density <= 0 ? 2f : m.Density;
-        _scaledDensity = m.ScaledDensity <= 0 ? _density : m.ScaledDensity;
     }
 
     public static float Density => _density;
@@ -136,30 +134,62 @@ public static class Skin
         return ll;
     }
 
-    /// <summary>«Таблетка» (GlassPill): фон #1AFFFFFF, рамка #26FFFFFF, скругление 16dp, 13sp.</summary>
-    public static Button Pill(string text, Action click)
+    /// <summary>
+    /// «GlassPill» Windows-плеера: фон #1AFFFFFF, рамка #26FFFFFF, скругление 16, отступ 16×7, 13 sp;
+    /// нажатая — #4DC0A565.
+    /// </summary>
+    public static TextView Pill(string text, Action click)
     {
-        var b = new Button(Boot.Ctx);
-        b.Text = text;
-        b.SetTextSize(ComplexUnitType.Sp, 13);
-        b.SetTextColor(new Color(Text));
-        b.Typeface = Regular;
-        b.SetAllCaps(false);
-        b.SetIncludeFontPadding(false);
-        var bg = new GradientDrawable();
-        bg.SetColor(PillBg);
-        bg.SetCornerRadius(Dp(16));
-        bg.SetStroke(Math.Max(1, Dp(1)), new Color(PillBorder));
-        b.Background = bg;
-        b.SetPadding(Dp(16), Dp(6), Dp(16), Dp(6));
-        b.SetMinimumHeight(0);
-        b.SetMinimumWidth(0);
-        b.StateListAnimator = null;
+        var b = Label(text, 13, Text);
+        b.Gravity = GravityFlags.Center;
+        b.Background = Pressable(Round(PillBg, 16, 1, PillBorder), Round(unchecked((int)0x4DC0A565), 16, 1, PillBorder));
+        b.SetPadding(Dp(16), Dp(8), Dp(16), Dp(8));
+        b.Clickable = true;
+        b.Click += (_, _) => click();
         var lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent);
         lp.RightMargin = Dp(8);
         b.LayoutParameters = lp;
+        return b;
+    }
+
+    /// <summary>«CardButton» окна настроек: скругление 10, отступ 14×8, нажатая — рамка золотом.</summary>
+    public static TextView CardButton(string text, Action click)
+    {
+        var b = Label(text, 13, Text);
+        b.Background = Pressable(Round(PillBg, 10, 1, PillBorder), Round(unchecked((int)0x29FFFFFF), 10, 1, unchecked((int)0x99C0A565)));
+        b.SetPadding(Dp(14), Dp(9), Dp(14), Dp(9));
+        b.Clickable = true;
         b.Click += (_, _) => click();
         return b;
+    }
+
+    /// <summary>Фон с нажатым состоянием (StateListDrawable).</summary>
+    public static Drawable Pressable(Drawable? normal, Drawable pressed)
+    {
+        var d = new StateListDrawable();
+        d.AddState(new[] { Android.Resource.Attribute.StatePressed }, pressed);
+        d.AddState(Array.Empty<int>(), normal ?? new ColorDrawable(Color.Transparent));
+        d.SetExitFadeDuration(180);
+        return d;
+    }
+
+    /// <summary>Заголовок раздела «Section»: 12 sp, medium, золото, отступ сверху 16.</summary>
+    public static TextView Section(string text)
+    {
+        var tv = Label(text, 12, Accent, Medium);
+        tv.LetterSpacing = 0.04f;
+        tv.SetPadding(Dp(4), Dp(16), 0, Dp(8));
+        return tv;
+    }
+
+    /// <summary>«CardTitle» 16 sp белым, «CardText» 12 sp #80FFFFFF с переносом.</summary>
+    public static TextView CardTitle(string text) => Label(text, 16, Text);
+
+    public static TextView CardText(string text, float size = 12f, int color = unchecked((int)0x80FFFFFF))
+    {
+        var tv = Label(text, size, color);
+        tv.SetLineSpacing(Dp(2), 1f);
+        return tv;
     }
 
     /// <summary>Скруглённый фон строки/плитки.</summary>
@@ -214,12 +244,4 @@ public static class Skin
         return $"{total / 60:00}:{total % 60:00}";
     }
 
-    /// <summary>Русское склонение: 1 трек / 2 трека / 5 треков.</summary>
-    public static string Tracks(int n)
-    {
-        int mod10 = n % 10, mod100 = n % 100;
-        if (mod10 == 1 && mod100 != 11) return "трек";
-        if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return "трека";
-        return "треков";
-    }
 }

@@ -26,16 +26,15 @@ public sealed class AudioEngine : IDisposable
     private volatile bool _stop;
     private volatile bool _paused;
     private volatile bool _seekPending;
-    private volatile bool _finished;
+    private volatile bool _finished;          // декодер дошёл до конца файла (поток уже завершён)
     private double _seekSeconds;
-    private int _seekGeneration;
 
     private IAudioDecoder? _decoder;
     private AudioTrack? _track;
     private float[] _block = new float[ChunkFrames * Channels];
     private long _framesFed;
     private double _frozenPosition;
-    private bool _endedSignalled;
+    private double _anchor;                   // позиция не может быть меньше места последней перемотки
     private int _bufferFrames;
     private volatile bool _statePlaying;
 
@@ -46,7 +45,12 @@ public sealed class AudioEngine : IDisposable
     public AudioSource? Source { get; private set; }
     public int SampleRate { get; private set; } = 48_000;
     public double Volume { get; set; } = 0.9;
-    public bool IsPlaying => _statePlaying && _thread is not null && !_paused;
+
+    /// <summary>
+    /// «Играет» — по намерению, а не по состоянию AudioTrack: сразу после нажатия Play
+    /// кнопка уже показывает паузу, даже если звуковой поток ещё не проснулся.
+    /// </summary>
+    public bool IsPlaying => _thread is not null && !_paused;
     public bool IsPaused => _paused;
     public bool HasTrack => _decoder is not null && Duration > 0;
     public string? LastError { get; private set; }
@@ -54,7 +58,7 @@ public sealed class AudioEngine : IDisposable
     public long BlocksProcessed { get; private set; }
     /// <summary>Что играет прямо сейчас: AudioTrack, частота, разрядность (для экрана настроек).</summary>
     public string OutputDescription =>
-        $"AudioTrack: {(int)(SampleRate / 1000.0 * 10) / 10.0} кГц / float 32 бита / стерео";
+        Tr.F(Resource.String.output_desc, (int)(SampleRate / 1000.0 * 10) / 10.0);
 
     public double Duration => _decoder is null ? 0 : _durationSeconds;
     private double _durationSeconds;
@@ -67,22 +71,17 @@ public sealed class AudioEngine : IDisposable
     {
         get
         {
-            if (_thread is null) return Math.Clamp(_frozenPosition, 0, Math.Max(0, Duration));
+            double max = Math.Max(0, Duration);
+            // остановлен, на паузе или ждёт перемотки — показываем запомненное место
+            if (_thread is null || _paused || _seekPending) return Math.Clamp(_frozenPosition, 0, max);
             double fed = Interlocked.Read(ref _framesFed) / (double)SampleRate;
             double latency = SampleRate > 0 ? _bufferFrames / (double)SampleRate : 0;
-            return Math.Clamp(Math.Max(0, fed - latency), 0, Math.Max(0, Duration));
+            return Math.Clamp(Math.Max(_anchor, fed - latency), 0, max);
         }
     }
 
     /// <summary>Встать на позицию, не начиная играть (восстановление прошлой сессии).</summary>
-    public void SetPositionWhilePaused(double seconds)
-    {
-        double clamped = Math.Clamp(seconds, 0, Math.Max(0, Duration));
-        _frozenPosition = clamped;
-        _seekSeconds = clamped;
-        _seekPending = true;
-        Interlocked.Exchange(ref _framesFed, (long)(clamped * SampleRate));
-    }
+    public void SetPositionWhilePaused(double seconds) => Seek(seconds);
 
     /// <summary>
     /// Открыть трек: выбираем декодер, готовим цепочку под частоту и разрядность файла.
@@ -94,7 +93,6 @@ public sealed class AudioEngine : IDisposable
         Close();
         LastError = null;
         _finished = false;
-        _endedSignalled = false;
         try
         {
             Format = format;
@@ -112,6 +110,7 @@ public sealed class AudioEngine : IDisposable
             CurrentPath = source.FilePath;
             Interlocked.Exchange(ref _framesFed, 0);
             _frozenPosition = 0;
+            _anchor = 0;
             _seekSeconds = 0;
             _seekPending = false;
             return true;
@@ -158,18 +157,19 @@ public sealed class AudioEngine : IDisposable
     public void Play()
     {
         if (_decoder is null) return;
-        if (_thread is not null)
+        var running = _thread;
+        if (running is not null && running.IsAlive)
         {
             _paused = false;
-            try { if (_statePlaying) _track?.Play(); } catch (Exception) { }
             StateChanged?.Invoke(this, EventArgs.Empty);
             return;
         }
 
+        // трек доигран до конца: Play начинает его заново (если не было перемотки)
+        if (_finished && !_seekPending) RequestSeek(0);
+        _finished = false;
         _stop = false;
         _paused = false;
-        _finished = false;
-        _endedSignalled = false;
         var thread = new Thread(AudioLoop)
         {
             IsBackground = true,
@@ -178,6 +178,7 @@ public sealed class AudioEngine : IDisposable
         };
         _thread = thread;
         thread.Start();
+        StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public void Pause()
@@ -188,36 +189,48 @@ public sealed class AudioEngine : IDisposable
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>Стоп как в Windows-плеере: звук молчит, следующий Play начнёт трек с начала.</summary>
     public void Stop()
     {
-        _frozenPosition = PositionSeconds;
-        if (_thread is not null)
+        var thread = _thread;
+        if (thread is not null)
         {
             _stop = true;
-            try { _thread.Join(1500); } catch (Exception) { }
+            try { thread.Join(1500); } catch (Exception) { }
             _thread = null;
         }
         lock (_lock) { _chain.Dsee.ResetState(); }
         _statePlaying = false;
-        if (_seekPending) _seekPending = false;
+        _paused = false;
+        _finished = false;
+        if (_decoder is not null) RequestSeek(0);
+        else
+        {
+            _seekPending = false;
+            _frozenPosition = 0;
+            _anchor = 0;
+            Interlocked.Exchange(ref _framesFed, 0);
+        }
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public void Seek(double seconds)
     {
         if (_decoder is null) return;
-        double clamped = Math.Clamp(seconds, 0, Math.Max(0, Duration));
-        _frozenPosition = clamped;
-        _seekSeconds = clamped;
-        _seekPending = true;
-        Interlocked.Exchange(ref _framesFed, (long)(clamped * SampleRate));
-        if (_thread is null)
-        {
-            // на паузе позиция должна сразу показывать новое место
-            PositionChanged?.Invoke(this, EventArgs.Empty);
-            return;
-        }
+        // после конца трека перемотка снова «оживляет» его: Play продолжит с нового места
+        _finished = false;
+        RequestSeek(seconds);
         PositionChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void RequestSeek(double seconds)
+    {
+        double clamped = Math.Clamp(seconds, 0, Math.Max(0, Duration));
+        _seekSeconds = clamped;
+        _frozenPosition = clamped;
+        _anchor = clamped;
+        Interlocked.Exchange(ref _framesFed, (long)(clamped * SampleRate));
+        _seekPending = true;
     }
 
     /// <summary>±10 секунд (⏪ / ⏩ на экране кассеты).</summary>
@@ -226,45 +239,43 @@ public sealed class AudioEngine : IDisposable
     // ─── звуковой поток ──────────────────────────────────────────────────────
     private void AudioLoop()
     {
+        bool reachedEnd = false;
         try
         {
             if (_decoder is null) return;
             CreateTrack();
 
-            // на паузе звук молчит; при первом запуске начинаем сразу
-            if (!_paused)
-            {
-                _track!.Play();
-                _statePlaying = true;
-            }
-
             while (!_stop)
             {
                 if (_paused)
                 {
-                    if (_statePlaying) Quiet();
+                    // пауза без Flush: буфер AudioTrack доиграет с того же места после снятия паузы
+                    if (_statePlaying)
+                    {
+                        try { _track?.Pause(); } catch (Exception) { }
+                        _statePlaying = false;
+                    }
                     Thread.Sleep(15);
                     continue;
                 }
+
+                if (_seekPending) DoSeek();
+
                 if (!_statePlaying)
                 {
                     _track?.Play();
                     _statePlaying = true;
                 }
 
-                if (_seekPending) DoSeek();
-
                 int frames = FillBlock();
                 if (frames <= 0)
                 {
-                    // декодер дошёл до конца
-                    FlushTail();
-                    _finished = true;
-                    if (!_endedSignalled)
-                    {
-                        _endedSignalled = true;
-                        ThreadPool.QueueUserWorkItem(_ => Ended?.Invoke(this, EventArgs.Empty));
-                    }
+                    if (_stop) break;
+                    // декодер дошёл до конца: даём AudioTrack доиграть хвост, потом сообщаем
+                    Drain();
+                    // во время «доигрывания» перемотали или поставили на паузу — продолжаем цикл
+                    if (!_stop && (_seekPending || _paused)) continue;
+                    reachedEnd = !_stop;
                     break;
                 }
                 ProcessAndWrite(frames);
@@ -278,8 +289,52 @@ public sealed class AudioEngine : IDisposable
         finally
         {
             _statePlaying = false;
-            Quiet();
+            try { _track?.Pause(); _track?.Flush(); } catch (Exception) { }
+            try { _track?.Release(); } catch (Exception) { }
+            _track = null;
+
+            if (reachedEnd)
+            {
+                _finished = true;
+                _frozenPosition = Math.Max(0, Duration);
+                _anchor = _frozenPosition;
+            }
+            else if (!_seekPending)
+            {
+                _frozenPosition = PositionSecondsRaw();
+            }
+            // поток больше не играет: обнуляем ссылку, чтобы Play() запустил новый
+            Interlocked.CompareExchange(ref _thread, null, Thread.CurrentThread);
             ThreadPool.QueueUserWorkItem(_ => StateChanged?.Invoke(this, EventArgs.Empty));
+            if (reachedEnd) ThreadPool.QueueUserWorkItem(_ => Ended?.Invoke(this, EventArgs.Empty));
+        }
+    }
+
+    private double PositionSecondsRaw()
+    {
+        double fed = Interlocked.Read(ref _framesFed) / (double)SampleRate;
+        double latency = SampleRate > 0 ? _bufferFrames / (double)SampleRate : 0;
+        return Math.Clamp(Math.Max(_anchor, fed - latency), 0, Math.Max(0, Duration));
+    }
+
+    /// <summary>Ждём, пока AudioTrack проиграет то, что уже записано (иначе обрезается хвост трека).</summary>
+    private void Drain()
+    {
+        var track = _track;
+        if (track is null || SampleRate <= 0) return;
+        long written = Interlocked.Read(ref _framesFed) - (long)(_seekSeconds * SampleRate);
+        int waitedMs = 0;
+        int limitMs = (int)(_bufferFrames * 1000.0 / SampleRate) + 400;
+        int lastHead = -1;
+        while (!_stop && !_paused && !_seekPending && waitedMs < limitMs)
+        {
+            int head;
+            try { head = track.PlaybackHeadPosition; } catch (Exception) { break; }
+            if (written > 0 && head >= written) break;
+            if (head == lastHead && waitedMs > _bufferFrames * 1000.0 / SampleRate) break;
+            lastHead = head;
+            Thread.Sleep(20);
+            waitedMs += 20;
         }
     }
 
@@ -312,6 +367,7 @@ public sealed class AudioEngine : IDisposable
             }
             LastBlockPeak = peak;
             BlocksProcessed++;
+            MeasureBands(frames);
         }
 
         _track?.Write(_block, 0, frames * Channels, WriteMode.Blocking);
@@ -319,9 +375,42 @@ public sealed class AudioEngine : IDisposable
         PositionChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    private void FlushTail()
+    // ── уровни трёх полос для «живых» полосок в списке (низ / середина / верх) ──
+    private float _lpLow, _lpMid;
+    private readonly float[] _levels = new float[3];
+
+    /// <summary>Среднеквадратичный уровень последнего блока: [0] — до ~250 Гц, [1] — 250 Гц…2,5 кГц, [2] — выше.</summary>
+    public float[] Levels
     {
-        // пустой хвост не нужен: блок всегда кратен кадру, лишнее писать нечем
+        get
+        {
+            if (!IsPlaying) return new float[3];
+            lock (_levels) return (float[])_levels.Clone();
+        }
+    }
+
+    private void MeasureBands(int frames)
+    {
+        float aLow = 1f - (float)Math.Exp(-2 * Math.PI * 250 / SampleRate);
+        float aMid = 1f - (float)Math.Exp(-2 * Math.PI * 2500 / SampleRate);
+        double low = 0, mid = 0, high = 0;
+        for (int i = 0; i < frames; i++)
+        {
+            float m = (_block[2 * i] + _block[2 * i + 1]) * 0.5f;
+            _lpLow += aLow * (m - _lpLow);
+            _lpMid += aMid * (m - _lpMid);
+            float l = _lpLow, md = _lpMid - _lpLow, h = m - _lpMid;
+            low += l * l;
+            mid += md * md;
+            high += h * h;
+        }
+        if (frames <= 0) return;
+        lock (_levels)
+        {
+            _levels[0] = (float)Math.Sqrt(low / frames);
+            _levels[1] = (float)Math.Sqrt(mid / frames);
+            _levels[2] = (float)Math.Sqrt(high / frames);
+        }
     }
 
     private void CreateTrack()
@@ -339,6 +428,7 @@ public sealed class AudioEngine : IDisposable
             .SetUsage(AudioUsageKind.Media)
             .SetContentType(AudioContentType.Music)
             .Build();
+        try { _track?.Release(); } catch (Exception) { }
         var track = new AudioTrack.Builder()
             .SetAudioAttributes(attributes)
             .SetAudioFormat(format)
@@ -351,33 +441,23 @@ public sealed class AudioEngine : IDisposable
 
     private void DoSeek()
     {
-        int generation = _seekGeneration;
         _seekPending = false;
         double target = _seekSeconds;
         try
         {
             _track?.Pause();
             _track?.Flush();
-            if (!_statePlaying == false && !_paused) _track?.Play();
+            _statePlaying = false;
         }
         catch (Exception) { }
         if (_decoder?.Seek(target) == true)
         {
             lock (_lock) _chain.Dsee.ResetState();
-            Interlocked.Exchange(ref _framesFed, (long)(target * SampleRate));
-            _frozenPosition = target;
         }
-        if (generation != _seekGeneration) return;
-    }
-
-    private void Quiet()
-    {
-        try
-        {
-            _track?.Pause();
-            _track?.Flush();
-        }
-        catch (Exception) { }
+        // счётчик записанных кадров теперь отсчитывается от места перемотки
+        _anchor = target;
+        _frozenPosition = target;
+        Interlocked.Exchange(ref _framesFed, (long)(target * SampleRate));
     }
 
     private void Close()

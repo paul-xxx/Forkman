@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- generated: interface strings (pl); placeholders {0} are filled in C# (Tr.F) -->
+<resources>
+    <string name="app_name" formatted="false">WALKMAN</string>
+    <string name="menu_sound" formatted="false">Ustawienia dźwięku</string>
+    <string name="menu_visualizer" formatted="false">Wizualizacja</string>
+    <string name="menu_settings" formatted="false">Ustawienia</string>
+    <string name="no_file_manager" formatted="false">Brak menedżera plików: {0}</string>
+    <string name="folder_no_music" formatted="false">W tym folderze nie znaleziono muzyki</string>
+    <string name="output_desc" formatted="false">AudioTrack: {0} kHz / float 32 bity / stereo</string>
+    <string name="unit_khz" formatted="false">{0} kHz</string>
+    <string name="unit_bit" formatted="false">{0} bit</string>
+    <string name="unit_kbps" formatted="false">{0} kb/s</string>
+    <string name="media_library" formatted="false">Biblioteka multimediów</string>
+    <string name="no_album" formatted="false">Bez albumu</string>
+    <string name="unknown_artist" formatted="false">Nieznany wykonawca</string>
+    <string name="notif_channel" formatted="false">Odtwarzanie</string>
+    <string name="notif_channel_desc" formatted="false">Teraz odtwarzane: sterowanie z panelu powiadomień i ekranu blokady</string>
+    <string name="notif_prev" formatted="false">Poprzedni</string>
+    <string name="notif_pause" formatted="false">Pauza</string>
+    <string name="notif_play" formatted="false">Odtwórz</string>
+    <string name="notif_next" formatted="false">Następny</string>
+    <string name="status_add_music" formatted="false">Dodaj muzykę: „+ Folder” lub zezwól na dostęp do muzyki</string>
+    <string name="status_restoring" formatted="false">przywracanie biblioteki…</string>
+    <string name="status_queue_empty" formatted="false">Kolejka jest pusta</string>
+    <string name="status_scanning" formatted="false">skanowanie…</string>
+    <string name="status_library_count" formatted="false">w bibliotece: {0}</string>
+    <string name="status_scan_error" formatted="false">błąd skanowania: {0}</string>
+    <string name="status_loading" formatted="false">wczytywanie {0}…</string>
+    <string name="status_open_failed" formatted="false">nie udało się otworzyć: {0}</string>
+    <string name="unknown_error" formatted="false">nieznany błąd</string>
+    <string name="folders_title" formatted="false">Foldery w bibliotece</string>
+    <string name="folders_intro" formatted="false">Wyłącz foldery, których nie chcesz widzieć: wszystko, co w nich jest, zniknie też z utworów, albumów, wykonawców i folderów. Pliki na telefonie nie są usuwane.</string>
+    <string name="show_all" formatted="false">Pokaż wszystko</string>
+    <string name="storage_phone" formatted="false">Pamięć telefonu</string>
+    <string name="storage_card" formatted="false">Karta pamięci</string>
+    <string name="storage_added" formatted="false">Dodane foldery</string>
+    <string name="storage_root" formatted="false">Katalog główny pamięci</string>
+    <string name="folders_all_shown" formatted="false">Wszystko jest widoczne</string>
+    <string name="folders_hidden_tracks" formatted="false">Ukryto: {0}</string>
+    <string name="folders_none" formatted="false">Nie ma jeszcze folderów z muzyką — zezwól na dostęp do muzyki lub dodaj folder.</string>
+    <string name="folders_here" formatted="false">{0} tutaj</string>
+    <string name="tab_tracks" formatted="false">Utwory</string>
+    <string name="tab_albums" formatted="false">Albumy</string>
+    <string name="tab_artists" formatted="false">Wykonawcy</string>
+    <string name="tab_folders" formatted="false">Foldery</string>
+    <string name="tab_favorites" formatted="false">Ulubione</string>
+    <string name="library_title" formatted="false">Biblioteka</string>
+    <string name="search_hint" formatted="false">Tytuł, wykonawca, album</string>
+    <string name="listen" formatted="false">▶  Słuchaj</string>
+    <string name="library_empty" formatted="false">Biblioteka jest pusta</string>
+    <string name="add_music_folder" formatted="false">+ Folder z muzyką</string>
+    <string name="scanning_title" formatted="false">Skanowanie…</string>
+    <string name="nothing_found" formatted="false">Nic nie znaleziono</string>
+    <string name="try_another" formatted="false">Spróbuj innego słowa</string>
+    <string name="no_favorites" formatted="false">Brak ulubionych</string>
+    <string name="favorites_hint" formatted="false">Stuknij ☆ obok tytułu utworu</string>
+    <string name="library_empty_hint" formatted="false">Dodaj folder z muzyką — lub zezwól na dostęp do muzyki w telefonie</string>
+    <string name="hide_folder" formatted="false">Ukryj „{0}”</string>
+    <string name="choose_folders" formatted="false">Wybierz foldery…</string>
+    <string name="files_not_deleted" formatted="false">pliki na telefonie nie są usuwane</string>
+    <string name="nothing_playing" formatted="false">Nic nie jest odtwarzane</string>
+    <string name="queue_title" formatted="false">Kolejka</string>
+    <string name="add_file" formatted="false">+ Plik</string>
+    <string name="add_folder" formatted="false">+ Folder</string>
+    <string name="clear" formatted="false">Wyczyść</string>
+    <string name="queue_empty" formatted="false">pusto</string>
+    <string name="db" formatted="false">{0} dB</string>
+    <string name="sound_title" formatted="false">Ustawienia dźwięku</string>
+    <string name="equalizer" formatted="false">Korektor</string>
+    <string name="eq_hint" formatted="false">10 pasm od 31 Hz do 16 kHz, krok 1 dB, ±20 dB</string>
+    <string name="dsee_desc" formatted="false">Odtwarza wysokie tony skompresowanych plików (sieć neuronowa z oprogramowania)</string>
+    <string name="strength" formatted="false">Siła</string>
+    <string name="vinyl_desc" formatted="false">Ciepły dźwięk gramofonu: rezonans ramienia, szum powierzchni</string>
+    <string name="amount" formatted="false">Intensywność</string>
+    <string name="vinyl_hint" formatted="false">0 % — dokładnie jak w oprogramowaniu (bardzo subtelnie). Więcej — jaśniejsze wysokie tony, mocniejsze zabarwienie, szum i trzaski</string>
+    <string name="dc_desc" formatted="false">Faza basu jak we wzmacniaczu analogowym</string>
+    <string name="vpt_title" formatted="false">Otoczenie (VPT)</string>
+    <string name="vpt_desc" formatted="false">Studio, klub lub sala koncertowa</string>
+    <string name="clearphase_desc" formatted="false">Płaska charakterystyka i faza dla słuchawek IER-NW500N / NW510N</string>
+    <string name="headphones" formatted="false">Słuchawki</string>
+    <string name="headphones_other" formatted="false">Inne</string>
+    <string name="normalizer_desc" formatted="false">Wyrównuje głośność między utworami</string>
+    <string name="direct_desc" formatted="false">Dźwięk bez przetwarzania: wszystkie efekty wyłączone</string>
+    <string name="dsee_info" formatted="false">8 modeli stdres + 1 highres, 12 splotów, przewiduje 8 z 24 pasm</string>
+    <string name="clearphase_pick" formatted="false">Wybierz słuchawki — korekcja działa tylko z IER-NW500N / NW510N</string>
+    <string name="clearphase_info" formatted="false">Współczynniki .lps z oprogramowania (256 próbek), dobierane do częstotliwości pliku</string>
+    <string name="vpt_hint" formatted="false">Przesuwaj — dźwięk zmienia się od razu · „Zastosuj” zapisuje</string>
+    <string name="cancel" formatted="false">Anuluj</string>
+    <string name="apply" formatted="false">Zastosuj</string>
+    <string name="vpt_off" formatted="false">Wyłączone</string>
+    <string name="vpt_studio" formatted="false">Studio</string>
+    <string name="vpt_club" formatted="false">Klub</string>
+    <string name="vpt_hall" formatted="false">Sala koncertowa</string>
+    <string name="vpt_off_desc" formatted="false">Oryginalny dźwięk bez dodanej przestrzeni.</string>
+    <string name="vpt_studio_desc" formatted="false">Brzmienie studia nagraniowego.</string>
+    <string name="vpt_club_desc" formatted="false">Atmosfera klubu z muzyką na żywo.</string>
+    <string name="vpt_hall_desc" formatted="false">Przestrzeń sali koncertowej.</string>
+    <string name="settings_title" formatted="false">Ustawienia</string>
+    <string name="sec_playback" formatted="false">ODTWARZANIE</string>
+    <string name="resume" formatted="false">Wznawiaj od miejsca zatrzymania</string>
+    <string name="resume_desc" formatted="false">Po uruchomieniu otwiera się ostatni utwór w sekundzie, w której go zatrzymano</string>
+    <string name="autoplay" formatted="false">Autoodtwarzanie</string>
+    <string name="autoplay_desc" formatted="false">Muzyka zaczyna grać zaraz po otwarciu odtwarzacza</string>
+    <string name="output" formatted="false">Wyjście audio</string>
+    <string name="output_playing" formatted="false">{0}. Efekty są liczone z częstotliwością pliku, bez resamplingu.</string>
+    <string name="output_idle" formatted="false">AudioTrack, float 32 bity, stereo, z częstotliwością pliku (bez resamplingu).</string>
+    <string name="sec_screen" formatted="false">EKRAN</string>
+    <string name="open_cassette" formatted="false">Otwieraj kasetę</string>
+    <string name="open_cassette_desc" formatted="false">Po uruchomieniu zamiast okładki od razu widać kasetę (wizualizację)</string>
+    <string name="sec_library" formatted="false">BIBLIOTEKA</string>
+    <string name="read_tags" formatted="false">Czytaj tagi</string>
+    <string name="read_tags_desc" formatted="false">Tytuł, wykonawca i album z plików — dla folderów dodanych ręcznie</string>
+    <string name="visible_folders" formatted="false">Które foldery pokazywać</string>
+    <string name="visible_all" formatted="false">Widoczne są wszystkie foldery z muzyką. Wyłącz dzwonki, dźwięki gier i inne śmieci</string>
+    <string name="visible_hidden" formatted="false">Ukryte foldery: {0}</string>
+    <string name="music_folders" formatted="false">Foldery z muzyką</string>
+    <string name="music_folders_desc" formatted="false">Muzyka z telefonu pochodzi z biblioteki multimediów Androida; tutaj możesz dodać własne foldery</string>
+    <string name="rescan" formatted="false">Skanuj ponownie</string>
+    <string name="clear_library" formatted="false">Wyczyść bibliotekę</string>
+    <string name="no_own_folders" formatted="false">Brak własnych folderów</string>
+    <string name="internal_storage" formatted="false">Pamięć wewnętrzna</string>
+    <string name="sec_language" formatted="false">JĘZYK</string>
+    <string name="language" formatted="false">Język interfejsu</string>
+    <string name="language_system" formatted="false">Domyślny systemu</string>
+    <string name="sec_about" formatted="false">O ODTWARZACZU</string>
+    <string name="about_text" formatted="false">Port odtwarzacza Sony Walkman NW-A100 / A300: kaseta, Sound adjustment i efekty dźwiękowe z oprogramowania (DSEE HX AI, Vinyl Processor, DC Phase, ClearPhase, VPT) — na tym samym rdzeniu co wersja dla Windows.</string>
+    <plurals name="albums">
+        <item quantity="one" formatted="false">{0} album</item>
+        <item quantity="few" formatted="false">{0} albumy</item>
+        <item quantity="many" formatted="false">{0} albumów</item>
+        <item quantity="other" formatted="false">{0} albumu</item>
+    </plurals>
+    <plurals name="tracks">
+        <item quantity="one" formatted="false">{0} utwór</item>
+        <item quantity="few" formatted="false">{0} utwory</item>
+        <item quantity="many" formatted="false">{0} utworów</item>
+        <item quantity="other" formatted="false">{0} utworu</item>
+    </plurals>
+</resources>

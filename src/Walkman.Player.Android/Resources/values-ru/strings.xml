@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- generated: interface strings (ru); placeholders {0} are filled in C# (Tr.F) -->
+<resources>
+    <string name="app_name" formatted="false">WALKMAN</string>
+    <string name="menu_sound" formatted="false">Настройки звука</string>
+    <string name="menu_visualizer" formatted="false">Визуализатор</string>
+    <string name="menu_settings" formatted="false">Настройки</string>
+    <string name="no_file_manager" formatted="false">Нет файлового менеджера: {0}</string>
+    <string name="folder_no_music" formatted="false">В папке не нашлось музыки</string>
+    <string name="output_desc" formatted="false">AudioTrack: {0} кГц / float 32 бита / стерео</string>
+    <string name="unit_khz" formatted="false">{0} кГц</string>
+    <string name="unit_bit" formatted="false">{0} бит</string>
+    <string name="unit_kbps" formatted="false">{0} кбит/с</string>
+    <string name="media_library" formatted="false">Медиатека</string>
+    <string name="no_album" formatted="false">Без альбома</string>
+    <string name="unknown_artist" formatted="false">Неизвестный исполнитель</string>
+    <string name="notif_channel" formatted="false">Воспроизведение</string>
+    <string name="notif_channel_desc" formatted="false">Сейчас играет: управление из шторки и с экрана блокировки</string>
+    <string name="notif_prev" formatted="false">Назад</string>
+    <string name="notif_pause" formatted="false">Пауза</string>
+    <string name="notif_play" formatted="false">Играть</string>
+    <string name="notif_next" formatted="false">Вперёд</string>
+    <string name="status_add_music" formatted="false">Добавьте музыку: «+ Папка» или разрешите доступ к музыке</string>
+    <string name="status_restoring" formatted="false">восстанавливаю библиотеку…</string>
+    <string name="status_queue_empty" formatted="false">Очередь пуста</string>
+    <string name="status_scanning" formatted="false">сканирую…</string>
+    <string name="status_library_count" formatted="false">в библиотеке {0}</string>
+    <string name="status_scan_error" formatted="false">ошибка сканирования: {0}</string>
+    <string name="status_loading" formatted="false">загружаю {0}…</string>
+    <string name="status_open_failed" formatted="false">не удалось открыть: {0}</string>
+    <string name="unknown_error" formatted="false">неизвестная ошибка</string>
+    <string name="folders_title" formatted="false">Папки в библиотеке</string>
+    <string name="folders_intro" formatted="false">Выключите папки, которые не нужно показывать: всё, что внутри них, тоже пропадёт из треков, альбомов, исполнителей и папок. Файлы на телефоне не удаляются.</string>
+    <string name="show_all" formatted="false">Показать все</string>
+    <string name="storage_phone" formatted="false">Память телефона</string>
+    <string name="storage_card" formatted="false">Карта памяти</string>
+    <string name="storage_added" formatted="false">Добавленные папки</string>
+    <string name="storage_root" formatted="false">Корень памяти</string>
+    <string name="folders_all_shown" formatted="false">Показано всё</string>
+    <string name="folders_hidden_tracks" formatted="false">Скрыто {0}</string>
+    <string name="folders_none" formatted="false">Папок с музыкой пока нет — разрешите доступ к музыке или добавьте папку.</string>
+    <string name="folders_here" formatted="false">{0} здесь</string>
+    <string name="tab_tracks" formatted="false">Треки</string>
+    <string name="tab_albums" formatted="false">Альбомы</string>
+    <string name="tab_artists" formatted="false">Исполнители</string>
+    <string name="tab_folders" formatted="false">Папки</string>
+    <string name="tab_favorites" formatted="false">Избранное</string>
+    <string name="library_title" formatted="false">Библиотека</string>
+    <string name="search_hint" formatted="false">Название, исполнитель, альбом</string>
+    <string name="listen" formatted="false">▶  Слушать</string>
+    <string name="library_empty" formatted="false">Библиотека пуста</string>
+    <string name="add_music_folder" formatted="false">+ Папка с музыкой</string>
+    <string name="scanning_title" formatted="false">Сканирую…</string>
+    <string name="nothing_found" formatted="false">Ничего не найдено</string>
+    <string name="try_another" formatted="false">Попробуйте другое слово</string>
+    <string name="no_favorites" formatted="false">Избранного пока нет</string>
+    <string name="favorites_hint" formatted="false">Нажмите ☆ рядом с названием трека</string>
+    <string name="library_empty_hint" formatted="false">Добавьте папку с музыкой — или разрешите доступ к музыке телефона</string>
+    <string name="hide_folder" formatted="false">Скрыть «{0}»</string>
+    <string name="choose_folders" formatted="false">Выбрать папки…</string>
+    <string name="files_not_deleted" formatted="false">файлы на телефоне не удаляются</string>
+    <string name="nothing_playing" formatted="false">Ничего не играет</string>
+    <string name="queue_title" formatted="false">Очередь</string>
+    <string name="add_file" formatted="false">+ Файл</string>
+    <string name="add_folder" formatted="false">+ Папка</string>
+    <string name="clear" formatted="false">Очистить</string>
+    <string name="queue_empty" formatted="false">пусто</string>
+    <string name="db" formatted="false">{0} дБ</string>
+    <string name="sound_title" formatted="false">Настройки звука</string>
+    <string name="equalizer" formatted="false">Эквалайзер</string>
+    <string name="eq_hint" formatted="false">10 полос от 31 Гц до 16 кГц, шаг 1 дБ, ±20 дБ</string>
+    <string name="dsee_desc" formatted="false">Восстанавливает верха сжатых файлов (сеть из прошивки)</string>
+    <string name="strength" formatted="false">Сила</string>
+    <string name="vinyl_desc" formatted="false">Тёплый звук проигрывателя: резонанс тонарма, шум поверхности</string>
+    <string name="amount" formatted="false">Выраженность</string>
+    <string name="vinyl_hint" formatted="false">0 % — строго как в прошивке (очень тонко). Больше — ярче верха, сильнее окраска, шум и щелчки</string>
+    <string name="dc_desc" formatted="false">Фаза низов как у аналогового усилителя</string>
+    <string name="vpt_title" formatted="false">Окружение (VPT)</string>
+    <string name="vpt_desc" formatted="false">Студия, клуб или концертный зал</string>
+    <string name="clearphase_desc" formatted="false">Ровная АЧХ и фаза для наушников IER-NW500N / NW510N</string>
+    <string name="headphones" formatted="false">Наушники</string>
+    <string name="headphones_other" formatted="false">Другие</string>
+    <string name="normalizer_desc" formatted="false">Выравнивает громкость между треками</string>
+    <string name="direct_desc" formatted="false">Звук без обработки: все эффекты выключены</string>
+    <string name="dsee_info" formatted="false">8 моделей stdres + 1 highres, 12 свёрток, предсказывает 8 полос из 24</string>
+    <string name="clearphase_pick" formatted="false">Выберите наушники — коррекция работает только для IER-NW500N / NW510N</string>
+    <string name="clearphase_info" formatted="false">Коэффициенты прошивки .lps (256 отсчётов), подбираются под частоту файла</string>
+    <string name="vpt_hint" formatted="false">Листайте — звук меняется сразу · «Применить» сохраняет</string>
+    <string name="cancel" formatted="false">Отмена</string>
+    <string name="apply" formatted="false">Применить</string>
+    <string name="vpt_off" formatted="false">Выключено</string>
+    <string name="vpt_studio" formatted="false">Студия</string>
+    <string name="vpt_club" formatted="false">Клуб</string>
+    <string name="vpt_hall" formatted="false">Концертный зал</string>
+    <string name="vpt_off_desc" formatted="false">Исходный звук без добавленного пространства.</string>
+    <string name="vpt_studio_desc" formatted="false">Звучание студии звукозаписи.</string>
+    <string name="vpt_club_desc" formatted="false">Атмосфера клуба с живой музыкой.</string>
+    <string name="vpt_hall_desc" formatted="false">Простор концертного зала.</string>
+    <string name="settings_title" formatted="false">Настройки</string>
+    <string name="sec_playback" formatted="false">ВОСПРОИЗВЕДЕНИЕ</string>
+    <string name="resume" formatted="false">Продолжать с того же места</string>
+    <string name="resume_desc" formatted="false">При запуске открывается последний трек на той секунде, где остановились</string>
+    <string name="autoplay" formatted="false">Автовоспроизведение</string>
+    <string name="autoplay_desc" formatted="false">Музыка начинает играть сразу после запуска плеера</string>
+    <string name="output" formatted="false">Вывод звука</string>
+    <string name="output_playing" formatted="false">{0}. Эффекты считаются на частоте файла, без пересэмплирования.</string>
+    <string name="output_idle" formatted="false">AudioTrack, float 32 бита, стерео, на частоте файла (без пересэмплирования).</string>
+    <string name="sec_screen" formatted="false">ЭКРАН</string>
+    <string name="open_cassette" formatted="false">Открывать кассету</string>
+    <string name="open_cassette_desc" formatted="false">При запуске вместо обложки сразу показывается кассета (визуализатор)</string>
+    <string name="sec_library" formatted="false">БИБЛИОТЕКА</string>
+    <string name="read_tags" formatted="false">Читать теги</string>
+    <string name="read_tags_desc" formatted="false">Название, исполнитель и альбом из файлов — для папок, добавленных вручную</string>
+    <string name="visible_folders" formatted="false">Какие папки показывать</string>
+    <string name="visible_all" formatted="false">Показываются все папки с музыкой. Выключите рингтоны, звуки игр и прочий мусор</string>
+    <string name="visible_hidden" formatted="false">Скрыто папок: {0}</string>
+    <string name="music_folders" formatted="false">Папки с музыкой</string>
+    <string name="music_folders_desc" formatted="false">Музыка телефона берётся из медиатеки Android; сюда можно добавить свои папки</string>
+    <string name="rescan" formatted="false">Пересканировать</string>
+    <string name="clear_library" formatted="false">Очистить библиотеку</string>
+    <string name="no_own_folders" formatted="false">Своих папок нет</string>
+    <string name="internal_storage" formatted="false">Внутренняя память</string>
+    <string name="sec_language" formatted="false">ЯЗЫК</string>
+    <string name="language" formatted="false">Язык интерфейса</string>
+    <string name="language_system" formatted="false">Как в системе</string>
+    <string name="sec_about" formatted="false">О ПЛЕЕРЕ</string>
+    <string name="about_text" formatted="false">Порт плеера Sony Walkman NW-A100 / A300: кассета, Sound adjustment и звуковые эффекты прошивки (DSEE HX AI, Vinyl Processor, DC Phase, ClearPhase, VPT) — тем же ядром, что Windows-версия.</string>
+    <plurals name="albums">
+        <item quantity="one" formatted="false">{0} альбом</item>
+        <item quantity="few" formatted="false">{0} альбома</item>
+        <item quantity="many" formatted="false">{0} альбомов</item>
+        <item quantity="other" formatted="false">{0} альбома</item>
+    </plurals>
+    <plurals name="tracks">
+        <item quantity="one" formatted="false">{0} трек</item>
+        <item quantity="few" formatted="false">{0} трека</item>
+        <item quantity="many" formatted="false">{0} треков</item>
+        <item quantity="other" formatted="false">{0} трека</item>
+    </plurals>
+</resources>

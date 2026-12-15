@@ -4,31 +4,35 @@ using System.Linq;
 using Android.App;
 using Android.Content;
 using Android.Graphics;
+using Android.Text;
 using Android.Views;
+using Android.Views.InputMethods;
 using Android.Widget;
 using Walkman.Player.Droid.Core;
-
-using Path = Android.Graphics.Path;
 
 namespace Walkman.Player.Droid.Ui;
 
 /// <summary>
-/// Экран «Библиотека» — повторяет Windows-плеер по XAML MainWindow.xaml:
-/// шапка 56, вкладки с золотой чертой под выбранной, строки 46/14/11.5,
-/// круги-аватары у исполнителей, плитки альбомов 1:1, мини-плеер 48 с полосой прогресса.
-/// Список — ListView: на телефоне бывает 700+ треков.
+/// Слой «библиотека» — перенос LibraryLayer из MainWindow.xaml: шапка 56 (заголовок или поиск,
+/// лупа, «+», шестерёнка), вкладки с золотой чертой, «стеклянные» строки 60 со скруглением 10,
+/// плитки альбомов, вложенный список «‹ Альбом  ▶ Слушать», пустое состояние и мини-плеер.
 /// </summary>
 public sealed class LibraryScreen
 {
-    private static readonly string[] TabNames = { "Треки", "Альбомы", "Исполнители", "Папки", "Избранное" };
-    private const int CoverDp = 46;
+    private static string[] TabNames => new[] { Tr.S(Resource.String.tab_tracks), Tr.S(Resource.String.tab_albums), Tr.S(Resource.String.tab_artists), Tr.S(Resource.String.tab_folders), Tr.S(Resource.String.tab_favorites) };
 
     private readonly Activity _host;
     private readonly PlayerHub _hub = PlayerHub.Instance;
 
+    public FrameLayout Root { get; }
+
+    private readonly LinearLayout _column;
     private readonly TextView _title;
-    private readonly View[] _tabLines = new View[5];
+    private readonly LinearLayout _searchBar;
+    private readonly EditText _searchBox;
+    private readonly IconButton _searchButton;
     private readonly TextView[] _tabTexts = new TextView[5];
+    private readonly View[] _tabLines = new View[5];
     private readonly LinearLayout _drillHeader;
     private readonly TextView _drillTitle;
     private readonly TextView _drillSubtitle;
@@ -36,528 +40,749 @@ public sealed class LibraryScreen
     private readonly LinearLayout _empty;
     private readonly TextView _emptyText;
     private readonly TextView _emptyHint;
+    private readonly TextView _emptyButton;
+    private readonly TextView _scanStatus;
+    private readonly RowsAdapter _adapter;
+
+    // мини-плеер
+    private readonly LinearLayout _mini;
+    private readonly View _miniProgress;
+    private readonly ImageView _miniCover;
+    private readonly TextView _miniTitle;
+    private readonly TextView _miniArtist;
+    private readonly IconButton _miniPlay;
+    private bool? _miniPlaying;
 
     private int _tab;
+    private int _shownTab = -1;
     private LibraryGroup? _drill;
-    private bool _busy;
-    private bool _grid;
+    private string _query = "";
     private List<LibraryTrack> _tracks = new();
     private List<LibraryGroup> _groups = new();
+    private bool _grid;
+    private int _columns = 2;
 
-    public FrameLayout Root { get; }
-
-    public event Action<LibraryTrack>? TrackPicked;
-    public event Action? PlayAllRequested;
+    public event Action<IList<LibraryTrack>, int>? PlayRequested;
     public event Action? AddFolderRequested;
-    public event Action? SearchRequested;
     public event Action? SettingsRequested;
+    public event Action? MiniPlayerClicked;
+    public event Action? FoldersRequested;
+    /// <summary>Свайп вверх по мини-плееру: палец тянет Now Playing снизу.</summary>
+    public event Action<float>? MiniDragging;
+    public event Action<float, float>? MiniReleased;
 
     public LibraryScreen(Activity host)
     {
         _host = host;
+        Root = new FrameLayout(host);
+        Root.Background = Skin.SceneBackground();
 
-        var column = Skin.Column();
-        column.Background = Skin.SceneBackground();
+        _column = Skin.Column();
+        Root.AddView(_column, new FrameLayout.LayoutParams(-1, -1));
 
-        // ── шапка 56 ──────────────────────────────────────────────────────────
-        var bar = Skin.Row2();
-        bar.SetPadding(Skin.Dp(20), 0, Skin.Dp(12), 0);
-        _title = Skin.Label("Библиотека", 20, Skin.Text, Skin.Medium);
-        bar.AddView(_title, Skin.Lp(0, Skin.Dp(56), 1f));
+        // ── шапка 56 ────────────────────────────────────────────────────────────
+        var header = new FrameLayout(host);
+        _title = Skin.Title(Tr.S(Resource.String.library_title));
+        var titleLp = new FrameLayout.LayoutParams(-2, -2, GravityFlags.Left | GravityFlags.CenterVertical);
+        header.AddView(_title, titleLp);
 
-        var search = IconButtons.Plain(host, Glyph.Search, 40, 22, () => SearchRequested?.Invoke());
-        bar.AddView(search, Skin.Lp(Skin.Dp(40), Skin.Dp(40)));
-        var plus = IconButtons.Plain(host, Glyph.Plus, 40, 20, () => AddFolderRequested?.Invoke());
-        var plusLp = Skin.Lp(Skin.Dp(40), Skin.Dp(40));
-        plusLp.LeftMargin = Skin.Dp(2);
-        bar.AddView(plus, plusLp);
-        var gear = IconButtons.Plain(host, Glyph.Gear, 40, 22, () => SettingsRequested?.Invoke());
+        _searchBar = Skin.Row2();
+        _searchBar.Visibility = ViewStates.Gone;
+        _searchBar.Background = Skin.Round(unchecked((int)0x1AFFFFFF), 18, 1, unchecked((int)0x33FFFFFF));
+        _searchBar.SetPadding(Skin.Dp(12), 0, Skin.Dp(4), 0);
+        _searchBar.AddView(new IconView(host, Icon.Search, unchecked((int)0x99FFFFFF)) { ScaleX = 0.92f, ScaleY = 0.92f },
+                           Skin.Lp(Skin.Dp(16), Skin.Dp(16)));
+        _searchBox = new EditText(host)
+        {
+            Hint = Tr.S(Resource.String.search_hint),
+            Background = null,
+        };
+        _searchBox.SetTextSize(Android.Util.ComplexUnitType.Sp, 14);
+        _searchBox.SetTextColor(new Color(Skin.Text));
+        _searchBox.SetHintTextColor(new Color(unchecked((int)0x66FFFFFF)));
+        _searchBox.SetSingleLine(true);
+        _searchBox.ImeOptions = ImeAction.Search;
+        _searchBox.SetPadding(Skin.Dp(10), 0, 0, 0);
+        _searchBox.TextChanged += (_, _) => { _query = _searchBox.Text ?? ""; Refresh(); };
+        _searchBar.AddView(_searchBox, Skin.Lp(0, -1, 1f));
+        var searchClose = new IconButton(host, Icon.Close, unchecked((int)0xCCFFFFFF)) { ScaleX = 0.82f, ScaleY = 0.82f };
+        searchClose.Clicked += CloseSearch;
+        _searchBar.AddView(searchClose, Skin.Lp(Skin.Dp(30), Skin.Dp(30)));
+        var searchLp = new FrameLayout.LayoutParams(-1, Skin.Dp(36), GravityFlags.CenterVertical);
+        searchLp.RightMargin = Skin.Dp(92);
+        header.AddView(_searchBar, searchLp);
+
+        var icons = Skin.Row2();
+        _searchButton = new IconButton(host, Icon.Search);
+        _searchButton.Clicked += OpenSearch;
+        icons.AddView(_searchButton, Skin.Lp(Skin.Dp(40), Skin.Dp(40)));
+        var add = new IconButton(host, Icon.Plus);
+        add.Clicked += () => AddFolderRequested?.Invoke();
+        icons.AddView(add, Skin.Lp(Skin.Dp(40), Skin.Dp(40)));
+        var gear = new IconButton(host, Icon.Gear);
+        gear.Clicked += () => SettingsRequested?.Invoke();
         var gearLp = Skin.Lp(Skin.Dp(40), Skin.Dp(40));
         gearLp.LeftMargin = Skin.Dp(2);
-        bar.AddView(gear, gearLp);
-        column.AddView(bar, Skin.Lp(ViewGroup.LayoutParams.MatchParent, Skin.Dp(56)));
+        icons.AddView(gear, gearLp);
+        header.AddView(icons, new FrameLayout.LayoutParams(-2, -2, GravityFlags.Right | GravityFlags.CenterVertical));
+        var headerLp = Skin.Lp(-1, Skin.Dp(56));
+        headerLp.SetMargins(Skin.Dp(20), 0, Skin.Dp(8), 0);
+        _column.AddView(header, headerLp);
 
-        // ── вкладки: текст 14.5 + золотая черта 2 dp под выбранной ─────────────
-        var tabsRow = Skin.Row2();
-        tabsRow.SetGravity(GravityFlags.Bottom);
-        tabsRow.SetPadding(Skin.Dp(20), 0, Skin.Dp(12), 0);
+        // ── вкладки ─────────────────────────────────────────────────────────────
+        var tabs = Skin.Row2();
+        tabs.SetGravity(GravityFlags.Bottom);
         for (int i = 0; i < TabNames.Length; i++)
         {
             int index = i;
             var cell = Skin.Column();
-            var text = Skin.Label(TabNames[i], 14.5f, unchecked((int)0x80FFFFFF), Skin.Regular);
-            text.SetSingleLine(true);
+            cell.SetGravity(GravityFlags.CenterHorizontal);
+            var text = Skin.Label(TabNames[i], 14.5f, unchecked((int)0x80FFFFFF));
             text.SetPadding(0, Skin.Dp(10), 0, Skin.Dp(8));
-            text.Gravity = GravityFlags.CenterHorizontal;
-            cell.AddView(text, Skin.Lp(ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent));
-
-            var line = new View(host);
+            cell.AddView(text, Skin.Lp(-2, -2));
+            var line = new View(host) { Alpha = 0f, ScaleX = 0.2f };
             line.Background = Skin.Round(Skin.Accent, 1);
-            line.Visibility = ViewStates.Gone;
-            cell.AddView(line, Skin.Lp(ViewGroup.LayoutParams.MatchParent, Skin.Dp(2)));
-
+            cell.AddView(line, Skin.Lp(-1, Skin.Dp(2)));
             cell.Clickable = true;
-            cell.Click += (_, _) => { _drill = null; _tab = index; Refresh(); };
+            cell.Click += (_, _) => SetTab(index);
             _tabTexts[i] = text;
             _tabLines[i] = line;
-
-            var lp = Skin.Lp(ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent);
+            var lp = Skin.Lp(-2, -2);
             lp.RightMargin = Skin.Dp(22);
-            tabsRow.AddView(cell, lp);
+            tabs.AddView(cell, lp);
         }
         var tabsScroll = new HorizontalScrollView(host) { HorizontalScrollBarEnabled = false };
-        tabsScroll.AddView(tabsRow, new HorizontalScrollView.LayoutParams(
-            ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent));
-        column.AddView(tabsScroll, Skin.Lp(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent));
+        tabsScroll.AddView(tabs);
+        var tabsLp = Skin.Lp(-1, -2);
+        tabsLp.SetMargins(Skin.Dp(20), 0, Skin.Dp(12), 0);
+        _column.AddView(tabsScroll, tabsLp);
+        var divider = new View(host);
+        divider.SetBackgroundColor(new Color(unchecked((int)0x1AFFFFFF)));
+        _column.AddView(divider, Skin.Lp(-1, Math.Max(1, Skin.Dp(1))));
 
-        var separator = new View(host);
-        separator.Background = Skin.Round(unchecked((int)0x1AFFFFFF), 0);
-        column.AddView(separator, Skin.Lp(ViewGroup.LayoutParams.MatchParent, Math.Max(1, Skin.Dp(1))));
-
-        // ── шапка вложенного списка: «‹ Альбом  ▶ Слушать» ────────────────────
+        // ── шапка вложенного списка ─────────────────────────────────────────────
         _drillHeader = Skin.Row2();
-        _drillHeader.SetPadding(Skin.Dp(8), Skin.Dp(6), Skin.Dp(16), Skin.Dp(2));
         _drillHeader.Visibility = ViewStates.Gone;
-        _drillHeader.AddView(IconButtons.Plain(host, Glyph.Back, 40, 20, () => { _drill = null; Refresh(); }),
-                             Skin.Lp(Skin.Dp(40), Skin.Dp(40)));
+        var back = new IconButton(host, Icon.Back);
+        back.Clicked += () => { _drill = null; Refresh(animateBack: true); };
+        _drillHeader.AddView(back, Skin.Lp(Skin.Dp(40), Skin.Dp(40)));
         var drillText = Skin.Column();
-        _drillTitle = Skin.Label("", 16, Skin.Text, Skin.Regular);
+        _drillTitle = Skin.Label("", 16, Skin.Text);
         _drillTitle.SetSingleLine(true);
-        _drillTitle.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
+        _drillTitle.Ellipsize = TextUtils.TruncateAt.End;
         _drillSubtitle = Skin.Label("", 11.5f, unchecked((int)0x80FFFFFF));
         _drillSubtitle.SetSingleLine(true);
+        _drillSubtitle.Ellipsize = TextUtils.TruncateAt.End;
         drillText.AddView(_drillTitle);
         drillText.AddView(_drillSubtitle);
-        var drillLp = Skin.Lp(0, ViewGroup.LayoutParams.WrapContent, 1f);
-        drillLp.LeftMargin = Skin.Dp(6);
-        drillLp.RightMargin = Skin.Dp(8);
-        _drillHeader.AddView(drillText, drillLp);
-        _drillHeader.AddView(Skin.Pill("▶  Слушать", () => PlayAllRequested?.Invoke()));
-        column.AddView(_drillHeader, Skin.Lp(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent));
+        var drillTextLp = Skin.Lp(0, -2, 1f);
+        drillTextLp.SetMargins(Skin.Dp(6), 0, Skin.Dp(8), 0);
+        _drillHeader.AddView(drillText, drillTextLp);
+        var listen = Skin.Pill(Tr.S(Resource.String.listen), () =>
+        {
+            if (_tracks.Count > 0) PlayRequested?.Invoke(_tracks, 0);
+        });
+        ((LinearLayout.LayoutParams)listen.LayoutParameters!).RightMargin = 0;
+        _drillHeader.AddView(listen);
+        var drillLp = Skin.Lp(-1, -2);
+        drillLp.SetMargins(Skin.Dp(8), Skin.Dp(6), Skin.Dp(16), Skin.Dp(2));
+        _column.AddView(_drillHeader, drillLp);
 
-        // ── список / сетка / пустое состояние ─────────────────────────────────
+        // ── список / пустое состояние ───────────────────────────────────────────
+        var stage = new FrameLayout(host);
         _list = new ListView(host)
         {
             Divider = null,
             DividerHeight = 0,
             CacheColorHint = Color.Transparent,
             VerticalScrollBarEnabled = false,
-            ItemsCanFocus = false
+            Selector = new Android.Graphics.Drawables.ColorDrawable(Color.Transparent)
         };
-        _list.SetBackgroundColor(Color.Transparent);
-        _list.ItemClick += (_, e) => OnRowClick(e.Position);
+        _list.SetClipToPadding(false);
+        _list.SetPadding(0, Skin.Dp(4), 0, Skin.Dp(8));
+        _adapter = new RowsAdapter(this);
+        _list.Adapter = _adapter;
+        stage.AddView(_list, new FrameLayout.LayoutParams(-1, -1));
 
         _empty = Skin.Column();
         _empty.SetGravity(GravityFlags.Center);
         _empty.SetPadding(Skin.Dp(30), 0, Skin.Dp(30), 0);
-        _emptyText = Skin.Label("Библиотека пуста", 16, Skin.Text, Skin.Light);
+        _empty.Visibility = ViewStates.Gone;
+        _emptyText = Skin.Label(Tr.S(Resource.String.library_empty), 16, Skin.Text, Skin.Light);
         _emptyText.Gravity = GravityFlags.Center;
-        _emptyHint = Skin.Label("Добавьте папку с музыкой или перетащите её на окно", 12.5f, unchecked((int)0x80FFFFFF));
+        _emptyHint = Skin.Label("", 12.5f, unchecked((int)0x80FFFFFF));
         _emptyHint.Gravity = GravityFlags.Center;
         _emptyHint.SetPadding(0, Skin.Dp(8), 0, Skin.Dp(18));
-        var addButton = Skin.Pill("+ Папка с музыкой", () => AddFolderRequested?.Invoke());
-        addButton.LayoutParameters = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WrapContent,
-                                                                   ViewGroup.LayoutParams.WrapContent);
+        _emptyButton = Skin.Pill(Tr.S(Resource.String.add_music_folder), () => AddFolderRequested?.Invoke());
+        ((LinearLayout.LayoutParams)_emptyButton.LayoutParameters!).RightMargin = 0;
         _empty.AddView(_emptyText);
         _empty.AddView(_emptyHint);
-        _empty.AddView(addButton);
-        _empty.Visibility = ViewStates.Gone;
+        _empty.AddView(_emptyButton);
+        stage.AddView(_empty, new FrameLayout.LayoutParams(-1, -1));
 
-        var stage = new FrameLayout(host);
-        stage.AddView(_list, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent,
-                                                          ViewGroup.LayoutParams.MatchParent));
-        stage.AddView(_empty, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent,
-                                                           ViewGroup.LayoutParams.MatchParent));
-        column.AddView(stage, Skin.Lp(ViewGroup.LayoutParams.MatchParent, 0, 1f));
+        _scanStatus = Skin.Label("", 11.5f, unchecked((int)0x80FFFFFF));
+        var scanLp = new FrameLayout.LayoutParams(-2, -2, GravityFlags.Bottom | GravityFlags.CenterHorizontal);
+        scanLp.BottomMargin = Skin.Dp(8);
+        stage.AddView(_scanStatus, scanLp);
+        _column.AddView(stage, Skin.Lp(-1, 0, 1f));
 
-        Root = new FrameLayout(host);
-        Root.AddView(column, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent,
-                                                          ViewGroup.LayoutParams.MatchParent));
+        // ── мини-плеер: золотая полоса 2 сверху, обложка 48, название, ◀◀ ▶ ▶▶ ──
+        var miniFrame = new SwipeLayout(host, -1);
+        miniFrame.Dragging += dy => MiniDragging?.Invoke(dy);
+        miniFrame.Released += (dy, v) => MiniReleased?.Invoke(dy, v);
+        miniFrame.SetBackgroundColor(new Color(unchecked((int)0xF2161616)));
+        var miniBorder = new View(host);
+        miniBorder.SetBackgroundColor(new Color(unchecked((int)0x1FFFFFFF)));
+        miniFrame.AddView(miniBorder, new FrameLayout.LayoutParams(-1, Math.Max(1, Skin.Dp(1)), GravityFlags.Top));
+        _miniProgress = new View(host) { PivotX = 0f, ScaleX = 0f };
+        _miniProgress.SetBackgroundColor(new Color(Skin.Accent));
+        miniFrame.AddView(_miniProgress, new FrameLayout.LayoutParams(-1, Skin.Dp(2), GravityFlags.Top));
+
+        _mini = Skin.Row2();
+        _mini.SetPadding(Skin.Dp(12), Skin.Dp(10), Skin.Dp(8), Skin.Dp(10));
+        var miniCoverFrame = new FrameLayout(host);
+        miniCoverFrame.Background = Skin.Round(unchecked((int)0xFF2A2A2A), 5);
+        miniCoverFrame.ClipToOutline = true;
+        _miniCover = new ImageView(host);
+        _miniCover.SetScaleType(ImageView.ScaleType.CenterCrop);
+        miniCoverFrame.AddView(_miniCover, new FrameLayout.LayoutParams(-1, -1));
+        _mini.AddView(miniCoverFrame, Skin.Lp(Skin.Dp(48), Skin.Dp(48)));
+        var miniText = Skin.Column();
+        _miniTitle = Skin.Label("", 14, Skin.Text);
+        _miniTitle.SetSingleLine(true);
+        _miniTitle.Ellipsize = TextUtils.TruncateAt.End;
+        _miniArtist = Skin.Label("", 12, unchecked((int)0x99FFFFFF));
+        _miniArtist.SetSingleLine(true);
+        _miniArtist.Ellipsize = TextUtils.TruncateAt.End;
+        _miniArtist.SetPadding(0, Skin.Dp(2), 0, 0);
+        miniText.AddView(_miniTitle);
+        miniText.AddView(_miniArtist);
+        var miniTextLp = Skin.Lp(0, -2, 1f);
+        miniTextLp.SetMargins(Skin.Dp(12), 0, Skin.Dp(6), 0);
+        _mini.AddView(miniText, miniTextLp);
+        var miniPrev = new IconButton(host, "prev", 38);
+        miniPrev.Clicked += () => _hub.Previous();
+        _mini.AddView(miniPrev, Skin.Lp(Skin.Dp(40), Skin.Dp(40)));
+        _miniPlay = new IconButton(host, "play", 46);
+        _miniPlay.Clicked += () => { _hub.TogglePlay(); UpdateMiniPlayer(); };
+        var miniPlayLp = Skin.Lp(Skin.Dp(46), Skin.Dp(46));
+        miniPlayLp.LeftMargin = miniPlayLp.RightMargin = Skin.Dp(2);
+        _mini.AddView(_miniPlay, miniPlayLp);
+        var miniNext = new IconButton(host, "next", 38);
+        miniNext.Clicked += () => _hub.Next();
+        _mini.AddView(miniNext, Skin.Lp(Skin.Dp(40), Skin.Dp(40)));
+        miniFrame.AddView(_mini, new FrameLayout.LayoutParams(-1, -2));
+        miniFrame.Clickable = true;
+        miniFrame.Click += (_, _) => MiniPlayerClicked?.Invoke();
+        miniFrame.Visibility = ViewStates.Gone;
+        _column.AddView(miniFrame, Skin.Lp(-1, -2));
+        MiniFrame = miniFrame;
+
+        Root.ViewTreeObserver!.GlobalLayout += (_, _) =>
+        {
+            float widthDp = Root.Width / Skin.Density;
+            int columns = widthDp < 640 ? 2 : widthDp < 960 ? 3 : 4;
+            if (columns != _columns && Root.Width > 0)
+            {
+                _columns = columns;
+                _adapter.NotifyDataSetChanged();
+            }
+        };
+
+        _list.ItemClick += (_, e) => OnRowClick(e.Position);
+        _list.ItemLongClick += (_, e) => OnRowLongClick(e.Position, e.View!);
+        SetTab(0);
     }
 
-    public bool Busy
+    private FrameLayout MiniFrame { get; }
+
+    /// <summary>Отступы под строку состояния (шапка) и панель навигации (мини-плеер).</summary>
+    public void ApplyInsets(int top, int bottom)
     {
-        get => _busy;
-        set { _busy = value; Refresh(); }
+        _column.SetPadding(0, top, 0, 0);
+        MiniFrame.SetPadding(0, 0, 0, bottom);
+        _list.SetPadding(0, Skin.Dp(4), 0, Skin.Dp(8) + (MiniFrame.Visibility == ViewStates.Visible ? 0 : bottom));
     }
 
-    /// <summary>Список треков, который сейчас показан на экране (для «играть отсюда»).</summary>
-    public List<LibraryTrack> VisibleTracks() => _tracks;
+    public bool SearchOpen => _searchBar.Visibility == ViewStates.Visible;
+    public bool Drilled => _drill is not null;
 
-    public void SetTab(int tab) { _tab = tab; _drill = null; Refresh(); }
-
-    /// <summary>Мини-плеер внизу библиотеки (его строит MainActivity).</summary>
-    public void AttachBottomBar(View bar)
+    /// <summary>«Назад» внутри библиотеки: закрыть поиск или выйти из альбома/папки.</summary>
+    public bool Back()
     {
-        var frame = new FrameLayout(_host);
-        frame.AddView(bar, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent,
-                                                        ViewGroup.LayoutParams.WrapContent,
-                                                        GravityFlags.Bottom));
-        Root.AddView(frame, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent,
-                                                         ViewGroup.LayoutParams.MatchParent));
-        _list.SetPadding(0, 0, 0, Skin.Dp(68));
-        _list.SetClipToPadding(false);
+        if (SearchOpen) { CloseSearch(); return true; }
+        if (_drill is not null) { _drill = null; Refresh(animateBack: true); return true; }
+        return false;
     }
 
-    // ── отрисовка ─────────────────────────────────────────────────────────────
-    public void Refresh()
+    public void SetTab(int tab)
+    {
+        _tab = tab;
+        _drill = null;
+        Refresh();
+    }
+
+    private void OpenSearch()
+    {
+        _title.Visibility = ViewStates.Invisible;
+        _searchButton.Visibility = ViewStates.Gone;
+        _searchBar.Visibility = ViewStates.Visible;
+        _tab = 0;
+        _drill = null;
+        _searchBox.RequestFocus();
+        var ime = (InputMethodManager?)_host.GetSystemService(Context.InputMethodService);
+        ime?.ShowSoftInput(_searchBox, ShowFlags.Implicit);
+        Refresh();
+    }
+
+    private void CloseSearch()
+    {
+        var ime = (InputMethodManager?)_host.GetSystemService(Context.InputMethodService);
+        ime?.HideSoftInputFromWindow(_searchBox.WindowToken, HideSoftInputFlags.None);
+        _searchBox.Text = "";
+        _query = "";
+        _searchBar.Visibility = ViewStates.Gone;
+        _title.Visibility = ViewStates.Visible;
+        _searchButton.Visibility = ViewStates.Visible;
+        Refresh();
+    }
+
+    // ── содержимое ──────────────────────────────────────────────────────────────
+    public void Refresh(bool animateBack = false)
     {
         bool drilled = _drill is not null;
         for (int i = 0; i < _tabTexts.Length; i++)
         {
-            bool active = i == _tab && !drilled;
-            _tabTexts[i].SetTextColor(new Color(active ? unchecked((int)0xFFFFFFFF) : unchecked((int)0x80FFFFFF)));
-            _tabTexts[i].Typeface = active ? Skin.Medium : Skin.Regular;
-            if (active)
+            bool active = i == _tab;
+            _tabTexts[i].SetTextColor(new Color(active ? Skin.Text : unchecked((int)0x80FFFFFF)));
+            if (active && _shownTab != _tab)
             {
-                _tabLines[i].Visibility = ViewStates.Visible;
-                _tabLines[i].ScaleX = 0.2f;
-                _tabLines[i].Animate()!.ScaleX(1f).SetDuration(280).Start();
+                _tabLines[i].Animate()!.Alpha(1f).ScaleX(1f).SetDuration(280)
+                    .SetInterpolator(new Android.Views.Animations.DecelerateInterpolator(1.5f))!.Start();
             }
-            else
+            else if (!active)
             {
-                _tabLines[i].Visibility = ViewStates.Gone;
-                _tabLines[i].ScaleX = 0.2f;
+                _tabLines[i].Animate()!.Alpha(0f).ScaleX(0.2f).SetDuration(150).Start();
             }
         }
+        _shownTab = _tab;
 
         _drillHeader.Visibility = drilled ? ViewStates.Visible : ViewStates.Gone;
-        _title.Text = drilled ? "Библиотека" : "Библиотека";
         if (drilled)
         {
             _drillTitle.Text = _drill!.Title;
-            _drillSubtitle.Text = _drill.Subtitle;
+            _drillSubtitle.Text = _drill.Subtitle.Length > 0
+                ? _drill.Subtitle + " · " + Tr.Tracks(_drill.Tracks.Count)
+                : Tr.Tracks(_drill.Tracks.Count);
         }
 
         _grid = false;
+        _groups = new List<LibraryGroup>();
+        _tracks = new List<LibraryTrack>();
         if (drilled)
         {
             _tracks = _drill!.Tracks.ToList();
-            _groups = new List<LibraryGroup>();
+        }
+        else if (_query.Trim().Length > 0)
+        {
+            string q = _query.Trim();
+            _tracks = _hub.SortedTracks.Where(t => Has(t.FileTitle, q) || Has(t.Artist, q) || Has(t.Album, q)).ToList();
         }
         else
         {
             switch (_tab)
             {
-                case 0:
-                    _tracks = _hub.SortedTracks.ToList();
-                    _groups = new List<LibraryGroup>();
-                    break;
-                case 1:
-                    _grid = true;
-                    _tracks = new List<LibraryTrack>();
-                    _groups = _hub.Albums.ToList();
-                    break;
-                case 2:
-                    _tracks = new List<LibraryTrack>();
-                    _groups = _hub.Artists.ToList();
-                    break;
-                case 3:
-                    _tracks = new List<LibraryTrack>();
-                    _groups = _hub.Folders.ToList();
-                    break;
-                default:
-                    _tracks = _hub.FavoriteTracks().ToList();
-                    _groups = new List<LibraryGroup>();
-                    break;
+                case 0: _tracks = _hub.SortedTracks.ToList(); break;
+                case 1: _grid = true; _groups = _hub.Albums.ToList(); break;
+                case 2: _groups = _hub.Artists.ToList(); break;
+                case 3: _groups = _hub.Folders.ToList(); break;
+                default: _tracks = _hub.FavoriteTracks(); break;
             }
         }
 
-        bool empty = _grid ? _groups.Count == 0 : (_tracks.Count == 0 && _groups.Count == 0);
-        _list.Adapter = empty ? null : new RowsAdapter(this);
+        bool empty = _tracks.Count == 0 && _groups.Count == 0;
+        _adapter.NotifyDataSetChanged();
         _list.Visibility = empty ? ViewStates.Gone : ViewStates.Visible;
         _empty.Visibility = empty ? ViewStates.Visible : ViewStates.Gone;
+        _emptyButton.Visibility = ViewStates.Gone;
 
         if (empty)
         {
-            if (_busy)
+            if (_hub.IsScanning)
             {
-                _emptyText.Text = "Сканирую…";
+                _emptyText.Text = Tr.S(Resource.String.scanning_title);
                 _emptyHint.Text = _hub.LibraryScanStatus;
             }
-            else if (drilled)
+            else if (_query.Trim().Length > 0)
             {
-                _emptyText.Text = "Ничего не найдено";
-                _emptyHint.Text = "В этой группе нет треков";
+                _emptyText.Text = Tr.S(Resource.String.nothing_found);
+                _emptyHint.Text = Tr.S(Resource.String.try_another);
+            }
+            else if (!drilled && _tab == 4)
+            {
+                _emptyText.Text = Tr.S(Resource.String.no_favorites);
+                _emptyHint.Text = Tr.S(Resource.String.favorites_hint);
             }
             else
             {
-                _emptyText.Text = "Библиотека пуста";
-                _emptyHint.Text = "Добавьте папку с музыкой или перетащите её на окно";
+                _emptyText.Text = Tr.S(Resource.String.library_empty);
+                _emptyHint.Text = Tr.S(Resource.String.library_empty_hint);
+                _emptyButton.Visibility = ViewStates.Visible;
             }
         }
+        _scanStatus.Text = _hub.IsScanning && !empty ? _hub.LibraryScanStatus : "";
+
+        if (animateBack)
+        {
+            _list.TranslationX = -Skin.Dp(30);
+            _list.Alpha = 0.4f;
+            _list.Animate()!.TranslationX(0).Alpha(1f).SetDuration(220).Start();
+        }
     }
+
+    private static bool Has(string? text, string query)
+        => !string.IsNullOrEmpty(text) && text.Contains(query, StringComparison.CurrentCultureIgnoreCase);
+
+    /// <summary>Перерисовать строки (сменился играющий трек, подтянулись обложки).</summary>
+    public void Invalidate() => _adapter.NotifyDataSetChanged();
 
     private void OnRowClick(int position)
     {
-        if (_grid)
-        {
-            var group = _groups.ElementAtOrDefault(position * RowsAdapter.GridColumns);
-            if (group is null) return;
-            _drill = group;
-            Refresh();
-            return;
-        }
+        if (_grid) return;   // в сетке нажимается плитка, а не строка
         if (_groups.Count > 0)
         {
-            var group = _groups.ElementAtOrDefault(position);
-            if (group is null) return;
-            _drill = group;
-            Refresh();
+            if (position < _groups.Count) Drill(_groups[position]);
             return;
         }
-        var track = _tracks.ElementAtOrDefault(position);
-        if (track is not null) TrackPicked?.Invoke(track);
+        if (position < _tracks.Count) PlayRequested?.Invoke(_tracks, position);
     }
 
-    // ── картинки ─────────────────────────────────────────────────────────────
-    private static readonly Dictionary<string, Bitmap?> CoverCache = new(StringComparer.Ordinal);
-
-    public static Bitmap? LoadBitmap(string? path)
+    private void Drill(LibraryGroup group)
     {
-        if (string.IsNullOrEmpty(path)) return null;
-        if (CoverCache.TryGetValue(path, out var cached)) return cached;
-        Bitmap? bmp = null;
-        try { if (System.IO.File.Exists(path)) bmp = BitmapFactory.DecodeFile(path); }
-        catch (Exception) { bmp = null; }
-        CoverCache[path] = bmp;
-        return bmp;
+        _drill = group;
+        Refresh();
+        _list.SetSelection(0);
+        _list.TranslationX = Skin.Dp(30);
+        _list.Alpha = 0.4f;
+        _list.Animate()!.TranslationX(0).Alpha(1f).SetDuration(220).Start();
     }
 
-    // ── адаптер ──────────────────────────────────────────────────────────────
+    /// <summary>Долгое нажатие на папку — как правый клик в Windows: убрать папку или очистить библиотеку.</summary>
+    private void OnRowLongClick(int position, View row)
+    {
+        if (_grid || position >= _groups.Count) return;
+        var group = _groups[position];
+        if (group.Kind != GroupKind.Folder) return;
+        string folder = group.Tracks.FirstOrDefault()?.Folder ?? group.Title;
+        Popups.ShowLight(row, new List<(string?, Action?)>
+        {
+            (Tr.F(Resource.String.hide_folder, group.Title), () => { _hub.SetFolderHidden(folder, true); Refresh(); }),
+            (Tr.S(Resource.String.choose_folders), () => FoldersRequested?.Invoke()),
+            (null, null),
+            (Tr.S(Resource.String.files_not_deleted), null)
+        });
+    }
+
+    // ── мини-плеер ──────────────────────────────────────────────────────────────
+    public void UpdateMiniPlayer(string? title = null, string? artist = null)
+    {
+        var track = _hub.Current;
+        bool has = track is not null;
+        bool wasVisible = MiniFrame.Visibility == ViewStates.Visible;
+        MiniFrame.Visibility = has ? ViewStates.Visible : ViewStates.Gone;
+        if (wasVisible != has) _list.RequestLayout();
+        if (!has) return;
+
+        _miniTitle.Text = title ?? (_hub.TagTitle.Length > 0 ? _hub.TagTitle : track!.FileTitle);
+        _miniArtist.Text = artist ?? (_hub.TagArtist.Length > 0 ? _hub.TagArtist : track!.Artist);
+        Images.LoadInto(_miniCover, _hub.CoverPath ?? track!.Cover, Skin.Dp(48), Assets.Bitmap("ui/no_track.png"));
+
+        bool playing = _hub.IsPlaying;
+        if (_miniPlaying != playing)
+        {
+            _miniPlay.SetAsset(playing ? "pause" : "play");
+            _miniPlaying = playing;
+        }
+    }
+
+    public void UpdateMiniProgress()
+    {
+        double d = _hub.Duration;
+        _miniProgress.ScaleX = d > 0 ? (float)Math.Clamp(_hub.Position / d, 0, 1) : 0f;
+        bool playing = _hub.IsPlaying;
+        if (_miniPlaying != playing)
+        {
+            _miniPlay.SetAsset(playing ? "pause" : "play");
+            _miniPlaying = playing;
+        }
+    }
+
+    // ── строки ──────────────────────────────────────────────────────────────────
     private sealed class RowsAdapter : BaseAdapter
     {
-        public const int GridColumns = 2;
+        private readonly LibraryScreen _s;
 
-        private readonly LibraryScreen _screen;
+        public RowsAdapter(LibraryScreen screen) { _s = screen; }
 
-        public RowsAdapter(LibraryScreen screen) { _screen = screen; }
+        public override int Count => _s._grid
+            ? (int)Math.Ceiling(_s._groups.Count / (double)_s._columns)
+            : (_s._groups.Count > 0 ? _s._groups.Count : _s._tracks.Count);
 
-        public override int Count => _screen._grid
-            ? (int)Math.Ceiling(_screen._groups.Count / (double)GridColumns)
-            : (_screen._groups.Count > 0 ? _screen._groups.Count : _screen._tracks.Count);
+        public override int ViewTypeCount => 3;
+
+        public override int GetItemViewType(int position) => _s._grid ? 2 : _s._groups.Count > 0 ? 1 : 0;
 
         public override Java.Lang.Object? GetItem(int position) => null;
 
         public override long GetItemId(int position) => position;
 
-        public override View? GetView(int position, View? convertView, ViewGroup? parent)
-        {
-            if (_screen._grid) return GridRow(position);
-            if (_screen._groups.Count > 0) return _screen.GroupRow(_screen._groups[position]);
-            return _screen.TrackRow(_screen._tracks[position]);
-        }
+        public override bool IsEnabled(int position) => !_s._grid;
 
-        private View GridRow(int row)
+        public override View GetView(int position, View? convertView, ViewGroup? parent)
         {
-            var line = Skin.Row2();
-            line.SetGravity(GravityFlags.Top);
-            line.SetPadding(Skin.Dp(2), Skin.Dp(6), Skin.Dp(2), 0);
-            for (int c = 0; c < GridColumns; c++)
+            var context = _s._host;
+            if (_s._grid)
             {
-                int index = row * GridColumns + c;
-                var cell = index < _screen._groups.Count ? _screen.AlbumTile(_screen._groups[index]) : Skin.Column();
-                line.AddView(cell, Skin.Lp(0, ViewGroup.LayoutParams.WrapContent, 1f));
+                var row = convertView as AlbumRow;
+                if (row is null || row.Columns != _s._columns) row = new AlbumRow(context, _s._columns, g => _s.Drill(g));
+                row.Bind(_s._groups, position * _s._columns);
+                return row;
+            }
+            var line = convertView as LibraryRow ?? new LibraryRow(context);
+            if (_s._groups.Count > 0) line.Bind(_s._groups[position]);
+            else
+            {
+                var track = _s._tracks[position];
+                line.Bind(track, ReferenceEquals(track, _s._hub.Current));
             }
             return line;
         }
     }
+}
 
-    private View AlbumTile(LibraryGroup group)
+/// <summary>
+/// Строка «стеклянного» списка (GlassList): отступ 8×1, скругление 10, внутренний отступ 10,
+/// высота 60, при нажатии — #14FFFFFF. Трек: обложка 46 (скругление 5), название 14,
+/// подпись 11.5 #80FFFFFF; играющий — золотом и с тремя полосками. Группа: круг (исполнитель)
+/// или квадрат (папка) и шеврон.
+/// </summary>
+public sealed class LibraryRow : FrameLayout
+{
+    private readonly FrameLayout _thumb;
+    private readonly ImageView _image;
+    private readonly TextView _initial;
+    private readonly TextView _title;
+    private readonly TextView _subtitle;
+    private readonly PlayingBars _bars;
+    private readonly IconView _chevron;
+
+    public LibraryRow(Context context) : base(context)
     {
-        var cell = Skin.Column();
-        cell.SetPadding(Skin.Dp(6), 0, Skin.Dp(6), Skin.Dp(12));
+        LayoutParameters = new AbsListView.LayoutParams(-1, Skin.Dp(62));
+        var inner = Skin.Row2();
+        inner.Background = Skin.Pressable(null, Skin.Round(unchecked((int)0x14FFFFFF), 10));
+        inner.SetPadding(Skin.Dp(10), 0, Skin.Dp(10), 0);
+        inner.DuplicateParentStateEnabled = true;
+        var innerLp = new FrameLayout.LayoutParams(-1, -1);
+        innerLp.SetMargins(Skin.Dp(8), Skin.Dp(1), Skin.Dp(8), Skin.Dp(1));
+        AddView(inner, innerLp);
 
-        var cover = new SquareFrame(_host);
-        cover.Background = Skin.Round(unchecked((int)0xFF2A2A2A), 6);
-        var bmp = LoadBitmap(group.Cover);
-        var image = new ImageView(_host);
-        image.SetScaleType(ImageView.ScaleType.CenterCrop);
-        if (bmp is not null) image.SetImageBitmap(bmp);
-        else image.SetImageBitmap(Assets.Bitmap("ui/no_track.png"));
-        cover.AddView(image, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent,
-                                                          ViewGroup.LayoutParams.MatchParent));
-        cell.AddView(cover, Skin.Lp(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent));
+        _thumb = new FrameLayout(context) { ClipToOutline = true };
+        _image = new ImageView(context);
+        _image.SetScaleType(ImageView.ScaleType.CenterCrop);
+        _thumb.AddView(_image, new FrameLayout.LayoutParams(-1, -1));
+        _initial = Skin.Label("", 18, unchecked((int)0xB3FFFFFF), Skin.Light);
+        _initial.Gravity = GravityFlags.Center;
+        _thumb.AddView(_initial, new FrameLayout.LayoutParams(-1, -1));
+        inner.AddView(_thumb, Skin.Lp(Skin.Dp(46), Skin.Dp(46)));
 
-        var title = Skin.Label(group.Title, 13.5f, Skin.Text, Skin.Regular);
-        title.SetSingleLine(true);
-        title.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
-        title.SetPadding(Skin.Dp(2), Skin.Dp(9), Skin.Dp(2), 0);
-        cell.AddView(title);
+        var text = Skin.Column();
+        _title = Skin.Label("", 14, Skin.Text);
+        _title.SetSingleLine(true);
+        _title.Ellipsize = TextUtils.TruncateAt.End;
+        _subtitle = Skin.Label("", 11.5f, unchecked((int)0x80FFFFFF));
+        _subtitle.SetSingleLine(true);
+        _subtitle.Ellipsize = TextUtils.TruncateAt.End;
+        _subtitle.SetPadding(0, Skin.Dp(3), 0, 0);
+        text.AddView(_title);
+        text.AddView(_subtitle);
+        var textLp = Skin.Lp(0, -2, 1f);
+        textLp.SetMargins(Skin.Dp(14), 0, Skin.Dp(8), 0);
+        inner.AddView(text, textLp);
 
-        var sub = Skin.Label(group.Subtitle, 11.5f, unchecked((int)0x80FFFFFF));
-        sub.SetSingleLine(true);
-        sub.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
-        sub.SetPadding(Skin.Dp(2), Skin.Dp(2), Skin.Dp(2), 0);
-        cell.AddView(sub);
-        return cell;
+        _bars = new PlayingBars(context);
+        var barsLp = Skin.Lp(Skin.Dp(15), Skin.Dp(16));
+        barsLp.RightMargin = Skin.Dp(6);
+        inner.AddView(_bars, barsLp);
+        _chevron = new IconView(context, Icon.Chevron, unchecked((int)0x66FFFFFF));
+        var chevLp = Skin.Lp(Skin.Dp(12), Skin.Dp(16));
+        chevLp.RightMargin = Skin.Dp(6);
+        inner.AddView(_chevron, chevLp);
     }
 
-    private View GroupRow(LibraryGroup group)
+    public void Bind(LibraryTrack track, bool current)
     {
-        var row = Skin.Row2();
-        row.SetPadding(Skin.Dp(10), 0, Skin.Dp(10), 0);
-        row.SetMinimumHeight(Skin.Dp(60));
-        row.Background = Skin.Round(unchecked((int)0x00000000), 10);
+        _thumb.Background = Skin.Round(unchecked((int)0xFF2A2A2A), 5);
+        _initial.Visibility = ViewStates.Gone;
+        _image.Alpha = track.Cover is null ? 0.8f : 1f;
+        Images.LoadInto(_image, track.Cover, Skin.Dp(46), Assets.Bitmap("ui/no_track.png"));
+        _title.Text = track.FileTitle;
+        _title.SetTextColor(new Color(current ? Skin.Accent : Skin.Text));
+        _subtitle.Text = track.Subtitle;
+        _bars.Visibility = current ? ViewStates.Visible : ViewStates.Gone;
+        _chevron.Visibility = ViewStates.Gone;
+    }
 
+    public void Bind(LibraryGroup group)
+    {
         bool folder = group.Kind == GroupKind.Folder;
-        row.AddView(CoverThumb(group.Cover, CoverDp, round: !folder, initial: folder ? null : group.Initial),
-                    Skin.Lp(Skin.Dp(CoverDp), Skin.Dp(CoverDp)));
-
-        var text = Skin.Column();
-        var title = Skin.Label(group.Title, 14, Skin.Text, Skin.Regular);
-        title.SetSingleLine(true);
-        title.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
-        var sub = Skin.Label(group.Subtitle, 11.5f, unchecked((int)0x80FFFFFF));
-        sub.SetSingleLine(true);
-        sub.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
-        sub.SetPadding(0, Skin.Dp(3), 0, 0);
-        text.AddView(title);
-        text.AddView(sub);
-        var textLp = Skin.Lp(0, ViewGroup.LayoutParams.WrapContent, 1f);
-        textLp.LeftMargin = Skin.Dp(14);
-        textLp.RightMargin = Skin.Dp(8);
-        row.AddView(text, textLp);
-
-        row.AddView(new ChevronView(_host, unchecked((int)0x66FFFFFF)), Skin.Lp(Skin.Dp(9), Skin.Dp(12)));
-
-        row.LayoutParameters = new AbsListView.LayoutParams(ViewGroup.LayoutParams.MatchParent, Skin.Dp(60));
-        return row;
-    }
-
-    private View TrackRow(LibraryTrack track)
-    {
-        bool current = ReferenceEquals(track, _hub.Current);
-
-        var row = Skin.Row2();
-        row.SetPadding(Skin.Dp(10), 0, Skin.Dp(10), 0);
-        row.SetMinimumHeight(Skin.Dp(60));
-
-        row.AddView(CoverThumb(track.Cover, CoverDp, round: false, initial: null),
-                    Skin.Lp(Skin.Dp(CoverDp), Skin.Dp(CoverDp)));
-
-        var text = Skin.Column();
-        var title = Skin.Label(track.FileTitle, 14, current ? Skin.Accent : Skin.Text, Skin.Regular);
-        title.SetSingleLine(true);
-        title.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
-        var sub = Skin.Label(track.Subtitle, 11.5f, unchecked((int)0x80FFFFFF));
-        sub.SetSingleLine(true);
-        sub.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
-        sub.SetPadding(0, Skin.Dp(3), 0, 0);
-        text.AddView(title);
-        text.AddView(sub);
-        var textLp = Skin.Lp(0, ViewGroup.LayoutParams.WrapContent, 1f);
-        textLp.LeftMargin = Skin.Dp(14);
-        textLp.RightMargin = Skin.Dp(8);
-        row.AddView(text, textLp);
-
-        if (current) row.AddView(new PlayingBars(_host), Skin.Lp(Skin.Dp(15), Skin.Dp(16)));
-
-        row.LayoutParameters = new AbsListView.LayoutParams(ViewGroup.LayoutParams.MatchParent, Skin.Dp(60));
-        return row;
-    }
-
-    private View CoverThumb(string? path, int sizeDp, bool round, string? initial)
-    {
-        var frame = new FrameLayout(_host);
-        frame.Background = Skin.Round(unchecked((int)0xFF2A2A2A), round ? sizeDp / 2f : 5);
-
-        var image = new ImageView(_host);
-        image.SetScaleType(ImageView.ScaleType.CenterCrop);
-        var bmp = LoadBitmap(path);
-        if (bmp is not null) image.SetImageBitmap(bmp);
+        _thumb.Background = folder ? Skin.Round(unchecked((int)0xFF2A2A2A), 5) : Skin.Circle(unchecked((int)0xFF2E2E2E));
+        _image.Alpha = 1f;
+        if (folder && group.Cover is null)
+            Images.LoadInto(_image, null, 0, Assets.Bitmap("ui/no_track.png"));
         else
-        {
-            var fallback = Assets.Bitmap("ui/no_track.png");
-            if (fallback is not null) image.SetImageBitmap(fallback);
-            image.Alpha = 0.8f;
-        }
-        frame.AddView(image, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent,
-                                                          ViewGroup.LayoutParams.MatchParent));
-
-        if (round && !string.IsNullOrEmpty(initial))
-        {
-            var text = Skin.Label(initial, 18, unchecked((int)0xB3FFFFFF), Skin.Light);
-            text.Gravity = GravityFlags.Center;
-            frame.AddView(text, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent,
-                                                             ViewGroup.LayoutParams.MatchParent));
-        }
-
-        frame.ClipToOutline = true;
-        frame.OutlineProvider = new RoundOutline(round ? sizeDp / 2f : 5);
-        return frame;
+            Images.LoadInto(_image, group.Cover, Skin.Dp(46), null);
+        _initial.Text = group.Initial;
+        _initial.Visibility = !folder && group.Cover is null ? ViewStates.Visible : ViewStates.Gone;
+        _title.Text = group.Title;
+        _title.SetTextColor(new Color(Skin.Text));
+        _subtitle.Text = group.Subtitle.Length > 0
+            ? group.Subtitle + " · " + Tr.Tracks(group.Tracks.Count)
+            : Tr.Tracks(group.Tracks.Count);
+        _bars.Visibility = ViewStates.Gone;
+        _chevron.Visibility = ViewStates.Visible;
     }
 
-    /// <summary>Квадратная плитка: высота = ширине, как Height="{Binding ActualWidth}" в XAML.</summary>
-    private sealed class SquareFrame : FrameLayout
-    {
-        public SquareFrame(Context context) : base(context) { }
-
-        protected override void OnMeasure(int widthMeasureSpec, int heightMeasureSpec)
-        {
-            base.OnMeasure(widthMeasureSpec, widthMeasureSpec);
-        }
-    }
-
-    /// <summary>«Играет сейчас»: три золотые полоски 3×9/15/6 из XAML.</summary>
+    /// <summary>
+    /// «Играет сейчас»: три золотые полоски, которые прыгают под музыку — низ, середина и верх
+    /// по уровням из звукового движка. На паузе опускаются.
+    /// </summary>
     private sealed class PlayingBars : View
     {
         private readonly Paint _paint = Skin.Fill(Skin.Accent);
-        private readonly float[] _heights = { 9, 15, 6 };
+        private readonly float[] _shown = { 0.6f, 1f, 0.4f };
+        // верх в музыке тише низа: подтягиваем, чтобы полоски двигались одинаково живо
+        private static readonly float[] BoostDb = { 0f, 4f, 12f };
+        private static readonly float[] Idle = { 0.2f, 0.2f, 0.2f };
+        private long _last;
 
         public PlayingBars(Context context) : base(context) { }
 
         protected override void OnDraw(Canvas canvas)
         {
             base.OnDraw(canvas);
-            float w = Skin.Dp(3), gap = Skin.Dp(2);
-            float bottom = Height - (Height - Skin.Dp(15)) / 2f;
+            long now = Android.OS.SystemClock.UptimeMillis();
+            float dt = _last == 0 ? 0.016f : Math.Clamp((now - _last) / 1000f, 0.001f, 0.1f);
+            _last = now;
+
+            var hub = PlayerHub.Instance;
+            bool playing = hub.IsPlaying;
+            var levels = playing ? hub.Engine.Levels : null;
+            bool moving = false;
             for (int i = 0; i < 3; i++)
             {
-                float h = Skin.Dp(_heights[i]);
-                canvas.DrawRoundRect(new RectF(i * (w + gap), bottom - h, i * (w + gap) + w, bottom),
-                                     Skin.Dp(1.5f), Skin.Dp(1.5f), _paint);
+                float target = Idle[i];
+                if (levels is not null)
+                {
+                    double db = 20 * Math.Log10(Math.Max(1e-6, levels[i])) + BoostDb[i];
+                    target = (float)Math.Clamp((db + 42) / 36.0, 0.12, 1.0);
+                }
+                // быстро вверх, плавно вниз — как стрелочный индикатор
+                float rate = target > _shown[i] ? 22f : 7f;
+                _shown[i] += (target - _shown[i]) * Math.Min(1f, rate * dt);
+                if (Math.Abs(target - _shown[i]) > 0.005f) moving = true;
             }
+
+            float w = Skin.Dp(3), gap = Skin.Dp(2), bottom = Height, max = Skin.Dp(16);
+            for (int i = 0; i < 3; i++)
+            {
+                float h = Math.Max(Skin.Dp(2), max * _shown[i]);
+                canvas.DrawRect(i * (w + gap), bottom - h, i * (w + gap) + w, bottom, _paint);
+            }
+            if ((playing || moving) && IsShown) PostInvalidateOnAnimation();
+            else _last = 0;
+        }
+
+        protected override void OnVisibilityChanged(View changedView, ViewStates visibility)
+        {
+            base.OnVisibilityChanged(changedView, visibility);
+            if (visibility == ViewStates.Visible) Invalidate();
+        }
+    }
+}
+
+/// <summary>Ряд плиток альбомов («AlbumTile»): обложка 1:1 со скруглением 6 и тенью, название 13.5, подпись 11.5.</summary>
+public sealed class AlbumRow : LinearLayout
+{
+    private readonly Action<LibraryGroup> _open;
+    private readonly List<(View Cell, ImageView Image, TextView Title, TextView Sub)> _cells = new();
+    private readonly List<LibraryGroup?> _bound = new();
+
+    public int Columns { get; }
+
+    public AlbumRow(Context context, int columns, Action<LibraryGroup> open) : base(context)
+    {
+        Columns = columns;
+        _open = open;
+        Orientation = Orientation.Horizontal;
+        SetPadding(Skin.Dp(8), 0, Skin.Dp(8), 0);
+        LayoutParameters = new AbsListView.LayoutParams(-1, -2);
+        for (int c = 0; c < columns; c++)
+        {
+            int index = c;
+            var cell = Skin.Column();
+            cell.SetPadding(Skin.Dp(6), Skin.Dp(6), Skin.Dp(6), Skin.Dp(12));
+            cell.Background = Skin.Pressable(null, Skin.Round(unchecked((int)0x12FFFFFF), 10));
+            var cover = new SquareFrame(context) { Elevation = Skin.Dp(6), ClipToOutline = true };
+            cover.Background = Skin.Round(unchecked((int)0xFF2A2A2A), 6);
+            var image = new ImageView(context);
+            image.SetScaleType(ImageView.ScaleType.CenterCrop);
+            cover.AddView(image, new FrameLayout.LayoutParams(-1, -1));
+            cell.AddView(cover, Skin.Lp(-1, -2));
+            var title = Skin.Label("", 13.5f, Skin.Text);
+            title.SetSingleLine(true);
+            title.Ellipsize = TextUtils.TruncateAt.End;
+            title.SetPadding(Skin.Dp(2), Skin.Dp(9), Skin.Dp(2), 0);
+            cell.AddView(title);
+            var sub = Skin.Label("", 11.5f, unchecked((int)0x80FFFFFF));
+            sub.SetSingleLine(true);
+            sub.Ellipsize = TextUtils.TruncateAt.End;
+            sub.SetPadding(Skin.Dp(2), Skin.Dp(2), Skin.Dp(2), 0);
+            cell.AddView(sub);
+            cell.Clickable = true;
+            cell.Click += (_, _) => { if (_bound[index] is { } g) _open(g); };
+            AddView(cell, Skin.Lp(0, -2, 1f));
+            _cells.Add((cell, image, title, sub));
+            _bound.Add(null);
         }
     }
 
-    /// <summary>Шеврон «›» — Path M0,0 L5,5 L0,10 со Stroke #66FFFFFF 1.5.</summary>
-    private sealed class ChevronView : View
+    public void Bind(IList<LibraryGroup> groups, int start)
     {
-        private readonly Paint _paint;
-
-        public ChevronView(Context context, int color) : base(context)
+        for (int c = 0; c < _cells.Count; c++)
         {
-            _paint = Skin.Stroke(color, 1.5f);
-        }
-
-        protected override void OnDraw(Canvas canvas)
-        {
-            base.OnDraw(canvas);
-            float w = Width, h = Height;
-            var path = new Path();
-            path.MoveTo(0, 0);
-            path.LineTo(w, h / 2f);
-            path.LineTo(0, h);
-            canvas.DrawPath(path, _paint);
-            path.Dispose();
+            int i = start + c;
+            var (cell, image, title, sub) = _cells[c];
+            if (i >= groups.Count)
+            {
+                _bound[c] = null;
+                cell.Visibility = ViewStates.Invisible;
+                continue;
+            }
+            var g = groups[i];
+            _bound[c] = g;
+            cell.Visibility = ViewStates.Visible;
+            Images.LoadInto(image, g.Cover, Skin.Dp(200), Assets.Bitmap("ui/no_track.png"));
+            title.Text = g.Title;
+            sub.Text = g.Subtitle;
         }
     }
 
-    private sealed class RoundOutline : ViewOutlineProvider
+    private sealed class SquareFrame : FrameLayout
     {
-        private readonly float _radiusDp;
+        public SquareFrame(Context context) : base(context) { }
 
-        public RoundOutline(float radiusDp) { _radiusDp = radiusDp; }
-
-        public override void GetOutline(View? view, Outline? outline)
-        {
-            if (view is null || outline is null) return;
-            int r = Skin.Dp(_radiusDp);
-            if (Math.Abs(_radiusDp - view.Width / 2f / Skin.Density) < 0.6f)
-                outline.SetOval(0, 0, view.Width, view.Height);
-            else outline.SetRoundRect(0, 0, view.Width, view.Height, r);
-            outline.Alpha = 1f;
-        }
+        protected override void OnMeasure(int widthMeasureSpec, int heightMeasureSpec)
+            => base.OnMeasure(widthMeasureSpec, widthMeasureSpec);
     }
 }

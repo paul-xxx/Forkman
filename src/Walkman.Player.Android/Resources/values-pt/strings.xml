@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- generated: interface strings (pt); placeholders {0} are filled in C# (Tr.F) -->
+<resources>
+    <string name="app_name" formatted="false">WALKMAN</string>
+    <string name="menu_sound" formatted="false">Ajustes de som</string>
+    <string name="menu_visualizer" formatted="false">Visualizador</string>
+    <string name="menu_settings" formatted="false">Configurações</string>
+    <string name="no_file_manager" formatted="false">Nenhum gerenciador de arquivos: {0}</string>
+    <string name="folder_no_music" formatted="false">Nenhuma música encontrada nesta pasta</string>
+    <string name="output_desc" formatted="false">AudioTrack: {0} kHz / float 32 bits / estéreo</string>
+    <string name="unit_khz" formatted="false">{0} kHz</string>
+    <string name="unit_bit" formatted="false">{0} bits</string>
+    <string name="unit_kbps" formatted="false">{0} kbps</string>
+    <string name="media_library" formatted="false">Biblioteca de mídia</string>
+    <string name="no_album" formatted="false">Sem álbum</string>
+    <string name="unknown_artist" formatted="false">Artista desconhecido</string>
+    <string name="notif_channel" formatted="false">Reprodução</string>
+    <string name="notif_channel_desc" formatted="false">Tocando agora: controles na aba de notificações e na tela de bloqueio</string>
+    <string name="notif_prev" formatted="false">Anterior</string>
+    <string name="notif_pause" formatted="false">Pausar</string>
+    <string name="notif_play" formatted="false">Tocar</string>
+    <string name="notif_next" formatted="false">Próxima</string>
+    <string name="status_add_music" formatted="false">Adicione músicas: “+ Pasta” ou permita o acesso às músicas</string>
+    <string name="status_restoring" formatted="false">restaurando a biblioteca…</string>
+    <string name="status_queue_empty" formatted="false">A fila está vazia</string>
+    <string name="status_scanning" formatted="false">verificando…</string>
+    <string name="status_library_count" formatted="false">na biblioteca: {0}</string>
+    <string name="status_scan_error" formatted="false">erro na verificação: {0}</string>
+    <string name="status_loading" formatted="false">carregando {0}…</string>
+    <string name="status_open_failed" formatted="false">não foi possível abrir: {0}</string>
+    <string name="unknown_error" formatted="false">erro desconhecido</string>
+    <string name="folders_title" formatted="false">Pastas na biblioteca</string>
+    <string name="folders_intro" formatted="false">Desative as pastas que você não quer ver: tudo dentro delas também some das faixas, álbuns, artistas e pastas. Os arquivos do celular não são apagados.</string>
+    <string name="show_all" formatted="false">Mostrar tudo</string>
+    <string name="storage_phone" formatted="false">Memória do celular</string>
+    <string name="storage_card" formatted="false">Cartão de memória</string>
+    <string name="storage_added" formatted="false">Pastas adicionadas</string>
+    <string name="storage_root" formatted="false">Raiz da memória</string>
+    <string name="folders_all_shown" formatted="false">Tudo está visível</string>
+    <string name="folders_hidden_tracks" formatted="false">Ocultas: {0}</string>
+    <string name="folders_none" formatted="false">Ainda não há pastas com música: permita o acesso às músicas ou adicione uma pasta.</string>
+    <string name="folders_here" formatted="false">{0} aqui</string>
+    <string name="tab_tracks" formatted="false">Faixas</string>
+    <string name="tab_albums" formatted="false">Álbuns</string>
+    <string name="tab_artists" formatted="false">Artistas</string>
+    <string name="tab_folders" formatted="false">Pastas</string>
+    <string name="tab_favorites" formatted="false">Favoritos</string>
+    <string name="library_title" formatted="false">Biblioteca</string>
+    <string name="search_hint" formatted="false">Título, artista, álbum</string>
+    <string name="listen" formatted="false">▶  Ouvir</string>
+    <string name="library_empty" formatted="false">A biblioteca está vazia</string>
+    <string name="add_music_folder" formatted="false">+ Pasta de músicas</string>
+    <string name="scanning_title" formatted="false">Verificando…</string>
+    <string name="nothing_found" formatted="false">Nada encontrado</string>
+    <string name="try_another" formatted="false">Tente outra palavra</string>
+    <string name="no_favorites" formatted="false">Ainda não há favoritos</string>
+    <string name="favorites_hint" formatted="false">Toque em ☆ ao lado do título da faixa</string>
+    <string name="library_empty_hint" formatted="false">Adicione uma pasta de músicas ou permita o acesso às músicas do celular</string>
+    <string name="hide_folder" formatted="false">Ocultar “{0}”</string>
+    <string name="choose_folders" formatted="false">Escolher pastas…</string>
+    <string name="files_not_deleted" formatted="false">os arquivos do celular não são apagados</string>
+    <string name="nothing_playing" formatted="false">Nada tocando</string>
+    <string name="queue_title" formatted="false">Fila</string>
+    <string name="add_file" formatted="false">+ Arquivo</string>
+    <string name="add_folder" formatted="false">+ Pasta</string>
+    <string name="clear" formatted="false">Limpar</string>
+    <string name="queue_empty" formatted="false">vazia</string>
+    <string name="db" formatted="false">{0} dB</string>
+    <string name="sound_title" formatted="false">Ajustes de som</string>
+    <string name="equalizer" formatted="false">Equalizador</string>
+    <string name="eq_hint" formatted="false">10 bandas de 31 Hz a 16 kHz, passo de 1 dB, ±20 dB</string>
+    <string name="dsee_desc" formatted="false">Recupera os agudos de arquivos comprimidos (rede neural do firmware)</string>
+    <string name="strength" formatted="false">Intensidade</string>
+    <string name="vinyl_desc" formatted="false">Som quente de toca-discos: ressonância do braço, ruído de superfície</string>
+    <string name="amount" formatted="false">Intensidade</string>
+    <string name="vinyl_hint" formatted="false">0 % — exatamente como no firmware (bem sutil). Mais — agudos mais brilhantes, mais coloração, ruído e estalos</string>
+    <string name="dc_desc" formatted="false">Fase dos graves como em um amplificador analógico</string>
+    <string name="vpt_title" formatted="false">Ambiente (VPT)</string>
+    <string name="vpt_desc" formatted="false">Estúdio, clube ou sala de concertos</string>
+    <string name="clearphase_desc" formatted="false">Resposta e fase planas para fones IER-NW500N / NW510N</string>
+    <string name="headphones" formatted="false">Fones de ouvido</string>
+    <string name="headphones_other" formatted="false">Outros</string>
+    <string name="normalizer_desc" formatted="false">Equaliza o volume entre as faixas</string>
+    <string name="direct_desc" formatted="false">Som sem processamento: todos os efeitos desligados</string>
+    <string name="dsee_info" formatted="false">8 modelos stdres + 1 highres, 12 convoluções, prevê 8 de 24 bandas</string>
+    <string name="clearphase_pick" formatted="false">Escolha os fones — a correção só funciona com IER-NW500N / NW510N</string>
+    <string name="clearphase_info" formatted="false">Coeficientes .lps do firmware (256 amostras), conforme a frequência do arquivo</string>
+    <string name="vpt_hint" formatted="false">Deslize — o som muda na hora · “Aplicar” salva</string>
+    <string name="cancel" formatted="false">Cancelar</string>
+    <string name="apply" formatted="false">Aplicar</string>
+    <string name="vpt_off" formatted="false">Desligado</string>
+    <string name="vpt_studio" formatted="false">Estúdio</string>
+    <string name="vpt_club" formatted="false">Clube</string>
+    <string name="vpt_hall" formatted="false">Sala de concertos</string>
+    <string name="vpt_off_desc" formatted="false">Som original sem espaço adicionado.</string>
+    <string name="vpt_studio_desc" formatted="false">O som de um estúdio de gravação.</string>
+    <string name="vpt_club_desc" formatted="false">O clima de um clube com música ao vivo.</string>
+    <string name="vpt_hall_desc" formatted="false">A amplitude de uma sala de concertos.</string>
+    <string name="settings_title" formatted="false">Configurações</string>
+    <string name="sec_playback" formatted="false">REPRODUÇÃO</string>
+    <string name="resume" formatted="false">Continuar de onde parou</string>
+    <string name="resume_desc" formatted="false">Ao abrir, a última faixa começa no segundo em que você parou</string>
+    <string name="autoplay" formatted="false">Reprodução automática</string>
+    <string name="autoplay_desc" formatted="false">A música começa a tocar assim que o player abre</string>
+    <string name="output" formatted="false">Saída de áudio</string>
+    <string name="output_playing" formatted="false">{0}. Os efeitos são calculados na frequência do arquivo, sem reamostragem.</string>
+    <string name="output_idle" formatted="false">AudioTrack, float 32 bits, estéreo, na frequência do arquivo (sem reamostragem).</string>
+    <string name="sec_screen" formatted="false">TELA</string>
+    <string name="open_cassette" formatted="false">Abrir a fita cassete</string>
+    <string name="open_cassette_desc" formatted="false">Ao abrir, a fita (visualizador) aparece no lugar da capa</string>
+    <string name="sec_library" formatted="false">BIBLIOTECA</string>
+    <string name="read_tags" formatted="false">Ler tags</string>
+    <string name="read_tags_desc" formatted="false">Título, artista e álbum dos arquivos — para pastas adicionadas manualmente</string>
+    <string name="visible_folders" formatted="false">Quais pastas mostrar</string>
+    <string name="visible_all" formatted="false">Todas as pastas com música estão visíveis. Desative toques, sons de jogos e outras bagunças</string>
+    <string name="visible_hidden" formatted="false">Pastas ocultas: {0}</string>
+    <string name="music_folders" formatted="false">Pastas de música</string>
+    <string name="music_folders_desc" formatted="false">As músicas do celular vêm da biblioteca de mídia do Android; aqui você pode adicionar suas próprias pastas</string>
+    <string name="rescan" formatted="false">Verificar de novo</string>
+    <string name="clear_library" formatted="false">Limpar biblioteca</string>
+    <string name="no_own_folders" formatted="false">Nenhuma pasta própria</string>
+    <string name="internal_storage" formatted="false">Memória interna</string>
+    <string name="sec_language" formatted="false">IDIOMA</string>
+    <string name="language" formatted="false">Idioma da interface</string>
+    <string name="language_system" formatted="false">Padrão do sistema</string>
+    <string name="sec_about" formatted="false">SOBRE</string>
+    <string name="about_text" formatted="false">Um port do player Sony Walkman NW-A100 / A300: fita cassete, Sound adjustment e os efeitos sonoros do firmware (DSEE HX AI, Vinyl Processor, DC Phase, ClearPhase, VPT) — com o mesmo núcleo da versão para Windows.</string>
+    <plurals name="albums">
+        <item quantity="one" formatted="false">{0} álbum</item>
+        <item quantity="other" formatted="false">{0} álbuns</item>
+    </plurals>
+    <plurals name="tracks">
+        <item quantity="one" formatted="false">{0} faixa</item>
+        <item quantity="other" formatted="false">{0} faixas</item>
+    </plurals>
+</resources>
