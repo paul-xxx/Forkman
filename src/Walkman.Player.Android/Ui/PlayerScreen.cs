@@ -340,7 +340,7 @@ public sealed class PlayerScreen
     public void UpdateNowPlaying()
     {
         var track = _hub.Current;
-        bool changed = !ReferenceEquals(track, _shownTrack);
+        bool changed = !PlayerHub.SameTrack(track, _shownTrack) && !(track is null && _shownTrack is null);
         int direction = _hub.CurrentIndex >= _shownIndex ? 1 : -1;
         _shownTrack = track;
         _shownIndex = _hub.CurrentIndex;

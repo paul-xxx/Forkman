@@ -304,7 +304,7 @@ public class MainActivity : Activity
     {
         if (_playerOpen) _player.UpdateProgress();
         _library.UpdateMiniProgress();
-        if (!ReferenceEquals(_hub.Current, _shownTrack)) OnTrackChanged();
+        if (!PlayerHub.SameTrack(_hub.Current, _shownTrack) && !(_hub.Current is null && _shownTrack is null)) OnTrackChanged();
         if (_queue.Visible && _shownQueueCount != _hub.Queue.Count)
         {
             _shownQueueCount = _hub.Queue.Count;

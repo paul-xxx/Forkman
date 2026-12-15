@@ -279,8 +279,24 @@ public sealed class PlayerHub
             list.Add(track);
         }
         Library = list;
+        // пересканирование создаёт новые объекты треков: очередь переводим на них (по адресу файла),
+        // иначе «играет сейчас» в списках и свежие теги/обложки не совпадали бы с очередью
+        if (Queue.Count > 0)
+        {
+            Queue = Queue.Select(t => _byUri.TryGetValue(t.Uri, out var fresh) ? fresh : t).ToList();
+            if (Current is { } current)
+            {
+                foreach (var t in Queue) t.IsCurrent = false;
+                current.IsCurrent = true;
+            }
+            QueueChanged?.Invoke(this, EventArgs.Empty);
+        }
         RebuildGroups();
     }
+
+    /// <summary>Тот же трек (один файл), даже если объект пересоздан сканированием.</summary>
+    public static bool SameTrack(LibraryTrack? a, LibraryTrack? b)
+        => a is not null && b is not null && string.Equals(a.Uri, b.Uri, StringComparison.Ordinal);
 
     /// <summary>Трек виден в библиотеке: его папка не скрыта и не лежит внутри скрытой.</summary>
     public bool IsVisible(LibraryTrack track) => !IsFolderHidden(track.Folder);

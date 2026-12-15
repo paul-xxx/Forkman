@@ -553,7 +553,7 @@ public sealed class LibraryScreen
             else
             {
                 var track = _s._tracks[position];
-                line.Bind(track, ReferenceEquals(track, _s._hub.Current));
+                line.Bind(track, PlayerHub.SameTrack(track, _s._hub.Current));
             }
             return line;
         }
