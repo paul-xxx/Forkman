@@ -123,7 +123,7 @@ yourself.
 | Platform | File | Notes |
 |---|---|---|
 | Android 11+ | `WALKMAN-<version>-android.apk` | open it on the phone and install; a newer APK installs over the old one and keeps your settings |
-| Windows 10/11 x64 | `WALKMAN-<version>-win-x64.zip` | unzip anywhere, run `WalkmanPlayer.exe`; no .NET install needed. For MP3/FLAC/AAC put `ffmpeg.exe` next to it or in `PATH` (see NOTICE.md) |
+| Windows 10/11 x64 | `WALKMAN-<version>-win-x64.exe` | one file, nothing to install: .NET, the assets and FFmpeg are inside (FFmpeg unpacks itself on first run, see NOTICE.md). Put it anywhere and run |
 
 There is no store build. Android may ask once to allow installing apps from your browser or
 file manager.
@@ -203,7 +203,7 @@ platform alone is not enough.
 `.github/workflows/build.yml` runs on **every push to `main`**:
 
 * job `core` — the core and its self-tests;
-* job `windows` — `dotnet publish` single file, zipped;
+* job `windows` — one self-contained `WalkmanPlayer.exe` with FFmpeg (LGPL build) inside, like `publish.cmd`;
 * job `android` — installs the .NET Android workload and Android SDK 34, builds the APK with
   `versionCode` = build number, so each new APK updates the previous one;
 * job `release` — creates the release `v<version>.<build>` with both files and marks it latest.

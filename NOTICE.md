@@ -67,11 +67,16 @@ project, not covered by the MIT licence, removed on request.
 * **.NET / WPF** — the Windows build is self-contained, so the .NET runtime is shipped inside
   `WalkmanPlayer.exe`. .NET is MIT-licensed; its own notices are inside the runtime.
 * **.NET for Android** — same story for the APK (`Mono.Android` runtime libraries).
-* **NuGet packages: none.** `NuGet.config` clears every package source; the build is fully
-  offline and pulls nothing.
-* **ffmpeg is not bundled.** The Windows player can optionally use an `ffmpeg.exe` you place
-  next to it (for formats the platform does not decode). If you redistribute a build with
-  ffmpeg inside, *you* are responsible for complying with ffmpeg's LGPL/GPL terms.
+* **NuGet packages: none.** `NuGet.config` clears every package source, so a local build is
+  fully offline; only the CI runners add nuget.org to fetch the .NET runtime packs.
+* **FFmpeg (Windows release only).** The released `WalkmanPlayer.exe` carries an unmodified
+  `ffmpeg.exe` — the **LGPL** build `ffmpeg-master-latest-win64-lgpl` from
+  [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds) — and unpacks it on first run
+  to `%LOCALAPPDATA%\WalkmanPlayer\tools`. FFmpeg is licensed under the
+  [GNU LGPL v2.1 or later](https://www.ffmpeg.org/legal.html); its source code is available at
+  [ffmpeg.org](https://ffmpeg.org/download.html) and from the BtbN build recipes. The player
+  runs it as a separate program, so it can be replaced: put your own `ffmpeg.exe` next to
+  `WalkmanPlayer.exe` and that one is used instead. The Android app does not use FFmpeg.
 
 ## 6. Legal basis, briefly
 
