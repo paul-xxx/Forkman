@@ -112,6 +112,7 @@ public partial class MainWindow : Window
         LoadFirmwareData(firstRun: early?.Sound is null);
         StartupTrace.Mark("данные прошивки (Vinyl CSV + модель DSEE)");
         _engine.Ended += (_, _) => Dispatcher.InvokeAsync(OnTrackEnded);
+        LevelBars.Source = () => _engine.Levels;
 
         // Клик по полосе перемотки. Обычный XAML-обработчик не сработает: Slider сам
         // обрабатывает PreviewMouseLeftButtonDown (переход к точке), поэтому подписываемся

@@ -485,6 +485,7 @@ public sealed class PlayerEngine : IDisposable
             }
             LastBlockPeak = peak;
             BlocksProcessed++;
+            MeasureBands(n);
         }
 
         _feedFrame += n;
@@ -493,6 +494,37 @@ public sealed class PlayerEngine : IDisposable
         _pendingPos = 0;
         PositionChanged?.Invoke(this, EventArgs.Empty);
         return true;
+    }
+
+    // уровни трёх полос для «живых» полосок у играющего трека: низ / середина / верх
+    private float _lpLow, _lpMid;
+    private readonly float[] _levels = new float[3];
+
+    public float[] Levels
+    {
+        get { if (!IsPlaying) return new float[3]; lock (_levels) return (float[])_levels.Clone(); }
+    }
+
+    private void MeasureBands(int frames)
+    {
+        if (frames <= 0) return;
+        float aLow = 1f - (float)Math.Exp(-2 * Math.PI * 250 / SampleRate);
+        float aMid = 1f - (float)Math.Exp(-2 * Math.PI * 2500 / SampleRate);
+        double low = 0, mid = 0, high = 0;
+        for (int i = 0; i < frames; i++)
+        {
+            float m = (_pending[2 * i] + _pending[2 * i + 1]) * 0.5f;
+            _lpLow += aLow * (m - _lpLow);
+            _lpMid += aMid * (m - _lpMid);
+            float l = _lpLow, md = _lpMid - _lpLow, h = m - _lpMid;
+            low += l * l; mid += md * md; high += h * h;
+        }
+        lock (_levels)
+        {
+            _levels[0] = (float)Math.Sqrt(low / frames);
+            _levels[1] = (float)Math.Sqrt(mid / frames);
+            _levels[2] = (float)Math.Sqrt(high / frames);
+        }
     }
 
     public void Dispose()
