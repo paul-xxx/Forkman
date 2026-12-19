@@ -72,6 +72,7 @@ public static class SessionStore
     };
 
     public static string LastError { get; private set; } = "";
+    private static readonly object SaveLock = new();
 
     public static SessionState? Load()
     {
@@ -93,10 +94,16 @@ public static class SessionStore
     {
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(Files.SessionPath)!);
-            string tmp = Files.SessionPath + ".tmp";
-            File.WriteAllText(tmp, JsonSerializer.Serialize(state, Json));
-            File.Move(tmp, Files.SessionPath, overwrite: true);
+            string json = JsonSerializer.Serialize(state, Json);
+            // сохранение зовут и UI, и фоновые потоки: без блокировки два вызова делят один .tmp,
+            // первый его переносит, второй падает с FileNotFoundException
+            lock (SaveLock)
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(Files.SessionPath)!);
+                string tmp = Files.SessionPath + ".tmp";
+                File.WriteAllText(tmp, json);
+                File.Move(tmp, Files.SessionPath, overwrite: true);
+            }
             return true;
         }
         catch (Exception ex)
