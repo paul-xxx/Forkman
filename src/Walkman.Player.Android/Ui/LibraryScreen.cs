@@ -668,6 +668,24 @@ public sealed class LibraryRow : FrameLayout
 
         public PlayingBars(Context context) : base(context) { }
 
+        // Цикл анимации сам останавливается, когда на паузе полоски опустились. Снятие паузы
+        // должно его разбудить — иначе после паузы полоски стоят до перерисовки списка.
+        // Событие приходит и из звукового потока: PostInvalidateOnAnimation можно звать откуда угодно.
+        private void OnStateChanged(object? sender, EventArgs e) => PostInvalidateOnAnimation();
+
+        protected override void OnAttachedToWindow()
+        {
+            base.OnAttachedToWindow();
+            PlayerHub.Instance.StateChanged += OnStateChanged;
+            PostInvalidateOnAnimation();
+        }
+
+        protected override void OnDetachedFromWindow()
+        {
+            PlayerHub.Instance.StateChanged -= OnStateChanged;
+            base.OnDetachedFromWindow();
+        }
+
         protected override void OnDraw(Canvas canvas)
         {
             base.OnDraw(canvas);
