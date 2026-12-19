@@ -362,6 +362,8 @@ public sealed class AudioEngine : IDisposable
         lock (_lock)
         {
             _chain.ProcessInterleaved(_block.AsSpan(0, frames * Channels));
+            // уровни для полосок — до регулятора громкости: индикатор показывает музыку, а не ползунок
+            MeasureBands(frames);
             float volume = (float)Volume;
             double peak = 0;
             for (int i = 0; i < frames * Channels; i++)
@@ -373,7 +375,6 @@ public sealed class AudioEngine : IDisposable
             }
             LastBlockPeak = peak;
             BlocksProcessed++;
-            MeasureBands(frames);
         }
 
         _track?.Write(_block, 0, frames * Channels, WriteMode.Blocking);

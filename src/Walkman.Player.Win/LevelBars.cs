@@ -22,8 +22,22 @@ public sealed class LevelBars : FrameworkElement
     public LevelBars()
     {
         Width = 15; Height = 16;
-        Loaded += (_, _) => CompositionTarget.Rendering += OnFrame;
-        Unloaded += (_, _) => CompositionTarget.Rendering -= OnFrame;
+        // Loaded внутри шаблона строки списка приходит не всегда (полоски так и стояли
+        // в начальном положении), а видимость меняется надёжно: полоски видны только у
+        // играющего трека — тогда и подписываемся на кадры, скрылись — отписываемся.
+        IsVisibleChanged += (_, _) => Subscribe(IsVisible);
+        Unloaded += (_, _) => Subscribe(false);
+    }
+
+    private bool _subscribed;
+
+    private void Subscribe(bool on)
+    {
+        if (on == _subscribed) return;
+        _subscribed = on;
+        _last = TimeSpan.Zero;
+        if (on) CompositionTarget.Rendering += OnFrame;
+        else CompositionTarget.Rendering -= OnFrame;
     }
 
     private void OnFrame(object? sender, EventArgs e)

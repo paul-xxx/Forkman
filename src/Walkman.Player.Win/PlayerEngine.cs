@@ -476,6 +476,9 @@ public sealed class PlayerEngine : IDisposable
         lock (_lock)
         {
             _chain.ProcessInterleaved(_pending.AsSpan(0, n * Channels));
+            // уровни для полосок — до регулятора громкости: индикатор показывает музыку,
+            // а не положение ползунка (тихо или без звука полоски всё равно живые)
+            MeasureBands(n);
             double peak = 0;
             for (int i = 0; i < n * Channels; i++)
             {
@@ -485,7 +488,6 @@ public sealed class PlayerEngine : IDisposable
             }
             LastBlockPeak = peak;
             BlocksProcessed++;
-            MeasureBands(n);
         }
 
         _feedFrame += n;
