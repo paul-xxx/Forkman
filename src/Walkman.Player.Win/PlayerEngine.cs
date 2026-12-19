@@ -175,7 +175,7 @@ public sealed class PlayerEngine : IDisposable
             var sw = Stopwatch.StartNew();
             while (!_decodeDone && _decodedFrames < SampleRate && sw.ElapsedMilliseconds < 15_000) Thread.Sleep(5);
             if (_decodeDone && _decodedFrames == 0)
-                throw new InvalidOperationException(LastError ?? "ffmpeg не раскодировал файл");
+                throw new InvalidOperationException(LastError ?? Loc.T("ffmpeg_failed"));
 
             _feedFrame = 0;
             CurrentPath = path;
@@ -244,7 +244,7 @@ public sealed class PlayerEngine : IDisposable
                  })
             psi.ArgumentList.Add(arg);
 
-        var proc = Process.Start(psi) ?? throw new InvalidOperationException("ffmpeg не запустился");
+        var proc = Process.Start(psi) ?? throw new InvalidOperationException(Loc.T("ffmpeg_not_started"));
         _decoder = proc;
         var errTask = proc.StandardError.ReadToEndAsync();
         var thread = new Thread(() => DecodeLoop(proc, errTask, generation))
@@ -365,13 +365,13 @@ public sealed class PlayerEngine : IDisposable
     /// </summary>
     private bool FallBack()
     {
-        string why = _out.LastError ?? "устройство не открылось";
+        string why = _out.LastError ?? Loc.T("out_device_not_opened");
         if (_out is WasapiOut { Exclusive: true })
         {
             _out.Dispose();
             _out = new WasapiOut(OutputMode.Shared, OutputDevice);
             _out.Fill = Fill;
-            OutputNote = "Прямой вывод недоступен: " + why + ". Играет обычный режим";
+            OutputNote = Loc.F("out_direct_unavailable", why);
             if (_out.Start(SampleRate)) return true;
             why = _out.LastError ?? why;
         }
@@ -380,10 +380,10 @@ public sealed class PlayerEngine : IDisposable
             _out.Dispose();
             _out = new WaveOut();
             _out.Fill = Fill;
-            OutputNote = "WASAPI недоступен: " + why + ". Играет совместимый режим";
+            OutputNote = Loc.F("out_wasapi_unavailable", why);
             if (_out.Start(SampleRate)) return true;
         }
-        LastError = "не удалось открыть аудиоустройство: " + (_out.LastError ?? why);
+        LastError = Loc.F("out_open_failed", _out.LastError ?? why);
         return false;
     }
 

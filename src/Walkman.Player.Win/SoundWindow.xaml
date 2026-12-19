@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:Walkman.Player.Win"
-        Title="Sound adjustment" Height="780" Width="560" MinWidth="420" MinHeight="500"
+        Title="{local:Tr sound_title}" Height="780" Width="560" MinWidth="420" MinHeight="500"
         Background="#FF000000" Foreground="#FFFFFFFF" WindowStartupLocation="CenterOwner"
         WindowStyle="None" ResizeMode="CanResize">
 
@@ -27,9 +27,9 @@
 
             <!-- шапка: перетаскивание окна, заголовок, закрыть -->
             <Grid Margin="20,0,8,0">
-                <TextBlock Text="Sound adjustment" Style="{StaticResource Title20}" VerticalAlignment="Center" />
+                <TextBlock Text="{local:Tr sound_title}" Style="{StaticResource Title20}" VerticalAlignment="Center" />
                 <Button Style="{StaticResource IconButton}" Width="40" Height="40" HorizontalAlignment="Right"
-                        Background="#D9C42B1C" Click="Close_Click" ToolTip="Закрыть">
+                        Background="#D9C42B1C" Click="Close_Click" ToolTip="{local:Tr close}">
                     <Path Data="M0,0 L11,11 M11,0 L0,11" Stroke="#E6FFFFFF" StrokeThickness="1.2" />
                 </Button>
             </Grid>
@@ -41,7 +41,7 @@
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
                             <Grid>
-                                <TextBlock Text="Эквалайзер" Style="{StaticResource CardTitle}" />
+                                <TextBlock Text="{local:Tr equalizer}" Style="{StaticResource CardTitle}" />
                                 <ComboBox x:Name="PresetBox" Style="{StaticResource DarkCombo}" Width="170"
                                           HorizontalAlignment="Right" SelectionChanged="Preset_Changed" />
                             </Grid>
@@ -51,7 +51,7 @@
                                     <ContentControl x:Name="BandHost" Margin="0,10,0,0" />
                                 </StackPanel>
                             </Border>
-                            <TextBlock Text="10 полос от 31 Гц до 16 кГц, шаг 1 дБ, ±20 дБ" Style="{StaticResource CardText}"
+                            <TextBlock Text="{local:Tr eq_hint}" Style="{StaticResource CardText}"
                                        Margin="2,8,0,0" />
                         </StackPanel>
                     </Border>
@@ -61,7 +61,7 @@
                         <StackPanel>
                             <Grid>
                                 <TextBlock Text="Clear Bass" Style="{StaticResource CardTitle}" />
-                                <TextBlock x:Name="BassLabel" Text="0 дБ" FontSize="14" Foreground="{StaticResource Accent}"
+                                <TextBlock x:Name="BassLabel" Text="" FontSize="14" Foreground="{StaticResource Accent}"
                                            HorizontalAlignment="Right" VerticalAlignment="Center" />
                             </Grid>
                             <Slider x:Name="BassSlider" Minimum="-10" Maximum="10" TickFrequency="1" IsSnapToTickEnabled="True"
@@ -80,7 +80,7 @@
                             <Grid>
                                 <StackPanel>
                                     <TextBlock Text="DSEE Ultimate · AI" Style="{StaticResource CardTitle}" />
-                                    <TextBlock Text="Восстанавливает верха сжатых файлов (сеть из прошивки)"
+                                    <TextBlock Text="{local:Tr dsee_desc}"
                                                Style="{StaticResource CardText}" Margin="0,3,60,0" />
                                 </StackPanel>
                                 <CheckBox x:Name="DseeBox" Style="{StaticResource Switch}" HorizontalAlignment="Right"
@@ -88,8 +88,8 @@
                             </Grid>
                             <StackPanel IsEnabled="{Binding IsChecked, ElementName=DseeBox}" Margin="0,12,0,0">
                                 <Grid>
-                                    <TextBlock Text="Сила" FontSize="13" Foreground="#CCFFFFFF" />
-                                    <TextBlock x:Name="DseeAmountLabel" Text="0 дБ" FontSize="13" Foreground="{StaticResource Accent}"
+                                    <TextBlock Text="{local:Tr strength}" FontSize="13" Foreground="#CCFFFFFF" />
+                                    <TextBlock x:Name="DseeAmountLabel" Text="" FontSize="13" Foreground="{StaticResource Accent}"
                                                HorizontalAlignment="Right" />
                                 </Grid>
                                 <Slider x:Name="DseeAmount" Minimum="-12" Maximum="12" TickFrequency="1" IsSnapToTickEnabled="True"
@@ -106,7 +106,7 @@
                             <Grid>
                                 <StackPanel>
                                     <TextBlock Text="Vinyl Processor" Style="{StaticResource CardTitle}" />
-                                    <TextBlock Text="Тёплый звук проигрывателя: резонанс тонарма, шум поверхности"
+                                    <TextBlock Text="{local:Tr vinyl_desc}"
                                                Style="{StaticResource CardText}" Margin="0,3,60,0" />
                                 </StackPanel>
                                 <CheckBox x:Name="VinylBox" Style="{StaticResource Switch}" HorizontalAlignment="Right"
@@ -116,14 +116,14 @@
                                       IsEnabled="{Binding IsChecked, ElementName=VinylBox}" SelectionChanged="VinylType_Changed" />
                             <StackPanel IsEnabled="{Binding IsChecked, ElementName=VinylBox}" Margin="0,12,0,0">
                                 <Grid>
-                                    <TextBlock Text="Выраженность" FontSize="13" Foreground="#CCFFFFFF" />
+                                    <TextBlock Text="{local:Tr amount}" FontSize="13" Foreground="#CCFFFFFF" />
                                     <TextBlock x:Name="VinylAmountLabel" Text="50 %" FontSize="13" Foreground="{StaticResource Accent}"
                                                HorizontalAlignment="Right" />
                                 </Grid>
                                 <Slider x:Name="VinylAmount" Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True"
                                         Style="{StaticResource TrackSlider}" IsMoveToPointEnabled="True" Margin="0,4,0,0"
                                         ValueChanged="VinylAmount_Changed" />
-                                <TextBlock Text="0 % — строго как в прошивке (очень тонко). Больше — ярче верха, сильнее окраска, шум и щелчки"
+                                <TextBlock Text="{local:Tr vinyl_hint}"
                                            Style="{StaticResource CardText}" FontSize="11" Foreground="#61FFFFFF" />
                             </StackPanel>
                         </StackPanel>
@@ -135,7 +135,7 @@
                             <Grid>
                                 <StackPanel>
                                     <TextBlock Text="DC Phase Linearizer" Style="{StaticResource CardTitle}" />
-                                    <TextBlock Text="Фаза низов как у аналогового усилителя"
+                                    <TextBlock Text="{local:Tr dc_desc}"
                                                Style="{StaticResource CardText}" Margin="0,3,60,0" />
                                 </StackPanel>
                                 <CheckBox x:Name="DcBox" Style="{StaticResource Switch}" HorizontalAlignment="Right"
@@ -154,8 +154,8 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="Окружение (VPT)" Style="{StaticResource CardTitle}" />
-                                <TextBlock Text="Студия, клуб или концертный зал"
+                                <TextBlock Text="{local:Tr vpt_title}" Style="{StaticResource CardTitle}" />
+                                <TextBlock Text="{local:Tr vpt_desc}"
                                            Style="{StaticResource CardText}" Margin="0,3,8,0" TextWrapping="Wrap" />
                                 <TextBlock x:Name="VptModeText" FontSize="16" Foreground="{StaticResource Accent}" Margin="0,8,0,0" />
                             </StackPanel>
@@ -171,14 +171,14 @@
                             <Grid>
                                 <StackPanel>
                                     <TextBlock Text="ClearPhase" Style="{StaticResource CardTitle}" />
-                                    <TextBlock Text="Ровная АЧХ и фаза для наушников IER-NW500N / NW510N"
+                                    <TextBlock Text="{local:Tr clearphase_desc}"
                                                Style="{StaticResource CardText}" Margin="0,3,60,0" />
                                 </StackPanel>
                                 <CheckBox x:Name="ClearPhaseBox" Style="{StaticResource Switch}" HorizontalAlignment="Right"
                                           Click="ClearPhase_Changed" />
                             </Grid>
                             <Grid Margin="0,12,0,0">
-                                <TextBlock Text="Наушники" Style="{StaticResource CardText}" VerticalAlignment="Center" />
+                                <TextBlock Text="{local:Tr headphones}" Style="{StaticResource CardText}" VerticalAlignment="Center" />
                                 <ComboBox x:Name="HeadphoneBox" Style="{StaticResource DarkCombo}" Width="200"
                                           HorizontalAlignment="Right" SelectionChanged="Headphone_Changed" />
                             </Grid>
@@ -186,8 +186,8 @@
                                 <StackPanel>
                                     <Canvas x:Name="ClearPhaseCanvas" Height="96" ClipToBounds="True" />
                                     <Grid Margin="0,4,0,0">
-                                        <TextBlock Text="20 Гц" Style="{StaticResource CardText}" FontSize="10" />
-                                        <TextBlock Text="20 кГц" Style="{StaticResource CardText}" FontSize="10" HorizontalAlignment="Right" />
+                                        <TextBlock Text="{local:Tr axis_20hz}" Style="{StaticResource CardText}" FontSize="10" />
+                                        <TextBlock Text="{local:Tr axis_20khz}" Style="{StaticResource CardText}" FontSize="10" HorizontalAlignment="Right" />
                                     </Grid>
                                 </StackPanel>
                             </Border>
@@ -201,7 +201,7 @@
                         <Grid>
                             <StackPanel>
                                 <TextBlock Text="Dynamic Normalizer" Style="{StaticResource CardTitle}" />
-                                <TextBlock Text="Выравнивает громкость между треками"
+                                <TextBlock Text="{local:Tr normalizer_desc}"
                                            Style="{StaticResource CardText}" Margin="0,3,60,0" />
                             </StackPanel>
                             <CheckBox x:Name="NormalizerBox" Style="{StaticResource Switch}" HorizontalAlignment="Right"
@@ -214,7 +214,7 @@
                         <Grid>
                             <StackPanel>
                                 <TextBlock Text="Direct Source" Style="{StaticResource CardTitle}" />
-                                <TextBlock Text="Звук без обработки: все эффекты выключены"
+                                <TextBlock Text="{local:Tr direct_desc}"
                                            Style="{StaticResource CardText}" Margin="0,3,60,0" />
                             </StackPanel>
                             <CheckBox x:Name="DirectBox" Style="{StaticResource Switch}" HorizontalAlignment="Right"

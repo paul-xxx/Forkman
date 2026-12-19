@@ -1,0 +1,179 @@
+# Walkman Player for Windows: interface strings (zh). key|text, {0} = value, .one/.few/.many/.other = plural forms
+library_title|音乐库
+search_hint|标题、艺人、专辑
+tab_tracks|歌曲
+tab_albums|专辑
+tab_artists|艺人
+tab_folders|文件夹
+tab_favorites|收藏
+listen|▶  播放
+library_empty|音乐库为空
+add_music_folder|+ 音乐文件夹
+nothing_found|未找到任何内容
+no_favorites|还没有收藏
+nothing_playing|未在播放
+queue_title|播放队列
+add_file|+ 文件
+add_folder|+ 文件夹
+clear|清空
+queue_empty|空
+db|{0} dB
+equalizer|均衡器
+eq_hint|10 个频段，31 Hz 至 16 kHz，步进 1 dB，±20 dB
+dsee_desc|恢复压缩文件的高频（来自固件的神经网络）
+strength|强度
+vinyl_desc|黑胶唱机的温暖声音：唱臂共振、表面噪声
+amount|强度
+vinyl_hint|0 %——与固件完全一致（非常细微）。更高——高频更亮、染色更强、更多噪声与爆裂声
+dc_desc|像模拟放大器一样的低频相位
+vpt_title|环绕声场 (VPT)
+vpt_desc|录音室、俱乐部或音乐厅
+clearphase_desc|为 IER-NW500N / NW510N 耳机提供平直的频响与相位
+headphones|耳机
+normalizer_desc|均衡不同歌曲之间的音量
+direct_desc|无处理的声音：关闭所有音效
+vpt_hint|左右滑动——声音立即变化 · “应用”即保存
+cancel|取消
+apply|应用
+vpt_off|关闭
+vpt_studio|录音室
+vpt_club|俱乐部
+vpt_hall|音乐厅
+vpt_off_desc|未添加空间感的原始声音。
+vpt_studio_desc|录音室的声音。
+vpt_club_desc|现场音乐俱乐部的氛围。
+vpt_hall_desc|音乐厅的宽广感。
+settings_title|设置
+sec_playback|播放
+resume|从上次的位置继续
+resume_desc|启动时打开上次的歌曲，并从停下的那一秒开始
+autoplay|自动播放
+autoplay_desc|播放器打开后立即开始播放音乐
+output|音频输出
+sec_language|语言
+language|界面语言
+language_system|跟随系统
+clear_library|清空音乐库
+unknown_artist|未知艺人
+menu_sound|音效设置
+menu_visualizer|可视化
+menu_settings|设置
+status_restoring|正在恢复音乐库…
+status_scan_error|扫描出错：{0}
+status_loading|正在加载 {0}…
+unit_khz|{0} kHz
+unit_bit|{0} 位
+unit_kbps|{0} kbps
+sound_title|音效设置
+tracks.other|{0} 首歌曲
+albums.other|{0} 张专辑
+close_search|关闭搜索 (Esc)
+search_tip|搜索 (Ctrl+F)
+add_folder_tip|将文件夹添加到音乐库
+back|返回
+prev|上一首
+next|下一首
+collapse_to_library|收起 — 音乐库
+queue_tip|播放队列
+menu|菜单
+volume_tip|音量（单击静音，滚轮调节）
+repeat|重复
+play_pause|播放 / 暂停
+shuffle|随机播放
+drop_title|松开
+drop_hint|文件或文件夹 — 立即开始播放
+close|关闭
+minimize|最小化
+maximize|最大化
+restore|还原
+mode|模式
+device|设备
+sec_window|窗口与系统
+remember_window|记住窗口位置
+remember_window_desc|窗口在关闭时的位置以相同大小打开
+assoc|关联音频文件
+assoc_desc|MP3、FLAC、WAV、M4A/ALAC、AAC、DSD、WMA、AIFF、OGG、Opus、APE：播放器会出现在“打开方式”和默认应用中
+default_app|设为默认播放器…
+default_app_desc|Windows 只允许用户本人选择默认播放器：将打开“设置 → 默认应用”，请在那里选择 Walkman Player
+discord|在 Discord 中显示
+discord_desc|Discord 个人资料会显示“正在收听”：曲名、艺术家、专辑和剩余时间
+discord_covers|从网络获取封面
+discord_covers_desc|Discord 只显示链接中的图片，因此按艺术家和专辑在 iTunes 和 Deezer 上查找封面。找不到时显示 WALKMAN 标志
+more_closed|高级 ▾
+more_open|高级 ▴
+discord_app_desc|只有需要其他名称和图片时才需要自己的 Discord 应用。清空此栏可恢复为“WALKMAN”
+language_desc|播放器菜单、提示和窗口的语言
+search_empty_hint|此标签页中没有与“{0}”匹配的内容
+favorites_hint_win|在播放界面用星标收藏曲目
+library_empty_hint_win|添加音乐文件夹，或将其拖到窗口上
+remove_from_library|从音乐库移除“{0}”
+files_not_deleted_disk|磁盘上的文件不会被删除
+pick_library_folder|音乐库的音乐文件夹
+pick_folder|音乐文件夹
+scanning_folder|正在扫描文件夹…
+reading_tags|正在读取标签… {0}/{1}
+folder_no_audio|此文件夹中没有找到音频文件
+audio_files|音频
+all_files|所有文件
+open_failed|无法打开文件
+file|文件
+level_db|电平 {0} dB
+level_silence|电平：静音
+headphones_other_win|其他耳机
+output_shared|标准 — 适合所有人
+output_exclusive|直通 — 适合发烧友
+device_default|系统默认
+device_missing|已断开的设备
+output_exclusive_hint|声音绕过 Windows 混音器，以曲目的采样率和位深直接送到声卡（如果声卡支持）。播放期间其他程序无法使用此设备，Windows 音量控制也不起作用 — 请在播放器中调节音量。暂停超过 5 秒后会释放声卡。
+output_shared_hint|与其他程序一样：声音经过 Windows 混音器，Windows 音量有效，其他程序可同时发声。不会截断到 16 位 — 数据流为 32 位。
+output_now|当前：{0}
+status_line|状态：{0}
+assoc_none|未关联音频文件
+assoc_ok|已关联的文件类型：{0}
+assoc_other|已关联到播放器的另一个副本：{0} — 再次开启即可用此副本打开
+failed|未成功：{0}
+settings_open_failed|无法打开设置：{0}
+clearphase_nodata|无数据 (assets/firmware/ClearPhase_HP_NW510N_*.lps)
+clearphase_only|ClearPhase 仅适用于 IER-NW500N / IER-NW510N — 其他耳机已关闭。
+clearphase_coeffs|固件系数 ClearPhase_HP_NW510N_{0}.lps：{1} 阶 FIR，频带内 −6…+7 dB，延迟 1.3 毫秒。
+no_data_suffix|（无数据）
+dsee_nomodel|模型未加载（缺少 assets/firmware/DseeAi_ICX1293.bin）
+dsee_model|stdres 模型：{0}，highres：{1}；12 个卷积，预测 24 个频带中的 {2} 个
+sound_hint|Vinyl Processor 使用 vendor/etc/vinylcoeff.csv 中的真实系数（五个模块：vib、arm resonance、stylus scratch、surface noise、cartridge）。DSEE AI 是 Sony 的真实网络（12 个 8×3 卷积 + CReLU + 线性回归），频带分析与合成由我们实现。ClearPhase 使用固件的 .lps 系数（网格：100 Hz、1 kHz、10 kHz）。DC Phase 为近似实现。
+prev_scene|上一个
+next_scene|下一个
+out_exclusive|直通输出（WASAPI 独占）
+out_shared|标准（WASAPI）
+out_compat|兼容（waveOut）
+out_not_open|WASAPI · 未打开
+out_direct_unavailable|直通输出不可用：{0}。正在以标准模式播放
+out_wasapi_unavailable|WASAPI 不可用：{0}。正在以兼容模式播放
+out_open_failed|无法打开音频设备：{0}
+out_device_not_opened|设备未打开
+out_no_device|没有输出设备 (0x{0})
+out_rate_unsupported|设备在独占模式下不支持 {0} kHz
+out_busy|设备正被其他程序以独占模式占用
+out_exclusive_forbidden|Windows 设备属性中禁止了独占模式
+out_format_unsupported|设备不支持此格式
+out_unplugged|设备已断开
+out_wasapi_error|WASAPI 错误 0x{0}
+out_waveout_code|waveOut：代码 {0}
+out_waveout_none|waveOutOpen：代码 {0} — 没有可用的音频设备
+ffmpeg_failed|ffmpeg 无法解码此文件
+ffmpeg_not_started|ffmpeg 未能启动
+discord_off|已关闭
+discord_not_running|Discord 未运行
+discord_need_id|请输入 Application ID
+discord_refused|Discord 拒绝了请求
+discord_connected|已连接
+discord_closed|Discord 关闭了连接
+discord_error|Discord 错误：{0}
+discord_bad_frame|Discord 数据帧无效
+discord_paused|已暂停
+discord_playing|正在播放
+assoc_file_type|音频文件 (Walkman Player)
+assoc_app_desc|Sony Walkman 风格的播放器：DSEE、Vinyl Processor、磁带
+error_title|Walkman Player — 错误
+error_details|详细信息：{0}
+axis_20hz|20 Hz
+axis_20khz|20 kHz

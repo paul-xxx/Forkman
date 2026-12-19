@@ -84,7 +84,7 @@ public sealed class WasapiOut : IAudioOutput
     public Func<float[], int, int>? Fill { set => _fill = value; }
     public bool IsPaused { get; private set; }
     public int LatencyMs { get; private set; }
-    public string Description { get; private set; } = "WASAPI · не открыт";
+    public string Description { get; private set; } = Loc.T("out_not_open");
     public string? LastError { get; private set; }
 
     // ─── команды (из любого потока) ───────────────────────────────────────
@@ -240,7 +240,7 @@ public sealed class WasapiOut : IAudioOutput
                 // выбранной карты нет (отключили) — играем на системную
                 hr = _enumerator.GetDefaultAudioEndpoint(0 /*eRender*/, 1 /*eMultimedia*/, out _device);
             }
-            if (hr < 0 || _device is null) { LastError = $"нет устройства вывода (0x{hr:X8})"; _device = null; return false; }
+            if (hr < 0 || _device is null) { LastError = Loc.F("out_no_device", hr.ToString("X8")); _device = null; return false; }
             return true;
         }
         catch (Exception ex) { LastError = ex.Message; return false; }
@@ -269,7 +269,7 @@ public sealed class WasapiOut : IAudioOutput
             if (neg is null)
             {
                 Marshal.ReleaseComObject(client);
-                LastError = $"устройство не принимает {rate / 1000.0:0.#} кГц в эксклюзивном режиме";
+                LastError = Loc.F("out_rate_unsupported", (rate / 1000.0).ToString("0.#", Loc.Culture));
                 return false;
             }
             (fmt, sample) = neg.Value;
@@ -326,13 +326,13 @@ public sealed class WasapiOut : IAudioOutput
             _bytes = new byte[_bufferFrames * 2 * _containerBytes];
             _streaming = false;
             LatencyMs = (int)(_bufferFrames * 1000L / rate) + (_exclusive ? 0 : 10);
-            Description = (_exclusive ? "Прямой вывод (WASAPI эксклюзив)" : "Обычный (WASAPI)") +
-                          $" · {rate / 1000.0:0.#} кГц · " + sample switch
+            Description = Loc.T(_exclusive ? "out_exclusive" : "out_shared") +
+                          " · " + Loc.F("unit_khz", (rate / 1000.0).ToString("0.#", Loc.Culture)) + " · " + sample switch
                           {
-                              Sample.Float32 => "32 бит float",
-                              Sample.Int32 => "32 бит",
-                              Sample.Int24In32 or Sample.Int24 => "24 бит",
-                              _ => "16 бит"
+                              Sample.Float32 => Loc.F("unit_bit", 32) + " float",
+                              Sample.Int32 => Loc.F("unit_bit", 32),
+                              Sample.Int24In32 or Sample.Int24 => Loc.F("unit_bit", 24),
+                              _ => Loc.F("unit_bit", 16)
                           } + " · " + DeviceName(_device);
             LastError = null;
             return true;
@@ -522,11 +522,11 @@ public sealed class WasapiOut : IAudioOutput
 
     private static string Explain(int hr) => hr switch
     {
-        AUDCLNT_E_DEVICE_IN_USE => "устройство занято другой программой в эксклюзивном режиме",
-        AUDCLNT_E_EXCLUSIVE_MODE_NOT_ALLOWED => "эксклюзивный режим запрещён в свойствах устройства Windows",
-        AUDCLNT_E_UNSUPPORTED_FORMAT => "устройство не принимает этот формат",
-        AUDCLNT_E_DEVICE_INVALIDATED => "устройство отключено",
-        _ => $"ошибка WASAPI 0x{hr:X8}"
+        AUDCLNT_E_DEVICE_IN_USE => Loc.T("out_busy"),
+        AUDCLNT_E_EXCLUSIVE_MODE_NOT_ALLOWED => Loc.T("out_exclusive_forbidden"),
+        AUDCLNT_E_UNSUPPORTED_FORMAT => Loc.T("out_format_unsupported"),
+        AUDCLNT_E_DEVICE_INVALIDATED => Loc.T("out_unplugged"),
+        _ => Loc.F("out_wasapi_error", hr.ToString("X8"))
     };
 
     // ─── список устройств ────────────────────────────────────────────────

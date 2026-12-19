@@ -27,13 +27,10 @@ for both a Windows desktop and Android.
 
 > ## 🌍 Languages
 >
-> **Android:** 18 interface languages — English, Русский, Українська, Беларуская, Қазақша,
+> **Android and Windows:** 18 interface languages — English, Русский, Українська, Беларуская, Қазақша,
 > Deutsch, Français, Español, Português, Italiano, Polski, Türkçe, 中文, 日本語, 한국어,
-> Bahasa Indonesia, Tiếng Việt, हिन्दी. The phone language is used by default; any of them
-> can be picked in *Settings → Language*.
->
-> **Windows:** the interface is still Russian only; localisation is next on the
-> [roadmap](#roadmap). Numbers, icons and the transport buttons do not depend on the language.
+> Bahasa Indonesia, Tiếng Việt, हिन्दी. The system language is used by default; any of them
+> can be picked in *Settings → Language* (on Windows the window switches at once, no restart).
 
 ---
 
@@ -238,12 +235,11 @@ build.cmd                    one entry point: build.cmd test | win | apk | relea
 
 ## Roadmap
 
-1. **Windows interface localisation** — the same 18 languages as Android (done on Android).
-2. Playlists, gapless playback.
-3. A single "now playing" state shared by the Windows and Android players.
-4. DSD → PCM decoder so DSD files play on both platforms.
-5. Deeper sound chain work: exact preset curves, normalizer tables, headphone profiles.
-6. Exact parity with the reference for the top-end synthesis filters.
+1. Playlists, gapless playback.
+2. A single "now playing" state shared by the Windows and Android players.
+3. DSD → PCM decoder so DSD files play on both platforms.
+4. Deeper sound chain work: exact preset curves, normalizer tables, headphone profiles.
+5. Exact parity with the reference for the top-end synthesis filters.
 
 ---
 

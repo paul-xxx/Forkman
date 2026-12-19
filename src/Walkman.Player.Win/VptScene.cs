@@ -19,18 +19,18 @@ public static class VptScene
 
     public static string Name(VptMode m) => m switch
     {
-        VptMode.Studio => "Студия",
-        VptMode.Club => "Клуб",
-        VptMode.Hall => "Концертный зал",
-        _ => "Выключено"
+        VptMode.Studio => Loc.T("vpt_studio"),
+        VptMode.Club => Loc.T("vpt_club"),
+        VptMode.Hall => Loc.T("vpt_hall"),
+        _ => Loc.T("vpt_off")
     };
 
     public static string Description(VptMode m) => m switch
     {
-        VptMode.Studio => "Звучание студии звукозаписи.",
-        VptMode.Club => "Атмосфера клуба с живой музыкой.",
-        VptMode.Hall => "Простор концертного зала.",
-        _ => "Исходный звук без добавленного пространства."
+        VptMode.Studio => Loc.T("vpt_studio_desc"),
+        VptMode.Club => Loc.T("vpt_club_desc"),
+        VptMode.Hall => Loc.T("vpt_hall_desc"),
+        _ => Loc.T("vpt_off_desc")
     };
 
     /// <summary>Порядок страниц как в add-on: Выкл, Студия, Клуб, Зал (`NATIVE_MODES` = {4, 0, 1, 3}).</summary>

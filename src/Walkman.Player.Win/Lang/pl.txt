@@ -1,0 +1,185 @@
+# Walkman Player for Windows: interface strings (pl). key|text, {0} = value, .one/.few/.many/.other = plural forms
+library_title|Biblioteka
+search_hint|Tytuł, wykonawca, album
+tab_tracks|Utwory
+tab_albums|Albumy
+tab_artists|Wykonawcy
+tab_folders|Foldery
+tab_favorites|Ulubione
+listen|▶  Słuchaj
+library_empty|Biblioteka jest pusta
+add_music_folder|+ Folder z muzyką
+nothing_found|Nic nie znaleziono
+no_favorites|Brak ulubionych
+nothing_playing|Nic nie jest odtwarzane
+queue_title|Kolejka
+add_file|+ Plik
+add_folder|+ Folder
+clear|Wyczyść
+queue_empty|pusto
+db|{0} dB
+equalizer|Korektor
+eq_hint|10 pasm od 31 Hz do 16 kHz, krok 1 dB, ±20 dB
+dsee_desc|Odtwarza wysokie tony skompresowanych plików (sieć neuronowa z oprogramowania)
+strength|Siła
+vinyl_desc|Ciepły dźwięk gramofonu: rezonans ramienia, szum powierzchni
+amount|Intensywność
+vinyl_hint|0 % — dokładnie jak w oprogramowaniu (bardzo subtelnie). Więcej — jaśniejsze wysokie tony, mocniejsze zabarwienie, szum i trzaski
+dc_desc|Faza basu jak we wzmacniaczu analogowym
+vpt_title|Otoczenie (VPT)
+vpt_desc|Studio, klub lub sala koncertowa
+clearphase_desc|Płaska charakterystyka i faza dla słuchawek IER-NW500N / NW510N
+headphones|Słuchawki
+normalizer_desc|Wyrównuje głośność między utworami
+direct_desc|Dźwięk bez przetwarzania: wszystkie efekty wyłączone
+vpt_hint|Przesuwaj — dźwięk zmienia się od razu · „Zastosuj” zapisuje
+cancel|Anuluj
+apply|Zastosuj
+vpt_off|Wyłączone
+vpt_studio|Studio
+vpt_club|Klub
+vpt_hall|Sala koncertowa
+vpt_off_desc|Oryginalny dźwięk bez dodanej przestrzeni.
+vpt_studio_desc|Brzmienie studia nagraniowego.
+vpt_club_desc|Atmosfera klubu z muzyką na żywo.
+vpt_hall_desc|Przestrzeń sali koncertowej.
+settings_title|Ustawienia
+sec_playback|ODTWARZANIE
+resume|Wznawiaj od miejsca zatrzymania
+resume_desc|Po uruchomieniu otwiera się ostatni utwór w sekundzie, w której go zatrzymano
+autoplay|Autoodtwarzanie
+autoplay_desc|Muzyka zaczyna grać zaraz po otwarciu odtwarzacza
+output|Wyjście audio
+sec_language|JĘZYK
+language|Język interfejsu
+language_system|Domyślny systemu
+clear_library|Wyczyść bibliotekę
+unknown_artist|Nieznany wykonawca
+menu_sound|Ustawienia dźwięku
+menu_visualizer|Wizualizacja
+menu_settings|Ustawienia
+status_restoring|przywracanie biblioteki…
+status_scan_error|błąd skanowania: {0}
+status_loading|wczytywanie {0}…
+unit_khz|{0} kHz
+unit_bit|{0} bit
+unit_kbps|{0} kb/s
+sound_title|Ustawienia dźwięku
+tracks.one|{0} utwór
+tracks.few|{0} utwory
+tracks.many|{0} utworów
+tracks.other|{0} utworu
+albums.one|{0} album
+albums.few|{0} albumy
+albums.many|{0} albumów
+albums.other|{0} albumu
+close_search|Zamknij wyszukiwanie (Esc)
+search_tip|Szukaj (Ctrl+F)
+add_folder_tip|Dodaj folder do biblioteki
+back|Wstecz
+prev|Poprzedni
+next|Następny
+collapse_to_library|Zwiń — biblioteka
+queue_tip|Kolejka odtwarzania
+menu|Menu
+volume_tip|Głośność (klik — wycisz, kółko — ciszej/głośniej)
+repeat|Powtarzaj
+play_pause|Odtwarzaj / pauza
+shuffle|Losowo
+drop_title|UPUŚĆ
+drop_hint|plik lub folder — od razu zagra
+close|Zamknij
+minimize|Minimalizuj
+maximize|Maksymalizuj
+restore|Przywróć
+mode|Tryb
+device|Urządzenie
+sec_window|OKNO I SYSTEM
+remember_window|Zapamiętuj położenie okna
+remember_window_desc|Okno otwiera się w tym samym miejscu i w tym samym rozmiarze co przy zamknięciu
+assoc|Skojarz z plikami audio
+assoc_desc|MP3, FLAC, WAV, M4A/ALAC, AAC, DSD, WMA, AIFF, OGG, Opus, APE: odtwarzacz pojawi się w „Otwórz za pomocą” i w aplikacjach domyślnych
+default_app|Ustaw jako domyślny odtwarzacz…
+default_app_desc|Windows pozwala wybrać domyślny odtwarzacz tylko samemu użytkownikowi: otworzą się „Ustawienia → Aplikacje domyślne”, wybierz tam Walkman Player
+discord|Pokazuj w Discordzie
+discord_desc|W profilu Discord widać „Słucha”: tytuł, wykonawcę, album i pozostały czas
+discord_covers|Okładka z internetu
+discord_covers_desc|Discord pokazuje tylko obrazy z linku, więc okładki szukamy w iTunes i Deezer po wykonawcy i albumie. Jeśli się nie znajdzie, będzie logo WALKMAN
+more_closed|Zaawansowane ▾
+more_open|Zaawansowane ▴
+discord_app_desc|Własna aplikacja Discord jest potrzebna tylko dla innej nazwy i obrazów. Wyczyść pole, aby wrócić do „WALKMAN”
+language_desc|Język menu, podpowiedzi i okien odtwarzacza
+search_empty_hint|Na tej karcie nic nie pasuje do „{0}”
+favorites_hint_win|Oznaczaj utwory gwiazdką na ekranie odtwarzania
+library_empty_hint_win|Dodaj folder z muzyką lub przeciągnij go na okno
+remove_from_library|Usuń „{0}” z biblioteki
+files_not_deleted_disk|pliki na dysku nie są usuwane
+pick_library_folder|Folder z muzyką dla biblioteki
+pick_folder|Folder z muzyką
+scanning_folder|skanuję folder…
+reading_tags|czytam tagi… {0}/{1}
+folder_no_audio|w tym folderze nie znaleziono plików audio
+audio_files|Audio
+all_files|Wszystkie pliki
+open_failed|nie udało się otworzyć pliku
+file|Plik
+level_db|poziom {0} dB
+level_silence|poziom: cisza
+headphones_other_win|Inne słuchawki
+output_shared|Zwykły — dla wszystkich
+output_exclusive|Bezpośredni — dla audiofilów
+device_default|Domyślne systemowe
+device_missing|Odłączone urządzenie
+output_exclusive_hint|Dźwięk trafia prosto do karty dźwiękowej, z pominięciem miksera Windows, z częstotliwością i rozdzielczością utworu (jeśli karta je obsługuje). Gdy odtwarzacz gra, inne programy nie mogą korzystać z tego urządzenia, a głośność Windows nie działa — głośność ustawia się w odtwarzaczu. Po pauzie dłuższej niż 5 sekund karta zostaje zwolniona.
+output_shared_hint|Jak w każdym programie: dźwięk idzie przez mikser Windows, działa głośność Windows, inne programy grają jednocześnie. Bez obcinania do 16 bitów — strumień ma 32 bity.
+output_now|Teraz: {0}
+status_line|Stan: {0}
+assoc_none|Nieskojarzony z plikami audio
+assoc_ok|Skojarzone typy plików: {0}
+assoc_other|Skojarzony z inną kopią odtwarzacza: {0} — włącz ponownie, aby otwierać tą
+failed|Nie udało się: {0}
+settings_open_failed|Nie udało się otworzyć Ustawień: {0}
+clearphase_nodata|brak danych (assets/firmware/ClearPhase_HP_NW510N_*.lps)
+clearphase_only|ClearPhase działa tylko z IER-NW500N / IER-NW510N — dla innych słuchawek jest wyłączony.
+clearphase_coeffs|Współczynniki firmware ClearPhase_HP_NW510N_{0}.lps: FIR o {1} współczynnikach, −6…+7 dB w paśmie, opóźnienie 1,3 ms.
+no_data_suffix| (brak danych)
+dsee_nomodel|model niezaładowany (brak assets/firmware/DseeAi_ICX1293.bin)
+dsee_model|modele stdres: {0}, highres: {1}; 12 splotów, przewiduje {2} z 24 pasm
+sound_hint|Vinyl Processor korzysta z prawdziwych współczynników z vendor/etc/vinylcoeff.csv (pięć bloków: vib, arm resonance, stylus scratch, surface noise, cartridge). DSEE AI to prawdziwa sieć Sony (12 splotów 8×3 + CReLU + regresja liniowa); analiza i synteza pasm są nasze. ClearPhase używa współczynników .lps z firmware (siatka: 100 Hz, 1 kHz, 10 kHz). DC Phase to przybliżenie.
+prev_scene|Poprzednie
+next_scene|Następne
+out_exclusive|Wyjście bezpośrednie (WASAPI wyłączny)
+out_shared|Zwykły (WASAPI)
+out_compat|Zgodny (waveOut)
+out_not_open|WASAPI · nie otwarto
+out_direct_unavailable|Wyjście bezpośrednie niedostępne: {0}. Gra tryb zwykły
+out_wasapi_unavailable|WASAPI niedostępne: {0}. Gra tryb zgodny
+out_open_failed|nie udało się otworzyć urządzenia audio: {0}
+out_device_not_opened|urządzenie się nie otworzyło
+out_no_device|brak urządzenia wyjściowego (0x{0})
+out_rate_unsupported|urządzenie nie przyjmuje {0} kHz w trybie wyłącznym
+out_busy|urządzenie jest zajęte przez inny program w trybie wyłącznym
+out_exclusive_forbidden|tryb wyłączny jest zabroniony we właściwościach urządzenia w Windows
+out_format_unsupported|urządzenie nie przyjmuje tego formatu
+out_unplugged|urządzenie jest odłączone
+out_wasapi_error|błąd WASAPI 0x{0}
+out_waveout_code|waveOut: kod {0}
+out_waveout_none|waveOutOpen: kod {0} — brak dostępnego urządzenia audio
+ffmpeg_failed|ffmpeg nie zdekodował pliku
+ffmpeg_not_started|ffmpeg się nie uruchomił
+discord_off|wyłączone
+discord_not_running|Discord nie jest uruchomiony
+discord_need_id|podaj Application ID
+discord_refused|Discord odmówił
+discord_connected|połączono
+discord_closed|Discord zamknął połączenie
+discord_error|błąd Discorda: {0}
+discord_bad_frame|błędna ramka Discorda
+discord_paused|Wstrzymano
+discord_playing|Odtwarza
+assoc_file_type|Plik audio (Walkman Player)
+assoc_app_desc|Odtwarzacz w stylu Sony Walkman: DSEE, Vinyl Processor, kaseta
+error_title|Walkman Player — błąd
+error_details|Szczegóły: {0}
+axis_20hz|20 Hz
+axis_20khz|20 kHz

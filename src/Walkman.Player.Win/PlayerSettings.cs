@@ -26,4 +26,7 @@ public sealed class PlayerSettings
 
     /// <summary>Устройство вывода (ID из Windows; пусто — системное по умолчанию).</summary>
     public string OutputDevice { get; set; } = "";
+
+    /// <summary>Язык интерфейса (код из <see cref="Loc.Languages"/>; пусто — как в системе).</summary>
+    public string Language { get; set; } = "";
 }

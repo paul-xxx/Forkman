@@ -43,6 +43,10 @@
     <Resource Include="assets\ui\*.png" />
   </ItemGroup>
   <ItemGroup>
+    <!-- строки интерфейса: Lang/<код>.txt, «ключ|текст» (см. Loc.cs) -->
+    <EmbeddedResource Include="Lang\*.txt" LogicalName="Lang.%(Filename).txt" />
+  </ItemGroup>
+  <ItemGroup>
     <!-- Ассеты кассеты и данные из прошивки зашиты в exe (имя ресурса = путь assets/…), см. AppAssets.cs -->
     <EmbeddedResource Include="$(MSBuildThisFileDirectory)..\..\assets\cassette\pictures\*.jpg"
           LogicalName="assets/cassette/pictures/%(Filename)%(Extension)" />

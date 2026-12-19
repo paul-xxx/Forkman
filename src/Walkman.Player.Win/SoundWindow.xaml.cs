@@ -45,6 +45,17 @@ public partial class SoundWindow : Window
         _loading = false;
         DrawCurve();
         Loaded += (_, _) => PlayIntro();
+        Loc.Changed += Relocalize;
+        Closed += (_, _) => Loc.Changed -= Relocalize;
+    }
+
+    /// <summary>Язык сменился: подписи из кода (наушники, дБ, справка) собираем заново.</summary>
+    private void Relocalize()
+    {
+        _loading = true;
+        FillCombos();
+        Load();
+        _loading = false;
     }
 
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
@@ -144,7 +155,7 @@ public partial class SoundWindow : Window
             "Type B LOW", "Type B STANDARD", "Type B HIGH",
             "Type C LOW", "Type C STANDARD", "Type C HIGH"
         };
-        HeadphoneBox.ItemsSource = new[] { "Другие наушники", "IER-NW500N", "IER-NW510N" };
+        HeadphoneBox.ItemsSource = new[] { Loc.T("headphones_other_win"), "IER-NW500N", "IER-NW510N" };
     }
 
     /// <summary>Наушники: ClearPhase доступен только для IER-NW500N/NW510N (как на плеере).</summary>
@@ -156,17 +167,16 @@ public partial class SoundWindow : Window
         ClearPhaseBox.IsChecked = s.ClearPhaseActive;
         var cp = _engine.Chain.ClearPhase;
         ClearPhaseInfo.Text = !cp.Loaded
-            ? "нет данных (assets/firmware/ClearPhase_HP_NW510N_*.lps)"
+            ? Loc.T("clearphase_nodata")
             : !supported
-                ? "ClearPhase работает только с IER-NW500N / IER-NW510N — для других наушников выключен."
-                : $"Коэффициенты прошивки ClearPhase_HP_NW510N_{cp.ActiveFileRate}.lps: КИХ {Walkman.Core.Sound.ClearPhaseFilter.Taps} отводов, " +
-                  "−6…+7 дБ по полосе, задержка 1,3 мс.";
+                ? Loc.T("clearphase_only")
+                : Loc.F("clearphase_coeffs", cp.ActiveFileRate, Walkman.Core.Sound.ClearPhaseFilter.Taps);
     }
 
     private void UpdateVptCard()
     {
         var m = _engine.Settings.VptMode;
-        VptModeText.Text = VptScene.Name(m) + (_engine.Chain.Vpt.Loaded ? "" : " (нет данных)");
+        VptModeText.Text = VptScene.Name(m) + (_engine.Chain.Vpt.Loaded ? "" : Loc.T("no_data_suffix"));
         VptThumb.Source = VptScene.Create(m);
     }
 
@@ -249,7 +259,7 @@ public partial class SoundWindow : Window
         BassSlider.Value = s.ClearBassLevel;
         DseeBox.IsChecked = s.DseeEnabled;
         DseeAmount.Value = s.DseeLevelDb;
-        DseeAmountLabel.Text = (s.DseeLevelDb > 0 ? "+" : "") + s.DseeLevelDb.ToString("0") + " дБ";
+        DseeAmountLabel.Text = Loc.F("db", (s.DseeLevelDb > 0 ? "+" : "") + s.DseeLevelDb.ToString("0"));
         VinylBox.IsChecked = s.VinylEnabled;
         VinylTypeBox.SelectedIndex = (int)s.VinylType - 1;
         VinylAmount.Value = s.VinylAmount;
@@ -270,16 +280,11 @@ public partial class SoundWindow : Window
 
         var dsee = _engine.Chain.Dsee;
         DseeInfo.Text = dsee.Model is null
-            ? "модель не загружена (нет assets/firmware/DseeAi_ICX1293.bin)"
-            : $"{dsee.Model.StandardModels.Count} моделей stdres + {(dsee.Model.HighResModel is null ? 0 : 1)} highres, " +
-              $"12 свёрток, предсказывает {dsee.PredictedBands} полос из 24";
+            ? Loc.T("dsee_nomodel")
+            : Loc.F("dsee_model", dsee.Model.StandardModels.Count, dsee.Model.HighResModel is null ? 0 : 1, dsee.PredictedBands);
 
-        HintText.Text = "Vinyl Processor считается по настоящим коэффициентам vendor/etc/vinylcoeff.csv " +
-                        "(пять блоков: vib, arm resonance, stylus scratch, surface noise, cartridge). " +
-                        "DSEE AI — настоящая сеть Sony (12 свёрток 8×3 + CReLU + линейная регрессия), " +
-                        "анализ/синтез полос наш. ClearPhase — коэффициенты .lps прошивки (сетка: 100 Гц, 1 кГц, 10 кГц). " +
-                        "DC Phase — аппроксимация.";
-        BassLabel.Text = $"{s.ClearBassLevel} дБ";
+        HintText.Text = Loc.T("sound_hint");
+        BassLabel.Text = Loc.F("db", s.ClearBassLevel);
     }
 
     private void ApplyBand(int index, int gain)
@@ -329,7 +334,7 @@ public partial class SoundWindow : Window
         if (_loading || _engine is null) return;
         int level = (int)Math.Round(e.NewValue);
         _engine.Settings.ClearBassLevel = level;
-        if (BassLabel is not null) BassLabel.Text = $"{level} дБ";
+        if (BassLabel is not null) BassLabel.Text = Loc.F("db", level);
         Apply();
     }
 
@@ -345,7 +350,7 @@ public partial class SoundWindow : Window
         if (_loading || _engine is null) return;
         _engine.Settings.DseeLevelDb = (float)e.NewValue;
         if (DseeAmountLabel is not null)
-            DseeAmountLabel.Text = (e.NewValue > 0 ? "+" : "") + e.NewValue.ToString("0") + " дБ";
+            DseeAmountLabel.Text = Loc.F("db", (e.NewValue > 0 ? "+" : "") + e.NewValue.ToString("0"));
         Apply();
     }
 

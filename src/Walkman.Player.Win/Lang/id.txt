@@ -1,0 +1,179 @@
+# Walkman Player for Windows: interface strings (id). key|text, {0} = value, .one/.few/.many/.other = plural forms
+library_title|Pustaka
+search_hint|Judul, artis, album
+tab_tracks|Lagu
+tab_albums|Album
+tab_artists|Artis
+tab_folders|Folder
+tab_favorites|Favorit
+listen|▶  Putar
+library_empty|Pustaka kosong
+add_music_folder|+ Folder musik
+nothing_found|Tidak ditemukan apa pun
+no_favorites|Belum ada favorit
+nothing_playing|Tidak ada yang diputar
+queue_title|Antrean
+add_file|+ File
+add_folder|+ Folder
+clear|Kosongkan
+queue_empty|kosong
+db|{0} dB
+equalizer|Equalizer
+eq_hint|10 band dari 31 Hz hingga 16 kHz, langkah 1 dB, ±20 dB
+dsee_desc|Memulihkan nada tinggi file terkompresi (jaringan saraf dari firmware)
+strength|Kekuatan
+vinyl_desc|Suara hangat piringan hitam: resonansi lengan, derau permukaan
+amount|Intensitas
+vinyl_hint|0 % — persis seperti di firmware (sangat halus). Lebih tinggi — nada tinggi lebih cerah, warna lebih kuat, derau dan bunyi klik
+dc_desc|Fase bass seperti amplifier analog
+vpt_title|Ruang (VPT)
+vpt_desc|Studio, klub, atau gedung konser
+clearphase_desc|Respons dan fase datar untuk earphone IER-NW500N / NW510N
+headphones|Headphone
+normalizer_desc|Menyamakan volume antarlagu
+direct_desc|Suara tanpa pemrosesan: semua efek mati
+vpt_hint|Geser — suara langsung berubah · “Terapkan” menyimpan
+cancel|Batal
+apply|Terapkan
+vpt_off|Mati
+vpt_studio|Studio
+vpt_club|Klub
+vpt_hall|Gedung konser
+vpt_off_desc|Suara asli tanpa tambahan ruang.
+vpt_studio_desc|Suara studio rekaman.
+vpt_club_desc|Suasana klub dengan musik langsung.
+vpt_hall_desc|Keluasan gedung konser.
+settings_title|Pengaturan
+sec_playback|PEMUTARAN
+resume|Lanjutkan dari posisi terakhir
+resume_desc|Saat dibuka, lagu terakhir dimulai dari detik tempat Anda berhenti
+autoplay|Putar otomatis
+autoplay_desc|Musik langsung diputar setelah pemutar dibuka
+output|Output audio
+sec_language|BAHASA
+language|Bahasa antarmuka
+language_system|Default sistem
+clear_library|Kosongkan pustaka
+unknown_artist|Artis tidak dikenal
+menu_sound|Pengaturan suara
+menu_visualizer|Visualizer
+menu_settings|Pengaturan
+status_restoring|memulihkan pustaka…
+status_scan_error|kesalahan pemindaian: {0}
+status_loading|memuat {0}…
+unit_khz|{0} kHz
+unit_bit|{0}-bit
+unit_kbps|{0} kbps
+sound_title|Pengaturan suara
+tracks.other|{0} lagu
+albums.other|{0} album
+close_search|Tutup pencarian (Esc)
+search_tip|Cari (Ctrl+F)
+add_folder_tip|Tambahkan folder ke pustaka
+back|Kembali
+prev|Sebelumnya
+next|Berikutnya
+collapse_to_library|Ciutkan — pustaka
+queue_tip|Antrean putar
+menu|Menu
+volume_tip|Volume (klik — bisu, roda — pelan/keras)
+repeat|Ulangi
+play_pause|Putar / jeda
+shuffle|Acak
+drop_title|LEPASKAN
+drop_hint|file atau folder — langsung diputar
+close|Tutup
+minimize|Minimalkan
+maximize|Maksimalkan
+restore|Pulihkan
+mode|Mode
+device|Perangkat
+sec_window|JENDELA DAN SISTEM
+remember_window|Ingat posisi jendela
+remember_window_desc|Jendela terbuka di tempat dan ukuran yang sama seperti saat ditutup
+assoc|Kaitkan dengan file audio
+assoc_desc|MP3, FLAC, WAV, M4A/ALAC, AAC, DSD, WMA, AIFF, OGG, Opus, APE: pemutar muncul di “Buka dengan” dan di aplikasi default
+default_app|Jadikan pemutar default…
+default_app_desc|Windows hanya mengizinkan pengguna sendiri memilih pemutar default: “Pengaturan → Aplikasi default” akan terbuka, pilih Walkman Player di sana
+discord|Tampilkan di Discord
+discord_desc|Profil Discord menampilkan “Mendengarkan”: judul lagu, artis, album, dan sisa waktu
+discord_covers|Sampul dari internet
+discord_covers_desc|Discord hanya menampilkan gambar dari tautan, jadi sampul dicari di iTunes dan Deezer berdasarkan artis dan album. Jika tidak ditemukan, logo WALKMAN yang tampil
+more_closed|Lanjutan ▾
+more_open|Lanjutan ▴
+discord_app_desc|Aplikasi Discord sendiri hanya diperlukan untuk nama dan gambar lain. Kosongkan kolom untuk kembali ke “WALKMAN”
+language_desc|Bahasa menu, tips, dan jendela pemutar
+search_empty_hint|Tidak ada yang cocok dengan “{0}” di tab ini
+favorites_hint_win|Tandai lagu dengan bintang di layar pemutaran
+library_empty_hint_win|Tambahkan folder musik atau seret ke jendela
+remove_from_library|Hapus “{0}” dari pustaka
+files_not_deleted_disk|file di disk tidak dihapus
+pick_library_folder|Folder musik untuk pustaka
+pick_folder|Folder musik
+scanning_folder|memindai folder…
+reading_tags|membaca tag… {0}/{1}
+folder_no_audio|tidak ada file audio di folder ini
+audio_files|Audio
+all_files|Semua file
+open_failed|file tidak dapat dibuka
+file|File
+level_db|level {0} dB
+level_silence|level: hening
+headphones_other_win|Headphone lain
+output_shared|Biasa — untuk semua
+output_exclusive|Langsung — untuk audiofil
+device_default|Default sistem
+device_missing|Perangkat terputus
+output_exclusive_hint|Suara langsung ke kartu suara, melewati mixer Windows, dengan sample rate dan bit depth lagu (jika didukung kartu). Selama pemutar berjalan, program lain tidak dapat memakai perangkat ini dan volume Windows tidak berfungsi — atur volume di pemutar. Setelah jeda lebih dari 5 detik, kartu dilepaskan.
+output_shared_hint|Seperti program lain: suara lewat mixer Windows, volume Windows berfungsi, program lain berbunyi bersamaan. Tanpa pemotongan ke 16 bit — aliran 32 bit.
+output_now|Sekarang: {0}
+status_line|Status: {0}
+assoc_none|Tidak dikaitkan dengan file audio
+assoc_ok|Jenis file yang dikaitkan: {0}
+assoc_other|Dikaitkan dengan salinan pemutar lain: {0} — nyalakan lagi untuk membuka dengan yang ini
+failed|Gagal: {0}
+settings_open_failed|Pengaturan tidak dapat dibuka: {0}
+clearphase_nodata|tidak ada data (assets/firmware/ClearPhase_HP_NW510N_*.lps)
+clearphase_only|ClearPhase hanya bekerja dengan IER-NW500N / IER-NW510N — nonaktif untuk headphone lain.
+clearphase_coeffs|Koefisien firmware ClearPhase_HP_NW510N_{0}.lps: FIR {1} tap, −6…+7 dB di seluruh pita, tunda 1,3 md.
+no_data_suffix| (tidak ada data)
+dsee_nomodel|model tidak dimuat (assets/firmware/DseeAi_ICX1293.bin tidak ada)
+dsee_model|model stdres: {0}, highres: {1}; 12 konvolusi, memprediksi {2} dari 24 pita
+sound_hint|Vinyl Processor memakai koefisien asli dari vendor/etc/vinylcoeff.csv (lima blok: vib, arm resonance, stylus scratch, surface noise, cartridge). DSEE AI adalah jaringan asli Sony (12 konvolusi 8×3 + CReLU + regresi linear); analisis dan sintesis pita buatan kami. ClearPhase memakai koefisien .lps firmware (grid: 100 Hz, 1 kHz, 10 kHz). DC Phase adalah pendekatan.
+prev_scene|Sebelumnya
+next_scene|Berikutnya
+out_exclusive|Keluaran langsung (WASAPI eksklusif)
+out_shared|Biasa (WASAPI)
+out_compat|Kompatibel (waveOut)
+out_not_open|WASAPI · tidak terbuka
+out_direct_unavailable|Keluaran langsung tidak tersedia: {0}. Memutar dalam mode biasa
+out_wasapi_unavailable|WASAPI tidak tersedia: {0}. Memutar dalam mode kompatibel
+out_open_failed|perangkat audio tidak dapat dibuka: {0}
+out_device_not_opened|perangkat tidak terbuka
+out_no_device|tidak ada perangkat keluaran (0x{0})
+out_rate_unsupported|perangkat tidak menerima {0} kHz dalam mode eksklusif
+out_busy|perangkat dipakai program lain dalam mode eksklusif
+out_exclusive_forbidden|mode eksklusif dilarang di properti perangkat Windows
+out_format_unsupported|perangkat tidak menerima format ini
+out_unplugged|perangkat terputus
+out_wasapi_error|kesalahan WASAPI 0x{0}
+out_waveout_code|waveOut: kode {0}
+out_waveout_none|waveOutOpen: kode {0} — tidak ada perangkat audio
+ffmpeg_failed|ffmpeg tidak dapat mendekode file
+ffmpeg_not_started|ffmpeg tidak berjalan
+discord_off|nonaktif
+discord_not_running|Discord tidak berjalan
+discord_need_id|masukkan Application ID
+discord_refused|Discord menolak
+discord_connected|terhubung
+discord_closed|Discord menutup koneksi
+discord_error|kesalahan Discord: {0}
+discord_bad_frame|bingkai Discord tidak valid
+discord_paused|Dijeda
+discord_playing|Memutar
+assoc_file_type|File audio (Walkman Player)
+assoc_app_desc|Pemutar bergaya Sony Walkman: DSEE, Vinyl Processor, kaset
+error_title|Walkman Player — kesalahan
+error_details|Detail: {0}
+axis_20hz|20 Hz
+axis_20khz|20 kHz

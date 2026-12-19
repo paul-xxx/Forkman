@@ -39,11 +39,11 @@ public sealed class TrackFormat
             };
 
             if (SampleRate > 0 && BitDepth > 0)
-                return $"{codec} {FormatRate(SampleRate)} / {BitDepth} бит";
+                return $"{codec} {FormatRate(SampleRate)} / {Loc.F("unit_bit", BitDepth)}";
             if (SampleRate > 0 && BitRate > 0)
-                return $"{codec} {FormatRate(SampleRate)} / {BitRate / 1000} кбит/с";
+                return $"{codec} {FormatRate(SampleRate)} / {Loc.F("unit_kbps", BitRate / 1000)}";
             if (BitRate > 0)
-                return $"{codec} {BitRate / 1000} кбит/с";
+                return $"{codec} {Loc.F("unit_kbps", BitRate / 1000)}";
             return codec;
         }
     }
@@ -52,8 +52,8 @@ public sealed class TrackFormat
     {
         double khz = sampleRate / 1000.0;
         return khz >= 100 || Math.Abs(khz - Math.Round(khz)) < 0.05
-            ? $"{Math.Round(khz):0} кГц"
-            : $"{khz:0.#} кГц";
+            ? Loc.F("unit_khz", Math.Round(khz).ToString("0", Loc.Culture))
+            : Loc.F("unit_khz", khz.ToString("0.#", Loc.Culture));
     }
 }
 

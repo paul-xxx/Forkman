@@ -100,6 +100,8 @@ public partial class MainWindow : Window
         // настройки и положение окна читаем до показа окна, чтобы оно не прыгало из центра
         var early = LoadSession();
         if (early?.Settings is not null) Settings = early.Settings;
+        Loc.Set(Settings.Language);
+        Loc.Changed += OnLanguageChanged;
         if (early is not null) RestorePlacement(early);
 
         // обложка и строки метаданных уезжают/приезжают вместе при смене трека
@@ -376,7 +378,7 @@ public partial class MainWindow : Window
         List<LibraryTrack> scanned = new();
         if (folders.Count > 0)
         {
-            SetBusy(true, "восстанавливаю библиотеку…");
+            SetBusy(true, Loc.T("status_restoring"));
             var excluded = _excludedFolders.ToList();
             try { scanned = await Task.Run(() => BuildItems(folders.SelectMany(EnumerateAudio)
                       .Where(p => !IsUnder(p, excluded)).Distinct(StringComparer.OrdinalIgnoreCase))); }
@@ -532,7 +534,7 @@ public partial class MainWindow : Window
         if (todo.Count == 0) { RebuildGroups(); RefreshLibraryView(); StartCoverScan(generation); return; }
 
         int done = 0;
-        LibraryScanStatus.Text = $"читаю теги… 0/{todo.Count}";
+        LibraryScanStatus.Text = Loc.F("reading_tags", 0, todo.Count);
         Task.Run(() =>
         {
             Parallel.ForEach(todo, new ParallelOptions { MaxDegreeOfParallelism = 4 }, (t, loop) =>
@@ -542,7 +544,7 @@ public partial class MainWindow : Window
                 t.SetTags(tags.Title, tags.Artist, tags.Album);
                 int n = Interlocked.Increment(ref done);
                 if (n % 25 == 0)
-                    Dispatcher.BeginInvoke(() => LibraryScanStatus.Text = $"читаю теги… {n}/{todo.Count}");
+                    Dispatcher.BeginInvoke(() => LibraryScanStatus.Text = Loc.F("reading_tags", n, todo.Count));
             });
             TagCache.Save();
         }).ContinueWith(_ => Dispatcher.BeginInvoke(() =>
@@ -594,8 +596,17 @@ public partial class MainWindow : Window
     }
 
     // ─── библиотека: вкладки и списки ──────────────────────────────────────
+    /// <summary>Вкладки на длинных языках не влезают: колесо мыши листает их вбок.</summary>
+    private void Tabs_MouseWheel(object sender, MouseWheelEventArgs e)
+    {
+        if (sender is not ScrollViewer sv || sv.ScrollableWidth <= 0) return;
+        sv.ScrollToHorizontalOffset(sv.HorizontalOffset - e.Delta / 3.0);
+        e.Handled = true;
+    }
+
     private void Tab_Checked(object sender, RoutedEventArgs e)
     {
+        (sender as FrameworkElement)?.BringIntoView();
         if (LibraryList is null) return;     // ещё идёт InitializeComponent
         _tab = sender == TabAlbums ? LibTab.Albums
              : sender == TabArtists ? LibTab.Artists
@@ -630,7 +641,7 @@ public partial class MainWindow : Window
         {
             DrillTitle.Text = _drill.Title;
             DrillSubtitle.Text = _drill.Kind == GroupKind.Album
-                ? $"{_drill.Subtitle} · {_drill.Tracks.Count} {Words.Tracks(_drill.Tracks.Count)}"
+                ? $"{_drill.Subtitle} · {Words.Tracks(_drill.Tracks.Count)}"
                 : _drill.Subtitle;
             source = _drill.Tracks;
         }
@@ -658,16 +669,16 @@ public partial class MainWindow : Window
         bool noLibrary = _library.Count == 0;
         if (searching && !noLibrary)
         {
-            LibraryEmptyText.Text = "Ничего не найдено";
-            LibraryEmptyHint.Text = $"По запросу «{query}» на этой вкладке пусто";
+            LibraryEmptyText.Text = Loc.T("nothing_found");
+            LibraryEmptyHint.Text = Loc.F("search_empty_hint", query);
             LibraryEmptyButton.Visibility = Visibility.Collapsed;
         }
         else
         {
-            LibraryEmptyText.Text = _tab == LibTab.Favorites && !noLibrary ? "Избранного пока нет" : "Библиотека пуста";
+            LibraryEmptyText.Text = _tab == LibTab.Favorites && !noLibrary ? Loc.T("no_favorites") : Loc.T("library_empty");
             LibraryEmptyHint.Text = _tab == LibTab.Favorites && !noLibrary
-                ? "Отмечайте треки звёздочкой на экране воспроизведения"
-                : "Добавьте папку с музыкой или перетащите её на окно";
+                ? Loc.T("favorites_hint_win")
+                : Loc.T("library_empty_hint_win");
             LibraryEmptyButton.Visibility = _tab == LibTab.Favorites && !noLibrary ? Visibility.Collapsed : Visibility.Visible;
         }
 
@@ -820,13 +831,13 @@ public partial class MainWindow : Window
 
         string folder = group.Tracks[0].Folder;
         var menu = new ContextMenu();
-        var remove = new MenuItem { Header = $"Удалить «{group.Title}» из библиотеки" };
+        var remove = new MenuItem { Header = Loc.F("remove_from_library", group.Title) };
         remove.Click += (_, _) => RemoveFolderFromLibrary(folder);
-        var clear = new MenuItem { Header = "Очистить библиотеку" };
+        var clear = new MenuItem { Header = Loc.T("clear_library") };
         clear.Click += (_, _) => ClearLibrary();
         menu.Items.Add(remove);
         menu.Items.Add(clear);
-        menu.Items.Add(new MenuItem { Header = "файлы на диске не удаляются", IsEnabled = false });
+        menu.Items.Add(new MenuItem { Header = Loc.T("files_not_deleted_disk"), IsEnabled = false });
         menu.PlacementTarget = container;
         menu.IsOpen = true;
         e.Handled = true;
@@ -890,7 +901,7 @@ public partial class MainWindow : Window
 
     private async void AddLibraryFolder_Click(object sender, RoutedEventArgs e)
     {
-        var dialog = new OpenFolderDialog { Title = "Папка с музыкой для библиотеки" };
+        var dialog = new OpenFolderDialog { Title = Loc.T("pick_library_folder") };
         if (dialog.ShowDialog() != true) return;
         await AddLibraryFolderAsync(dialog.FolderName);
     }
@@ -902,8 +913,8 @@ public partial class MainWindow : Window
         if (!_libraryFolders.Contains(folder, StringComparer.OrdinalIgnoreCase)) _libraryFolders.Add(folder);
         _excludedFolders.RemoveAll(x => IsUnder(x, new[] { folder }));     // добавили заново — снова целиком
         var excluded = _excludedFolders.ToList();
-        SetBusy(true, "сканирую папку…");
-        LibraryScanStatus.Text = "сканирую папку…";
+        SetBusy(true, Loc.T("scanning_folder"));
+        LibraryScanStatus.Text = Loc.T("scanning_folder");
         try
         {
             var fresh = Canon(await Task.Run(() => BuildItems(EnumerateAudio(folder).Where(p => !IsUnder(p, excluded)))));
@@ -917,7 +928,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            LibraryScanStatus.Text = "ошибка сканирования: " + ex.Message;
+            LibraryScanStatus.Text = Loc.F("status_scan_error", ex.Message);
         }
         finally
         {
@@ -1022,15 +1033,29 @@ public partial class MainWindow : Window
         Library.ItemsSource = _items;
     }
 
+    /// <summary>
+    /// Язык сменился: XAML-тексты обновились сами (привязки {local:Tr}), а строки, собранные
+    /// в коде (подписи групп, пустая библиотека, счётчик очереди, строка формата), пересобираем.
+    /// </summary>
+    private void OnLanguageChanged()
+    {
+        RebuildGroups();
+        ShowLibraryView(animate: false);
+        UpdateQueueStatus();
+        Window_StateChanged(null, EventArgs.Empty);
+        if (_engine.CurrentPath.Length == 0) TrackTitle.Text = Loc.T("nothing_playing");
+        else if (FormatLine.Text.Length > 0) FormatLine.Text = _engine.Format.Label;
+    }
+
     private void UpdateQueueStatus()
-        => QueueStatus.Text = _items.Count == 0 ? "пусто" : $"{_items.Count} {Words.Tracks(_items.Count)}";
+        => QueueStatus.Text = _items.Count == 0 ? Loc.T("queue_empty") : Words.Tracks(_items.Count);
 
     private void OpenFile_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new OpenFileDialog
         {
             Multiselect = true,
-            Filter = "Аудио|*.mp3;*.flac;*.wav;*.m4a;*.aac;*.ogg;*.opus;*.aiff;*.aif;*.wma;*.ape;*.dsf;*.dff|Все файлы|*.*"
+            Filter = Loc.T("audio_files") + "|*.mp3;*.flac;*.wav;*.m4a;*.aac;*.ogg;*.opus;*.aiff;*.aif;*.wma;*.ape;*.dsf;*.dff|" + Loc.T("all_files") + "|*.*"
         };
         if (dialog.ShowDialog() != true) return;
         AddFiles(dialog.FileNames);
@@ -1039,22 +1064,22 @@ public partial class MainWindow : Window
 
     private async void OpenFolder_Click(object sender, RoutedEventArgs e)
     {
-        var dialog = new OpenFolderDialog { Title = "Папка с музыкой" };
+        var dialog = new OpenFolderDialog { Title = Loc.T("pick_folder") };
         if (dialog.ShowDialog() != true) return;
 
         if (_scanning) return;
         string folder = dialog.FolderName;
-        SetBusy(true, "сканирую папку…");
+        SetBusy(true, Loc.T("scanning_folder"));
         try
         {
             var items = await Task.Run(() => BuildItems(EnumerateAudio(folder)));
             AddToQueue(Canon(items));
             SaveSession();
-            SetBusy(false, items.Count == 0 ? "в этой папке аудиофайлов не нашлось" : null);
+            SetBusy(false, items.Count == 0 ? Loc.T("folder_no_audio") : null);
         }
         catch (Exception ex)
         {
-            SetBusy(false, "ошибка сканирования: " + ex.Message);
+            SetBusy(false, Loc.F("status_scan_error", ex.Message));
         }
     }
 
@@ -1069,7 +1094,7 @@ public partial class MainWindow : Window
         RefreshLibrary();
         UpdateQueueStatus();
 
-        TrackTitle.Text = "Ничего не играет";
+        TrackTitle.Text = Loc.T("nothing_playing");
         TrackArtist.Text = AlbumLine.Text = FormatLine.Text = QueuePosition.Text = "";
         HrBadge.Visibility = Visibility.Collapsed;
         SetCover(null);
@@ -1128,7 +1153,7 @@ public partial class MainWindow : Window
         MaximizeGlyph.Data = Geometry.Parse(max
             ? "M2.5,0.5 H10.5 V8.5 M0.5,2.5 H8.5 V10.5 H0.5 Z"
             : "M0.5,0.5 H10.5 V10.5 H0.5 Z");
-        MaximizeButton.ToolTip = max ? "Восстановить" : "Развернуть";
+        MaximizeButton.ToolTip = Loc.T(max ? "restore" : "maximize");
     }
 
     // ─── плеер поверх библиотеки ───────────────────────────────────────────
@@ -1207,7 +1232,7 @@ public partial class MainWindow : Window
 
         _loading = true;
         _currentIndex = Library.SelectedIndex;
-        StatusLine.Text = "загружаю " + Path.GetFileName(item.Path) + "…";
+        StatusLine.Text = Loc.F("status_loading", Path.GetFileName(item.Path));
 
         bool animate = _playerOpen && _engine.Duration > 0 && !_cassetteScreen;
         bool loaded;
@@ -1238,7 +1263,7 @@ public partial class MainWindow : Window
 
         if (!loaded)
         {
-            MessageBox.Show(this, _engine.LastError ?? "не удалось открыть файл", "Файл",
+            MessageBox.Show(this, _engine.LastError ?? Loc.T("open_failed"), Loc.T("file"),
                 MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
@@ -1936,7 +1961,7 @@ public partial class MainWindow : Window
 
         double peak = _engine.LastBlockPeak;
         LevelLabel.Text = _engine.IsPlaying
-            ? (peak > 0.001 ? $"уровень {20 * Math.Log10(peak):F0} дБ" : "уровень: тишина")
+            ? (peak > 0.001 ? Loc.F("level_db", Math.Round(20 * Math.Log10(peak))) : Loc.T("level_silence"))
             : "";
     }
 

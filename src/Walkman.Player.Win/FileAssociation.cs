@@ -64,7 +64,7 @@ public sealed class FileAssociation
         // ProgID: как открывать, иконка, название типа
         using (var prog = cu.CreateSubKey($@"{Classes}\{ProgId}"))
         {
-            prog.SetValue(null, "Аудиофайл (Walkman Player)");
+            prog.SetValue(null, Loc.T("assoc_file_type"));
             using (var icon = prog.CreateSubKey("DefaultIcon")) icon.SetValue(null, $"\"{exe}\",0");
             using (var cmd = prog.CreateSubKey(@"shell\open\command")) cmd.SetValue(null, Command(exe));
         }
@@ -89,7 +89,7 @@ public sealed class FileAssociation
         using (var caps = cu.CreateSubKey(Capabilities))
         {
             caps.SetValue("ApplicationName", AppName);
-            caps.SetValue("ApplicationDescription", "Плеер в стиле Sony Walkman: DSEE, Vinyl Processor, кассета");
+            caps.SetValue("ApplicationDescription", Loc.T("assoc_app_desc"));
             caps.SetValue("ApplicationIcon", $"\"{exe}\",0");
             using var fa = caps.CreateSubKey("FileAssociations");
             foreach (var ext in Extensions) fa.SetValue(ext, ProgId);

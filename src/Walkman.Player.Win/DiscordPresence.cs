@@ -44,7 +44,7 @@ public sealed class DiscordPresence : IDisposable
     private int _version, _sentVersion = -1;
 
     /// <summary>Состояние для настроек: «подключено», «Discord не запущен» и т. п.</summary>
-    public string Status { get; private set; } = "выключено";
+    public string Status { get; private set; } = Loc.T("discord_off");
     public event Action<string>? StatusChanged;
 
     /// <param name="pipePrefix">Имя канала без номера; автотест подставляет свой.</param>
@@ -114,7 +114,7 @@ public sealed class DiscordPresence : IDisposable
         {
             int wait = Timeout.Infinite;
             try { wait = Step(); }
-            catch (Exception) { Drop(); wait = 15_000; SetStatus("Discord не запущен"); }
+            catch (Exception) { Drop(); wait = 15_000; SetStatus(Loc.T("discord_not_running")); }
             _wake.WaitOne(wait);
         }
         try { if (_pipe is { IsConnected: true }) Send(null); } catch (Exception) { }
@@ -131,7 +131,7 @@ public sealed class DiscordPresence : IDisposable
         {
             if (_pipe is { IsConnected: true }) { try { Send(null); } catch (Exception) { } }
             Drop();
-            SetStatus(!enabled ? "выключено" : "укажите Application ID");
+            SetStatus(Loc.T(!enabled ? "discord_off" : "discord_need_id"));
             _sentVersion = -1;
             return Timeout.Infinite;
         }
@@ -141,7 +141,7 @@ public sealed class DiscordPresence : IDisposable
             Drop();
             long now = Environment.TickCount64;
             if (now < _nextConnect) return (int)(_nextConnect - now);
-            if (!Connect(id)) { _nextConnect = now + 15_000; SetStatus("Discord не запущен"); return 15_000; }
+            if (!Connect(id)) { _nextConnect = now + 15_000; SetStatus(Loc.T("discord_not_running")); return 15_000; }
             _sentVersion = -1;
         }
 
@@ -169,13 +169,13 @@ public sealed class DiscordPresence : IDisposable
                 {
                     string msg = reply?["message"]?.GetValue<string>() ?? reply?["data"]?["message"]?.GetValue<string>() ?? "";
                     pipe.Dispose();
-                    SetStatus("Discord отказал" + (msg.Length > 0 ? ": " + msg : ""));
+                    SetStatus(Loc.T("discord_refused") + (msg.Length > 0 ? ": " + msg : ""));
                     return false;
                 }
                 _pipe = pipe;
                 _connectedId = id;
                 string user = reply["data"]?["user"]?["username"]?.GetValue<string>() ?? "";
-                SetStatus("подключено" + (user.Length > 0 ? " — " + user : ""));
+                SetStatus(Loc.T("discord_connected") + (user.Length > 0 ? " — " + user : ""));
                 return true;
             }
             catch (Exception) { pipe.Dispose(); }
@@ -189,9 +189,9 @@ public sealed class DiscordPresence : IDisposable
         var args = new JsonObject { ["pid"] = Environment.ProcessId, ["activity"] = Activity(now) };
         Write(_pipe, 1, new JsonObject { ["cmd"] = "SET_ACTIVITY", ["args"] = args, ["nonce"] = Guid.NewGuid().ToString() });
         var (op, reply) = Read(_pipe);
-        if (op == 2) throw new IOException("Discord закрыл соединение");
+        if (op == 2) throw new IOException(Loc.T("discord_closed"));
         if (reply?["evt"]?.GetValue<string>() == "ERROR")
-            SetStatus("ошибка Discord: " + (reply["data"]?["message"]?.GetValue<string>() ?? "?"));
+            SetStatus(Loc.F("discord_error", reply["data"]?["message"]?.GetValue<string>() ?? "?"));
     }
 
     /// <summary>Тело активности (null — убрать статус).</summary>
@@ -204,13 +204,13 @@ public sealed class DiscordPresence : IDisposable
             ["large_image"] = now.CoverUrl is { Length: > 0 } cover ? cover : LargeImageKey,
             ["large_text"] = Clip(now.Album.Length > 0 ? now.Album : "Walkman Player"),
             ["small_image"] = now.Playing ? "play" : "pause",
-            ["small_text"] = Clip(!now.Playing ? "Пауза" : now.Format.Length > 0 ? now.Format : "Играет")
+            ["small_text"] = Clip(!now.Playing ? Loc.T("discord_paused") : now.Format.Length > 0 ? now.Format : Loc.T("discord_playing"))
         };
         var activity = new JsonObject
         {
             ["type"] = 2,                                   // «Слушает»
             ["details"] = Clip(now.Title),
-            ["state"] = Clip(now.Artist.Length > 0 ? now.Artist : "Неизвестный исполнитель"),
+            ["state"] = Clip(now.Artist.Length > 0 ? now.Artist : Loc.T("unknown_artist")),
             ["assets"] = assets,
             ["instance"] = false
         };
@@ -249,7 +249,7 @@ public sealed class DiscordPresence : IDisposable
         s.ReadExactly(head);
         int op = BinaryPrimitives.ReadInt32LittleEndian(head);
         int len = BinaryPrimitives.ReadInt32LittleEndian(head.AsSpan(4));
-        if (len < 0 || len > 1 << 20) throw new IOException("плохой кадр Discord");
+        if (len < 0 || len > 1 << 20) throw new IOException(Loc.T("discord_bad_frame"));
         var body = new byte[len];
         s.ReadExactly(body);
         return (op, JsonNode.Parse(body));
@@ -317,7 +317,7 @@ public sealed class DiscordPresence : IDisposable
             long start = act?["timestamps"]?["start"]?.GetValue<long>() ?? 0, end = act?["timestamps"]?["end"]?.GetValue<long>() ?? 0;
             long nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             Check(Math.Abs(nowMs - 30_000 - start) < 3000 && end - start == 200_000, $"полоса времени: начало −30 с, длина 200 с ({end - start} мс)");
-            Check(d.Status.StartsWith("подключено"), "состояние: " + d.Status);
+            Check(d.Status.StartsWith(Loc.T("discord_connected")), "состояние: " + d.Status);
             var withCover = Activity(new NowPlaying("T", "A", "Al", "", true, 0, 10, "https://img/cover.jpg"));
             Check(withCover?["assets"]?["large_image"]?.GetValue<string>() == "https://img/cover.jpg", "обложка по ссылке → large_image");
 
@@ -337,8 +337,8 @@ public sealed class DiscordPresence : IDisposable
             var clear = Next();
             Check(clear.Body?["cmd"]?.GetValue<string>() == "SET_ACTIVITY" && clear.Body?["args"]?["activity"] is null,
                   "выключили — статус в Discord очищен");
-            for (int i = 0; i < 40 && d.Status != "выключено"; i++) Thread.Sleep(50);
-            Check(d.Status == "выключено", "состояние: " + d.Status);
+            for (int i = 0; i < 40 && d.Status != Loc.T("discord_off"); i++) Thread.Sleep(50);
+            Check(d.Status == Loc.T("discord_off"), "состояние: " + d.Status);
         }
         return log.ToString();
     }

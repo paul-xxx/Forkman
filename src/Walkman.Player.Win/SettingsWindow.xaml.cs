@@ -31,6 +31,9 @@ public partial class SettingsWindow : Window
         FillOutput();
         DiscordIdBox.Text = DiscordPresence.EffectiveAppId(settings.DiscordAppId);
         RefreshAssociation();
+        FillLanguages();
+        Loc.Changed += OnLanguageChanged;
+        Closed += (_, _) => Loc.Changed -= OnLanguageChanged;
 #if DEBUG
         VersionText.Text = "Walkman Player · Debug · " + FileAssociation.CurrentExe;
 #else
@@ -57,13 +60,13 @@ public partial class SettingsWindow : Window
     private void FillOutput()
     {
         _outputLoading = true;
-        OutputModeBox.ItemsSource = new[] { "Обычный — для всех", "Прямой — для аудиофилов" };
+        OutputModeBox.ItemsSource = new[] { Loc.T("output_shared"), Loc.T("output_exclusive") };
         OutputModeBox.SelectedIndex = _settings.OutputMode == OutputMode.Exclusive ? 1 : 0;
         _devices = WasapiOut.Devices();
-        var names = new System.Collections.Generic.List<string> { "Системное по умолчанию" };
+        var names = new System.Collections.Generic.List<string> { Loc.T("device_default") };
         names.AddRange(_devices.Select(d => d.Name));
         int sel = _devices.FindIndex(d => d.Id == _settings.OutputDevice);
-        if (sel < 0 && _settings.OutputDevice.Length > 0) names.Add("Отключённое устройство");
+        if (sel < 0 && _settings.OutputDevice.Length > 0) names.Add(Loc.T("device_missing"));
         OutputDeviceBox.ItemsSource = names;
         OutputDeviceBox.SelectedIndex = sel >= 0 ? sel + 1 : _settings.OutputDevice.Length > 0 ? names.Count - 1 : 0;
         UpdateOutputHint();
@@ -72,12 +75,7 @@ public partial class SettingsWindow : Window
 
     private void UpdateOutputHint()
     {
-        OutputModeHint.Text = OutputModeBox.SelectedIndex == 1
-            ? "Звук идёт прямо на звуковую карту, мимо микшера Windows, в частоте и разрядности трека (если карта их поддерживает). " +
-              "Пока плеер играет, другие программы это устройство не слышат, а регулятор громкости Windows не действует — громкость задаётся в плеере. " +
-              "На паузе дольше 5 секунд карта освобождается."
-            : "Как у всех программ: звук идёт через микшер Windows, работает громкость Windows, другие программы звучат одновременно. " +
-              "Без обрезки до 16 бит — поток 32 бит.";
+        OutputModeHint.Text = Loc.T(OutputModeBox.SelectedIndex == 1 ? "output_exclusive_hint" : "output_shared_hint");
     }
 
     private void Output_Changed(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
@@ -95,7 +93,7 @@ public partial class SettingsWindow : Window
     /// <summary>Строка «Сейчас: …» под выбором вывода (обновляется раз в секунду).</summary>
     public void AttachOutput(Func<string> status)
     {
-        void Show() => OutputStatusText.Text = "Сейчас: " + status();
+        void Show() => OutputStatusText.Text = Loc.F("output_now", status());
         _refreshOutput = Show;
         Show();
         var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
@@ -108,13 +106,13 @@ public partial class SettingsWindow : Window
     {
         bool show = DiscordAdvanced.Visibility != Visibility.Visible;
         DiscordAdvanced.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-        DiscordMoreLink.Text = show ? "Дополнительно ▴" : "Дополнительно ▾";
+        DiscordMoreLink.Text = Loc.T(show ? "more_open" : "more_closed");
     }
 
     /// <summary>Показывать состояние подключения к Discord под переключателем.</summary>
     public void AttachDiscord(DiscordPresence discord)
     {
-        void Show(string s) => Dispatcher.BeginInvoke(() => DiscordStatus.Text = "Состояние: " + s);
+        void Show(string s) => Dispatcher.BeginInvoke(() => DiscordStatus.Text = Loc.F("status_line", s));
         Show(discord.Status);
         discord.StatusChanged += Show;
         Closed += (_, _) => discord.StatusChanged -= Show;
@@ -148,11 +146,11 @@ public partial class SettingsWindow : Window
         string? exe = _association.RegisteredExe();
         AssocBox.IsChecked = exe is not null;
         if (exe is null)
-            AssocStatus.Text = "Не связан с аудиофайлами";
+            AssocStatus.Text = Loc.T("assoc_none");
         else if (string.Equals(exe, FileAssociation.CurrentExe, StringComparison.OrdinalIgnoreCase))
-            AssocStatus.Text = $"Связан с {FileAssociation.Extensions.Length} типами файлов";
+            AssocStatus.Text = Loc.F("assoc_ok", FileAssociation.Extensions.Length);
         else
-            AssocStatus.Text = "Связан с другой копией плеера: " + exe + " — включите ещё раз, чтобы открывать этой";
+            AssocStatus.Text = Loc.F("assoc_other", exe);
         DefaultAppsButton.IsEnabled = exe is not null;
     }
 
@@ -165,7 +163,7 @@ public partial class SettingsWindow : Window
         }
         catch (Exception ex)
         {
-            AssocStatus.Text = "Не получилось: " + ex.Message;
+            AssocStatus.Text = Loc.F("failed", ex.Message);
             return;
         }
         RefreshAssociation();
@@ -179,9 +177,41 @@ public partial class SettingsWindow : Window
         }
         catch (Exception ex)
         {
-            AssocStatus.Text = "Не открылись параметры: " + ex.Message;
+            AssocStatus.Text = Loc.F("settings_open_failed", ex.Message);
         }
     }
+
+    // ─── язык интерфейса ─────────────────────────────────────────────────
+    private bool _languageLoading;
+
+    private void FillLanguages()
+    {
+        _languageLoading = true;
+        var items = new System.Collections.Generic.List<string> { Loc.T("language_system") };
+        items.AddRange(Loc.Languages.Select(l => l.Name));
+        LanguageBox.ItemsSource = items;
+        LanguageBox.SelectedIndex = Array.FindIndex(Loc.Languages, l => l.Code == _settings.Language) + 1;
+        _languageLoading = false;
+    }
+
+    private void Language_Changed(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (_languageLoading || LanguageBox.SelectedIndex < 0) return;
+        int i = LanguageBox.SelectedIndex;
+        _settings.Language = i == 0 ? "" : Loc.Languages[i - 1].Code;
+        _save();
+        Loc.Set(_settings.Language);
+    }
+
+    /// <summary>Язык сменился: XAML обновился сам, строки из кода собираем заново (после текущего события).</summary>
+    private void OnLanguageChanged() => Dispatcher.BeginInvoke(() =>
+    {
+        FillOutput();
+        RefreshAssociation();
+        FillLanguages();
+        _refreshOutput?.Invoke();
+        DiscordMoreLink.Text = Loc.T(DiscordAdvanced.Visibility == Visibility.Visible ? "more_open" : "more_closed");
+    });
 
     private void PlayIntro()
     {

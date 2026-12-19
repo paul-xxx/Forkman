@@ -35,7 +35,7 @@ public sealed class LibraryTrack : Notifier
     public string Title => _title.Length > 0 ? _title : FileTitle;
     public string Artist => _artist;
     public string Album => _album;
-    public string ArtistOrUnknown => _artist.Length > 0 ? _artist : "Неизвестный исполнитель";
+    public string ArtistOrUnknown => _artist.Length > 0 ? _artist : Loc.T("unknown_artist");
     public string Subtitle => (_artist.Length > 0 ? _artist : FolderName) + (Kind.Length > 0 ? "   ·   " + Kind : "");
 
     public ImageSource? Cover { get => _cover; set { _cover = value; Raise(); } }
@@ -187,7 +187,7 @@ public static class LibraryGrouping
             group.Tracks.AddRange(g.OrderBy(t => t.Path, StringComparer.OrdinalIgnoreCase));
             string artist = g.Where(t => t.Artist.Length > 0).GroupBy(t => t.Artist)
                 .OrderByDescending(a => a.Count()).Select(a => a.Key).FirstOrDefault() ?? "";
-            group.Subtitle = artist.Length > 0 ? artist : $"{group.Tracks.Count} {Words.Tracks(group.Tracks.Count)}";
+            group.Subtitle = artist.Length > 0 ? artist : Words.Tracks(group.Tracks.Count);
             groups.Add(group);
         }
         return groups.OrderBy(g => g.Title, StringComparer.CurrentCultureIgnoreCase).ToList();
@@ -202,10 +202,11 @@ public static class LibraryGrouping
             group.Tracks.AddRange(g.OrderBy(t => t.Album, StringComparer.CurrentCultureIgnoreCase)
                 .ThenBy(t => t.Path, StringComparer.OrdinalIgnoreCase));
             int albums = g.Select(t => t.Album).Distinct(StringComparer.OrdinalIgnoreCase).Count();
-            group.Subtitle = $"{albums} {Words.Albums(albums)} · {group.Tracks.Count} {Words.Tracks(group.Tracks.Count)}";
+            group.Subtitle = $"{Words.Albums(albums)} · {Words.Tracks(group.Tracks.Count)}";
             groups.Add(group);
         }
-        return groups.OrderBy(g => g.Title == "Неизвестный исполнитель" ? 1 : 0)
+        string unknown = Loc.T("unknown_artist");
+        return groups.OrderBy(g => g.Title == unknown ? 1 : 0)
             .ThenBy(g => g.Title, StringComparer.CurrentCultureIgnoreCase).ToList();
     }
 
@@ -216,22 +217,16 @@ public static class LibraryGrouping
         {
             var group = new LibraryGroup { Kind = GroupKind.Folder, Title = Path.GetFileName(g.Key) is { Length: > 0 } n ? n : g.Key };
             group.Tracks.AddRange(g.OrderBy(t => t.Path, StringComparer.OrdinalIgnoreCase));
-            group.Subtitle = $"{group.Tracks.Count} {Words.Tracks(group.Tracks.Count)}   ·   {g.Key}";
+            group.Subtitle = $"{Words.Tracks(group.Tracks.Count)}   ·   {g.Key}";
             groups.Add(group);
         }
         return groups.OrderBy(g => g.Title, StringComparer.CurrentCultureIgnoreCase).ToList();
     }
 }
 
+/// <summary>Счётчики с числом: «5 треков» / «5 tracks» — по правилам языка интерфейса.</summary>
 public static class Words
 {
-    public static string Plural(int n, string one, string few, string many)
-    {
-        int tail = n % 100;
-        if (tail is >= 11 and <= 14) return many;
-        return (tail % 10) switch { 1 => one, 2 or 3 or 4 => few, _ => many };
-    }
-
-    public static string Tracks(int n) => Plural(n, "трек", "трека", "треков");
-    public static string Albums(int n) => Plural(n, "альбом", "альбома", "альбомов");
+    public static string Tracks(int n) => Loc.P("tracks", n);
+    public static string Albums(int n) => Loc.P("albums", n);
 }

@@ -1,6 +1,7 @@
 <UserControl x:Class="Walkman.Player.Win.VptSheet"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Walkman.Player.Win"
              Foreground="#FFFFFFFF" Focusable="True" FocusVisualStyle="{x:Null}">
 
     <UserControl.Resources>
@@ -68,7 +69,7 @@
                 <RowDefinition Height="60" />
             </Grid.RowDefinitions>
 
-            <TextBlock Text="Окружение (VPT)" FontFamily="{StaticResource Roboto}" FontSize="20"
+            <TextBlock Text="{local:Tr vpt_title}" FontFamily="{StaticResource Roboto}" FontSize="20"
                        Foreground="{StaticResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
 
             <!-- середина: карусель и подписи, по вертикали по центру свободного места -->
@@ -93,16 +94,16 @@
                                TextWrapping="Wrap" TextAlignment="Center" Margin="0,8,0,0" MinHeight="40" />
                 </StackPanel>
                 <Grid Margin="0,6,0,0" HorizontalAlignment="Center" Width="230">
-                    <Button Style="{StaticResource ArrowButton}" HorizontalAlignment="Left" Click="Prev_Click" ToolTip="Предыдущее">
+                    <Button Style="{StaticResource ArrowButton}" HorizontalAlignment="Left" Click="Prev_Click" ToolTip="{local:Tr prev_scene}">
                         <Path Data="M7,0 L0,7 L7,14" Stroke="#E6FFFFFF" StrokeThickness="2" />
                     </Button>
                     <TextBlock x:Name="PosText" FontFamily="{StaticResource Roboto}" FontSize="20"
                                Foreground="{StaticResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    <Button Style="{StaticResource ArrowButton}" HorizontalAlignment="Right" Click="Next_Click" ToolTip="Следующее">
+                    <Button Style="{StaticResource ArrowButton}" HorizontalAlignment="Right" Click="Next_Click" ToolTip="{local:Tr next_scene}">
                         <Path Data="M0,0 L7,7 L0,14" Stroke="#E6FFFFFF" StrokeThickness="2" />
                     </Button>
                 </Grid>
-                <TextBlock Text="Листайте — звук меняется сразу · «Применить» сохраняет" FontFamily="{StaticResource Roboto}"
+                <TextBlock Text="{local:Tr vpt_hint}" FontFamily="{StaticResource Roboto}"
                            FontSize="12" Foreground="#80FFFFFF" HorizontalAlignment="Center" Margin="12,10,12,0"
                            TextWrapping="Wrap" TextAlignment="Center" />
             </StackPanel>
@@ -113,9 +114,9 @@
                     <ColumnDefinition Width="1" />
                     <ColumnDefinition />
                 </Grid.ColumnDefinitions>
-                <Button Content="Отмена" Style="{StaticResource SheetButton}" Click="Cancel_Click" />
+                <Button Content="{local:Tr cancel}" Style="{StaticResource SheetButton}" Click="Cancel_Click" />
                 <Border Grid.Column="1" Background="#33FFFFFF" />
-                <Button Grid.Column="2" Content="Применить" Style="{StaticResource SheetButton}" Click="Accept_Click" />
+                <Button Grid.Column="2" Content="{local:Tr apply}" Style="{StaticResource SheetButton}" Click="Accept_Click" />
             </Grid>
         </Grid>
     </Border>

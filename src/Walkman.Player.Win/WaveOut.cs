@@ -78,8 +78,9 @@ public sealed class WaveOut : IAudioOutput
     public int LatencyMs => BufferCount * BufferFrames * 1000 / SampleRate;
     /// <summary>Код последней ошибки открытия (0 — всё хорошо).</summary>
     public int OpenError { get; private set; }
-    string? IAudioOutput.LastError => OpenError != 0 ? $"waveOut: код {OpenError}" : PumpError;
-    public string Description => $"Совместимый (waveOut) · {SampleRate / 1000.0:0.#} кГц · 16 бит";
+    string? IAudioOutput.LastError => OpenError != 0 ? Loc.F("out_waveout_code", OpenError) : PumpError;
+    public string Description => Loc.T("out_compat") + " · " +
+        Loc.F("unit_khz", (SampleRate / 1000.0).ToString("0.#", Loc.Culture)) + " · " + Loc.F("unit_bit", 16);
     public int PreferredRate(int sourceRate) => 48_000;
 
     private Thread? _pump;
@@ -123,7 +124,7 @@ public sealed class WaveOut : IAudioOutput
 
         int rc = waveOutOpen(out _handle, -1 /*WAVE_MAPPER*/, ref format, IntPtr.Zero, IntPtr.Zero, 0);
         OpenError = rc;
-        if (rc != 0) throw new InvalidOperationException($"waveOutOpen: код {rc} — нет доступного аудиоустройства");
+        if (rc != 0) throw new InvalidOperationException(Loc.F("out_waveout_none", rc));
 
         for (int i = 0; i < BufferCount; i++)
         {

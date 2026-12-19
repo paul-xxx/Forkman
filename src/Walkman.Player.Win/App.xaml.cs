@@ -400,8 +400,8 @@ public partial class App : Application
         {
             string log = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "walkman-player-crash.log");
             System.IO.File.AppendAllText(log, $"{DateTime.Now:u}{Environment.NewLine}{ex}{Environment.NewLine}{Environment.NewLine}");
-            MessageBox.Show($"{ex.Message}{Environment.NewLine}{Environment.NewLine}Подробности: {log}",
-                "Walkman Player — ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show($"{ex.Message}{Environment.NewLine}{Environment.NewLine}{Loc.F("error_details", log)}",
+                Loc.T("error_title"), MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         catch (Exception) { }
     }
