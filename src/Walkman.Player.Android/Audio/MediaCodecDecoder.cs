@@ -18,14 +18,24 @@ public sealed class MediaCodecDecoder : IAudioDecoder
     private readonly int _sourceChannels;
     private bool _inputDone;
     private bool _eof;
-    private bool _isFloat;
+    private Sample _sample = Sample.Pcm16;   // во что кодек кладёт PCM (из его выходного формата)
+    private int _outChannels;                // каналов на выходе кодека (может отличаться от дорожки)
+    private bool _verified;                  // формат сверен по первым настоящим данным
+    private int _sanityBuffers;
+    private long _prevPts = -1;
+    private int _prevSize;
+    private int _widthChecks;
     private byte[] _scratch = new byte[64 * 1024];
     private float[] _pending = new float[8192];
     private int _pendingFrames;
     private int _pendingPos;
-    private float[] _mono = new float[4096];
     private double _lastPtsSeconds;
     private readonly object _lock = new();
+
+    private enum Sample { Pcm16, Pcm8, Pcm24, Pcm32, Float }
+
+    // значения AudioFormat.ENCODING_* (часть появилась только в API 31)
+    private const int EncPcm16 = 2, EncPcm8 = 3, EncFloat = 4, EncPcm24Packed = 21, EncPcm32 = 22;
 
     public int SampleRate { get; }
     public int Channels => _sourceChannels;
@@ -73,6 +83,36 @@ public sealed class MediaCodecDecoder : IAudioDecoder
         catch (Exception) { }
         _codec.Configure(format, null, null, MediaCodecConfigFlags.None);
         _codec.Start();
+
+        // Выходной формат известен уже после configure. Некоторые кодеки (Samsung c2.sec.flac.decoder)
+        // сразу отдают float и НЕ присылают INFO_OUTPUT_FORMAT_CHANGED, потому что формат «не менялся».
+        // Если ждать только этого события, float читается как 16 бит — вместо музыки шипение.
+        _outChannels = _sourceChannels;
+        try { ApplyOutputFormat(_codec.OutputFormat, "start"); }
+        catch (Exception ex) { Files.Log("decoder: output format unknown at start: " + ex.Message); }
+    }
+
+    private void ApplyOutputFormat(MediaFormat? f, string when)
+    {
+        if (f is null) return;
+        int enc = f.ContainsKey(MediaFormat.KeyPcmEncoding) ? f.GetInteger(MediaFormat.KeyPcmEncoding) : EncPcm16;
+        _sample = enc switch
+        {
+            EncFloat => Sample.Float,
+            EncPcm8 => Sample.Pcm8,
+            EncPcm24Packed => Sample.Pcm24,
+            EncPcm32 => Sample.Pcm32,
+            _ => Sample.Pcm16,
+        };
+        if (f.ContainsKey(MediaFormat.KeyChannelCount))
+        {
+            int ch = f.GetInteger(MediaFormat.KeyChannelCount);
+            if (ch > 0) _outChannels = ch;
+        }
+        int rate = f.ContainsKey(MediaFormat.KeySampleRate) ? f.GetInteger(MediaFormat.KeySampleRate) : 0;
+        string name = "";
+        try { name = _codec.Name ?? ""; } catch (Exception) { }
+        Files.Log($"decoder {name} [{when}]: {Mime} {SampleRate} Hz {BitDepth} bit -> pcm {_sample}, {_outChannels} ch, {rate} Hz");
     }
 
     private static string CodecNameFromMime(string mime)
@@ -152,6 +192,7 @@ public sealed class MediaCodecDecoder : IAudioDecoder
                             outBuf.Position(_info.Offset);
                             outBuf.Limit(_info.Offset + _info.Size);
                             Convert(outBuf);
+                            CheckWidth(_info.Size, _info.PresentationTimeUs);
                             lock (_lock) _lastPtsSeconds = _info.PresentationTimeUs / 1_000_000.0;
                         }
                     }
@@ -167,12 +208,7 @@ public sealed class MediaCodecDecoder : IAudioDecoder
             }
             if (index == -2)   // INFO_OUTPUT_FORMAT_CHANGED
             {
-                try
-                {
-                    var f = _codec.OutputFormat;
-                    if (f is not null && f.ContainsKey(MediaFormat.KeyPcmEncoding))
-                        _isFloat = f.GetInteger(MediaFormat.KeyPcmEncoding) == (int)Encoding.PcmFloat;
-                }
+                try { ApplyOutputFormat(_codec.OutputFormat, "changed"); }
                 catch (Exception) { }
                 continue;
             }
@@ -183,62 +219,129 @@ public sealed class MediaCodecDecoder : IAudioDecoder
         return false;
     }
 
+    /// <summary>
+    /// Один выходной буфер кодека → стерео-float в <see cref="_pending"/>.
+    /// Байты копируются одним вызовом в переиспользуемый массив и разбираются здесь же
+    /// (Android — little-endian): без выделений памяти на каждый буфер, чтобы сборщик мусора
+    /// не прерывал звуковой поток.
+    /// </summary>
     private void Convert(Java.Nio.ByteBuffer buffer)
     {
         int bytes = buffer.Remaining();
         if (bytes <= 0) return;
+        if (_scratch.Length < bytes) _scratch = new byte[bytes];
+        buffer.Get(_scratch, 0, bytes);
 
-        int channels = Math.Max(1, _sourceChannels);
-        float[] samples;
+        if (!_verified) Verify(bytes);
 
-        if (_isFloat)
-        {
-            int count = bytes / 4;
-            if (count <= 0) return;
-            var floatBuf = Java.Nio.ByteBuffer.AllocateDirect(bytes) is null ? null : buffer.AsFloatBuffer();
-            if (floatBuf is null) return;
-            samples = new float[count];
-            floatBuf.Get(samples);
-        }
-        else
-        {
-            int count = bytes / 2;
-            if (count <= 0) return;
-            var shortBuf = buffer.AsShortBuffer();
-            if (shortBuf is null) return;
-            var int16 = new short[count];
-            shortBuf.Get(int16);
-            samples = new float[count];
-            for (int i = 0; i < count; i++) samples[i] = int16[i] / 32768f;
-        }
-
-        int frames = samples.Length / channels;
+        int channels = Math.Max(1, _outChannels);
+        int width = _sample switch { Sample.Pcm8 => 1, Sample.Pcm16 => 2, Sample.Pcm24 => 3, _ => 4 };
+        int frames = bytes / (width * channels);
         if (frames <= 0) return;
-
         if (_pending.Length < frames * 2) _pending = new float[frames * 2];
-        if (channels == 1)
+
+        var src = _scratch.AsSpan(0, frames * width * channels);
+        for (int i = 0; i < frames; i++)
         {
-            for (int i = 0; i < frames; i++)
-            {
-                _pending[i * 2] = samples[i];
-                _pending[i * 2 + 1] = samples[i];
-            }
-        }
-        else if (channels == 2)
-        {
-            Array.Copy(samples, _pending, frames * 2);
-        }
-        else
-        {
-            // многоканальный источник: берём L/R из середины (как ffmpeg без -ac)
-            for (int i = 0; i < frames; i++)
-            {
-                _pending[i * 2] = samples[i * channels];
-                _pending[i * 2 + 1] = samples[i * channels + 1];
-            }
+            int at = i * channels * width;
+            float l = ReadSample(src, at, width);
+            float r = channels == 1 ? l : ReadSample(src, at + width, width);
+            _pending[i * 2] = l;
+            _pending[i * 2 + 1] = r;
         }
         _pendingFrames = frames;
         _pendingPos = 0;
+    }
+
+    /// <summary>
+    /// Вторая страховка: настоящая ширина сэмпла по двум соседним буферам — байты буфера,
+    /// делённые на число кадров между их метками времени. Так отличаются 16, 24 и 32 бита,
+    /// которые проверка «похоже на float» различить не может. Срабатывает в первые буферы трека.
+    /// </summary>
+    private void CheckWidth(int size, long ptsUs)
+    {
+        if (_widthChecks >= 3 || size <= 0) return;
+        long prev = _prevPts;
+        int prevSize = _prevSize;
+        _prevPts = ptsUs;
+        _prevSize = size;
+        if (prev < 0 || ptsUs <= prev) return;
+        double frames = (ptsUs - prev) * SampleRate / 1_000_000.0;
+        int channels = Math.Max(1, _outChannels);
+        if (frames < 64) return;
+        double width = prevSize / (frames * channels);
+        int rounded = (int)Math.Round(width);
+        if (rounded < 1 || rounded > 4 || Math.Abs(width - rounded) > 0.1) return;
+        _widthChecks++;
+        int current = _sample switch { Sample.Pcm8 => 1, Sample.Pcm16 => 2, Sample.Pcm24 => 3, _ => 4 };
+        if (rounded == current) { _widthChecks = 3; return; }
+        var fixedSample = rounded switch
+        {
+            1 => Sample.Pcm8,
+            2 => Sample.Pcm16,
+            3 => Sample.Pcm24,
+            _ => _sample == Sample.Float ? Sample.Float : Sample.Pcm32,
+        };
+        Files.Log($"decoder: buffers carry {rounded} bytes per sample, not {current} — reading as {fixedSample}");
+        _sample = fixedSample;
+        _widthChecks = 3;
+    }
+
+    private float ReadSample(ReadOnlySpan<byte> s, int at, int width)
+    {
+        switch (_sample)
+        {
+            case Sample.Float:
+                return BitConverter.Int32BitsToSingle(s[at] | s[at + 1] << 8 | s[at + 2] << 16 | s[at + 3] << 24);
+            case Sample.Pcm16:
+                return (short)(s[at] | s[at + 1] << 8) / 32768f;
+            case Sample.Pcm24:
+                return ((s[at] << 8 | s[at + 1] << 16 | s[at + 2] << 24) >> 8) / 8388608f;
+            case Sample.Pcm32:
+                return (s[at] | s[at + 1] << 8 | s[at + 2] << 16 | s[at + 3] << 24) / 2147483648f;
+            default:
+                return (s[at] - 128) / 128f;
+        }
+    }
+
+    /// <summary>
+    /// Страховка от кодеков, которые пишут в формат одно, а отдают другое: по первым буферам
+    /// с настоящим сигналом проверяем, похожи ли данные на float. У float-звука почти каждое
+    /// 32-битное слово — конечное число по модулю ≤ 2 (или ровно 0); у 16-битного PCM,
+    /// прочитанного как float, так выглядит лишь малая доля слов. Ошибка здесь — это шипение
+    /// во весь уровень вместо музыки, поэтому лучше проверить.
+    /// </summary>
+    private void Verify(int bytes)
+    {
+        if (_sample is Sample.Pcm24 or Sample.Pcm32 or Sample.Pcm8) { _verified = true; return; }
+        int words = bytes / 4, nonZero = 0, floatLike = 0;
+        for (int i = 0; i < words; i++)
+        {
+            int bits = _scratch[i * 4] | _scratch[i * 4 + 1] << 8 | _scratch[i * 4 + 2] << 16 | _scratch[i * 4 + 3] << 24;
+            if (bits == 0) continue;
+            nonZero++;
+            float v = BitConverter.Int32BitsToSingle(bits);
+            float a = Math.Abs(v);
+            if (float.IsFinite(v) && a <= 2f && a >= 1e-10f) floatLike++;
+        }
+        if (nonZero < 512)
+        {
+            // тишина в начале трека: решим по следующим буферам (но не бесконечно)
+            if (++_sanityBuffers > 200) _verified = true;
+            return;
+        }
+        _verified = true;
+        bool looksFloat = floatLike >= nonZero * 0.98;
+        if (looksFloat && _sample != Sample.Float)
+        {
+            Files.Log($"decoder: data is float although format says {_sample} ({floatLike}/{nonZero}) — reading as float");
+            _sample = Sample.Float;
+        }
+        else if (floatLike < nonZero / 2 && _sample == Sample.Float)
+        {
+            Files.Log($"decoder: data is not float although format says so ({floatLike}/{nonZero}) — reading as 16 bit");
+            _sample = Sample.Pcm16;
+        }
     }
 
     public bool Seek(double seconds)
@@ -251,6 +354,7 @@ public sealed class MediaCodecDecoder : IAudioDecoder
             _eof = false;
             _pendingFrames = 0;
             _pendingPos = 0;
+            _prevPts = -1;
             lock (_lock) _lastPtsSeconds = seconds;
             return true;
         }

@@ -243,6 +243,10 @@ public sealed class AudioEngine : IDisposable
         try
         {
             if (_decoder is null) return;
+            // приоритет звукового потока Android (как у AudioTrack-клиентов в системных плеерах):
+            // без него на Samsung фоновые задачи вытесняют декодер и звук «троит»
+            try { Android.OS.Process.SetThreadPriority(Android.OS.ThreadPriority.Audio); }
+            catch (Exception) { }
             CreateTrack();
 
             while (!_stop)
@@ -289,6 +293,8 @@ public sealed class AudioEngine : IDisposable
         finally
         {
             _statePlaying = false;
+            int underruns = Underruns();
+            if (underruns > 0) Files.Log($"audiotrack: {underruns} underruns in this run");
             try { _track?.Pause(); _track?.Flush(); } catch (Exception) { }
             try { _track?.Release(); } catch (Exception) { }
             _track = null;
@@ -417,8 +423,11 @@ public sealed class AudioEngine : IDisposable
     {
         int rate = SampleRate;
         int min = AudioTrack.GetMinBufferSize(rate, ChannelOut.Stereo, Encoding.PcmFloat);
-        _bufferFrames = ChunkFrames * 2;
-        int bytes = Math.Max(min, _bufferFrames * Channels * sizeof(float));
+        // запас: не меньше 4 блоков DSP и 3 системных минимумов (на S21 Ultra ≈ 300 мс).
+        // 2 блока (~93 мс) было мало — паузы сборщика мусора и тяжёлые эффекты (DSEE, VPT)
+        // на Exynos/Snapdragon 888 давали недогрузку и треск
+        _bufferFrames = ChunkFrames * 4;
+        int bytes = Math.Max(min * 3, _bufferFrames * Channels * sizeof(float));
         var format = new AudioFormat.Builder()
             .SetEncoding(Encoding.PcmFloat)
             .SetSampleRate(rate)
@@ -436,7 +445,14 @@ public sealed class AudioEngine : IDisposable
             .SetBufferSizeInBytes(bytes)
             .Build();
         _track = track;
-        _bufferFrames = bytes / (Channels * sizeof(float));
+        _bufferFrames = track.BufferSizeInFrames > 0 ? track.BufferSizeInFrames : bytes / (Channels * sizeof(float));
+        Files.Log($"audiotrack: {rate} Hz float, buffer {_bufferFrames} frames (min {min / (Channels * sizeof(float))})");
+    }
+
+    /// <summary>Сколько раз AudioTrack оставался без данных (для лога после трека).</summary>
+    private int Underruns()
+    {
+        try { return _track?.UnderrunCount ?? 0; } catch (Exception) { return 0; }
     }
 
     private void DoSeek()
