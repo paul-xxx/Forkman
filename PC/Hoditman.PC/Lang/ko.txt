@@ -1,0 +1,200 @@
+# Hoditman Player for Windows: interface strings (ko). key|text, {0} = value, .one/.few/.many/.other = plural forms
+library_title|라이브러리
+search_hint|제목, 아티스트, 앨범
+tab_tracks|곡
+tab_albums|앨범
+tab_artists|아티스트
+tab_folders|폴더
+tab_favorites|즐겨찾기
+listen|▶  재생
+library_empty|라이브러리가 비어 있습니다
+add_music_folder|+ 음악 폴더
+nothing_found|찾은 항목이 없습니다
+no_favorites|즐겨찾기가 아직 없습니다
+nothing_playing|재생 중인 곡 없음
+queue_title|재생 목록
+add_file|+ 파일
+add_folder|+ 폴더
+clear|비우기
+queue_empty|비어 있음
+db|{0} dB
+equalizer|이퀄라이저
+eq_hint|31 Hz~16 kHz 10밴드, 1 dB 단위, ±20 dB
+hfx_desc|압축 파일의 고음역을 복원합니다(펌웨어의 신경망)
+strength|강도
+vinyl_desc|턴테이블의 따뜻한 소리: 톤암 공진, 표면 잡음
+amount|강도
+vinyl_hint|0 % — 펌웨어 그대로(매우 미세). 높일수록 고음이 밝아지고 색채감, 잡음, 튀는 소리가 강해집니다
+vinyl_clicks|딱딱 소리
+vinyl_clicks_hint|0 % — 새 음반, 100 % — 닳은 음반
+tape_title|낡은 테이프
+tape_desc|지친 카세트: 큰 고음이 포화되어 부드러워집니다
+tape_wear|마모
+tape_wow|속도 흔들림
+tape_hiss|히스
+tape_dropouts|소리 끊김
+tape_by_cassette|카세트 종류에 따라
+tape_by_cassette_hint|CHF는 거칠고 UCX는 깨끗하며 Metal은 거의 투명
+tape_romantik|“Romantik”으로 녹음
+tape_romantik_hint|소련제 휴대용: 모노, 테이프를 씹음, 모터 웅웅거림
+tape_side_b|예전에 씹힌 적 있는 테이프
+tape_side_b_hint|끄지 않으면 무슨 농담인지 알게 됩니다
+track_wear|트랙 마모
+track_wear_desc|자주 들을수록 더 닳습니다
+track_wear_state|재생 횟수: {0} · 마모: {1} %
+track_wear_hint|노래마다 자기 카세트가 있어 손상은 늘 같은 자리에 남습니다. 절반 이상 들으면 1회로 셉니다. “낡은 테이프” 없이도 작동
+track_wear_renew|이 트랙에 새 카세트
+tube_title|진공관 앰프
+tube_desc|따뜻한 3극관: 배음이 저음을 그리고 고음은 부드럽게
+tube_heat|열기
+dc_desc|아날로그 앰프 같은 저음 위상
+rxt_title|서라운드 (RXT)
+rxt_desc|스튜디오, 클럽 또는 콘서트홀
+flatphase_desc|IER-NW500N / NW510N 이어폰을 위한 평탄한 주파수 응답과 위상
+headphones|헤드폰
+normalizer_desc|곡 사이의 음량 차이를 맞춥니다
+direct_desc|처리하지 않은 소리: 모든 효과 끔
+rxt_hint|넘기면 소리가 바로 바뀝니다 · “적용”을 누르면 저장됩니다
+cancel|취소
+apply|적용
+rxt_off|끔
+rxt_studio|스튜디오
+rxt_club|클럽
+rxt_hall|콘서트홀
+rxt_off_desc|공간감을 더하지 않은 원래 소리.
+rxt_studio_desc|녹음 스튜디오의 소리.
+rxt_club_desc|라이브 음악이 있는 클럽의 분위기.
+rxt_hall_desc|콘서트홀의 넓은 공간감.
+settings_title|설정
+sec_playback|재생
+resume|이어서 재생
+resume_desc|실행하면 마지막 곡이 멈춘 지점부터 열립니다
+autoplay|자동 재생
+autoplay_desc|플레이어를 열자마자 음악이 재생됩니다
+output|오디오 출력
+sec_language|언어
+language|인터페이스 언어
+language_system|시스템 기본값
+clear_library|라이브러리 비우기
+unknown_artist|알 수 없는 아티스트
+menu_sound|사운드 설정
+menu_visualizer|비주얼라이저
+menu_settings|설정
+status_restoring|라이브러리 복원 중…
+status_scan_error|검색 오류: {0}
+status_loading|{0} 불러오는 중…
+unit_khz|{0} kHz
+unit_bit|{0}비트
+unit_kbps|{0} kbps
+sound_title|사운드 설정
+tracks.other|{0}곡
+albums.other|앨범 {0}개
+close_search|검색 닫기 (Esc)
+search_tip|검색 (Ctrl+F)
+add_folder_tip|라이브러리에 폴더 추가
+back|뒤로
+prev|이전
+next|다음
+collapse_to_library|접기 — 라이브러리
+queue_tip|재생 대기열
+menu|메뉴
+volume_tip|볼륨 (클릭 — 음소거, 휠 — 줄이기/키우기)
+repeat|반복
+play_pause|재생 / 일시정지
+shuffle|셔플
+drop_title|놓으세요
+drop_hint|파일 또는 폴더 — 바로 재생됩니다
+close|닫기
+minimize|최소화
+maximize|최대화
+restore|이전 크기로
+mode|모드
+device|장치
+sec_window|창 및 시스템
+remember_window|창 위치 기억
+remember_window_desc|창을 닫을 때와 같은 위치, 같은 크기로 엽니다
+assoc|오디오 파일과 연결
+assoc_desc|MP3, FLAC, WAV, M4A/ALAC, AAC, DSD, WMA, AIFF, OGG, Opus, APE: 플레이어가 “연결 프로그램”과 기본 앱에 표시됩니다
+default_app|기본 플레이어로 설정…
+default_app_desc|Windows에서는 사용자만 기본 플레이어를 선택할 수 있습니다. “설정 → 기본 앱”이 열리면 Hoditman Player를 선택하세요
+discord|Discord에 표시
+discord_desc|Discord 프로필에 “듣는 중”이 표시됩니다: 곡 제목, 아티스트, 앨범, 남은 시간
+discord_covers|인터넷에서 커버 가져오기
+discord_covers_desc|Discord는 링크 이미지만 표시하므로 아티스트와 앨범으로 iTunes와 Deezer에서 커버를 찾습니다. 찾지 못하면 HODITMAN 로고가 표시됩니다
+more_closed|고급 ▾
+more_open|고급 ▴
+discord_app_desc|다른 이름과 이미지를 쓰려는 경우에만 자신의 Discord 앱이 필요합니다. “HODITMAN”으로 되돌리려면 입력란을 비우세요
+language_desc|플레이어 메뉴, 도움말, 창의 언어
+search_empty_hint|이 탭에 “{0}”와 일치하는 항목이 없습니다
+favorites_hint_win|재생 화면에서 별표로 곡을 표시하세요
+library_empty_hint_win|음악 폴더를 추가하거나 창으로 끌어다 놓으세요
+remove_from_library|라이브러리에서 “{0}” 제거
+files_not_deleted_disk|디스크의 파일은 삭제되지 않습니다
+pick_library_folder|라이브러리용 음악 폴더
+pick_folder|음악 폴더
+scanning_folder|폴더 스캔 중…
+reading_tags|태그 읽는 중… {0}/{1}
+folder_no_audio|이 폴더에서 오디오 파일을 찾지 못했습니다
+audio_files|오디오
+all_files|모든 파일
+open_failed|파일을 열 수 없습니다
+file|파일
+level_db|레벨 {0} dB
+level_silence|레벨: 무음
+headphones_other_win|기타 헤드폰
+output_shared|일반 — 모두를 위한
+output_exclusive|다이렉트 — 오디오파일을 위한
+device_default|시스템 기본값
+device_missing|연결이 끊긴 장치
+output_exclusive_hint|소리가 Windows 믹서를 거치지 않고 곡의 샘플레이트와 비트 깊이 그대로 사운드 카드로 바로 전달됩니다(카드가 지원하는 경우). 재생 중에는 다른 프로그램이 이 장치를 사용할 수 없고 Windows 볼륨 조절도 작동하지 않습니다 — 볼륨은 플레이어에서 설정합니다. 5초 넘게 일시정지하면 카드가 해제됩니다.
+output_shared_hint|다른 프로그램과 같습니다: 소리가 Windows 믹서를 거치고, Windows 볼륨이 작동하며, 다른 프로그램도 동시에 소리를 냅니다. 16비트로 자르지 않으며 스트림은 32비트입니다.
+output_now|현재: {0}
+status_line|상태: {0}
+assoc_none|오디오 파일과 연결되지 않음
+assoc_ok|연결된 파일 형식: {0}
+assoc_other|플레이어의 다른 사본과 연결됨: {0} — 이 사본으로 열려면 다시 켜세요
+failed|실패했습니다: {0}
+settings_open_failed|설정을 열 수 없습니다: {0}
+flatphase_nodata|데이터 없음 (assets/data/flat_phase_*.fir)
+flatphase_only|FlatPhase는 IER-NW500N / IER-NW510N에서만 작동합니다 — 다른 헤드폰에서는 꺼집니다.
+flatphase_coeffs|펌웨어 계수 flat_phase_{0}.fir: {1}탭 FIR, 대역 전체 −6…+7 dB, 지연 1.3 ms.
+no_data_suffix| (데이터 없음)
+hfx_nomodel|모델이 로드되지 않음 (assets/data/hfx_net.bin 없음)
+hfx_model|stdres 모델: {0}, highres: {1}; 컨볼루션 12개, 24개 대역 중 {2}개 예측
+prev_scene|이전
+next_scene|다음
+out_exclusive|다이렉트 출력 (WASAPI 독점)
+out_shared|일반 (WASAPI)
+out_compat|호환 (waveOut)
+out_not_open|WASAPI · 열리지 않음
+out_direct_unavailable|다이렉트 출력을 사용할 수 없음: {0}. 일반 모드로 재생 중
+out_wasapi_unavailable|WASAPI를 사용할 수 없음: {0}. 호환 모드로 재생 중
+out_open_failed|오디오 장치를 열 수 없습니다: {0}
+out_device_not_opened|장치가 열리지 않았습니다
+out_no_device|출력 장치 없음 (0x{0})
+out_rate_unsupported|장치가 독점 모드에서 {0} kHz를 지원하지 않습니다
+out_busy|다른 프로그램이 독점 모드로 장치를 사용 중입니다
+out_exclusive_forbidden|Windows 장치 속성에서 독점 모드가 금지되어 있습니다
+out_format_unsupported|장치가 이 형식을 지원하지 않습니다
+out_unplugged|장치 연결이 끊겼습니다
+out_wasapi_error|WASAPI 오류 0x{0}
+out_waveout_code|waveOut: 코드 {0}
+out_waveout_none|waveOutOpen: 코드 {0} — 사용 가능한 오디오 장치가 없습니다
+ffmpeg_failed|ffmpeg가 파일을 디코딩하지 못했습니다
+ffmpeg_not_started|ffmpeg가 시작되지 않았습니다
+discord_off|꺼짐
+discord_not_running|Discord가 실행 중이 아닙니다
+discord_need_id|Application ID를 입력하세요
+discord_refused|Discord가 거부했습니다
+discord_connected|연결됨
+discord_closed|Discord가 연결을 닫았습니다
+discord_error|Discord 오류: {0}
+discord_bad_frame|잘못된 Discord 프레임
+discord_paused|일시정지됨
+discord_playing|재생 중
+assoc_file_type|오디오 파일 (Hoditman Player)
+assoc_app_desc|카세트 플레이어: 테이프, 바이닐, 진공관 앰프, 이퀄라이저
+error_title|Hoditman Player — 오류
+error_details|자세히: {0}
+axis_20hz|20 Hz
+axis_20khz|20 kHz

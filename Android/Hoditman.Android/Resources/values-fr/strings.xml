@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- generated: interface strings (fr); placeholders {0} are filled in C# (Tr.F) -->
+<resources>
+    <string name="app_name" formatted="false">HODITMAN</string>
+    <string name="menu_sound" formatted="false">Réglages du son</string>
+    <string name="menu_visualizer" formatted="false">Visualiseur</string>
+    <string name="menu_settings" formatted="false">Paramètres</string>
+    <string name="no_file_manager" formatted="false">Aucun gestionnaire de fichiers : {0}</string>
+    <string name="folder_no_music" formatted="false">Aucune musique trouvée dans ce dossier</string>
+    <string name="output_desc" formatted="false">AudioTrack : {0} kHz / float 32 bits / stéréo</string>
+    <string name="unit_khz" formatted="false">{0} kHz</string>
+    <string name="unit_bit" formatted="false">{0} bits</string>
+    <string name="unit_kbps" formatted="false">{0} kbit/s</string>
+    <string name="media_library" formatted="false">Médiathèque</string>
+    <string name="no_album" formatted="false">Sans album</string>
+    <string name="unknown_artist" formatted="false">Artiste inconnu</string>
+    <string name="notif_channel" formatted="false">Lecture</string>
+    <string name="notif_channel_desc" formatted="false">En cours de lecture : commandes dans le volet des notifications et sur l’écran de verrouillage</string>
+    <string name="notif_prev" formatted="false">Précédent</string>
+    <string name="notif_pause" formatted="false">Pause</string>
+    <string name="notif_play" formatted="false">Lecture</string>
+    <string name="notif_next" formatted="false">Suivant</string>
+    <string name="status_add_music" formatted="false">Ajoutez de la musique : « + Dossier » ou autorisez l’accès à la musique</string>
+    <string name="status_restoring" formatted="false">restauration de la bibliothèque…</string>
+    <string name="status_queue_empty" formatted="false">La file d’attente est vide</string>
+    <string name="status_scanning" formatted="false">analyse…</string>
+    <string name="status_library_count" formatted="false">dans la bibliothèque : {0}</string>
+    <string name="status_scan_error" formatted="false">erreur d’analyse : {0}</string>
+    <string name="status_loading" formatted="false">chargement de {0}…</string>
+    <string name="status_open_failed" formatted="false">impossible d’ouvrir : {0}</string>
+    <string name="unknown_error" formatted="false">erreur inconnue</string>
+    <string name="folders_title" formatted="false">Dossiers de la bibliothèque</string>
+    <string name="folders_intro" formatted="false">Désactivez les dossiers que vous ne voulez pas voir : tout leur contenu disparaît aussi des morceaux, albums, artistes et dossiers. Les fichiers du téléphone ne sont pas supprimés.</string>
+    <string name="show_all" formatted="false">Tout afficher</string>
+    <string name="storage_phone" formatted="false">Mémoire du téléphone</string>
+    <string name="storage_card" formatted="false">Carte mémoire</string>
+    <string name="storage_added" formatted="false">Dossiers ajoutés</string>
+    <string name="storage_root" formatted="false">Racine de la mémoire</string>
+    <string name="folders_all_shown" formatted="false">Tout est affiché</string>
+    <string name="folders_hidden_tracks" formatted="false">Masqués : {0}</string>
+    <string name="folders_none" formatted="false">Aucun dossier de musique pour l’instant — autorisez l’accès à la musique ou ajoutez un dossier.</string>
+    <string name="folders_here" formatted="false">{0} ici</string>
+    <string name="tab_tracks" formatted="false">Morceaux</string>
+    <string name="tab_albums" formatted="false">Albums</string>
+    <string name="tab_artists" formatted="false">Artistes</string>
+    <string name="tab_folders" formatted="false">Dossiers</string>
+    <string name="tab_favorites" formatted="false">Favoris</string>
+    <string name="library_title" formatted="false">Bibliothèque</string>
+    <string name="search_hint" formatted="false">Titre, artiste, album</string>
+    <string name="listen" formatted="false">▶  Écouter</string>
+    <string name="library_empty" formatted="false">La bibliothèque est vide</string>
+    <string name="add_music_folder" formatted="false">+ Dossier de musique</string>
+    <string name="scanning_title" formatted="false">Analyse…</string>
+    <string name="nothing_found" formatted="false">Aucun résultat</string>
+    <string name="try_another" formatted="false">Essayez un autre mot</string>
+    <string name="no_favorites" formatted="false">Pas encore de favoris</string>
+    <string name="favorites_hint" formatted="false">Touchez ☆ à côté du titre du morceau</string>
+    <string name="library_empty_hint" formatted="false">Ajoutez un dossier de musique — ou autorisez l’accès à la musique du téléphone</string>
+    <string name="hide_folder" formatted="false">Masquer « {0} »</string>
+    <string name="choose_folders" formatted="false">Choisir les dossiers…</string>
+    <string name="files_not_deleted" formatted="false">les fichiers du téléphone ne sont pas supprimés</string>
+    <string name="nothing_playing" formatted="false">Aucune lecture</string>
+    <string name="queue_title" formatted="false">File d’attente</string>
+    <string name="add_file" formatted="false">+ Fichier</string>
+    <string name="add_folder" formatted="false">+ Dossier</string>
+    <string name="clear" formatted="false">Vider</string>
+    <string name="queue_empty" formatted="false">vide</string>
+    <string name="db" formatted="false">{0} dB</string>
+    <string name="sound_title" formatted="false">Réglages du son</string>
+    <string name="equalizer" formatted="false">Égaliseur</string>
+    <string name="eq_hint" formatted="false">10 bandes de 31 Hz à 16 kHz, pas de 1 dB, ±20 dB</string>
+    <string name="hfx_desc" formatted="false">Restaure les aigus des fichiers compressés (réseau neuronal du firmware)</string>
+    <string name="strength" formatted="false">Intensité</string>
+    <string name="vinyl_desc" formatted="false">Son chaleureux de platine : résonance du bras, bruit de surface</string>
+    <string name="amount" formatted="false">Intensité</string>
+    <string name="vinyl_hint" formatted="false">0 % — exactement comme dans le firmware (très subtil). Plus — aigus plus brillants, coloration plus forte, souffle et craquements</string>
+    <string name="vinyl_clicks" formatted="false">Craquements</string>
+    <string name="vinyl_clicks_hint" formatted="false">0 % — disque neuf, 100 % — disque usé</string>
+    <string name="tape_title" formatted="false">Bande usée</string>
+    <string name="tape_desc" formatted="false">Cassette fatiguée : les aigus forts saturent et s’adoucissent</string>
+    <string name="tape_wear" formatted="false">Usure</string>
+    <string name="tape_wow" formatted="false">Pleurage</string>
+    <string name="tape_hiss" formatted="false">Souffle</string>
+    <string name="tape_dropouts" formatted="false">Pertes de son</string>
+    <string name="tape_by_cassette" formatted="false">Selon la cassette</string>
+    <string name="tape_by_cassette_hint" formatted="false">CHF plus sale, UCX plus propre, Metal presque transparente</string>
+    <string name="tape_romantik" formatted="false">Enregistré sur un « Romantik »</string>
+    <string name="tape_romantik_hint" formatted="false">Portable soviétique : mono, mâche la bande, ronflement du moteur</string>
+    <string name="tape_side_b" formatted="false">Cette bande a déjà été mâchée</string>
+    <string name="tape_side_b_hint" formatted="false">Laissez activé et vous comprendrez la blague</string>
+    <string name="track_wear" formatted="false">Usure du titre</string>
+    <string name="track_wear_desc" formatted="false">Plus vous écoutez, plus il s’use</string>
+    <string name="track_wear_state" formatted="false">Écoutes : {0} · usure : {1} %</string>
+    <string name="track_wear_hint" formatted="false">Chaque chanson a sa cassette : les défauts restent toujours aux mêmes endroits. Compte après la moitié du titre. Fonctionne aussi sans « Bande usée »</string>
+    <string name="track_wear_renew" formatted="false">Nouvelle cassette pour ce titre</string>
+    <string name="tube_title" formatted="false">Ampli à lampes</string>
+    <string name="tube_desc" formatted="false">Triode chaude : les harmoniques dessinent les graves, aigus plus doux</string>
+    <string name="tube_heat" formatted="false">Chauffe</string>
+    <string name="dc_desc" formatted="false">Phase des basses comme un amplificateur analogique</string>
+    <string name="rxt_title" formatted="false">Ambiance (RXT)</string>
+    <string name="rxt_desc" formatted="false">Studio, club ou salle de concert</string>
+    <string name="flatphase_desc" formatted="false">Réponse et phase linéaires pour les écouteurs IER-NW500N / NW510N</string>
+    <string name="headphones" formatted="false">Écouteurs</string>
+    <string name="headphones_other" formatted="false">Autres</string>
+    <string name="normalizer_desc" formatted="false">Égalise le volume entre les morceaux</string>
+    <string name="direct_desc" formatted="false">Son sans traitement : tous les effets désactivés</string>
+    <string name="hfx_info" formatted="false">8 modèles stdres + 1 highres, 12 convolutions, prédit 8 bandes sur 24</string>
+    <string name="flatphase_pick" formatted="false">Choisissez les écouteurs — la correction ne fonctionne qu’avec IER-NW500N / NW510N</string>
+    <string name="flatphase_info" formatted="false">Coefficients .lps du firmware (256 échantillons), adaptés à la fréquence du fichier</string>
+    <string name="rxt_hint" formatted="false">Faites glisser — le son change aussitôt · « Appliquer » enregistre</string>
+    <string name="cancel" formatted="false">Annuler</string>
+    <string name="apply" formatted="false">Appliquer</string>
+    <string name="rxt_off" formatted="false">Désactivé</string>
+    <string name="rxt_studio" formatted="false">Studio</string>
+    <string name="rxt_club" formatted="false">Club</string>
+    <string name="rxt_hall" formatted="false">Salle de concert</string>
+    <string name="rxt_off_desc" formatted="false">Son d’origine sans espace ajouté.</string>
+    <string name="rxt_studio_desc" formatted="false">Le son d’un studio d’enregistrement.</string>
+    <string name="rxt_club_desc" formatted="false">L’ambiance d’un club avec de la musique live.</string>
+    <string name="rxt_hall_desc" formatted="false">L’ampleur d’une salle de concert.</string>
+    <string name="settings_title" formatted="false">Paramètres</string>
+    <string name="sec_playback" formatted="false">LECTURE</string>
+    <string name="resume" formatted="false">Reprendre là où vous vous êtes arrêté</string>
+    <string name="resume_desc" formatted="false">Au démarrage, le dernier morceau s’ouvre à la seconde où vous l’avez arrêté</string>
+    <string name="autoplay" formatted="false">Lecture automatique</string>
+    <string name="autoplay_desc" formatted="false">La musique démarre dès l’ouverture du lecteur</string>
+    <string name="output" formatted="false">Sortie audio</string>
+    <string name="output_playing" formatted="false">{0}. Les effets sont calculés à la fréquence du fichier, sans rééchantillonnage.</string>
+    <string name="output_idle" formatted="false">AudioTrack, float 32 bits, stéréo, à la fréquence du fichier (sans rééchantillonnage).</string>
+    <string name="sec_screen" formatted="false">ÉCRAN</string>
+    <string name="open_cassette" formatted="false">Ouvrir la cassette</string>
+    <string name="open_cassette_desc" formatted="false">Au démarrage, la cassette (visualiseur) s’affiche à la place de la pochette</string>
+    <string name="sec_library" formatted="false">BIBLIOTHÈQUE</string>
+    <string name="read_tags" formatted="false">Lire les tags</string>
+    <string name="read_tags_desc" formatted="false">Titre, artiste et album depuis les fichiers — pour les dossiers ajoutés manuellement</string>
+    <string name="visible_folders" formatted="false">Dossiers à afficher</string>
+    <string name="visible_all" formatted="false">Tous les dossiers de musique sont affichés. Désactivez les sonneries, sons de jeux et autres fichiers inutiles</string>
+    <string name="visible_hidden" formatted="false">Dossiers masqués : {0}</string>
+    <string name="music_folders" formatted="false">Dossiers de musique</string>
+    <string name="music_folders_desc" formatted="false">La musique du téléphone vient de la médiathèque Android ; vous pouvez ajouter vos propres dossiers ici</string>
+    <string name="rescan" formatted="false">Réanalyser</string>
+    <string name="clear_library" formatted="false">Vider la bibliothèque</string>
+    <string name="no_own_folders" formatted="false">Aucun dossier personnel</string>
+    <string name="internal_storage" formatted="false">Mémoire interne</string>
+    <string name="sec_language" formatted="false">LANGUE</string>
+    <string name="language" formatted="false">Langue de l’interface</string>
+    <string name="language_system" formatted="false">Langue du système</string>
+    <string name="sec_about" formatted="false">À PROPOS</string>
+    <string name="about_text" formatted="false">Lecteur à cassettes : bande, vinyle, ampli à lampes et égaliseur</string>
+    <plurals name="albums">
+        <item quantity="one" formatted="false">{0} album</item>
+        <item quantity="other" formatted="false">{0} albums</item>
+    </plurals>
+    <plurals name="tracks">
+        <item quantity="one" formatted="false">{0} morceau</item>
+        <item quantity="other" formatted="false">{0} morceaux</item>
+    </plurals>
+</resources>

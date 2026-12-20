@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- generated: interface strings (be); placeholders {0} are filled in C# (Tr.F) -->
+<resources>
+    <string name="app_name" formatted="false">HODITMAN</string>
+    <string name="menu_sound" formatted="false">Налады гуку</string>
+    <string name="menu_visualizer" formatted="false">Візуалізатар</string>
+    <string name="menu_settings" formatted="false">Налады</string>
+    <string name="no_file_manager" formatted="false">Няма файлавага менеджара: {0}</string>
+    <string name="folder_no_music" formatted="false">У тэчцы не знайшлося музыкі</string>
+    <string name="output_desc" formatted="false">AudioTrack: {0} кГц / float 32 біты / стэрэа</string>
+    <string name="unit_khz" formatted="false">{0} кГц</string>
+    <string name="unit_bit" formatted="false">{0} біт</string>
+    <string name="unit_kbps" formatted="false">{0} кбіт/с</string>
+    <string name="media_library" formatted="false">Медыятэка</string>
+    <string name="no_album" formatted="false">Без альбома</string>
+    <string name="unknown_artist" formatted="false">Невядомы выканаўца</string>
+    <string name="notif_channel" formatted="false">Прайграванне</string>
+    <string name="notif_channel_desc" formatted="false">Зараз грае: кіраванне са шторкі і з экрана блакіроўкі</string>
+    <string name="notif_prev" formatted="false">Назад</string>
+    <string name="notif_pause" formatted="false">Паўза</string>
+    <string name="notif_play" formatted="false">Іграць</string>
+    <string name="notif_next" formatted="false">Далей</string>
+    <string name="status_add_music" formatted="false">Дадайце музыку: «+ Тэчка» або дазвольце доступ да музыкі</string>
+    <string name="status_restoring" formatted="false">аднаўляю бібліятэку…</string>
+    <string name="status_queue_empty" formatted="false">Чарга пустая</string>
+    <string name="status_scanning" formatted="false">сканую…</string>
+    <string name="status_library_count" formatted="false">у бібліятэцы {0}</string>
+    <string name="status_scan_error" formatted="false">памылка сканавання: {0}</string>
+    <string name="status_loading" formatted="false">загружаю {0}…</string>
+    <string name="status_open_failed" formatted="false">не ўдалося адкрыць: {0}</string>
+    <string name="unknown_error" formatted="false">невядомая памылка</string>
+    <string name="folders_title" formatted="false">Тэчкі ў бібліятэцы</string>
+    <string name="folders_intro" formatted="false">Выключыце тэчкі, якія не трэба паказваць: усё, што ў іх, таксама знікне з трэкаў, альбомаў, выканаўцаў і тэчак. Файлы на тэлефоне не выдаляюцца.</string>
+    <string name="show_all" formatted="false">Паказаць усё</string>
+    <string name="storage_phone" formatted="false">Памяць тэлефона</string>
+    <string name="storage_card" formatted="false">Карта памяці</string>
+    <string name="storage_added" formatted="false">Дададзеныя тэчкі</string>
+    <string name="storage_root" formatted="false">Корань памяці</string>
+    <string name="folders_all_shown" formatted="false">Паказана ўсё</string>
+    <string name="folders_hidden_tracks" formatted="false">Схавана {0}</string>
+    <string name="folders_none" formatted="false">Тэчак з музыкай пакуль няма — дазвольце доступ да музыкі або дадайце тэчку.</string>
+    <string name="folders_here" formatted="false">{0} тут</string>
+    <string name="tab_tracks" formatted="false">Трэкі</string>
+    <string name="tab_albums" formatted="false">Альбомы</string>
+    <string name="tab_artists" formatted="false">Выканаўцы</string>
+    <string name="tab_folders" formatted="false">Тэчкі</string>
+    <string name="tab_favorites" formatted="false">Абранае</string>
+    <string name="library_title" formatted="false">Бібліятэка</string>
+    <string name="search_hint" formatted="false">Назва, выканаўца, альбом</string>
+    <string name="listen" formatted="false">▶  Слухаць</string>
+    <string name="library_empty" formatted="false">Бібліятэка пустая</string>
+    <string name="add_music_folder" formatted="false">+ Тэчка з музыкай</string>
+    <string name="scanning_title" formatted="false">Сканую…</string>
+    <string name="nothing_found" formatted="false">Нічога не знойдзена</string>
+    <string name="try_another" formatted="false">Паспрабуйце іншае слова</string>
+    <string name="no_favorites" formatted="false">Абранага пакуль няма</string>
+    <string name="favorites_hint" formatted="false">Націсніце ☆ побач з назвай трэка</string>
+    <string name="library_empty_hint" formatted="false">Дадайце тэчку з музыкай — або дазвольце доступ да музыкі тэлефона</string>
+    <string name="hide_folder" formatted="false">Схаваць «{0}»</string>
+    <string name="choose_folders" formatted="false">Выбраць тэчкі…</string>
+    <string name="files_not_deleted" formatted="false">файлы на тэлефоне не выдаляюцца</string>
+    <string name="nothing_playing" formatted="false">Нічога не грае</string>
+    <string name="queue_title" formatted="false">Чарга</string>
+    <string name="add_file" formatted="false">+ Файл</string>
+    <string name="add_folder" formatted="false">+ Тэчка</string>
+    <string name="clear" formatted="false">Ачысціць</string>
+    <string name="queue_empty" formatted="false">пуста</string>
+    <string name="db" formatted="false">{0} дБ</string>
+    <string name="sound_title" formatted="false">Налады гуку</string>
+    <string name="equalizer" formatted="false">Эквалайзер</string>
+    <string name="eq_hint" formatted="false">10 палос ад 31 Гц да 16 кГц, крок 1 дБ, ±20 дБ</string>
+    <string name="hfx_desc" formatted="false">Аднаўляе верхнія частоты сціснутых файлаў (нейрасетка з прашыўкі)</string>
+    <string name="strength" formatted="false">Сіла</string>
+    <string name="vinyl_desc" formatted="false">Цёплы гук прайгравальніка: рэзананс танарма, шум паверхні</string>
+    <string name="amount" formatted="false">Выразнасць</string>
+    <string name="vinyl_hint" formatted="false">0 % — дакладна як у прашыўцы (вельмі тонка). Больш — ярчэйшыя верхі, мацнейшая афарбоўка, шум і пстрычкі</string>
+    <string name="vinyl_clicks" formatted="false">Пстрычкі</string>
+    <string name="vinyl_clicks_hint" formatted="false">0 % — новая пласцінка, 100 % — заезджаная</string>
+    <string name="tape_title" formatted="false">Плёнка</string>
+    <string name="tape_desc" formatted="false">Стомленая касета: гучныя верхі насычаюцца і мякчэюць</string>
+    <string name="tape_wear" formatted="false">Знос</string>
+    <string name="tape_wow" formatted="false">Плаванне хуткасці</string>
+    <string name="tape_hiss" formatted="false">Шыпенне</string>
+    <string name="tape_dropouts" formatted="false">Правалы гуку</string>
+    <string name="tape_by_cassette" formatted="false">Па тыпе касеты</string>
+    <string name="tape_by_cassette_hint" formatted="false">CHF брудней, UCX чысцей, Metal амаль празрыстая</string>
+    <string name="tape_romantik" formatted="false">Запісана на «Рамантыку»</string>
+    <string name="tape_romantik_hint" formatted="false">Мона, жуе плёнку, крыху гудзе матор</string>
+    <string name="tape_side_b" formatted="false">Раней плёнку жавала</string>
+    <string name="tape_side_b_hint" formatted="false">Хто не адключыць — зразумее, у чым прыкол</string>
+    <string name="track_wear" formatted="false">Знос трэка</string>
+    <string name="track_wear_desc" formatted="false">Чым часцей слухаеце, тым большы знос</string>
+    <string name="track_wear_state" formatted="false">Праслухана разоў: {0} · знос: {1} %</string>
+    <string name="track_wear_hint" formatted="false">У кожнай песні свая касета: замяцці застаюцца на тых жа месцах. Праслухоўванне залічваецца з паловы трэка. Працуе і без «Плёнкі»</string>
+    <string name="track_wear_renew" formatted="false">Новая касета для гэтага трэка</string>
+    <string name="tube_title" formatted="false">Лямпавы ўзмацняльнік</string>
+    <string name="tube_desc" formatted="false">Цёплы трыёд: бас малююць гармонікі, верхі мякчэйшыя</string>
+    <string name="tube_heat" formatted="false">Напал</string>
+    <string name="dc_desc" formatted="false">Фаза нізоў як у аналагавага ўзмацняльніка</string>
+    <string name="rxt_title" formatted="false">Асяроддзе (RXT)</string>
+    <string name="rxt_desc" formatted="false">Студыя, клуб або канцэртная зала</string>
+    <string name="flatphase_desc" formatted="false">Роўная АЧХ і фаза для навушнікаў IER-NW500N / NW510N</string>
+    <string name="headphones" formatted="false">Навушнікі</string>
+    <string name="headphones_other" formatted="false">Іншыя</string>
+    <string name="normalizer_desc" formatted="false">Выраўноўвае гучнасць паміж трэкамі</string>
+    <string name="direct_desc" formatted="false">Гук без апрацоўкі: усе эфекты выключаны</string>
+    <string name="hfx_info" formatted="false">8 мадэляў stdres + 1 highres, 12 згортак, прадказвае 8 палос з 24</string>
+    <string name="flatphase_pick" formatted="false">Выберыце навушнікі — карэкцыя працуе толькі для IER-NW500N / NW510N</string>
+    <string name="flatphase_info" formatted="false">Каэфіцыенты прашыўкі .lps (256 адлікаў), падбіраюцца пад частату файла</string>
+    <string name="rxt_hint" formatted="false">Гартайце — гук мяняецца адразу · «Ужыць» захоўвае</string>
+    <string name="cancel" formatted="false">Скасаваць</string>
+    <string name="apply" formatted="false">Ужыць</string>
+    <string name="rxt_off" formatted="false">Выключана</string>
+    <string name="rxt_studio" formatted="false">Студыя</string>
+    <string name="rxt_club" formatted="false">Клуб</string>
+    <string name="rxt_hall" formatted="false">Канцэртная зала</string>
+    <string name="rxt_off_desc" formatted="false">Зыходны гук без дададзенай прасторы.</string>
+    <string name="rxt_studio_desc" formatted="false">Гучанне студыі гуказапісу.</string>
+    <string name="rxt_club_desc" formatted="false">Атмасфера клуба з жывой музыкай.</string>
+    <string name="rxt_hall_desc" formatted="false">Прастор канцэртнай залы.</string>
+    <string name="settings_title" formatted="false">Налады</string>
+    <string name="sec_playback" formatted="false">ПРАЙГРАВАННЕ</string>
+    <string name="resume" formatted="false">Працягваць з таго ж месца</string>
+    <string name="resume_desc" formatted="false">Пры запуску адкрываецца апошні трэк на той секундзе, дзе спыніліся</string>
+    <string name="autoplay" formatted="false">Аўтапрайграванне</string>
+    <string name="autoplay_desc" formatted="false">Музыка пачынае іграць адразу пасля запуску плэера</string>
+    <string name="output" formatted="false">Вывад гуку</string>
+    <string name="output_playing" formatted="false">{0}. Эфекты лічацца на частаце файла, без перадыскрэтызацыі.</string>
+    <string name="output_idle" formatted="false">AudioTrack, float 32 біты, стэрэа, на частаце файла (без перадыскрэтызацыі).</string>
+    <string name="sec_screen" formatted="false">ЭКРАН</string>
+    <string name="open_cassette" formatted="false">Адкрываць касету</string>
+    <string name="open_cassette_desc" formatted="false">Пры запуску замест вокладкі адразу паказваецца касета (візуалізатар)</string>
+    <string name="sec_library" formatted="false">БІБЛІЯТЭКА</string>
+    <string name="read_tags" formatted="false">Чытаць тэгі</string>
+    <string name="read_tags_desc" formatted="false">Назва, выканаўца і альбом з файлаў — для тэчак, дададзеных уручную</string>
+    <string name="visible_folders" formatted="false">Якія тэчкі паказваць</string>
+    <string name="visible_all" formatted="false">Паказваюцца ўсе тэчкі з музыкай. Выключыце рынгтоны, гукі гульняў і іншае смецце</string>
+    <string name="visible_hidden" formatted="false">Схавана тэчак: {0}</string>
+    <string name="music_folders" formatted="false">Тэчкі з музыкай</string>
+    <string name="music_folders_desc" formatted="false">Музыка тэлефона бярэцца з медыятэкі Android; сюды можна дадаць свае тэчкі</string>
+    <string name="rescan" formatted="false">Перасканаваць</string>
+    <string name="clear_library" formatted="false">Ачысціць бібліятэку</string>
+    <string name="no_own_folders" formatted="false">Сваіх тэчак няма</string>
+    <string name="internal_storage" formatted="false">Унутраная памяць</string>
+    <string name="sec_language" formatted="false">МОВА</string>
+    <string name="language" formatted="false">Мова інтэрфейсу</string>
+    <string name="language_system" formatted="false">Як у сістэме</string>
+    <string name="sec_about" formatted="false">ПРА ПЛЭЕР</string>
+    <string name="about_text" formatted="false">Касетны плэер: плёнка, вініл, лямпавы ўзмацняльнік і эквалайзер</string>
+    <plurals name="albums">
+        <item quantity="one" formatted="false">{0} альбом</item>
+        <item quantity="few" formatted="false">{0} альбомы</item>
+        <item quantity="many" formatted="false">{0} альбомаў</item>
+        <item quantity="other" formatted="false">{0} альбома</item>
+    </plurals>
+    <plurals name="tracks">
+        <item quantity="one" formatted="false">{0} трэк</item>
+        <item quantity="few" formatted="false">{0} трэкі</item>
+        <item quantity="many" formatted="false">{0} трэкаў</item>
+        <item quantity="other" formatted="false">{0} трэка</item>
+    </plurals>
+</resources>

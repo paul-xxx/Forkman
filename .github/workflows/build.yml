@@ -15,7 +15,7 @@ concurrency:
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
   DOTNET_NOLOGO: '1'
-  VERSION: '0.2.0'
+  VERSION: '0.3.0'
 
 jobs:
   # ------------------------------------------------------------- core + tests
@@ -28,9 +28,9 @@ jobs:
         with:
           dotnet-version: '8.0.x'
       - name: build core
-        run: dotnet build src/Walkman.Core/Walkman.Core.csproj -c Release -p:NuGetAudit=false
+        run: dotnet build Core/Hoditman.Core/Hoditman.Core.csproj -c Release -p:NuGetAudit=false
       - name: self-tests
-        run: dotnet run --project src/Walkman.Core.SelfTest -c Release -p:NuGetAudit=false
+        run: dotnet run --project Core/Hoditman.Core.SelfTest -c Release -p:NuGetAudit=false
 
   # ----------------------------------------------------------------- windows
   windows:
@@ -58,11 +58,11 @@ jobs:
           & $exe -hide_banner -version | Select-Object -First 1
           "FFMPEG=$exe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
-      # один WalkmanPlayer.exe: .NET, ассеты и ffmpeg внутри (профиль win-x64, как publish.cmd)
+      # один HoditmanPlayer.exe: .NET, ассеты и ffmpeg внутри (профиль win-x64, как publish.cmd)
       - name: publish one-file exe
         shell: pwsh
         run: >
-          dotnet publish src/Walkman.Player.Win/Walkman.Player.Win.csproj
+          dotnet publish PC/Hoditman.PC/Hoditman.PC.csproj
           -p:PublishProfile=win-x64
           -p:BundleFfmpeg=true
           "-p:FfmpegExe=$env:FFMPEG"
@@ -74,9 +74,9 @@ jobs:
       - name: name the exe
         shell: pwsh
         run: |
-          $name = "WALKMAN-$env:VERSION.${{ github.run_number }}-win-x64.exe"
+          $name = "HODITMAN-$env:VERSION.${{ github.run_number }}-win-x64.exe"
           Get-ChildItem out/win-x64
-          Copy-Item out/win-x64/WalkmanPlayer.exe "out/$name"
+          Copy-Item out/win-x64/HoditmanPlayer.exe "out/$name"
           "{0:N1} MB" -f ((Get-Item "out/$name").Length / 1MB)
 
       - uses: actions/upload-artifact@v4
@@ -144,9 +144,9 @@ jobs:
         run: |
           EXTRA=""
           if [ -n "$SIGN_ARGS" ]; then
-            EXTRA="$SIGN_ARGS -p:AndroidSigningStorePass=$STORE_PASS -p:AndroidSigningKeyPass=$STORE_PASS -p:AndroidSigningKeyAlias=${KEY_ALIAS:-walkman}"
+            EXTRA="$SIGN_ARGS -p:AndroidSigningStorePass=$STORE_PASS -p:AndroidSigningKeyPass=$STORE_PASS -p:AndroidSigningKeyAlias=${KEY_ALIAS:-hoditman}"
           fi
-          dotnet build src/Walkman.Player.Android/Walkman.Player.Android.csproj -c Release \
+          dotnet build Android/Hoditman.Android/Hoditman.Android.csproj -c Release \
             -p:NuGetAudit=false \
             -p:AndroidSdkDirectory="$ANDROID_HOME" \
             -p:ApplicationVersion=${{ github.run_number }} \
@@ -156,8 +156,8 @@ jobs:
       - name: collect apk
         run: |
           mkdir -p out
-          apk=$(find src/Walkman.Player.Android/bin/Release -name '*-Signed.apk' | head -n 1)
-          cp "$apk" "out/WALKMAN-$VERSION.${{ github.run_number }}-android.apk"
+          apk=$(find Android/Hoditman.Android/bin/Release -name '*-Signed.apk' | head -n 1)
+          cp "$apk" "out/HODITMAN-$VERSION.${{ github.run_number }}-android.apk"
           ls -la out
 
       - uses: actions/upload-artifact@v4
@@ -182,15 +182,15 @@ jobs:
         with:
           tag_name: v${{ env.VERSION }}.${{ github.run_number }}
           target_commitish: ${{ github.sha }}
-          name: WALKMAN ${{ env.VERSION }}.${{ github.run_number }}
+          name: HODITMAN ${{ env.VERSION }}.${{ github.run_number }}
           make_latest: true
           generate_release_notes: true
           files: dist/*
           body: |
             **Скачать / Download**
 
-            * `WALKMAN-${{ env.VERSION }}.${{ github.run_number }}-android.apk` — Android 11+: откройте файл на телефоне и установите (обновление ставится поверх) · open on the phone and install
-            * `WALKMAN-${{ env.VERSION }}.${{ github.run_number }}-win-x64.exe` — Windows 10/11 x64: один файл, просто запустите (.NET и FFmpeg внутри) · one file, just run it (.NET and FFmpeg inside)
+            * `HODITMAN-${{ env.VERSION }}.${{ github.run_number }}-android.apk` — Android 11+: откройте файл на телефоне и установите (обновление ставится поверх) · open on the phone and install
+            * `HODITMAN-${{ env.VERSION }}.${{ github.run_number }}-win-x64.exe` — Windows 10/11 x64: один файл, просто запустите (.NET и FFmpeg внутри) · one file, just run it (.NET and FFmpeg inside)
 
             Неофициальный любительский проект, не связан с производителем устройств — см. NOTICE.md.
             Unofficial hobby project, not affiliated with any device manufacturer — see NOTICE.md.

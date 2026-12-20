@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- generated: interface strings (id); placeholders {0} are filled in C# (Tr.F) -->
+<resources>
+    <string name="app_name" formatted="false">HODITMAN</string>
+    <string name="menu_sound" formatted="false">Pengaturan suara</string>
+    <string name="menu_visualizer" formatted="false">Visualizer</string>
+    <string name="menu_settings" formatted="false">Pengaturan</string>
+    <string name="no_file_manager" formatted="false">Tidak ada pengelola file: {0}</string>
+    <string name="folder_no_music" formatted="false">Tidak ada musik di folder ini</string>
+    <string name="output_desc" formatted="false">AudioTrack: {0} kHz / float 32-bit / stereo</string>
+    <string name="unit_khz" formatted="false">{0} kHz</string>
+    <string name="unit_bit" formatted="false">{0}-bit</string>
+    <string name="unit_kbps" formatted="false">{0} kbps</string>
+    <string name="media_library" formatted="false">Pustaka media</string>
+    <string name="no_album" formatted="false">Tanpa album</string>
+    <string name="unknown_artist" formatted="false">Artis tidak dikenal</string>
+    <string name="notif_channel" formatted="false">Pemutaran</string>
+    <string name="notif_channel_desc" formatted="false">Sedang diputar: kontrol di panel notifikasi dan layar kunci</string>
+    <string name="notif_prev" formatted="false">Sebelumnya</string>
+    <string name="notif_pause" formatted="false">Jeda</string>
+    <string name="notif_play" formatted="false">Putar</string>
+    <string name="notif_next" formatted="false">Berikutnya</string>
+    <string name="status_add_music" formatted="false">Tambahkan musik: “+ Folder” atau izinkan akses ke musik</string>
+    <string name="status_restoring" formatted="false">memulihkan pustaka…</string>
+    <string name="status_queue_empty" formatted="false">Antrean kosong</string>
+    <string name="status_scanning" formatted="false">memindai…</string>
+    <string name="status_library_count" formatted="false">di pustaka: {0}</string>
+    <string name="status_scan_error" formatted="false">kesalahan pemindaian: {0}</string>
+    <string name="status_loading" formatted="false">memuat {0}…</string>
+    <string name="status_open_failed" formatted="false">tidak dapat membuka: {0}</string>
+    <string name="unknown_error" formatted="false">kesalahan tidak dikenal</string>
+    <string name="folders_title" formatted="false">Folder di pustaka</string>
+    <string name="folders_intro" formatted="false">Matikan folder yang tidak ingin ditampilkan: semua isinya juga hilang dari lagu, album, artis, dan folder. File di ponsel tidak dihapus.</string>
+    <string name="show_all" formatted="false">Tampilkan semua</string>
+    <string name="storage_phone" formatted="false">Memori ponsel</string>
+    <string name="storage_card" formatted="false">Kartu memori</string>
+    <string name="storage_added" formatted="false">Folder yang ditambahkan</string>
+    <string name="storage_root" formatted="false">Akar memori</string>
+    <string name="folders_all_shown" formatted="false">Semua ditampilkan</string>
+    <string name="folders_hidden_tracks" formatted="false">Disembunyikan: {0}</string>
+    <string name="folders_none" formatted="false">Belum ada folder musik — izinkan akses ke musik atau tambahkan folder.</string>
+    <string name="folders_here" formatted="false">{0} di sini</string>
+    <string name="tab_tracks" formatted="false">Lagu</string>
+    <string name="tab_albums" formatted="false">Album</string>
+    <string name="tab_artists" formatted="false">Artis</string>
+    <string name="tab_folders" formatted="false">Folder</string>
+    <string name="tab_favorites" formatted="false">Favorit</string>
+    <string name="library_title" formatted="false">Pustaka</string>
+    <string name="search_hint" formatted="false">Judul, artis, album</string>
+    <string name="listen" formatted="false">▶  Putar</string>
+    <string name="library_empty" formatted="false">Pustaka kosong</string>
+    <string name="add_music_folder" formatted="false">+ Folder musik</string>
+    <string name="scanning_title" formatted="false">Memindai…</string>
+    <string name="nothing_found" formatted="false">Tidak ditemukan apa pun</string>
+    <string name="try_another" formatted="false">Coba kata lain</string>
+    <string name="no_favorites" formatted="false">Belum ada favorit</string>
+    <string name="favorites_hint" formatted="false">Ketuk ☆ di samping judul lagu</string>
+    <string name="library_empty_hint" formatted="false">Tambahkan folder musik — atau izinkan akses ke musik di ponsel</string>
+    <string name="hide_folder" formatted="false">Sembunyikan “{0}”</string>
+    <string name="choose_folders" formatted="false">Pilih folder…</string>
+    <string name="files_not_deleted" formatted="false">file di ponsel tidak dihapus</string>
+    <string name="nothing_playing" formatted="false">Tidak ada yang diputar</string>
+    <string name="queue_title" formatted="false">Antrean</string>
+    <string name="add_file" formatted="false">+ File</string>
+    <string name="add_folder" formatted="false">+ Folder</string>
+    <string name="clear" formatted="false">Kosongkan</string>
+    <string name="queue_empty" formatted="false">kosong</string>
+    <string name="db" formatted="false">{0} dB</string>
+    <string name="sound_title" formatted="false">Pengaturan suara</string>
+    <string name="equalizer" formatted="false">Equalizer</string>
+    <string name="eq_hint" formatted="false">10 band dari 31 Hz hingga 16 kHz, langkah 1 dB, ±20 dB</string>
+    <string name="hfx_desc" formatted="false">Memulihkan nada tinggi file terkompresi (jaringan saraf dari firmware)</string>
+    <string name="strength" formatted="false">Kekuatan</string>
+    <string name="vinyl_desc" formatted="false">Suara hangat piringan hitam: resonansi lengan, derau permukaan</string>
+    <string name="amount" formatted="false">Intensitas</string>
+    <string name="vinyl_hint" formatted="false">0 % — persis seperti di firmware (sangat halus). Lebih tinggi — nada tinggi lebih cerah, warna lebih kuat, derau dan bunyi klik</string>
+    <string name="vinyl_clicks" formatted="false">Gemeretak</string>
+    <string name="vinyl_clicks_hint" formatted="false">0 % — piringan baru, 100 % — sudah aus</string>
+    <string name="tape_title" formatted="false">Pita usang</string>
+    <string name="tape_desc" formatted="false">Kaset lelah: nada tinggi yang keras jenuh dan melembut</string>
+    <string name="tape_wear" formatted="false">Keausan</string>
+    <string name="tape_wow" formatted="false">Goyangan kecepatan</string>
+    <string name="tape_hiss" formatted="false">Desis</string>
+    <string name="tape_dropouts" formatted="false">Suara hilang</string>
+    <string name="tape_by_cassette" formatted="false">Menurut jenis kaset</string>
+    <string name="tape_by_cassette_hint" formatted="false">CHF lebih kotor, UCX lebih bersih, Metal hampir transparan</string>
+    <string name="tape_romantik" formatted="false">Direkam dengan “Romantik”</string>
+    <string name="tape_romantik_hint" formatted="false">Perekam Soviet: mono, mengunyah pita, dengung motor</string>
+    <string name="tape_side_b" formatted="false">Pita ini pernah terkunyah</string>
+    <string name="tape_side_b_hint" formatted="false">Yang tidak mematikannya akan paham leluconnya</string>
+    <string name="track_wear" formatted="false">Keausan lagu</string>
+    <string name="track_wear_desc" formatted="false">Makin sering didengar, makin aus</string>
+    <string name="track_wear_state" formatted="false">Diputar: {0} · aus: {1} %</string>
+    <string name="track_wear_hint" formatted="false">Setiap lagu punya kasetnya sendiri: kerusakan selalu di tempat yang sama. Dihitung setelah setengah lagu. Berfungsi juga tanpa “Pita usang”</string>
+    <string name="track_wear_renew" formatted="false">Kaset baru untuk lagu ini</string>
+    <string name="tube_title" formatted="false">Amplifier tabung</string>
+    <string name="tube_desc" formatted="false">Trioda hangat: harmonik melukis bass, nada tinggi lebih lembut</string>
+    <string name="tube_heat" formatted="false">Panas</string>
+    <string name="dc_desc" formatted="false">Fase bass seperti amplifier analog</string>
+    <string name="rxt_title" formatted="false">Ruang (RXT)</string>
+    <string name="rxt_desc" formatted="false">Studio, klub, atau gedung konser</string>
+    <string name="flatphase_desc" formatted="false">Respons dan fase datar untuk earphone IER-NW500N / NW510N</string>
+    <string name="headphones" formatted="false">Headphone</string>
+    <string name="headphones_other" formatted="false">Lainnya</string>
+    <string name="normalizer_desc" formatted="false">Menyamakan volume antarlagu</string>
+    <string name="direct_desc" formatted="false">Suara tanpa pemrosesan: semua efek mati</string>
+    <string name="hfx_info" formatted="false">8 model stdres + 1 highres, 12 konvolusi, memprediksi 8 dari 24 band</string>
+    <string name="flatphase_pick" formatted="false">Pilih headphone — koreksi hanya berfungsi untuk IER-NW500N / NW510N</string>
+    <string name="flatphase_info" formatted="false">Koefisien .lps dari firmware (256 tap), disesuaikan dengan sample rate file</string>
+    <string name="rxt_hint" formatted="false">Geser — suara langsung berubah · “Terapkan” menyimpan</string>
+    <string name="cancel" formatted="false">Batal</string>
+    <string name="apply" formatted="false">Terapkan</string>
+    <string name="rxt_off" formatted="false">Mati</string>
+    <string name="rxt_studio" formatted="false">Studio</string>
+    <string name="rxt_club" formatted="false">Klub</string>
+    <string name="rxt_hall" formatted="false">Gedung konser</string>
+    <string name="rxt_off_desc" formatted="false">Suara asli tanpa tambahan ruang.</string>
+    <string name="rxt_studio_desc" formatted="false">Suara studio rekaman.</string>
+    <string name="rxt_club_desc" formatted="false">Suasana klub dengan musik langsung.</string>
+    <string name="rxt_hall_desc" formatted="false">Keluasan gedung konser.</string>
+    <string name="settings_title" formatted="false">Pengaturan</string>
+    <string name="sec_playback" formatted="false">PEMUTARAN</string>
+    <string name="resume" formatted="false">Lanjutkan dari posisi terakhir</string>
+    <string name="resume_desc" formatted="false">Saat dibuka, lagu terakhir dimulai dari detik tempat Anda berhenti</string>
+    <string name="autoplay" formatted="false">Putar otomatis</string>
+    <string name="autoplay_desc" formatted="false">Musik langsung diputar setelah pemutar dibuka</string>
+    <string name="output" formatted="false">Output audio</string>
+    <string name="output_playing" formatted="false">{0}. Efek diproses pada sample rate file, tanpa resampling.</string>
+    <string name="output_idle" formatted="false">AudioTrack, float 32-bit, stereo, pada sample rate file (tanpa resampling).</string>
+    <string name="sec_screen" formatted="false">LAYAR</string>
+    <string name="open_cassette" formatted="false">Buka kaset</string>
+    <string name="open_cassette_desc" formatted="false">Saat dibuka, kaset (visualizer) langsung ditampilkan alih-alih sampul</string>
+    <string name="sec_library" formatted="false">PUSTAKA</string>
+    <string name="read_tags" formatted="false">Baca tag</string>
+    <string name="read_tags_desc" formatted="false">Judul, artis, dan album dari file — untuk folder yang ditambahkan manual</string>
+    <string name="visible_folders" formatted="false">Folder yang ditampilkan</string>
+    <string name="visible_all" formatted="false">Semua folder musik ditampilkan. Matikan nada dering, suara game, dan file tak penting lainnya</string>
+    <string name="visible_hidden" formatted="false">Folder tersembunyi: {0}</string>
+    <string name="music_folders" formatted="false">Folder musik</string>
+    <string name="music_folders_desc" formatted="false">Musik ponsel diambil dari pustaka media Android; Anda bisa menambahkan folder sendiri di sini</string>
+    <string name="rescan" formatted="false">Pindai ulang</string>
+    <string name="clear_library" formatted="false">Kosongkan pustaka</string>
+    <string name="no_own_folders" formatted="false">Tidak ada folder sendiri</string>
+    <string name="internal_storage" formatted="false">Memori internal</string>
+    <string name="sec_language" formatted="false">BAHASA</string>
+    <string name="language" formatted="false">Bahasa antarmuka</string>
+    <string name="language_system" formatted="false">Default sistem</string>
+    <string name="sec_about" formatted="false">TENTANG</string>
+    <string name="about_text" formatted="false">Pemutar kaset: pita, vinil, amplifier tabung, dan ekualiser</string>
+    <plurals name="albums">
+        <item quantity="other" formatted="false">{0} album</item>
+    </plurals>
+    <plurals name="tracks">
+        <item quantity="other" formatted="false">{0} lagu</item>
+    </plurals>
+</resources>

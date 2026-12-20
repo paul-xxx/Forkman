@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>12</LangVersion>
+    <RootNamespace>Hoditman.Core.SelfTest</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Hoditman.Core\Hoditman.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="Exists('$(MSBuildThisFileDirectory)..\..\assets\data\hfx_net.bin')">
+    <None Include="$(MSBuildThisFileDirectory)..\..\assets\data\hfx_net.bin"
+          Link="hfx_net.bin" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(MSBuildThisFileDirectory)..\..\assets\data\hfx_net.cfg"
+          Link="hfx_net.cfg" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup Condition="Exists('$(MSBuildThisFileDirectory)..\..\assets\data\vinyl_types.csv')">
+    <None Include="$(MSBuildThisFileDirectory)..\..\assets\data\vinyl_types.csv"
+          Link="vinyl_types.csv" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

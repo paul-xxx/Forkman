@@ -1,6 +1,6 @@
 @echo off
 setlocal enabledelayedexpansion
-rem WALKMAN port build helper.  ASCII only: cmd.exe cannot handle UTF-8 comments.
+rem HODITMAN build helper.  ASCII only: cmd.exe cannot handle UTF-8 comments.
 rem
 rem   build.cmd test     - core + self-tests          (needs .NET 8 SDK)
 rem   build.cmd win      - Windows player, Release    (needs .NET 8 SDK)
@@ -19,17 +19,17 @@ echo Usage: build.cmd test^|win^|apk^|release
 goto :eof
 
 :test
-echo === core + self-tests (129 checks) ===
-dotnet run --project "%ROOT%src\Walkman.Core.SelfTest\Walkman.Core.SelfTest.csproj" -c Release -p:NuGetAudit=false
+echo === core + self-tests ===
+dotnet run --project "%ROOT%Core\Hoditman.Core.SelfTest\Hoditman.Core.SelfTest.csproj" -c Release -p:NuGetAudit=false
 if errorlevel 1 goto :err
 goto :eof
 
 :win
 echo === Windows player, Release ===
-dotnet build "%ROOT%src\Walkman.Player.Win\Walkman.Player.Win.csproj" -c Release -p:NuGetAudit=false
+dotnet build "%ROOT%PC\Hoditman.PC\Hoditman.PC.csproj" -c Release -p:NuGetAudit=false
 if errorlevel 1 goto :err
 echo.
-echo Run: %ROOT%src\Walkman.Player.Win\bin\Release\net8.0-windows\WalkmanPlayer.exe
+echo Run: %ROOT%PC\Hoditman.PC\bin\Release\net8.0-windows\HoditmanPlayer.exe
 goto :eof
 
 :apk
@@ -37,7 +37,7 @@ echo === Android APK ===
 rem The Android project targets net8.0-android34.0: it needs the .NET 8 SDK (the repository
 rem root global.json) and the
 rem android workload:  dotnet workload install android
-cd /d "%ROOT%src\Walkman.Player.Android"
+cd /d "%ROOT%Android\Hoditman.Android"
 if "%ANDROID_HOME%"=="" if "%ANDROID_SDK_ROOT%"=="" (
   if exist "D:\aiWorkFolder\AndroidDev\HaptiX\.android-sdk\platforms" (
     set "ANDROID_HOME=D:\aiWorkFolder\AndroidDev\HaptiX\.android-sdk"
@@ -56,7 +56,7 @@ if errorlevel 1 (
   echo No .NET 8 SDK found. Install it from https://dotnet.microsoft.com/download
   goto :err
 )
-dotnet build Walkman.Player.Android.csproj -c Release -p:NuGetAudit=false -p:AndroidSdkDirectory="%ANDROID_HOME%"
+dotnet build Hoditman.Android.csproj -c Release -p:NuGetAudit=false -p:AndroidSdkDirectory="%ANDROID_HOME%"
 if errorlevel 1 (
   echo.
   echo If the error is NETSDK1139 / "android workload" - run once:
@@ -64,8 +64,8 @@ if errorlevel 1 (
   goto :err
 )
 for /r "bin\Release" %%f in (*-Signed.apk) do (
-  copy /y "%%f" "%ROOT%Build\WALKMAN-android.apk" >nul
-  echo APK copied to: %ROOT%Build\WALKMAN-android.apk
+  copy /y "%%f" "%ROOT%Build\HODITMAN-android.apk" >nul
+  echo APK copied to: %ROOT%Build\HODITMAN-android.apk
 )
 echo Build output: %CD%\bin\Release\
 goto :eof

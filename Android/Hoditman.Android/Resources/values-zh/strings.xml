@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- generated: interface strings (zh); placeholders {0} are filled in C# (Tr.F) -->
+<resources>
+    <string name="app_name" formatted="false">HODITMAN</string>
+    <string name="menu_sound" formatted="false">音效设置</string>
+    <string name="menu_visualizer" formatted="false">可视化</string>
+    <string name="menu_settings" formatted="false">设置</string>
+    <string name="no_file_manager" formatted="false">没有文件管理器：{0}</string>
+    <string name="folder_no_music" formatted="false">此文件夹中没有找到音乐</string>
+    <string name="output_desc" formatted="false">AudioTrack：{0} kHz / float 32 位 / 立体声</string>
+    <string name="unit_khz" formatted="false">{0} kHz</string>
+    <string name="unit_bit" formatted="false">{0} 位</string>
+    <string name="unit_kbps" formatted="false">{0} kbps</string>
+    <string name="media_library" formatted="false">媒体库</string>
+    <string name="no_album" formatted="false">无专辑</string>
+    <string name="unknown_artist" formatted="false">未知艺人</string>
+    <string name="notif_channel" formatted="false">播放</string>
+    <string name="notif_channel_desc" formatted="false">正在播放：在通知栏和锁屏上控制</string>
+    <string name="notif_prev" formatted="false">上一首</string>
+    <string name="notif_pause" formatted="false">暂停</string>
+    <string name="notif_play" formatted="false">播放</string>
+    <string name="notif_next" formatted="false">下一首</string>
+    <string name="status_add_music" formatted="false">添加音乐：点“+ 文件夹”或允许访问音乐</string>
+    <string name="status_restoring" formatted="false">正在恢复音乐库…</string>
+    <string name="status_queue_empty" formatted="false">播放队列为空</string>
+    <string name="status_scanning" formatted="false">正在扫描…</string>
+    <string name="status_library_count" formatted="false">音乐库中：{0}</string>
+    <string name="status_scan_error" formatted="false">扫描出错：{0}</string>
+    <string name="status_loading" formatted="false">正在加载 {0}…</string>
+    <string name="status_open_failed" formatted="false">无法打开：{0}</string>
+    <string name="unknown_error" formatted="false">未知错误</string>
+    <string name="folders_title" formatted="false">音乐库中的文件夹</string>
+    <string name="folders_intro" formatted="false">关闭不想显示的文件夹：其中的所有内容也会从歌曲、专辑、艺人和文件夹中消失。手机上的文件不会被删除。</string>
+    <string name="show_all" formatted="false">全部显示</string>
+    <string name="storage_phone" formatted="false">手机存储</string>
+    <string name="storage_card" formatted="false">存储卡</string>
+    <string name="storage_added" formatted="false">已添加的文件夹</string>
+    <string name="storage_root" formatted="false">存储根目录</string>
+    <string name="folders_all_shown" formatted="false">全部已显示</string>
+    <string name="folders_hidden_tracks" formatted="false">已隐藏：{0}</string>
+    <string name="folders_none" formatted="false">还没有音乐文件夹——请允许访问音乐或添加文件夹。</string>
+    <string name="folders_here" formatted="false">此处 {0}</string>
+    <string name="tab_tracks" formatted="false">歌曲</string>
+    <string name="tab_albums" formatted="false">专辑</string>
+    <string name="tab_artists" formatted="false">艺人</string>
+    <string name="tab_folders" formatted="false">文件夹</string>
+    <string name="tab_favorites" formatted="false">收藏</string>
+    <string name="library_title" formatted="false">音乐库</string>
+    <string name="search_hint" formatted="false">标题、艺人、专辑</string>
+    <string name="listen" formatted="false">▶  播放</string>
+    <string name="library_empty" formatted="false">音乐库为空</string>
+    <string name="add_music_folder" formatted="false">+ 音乐文件夹</string>
+    <string name="scanning_title" formatted="false">正在扫描…</string>
+    <string name="nothing_found" formatted="false">未找到任何内容</string>
+    <string name="try_another" formatted="false">换个关键词试试</string>
+    <string name="no_favorites" formatted="false">还没有收藏</string>
+    <string name="favorites_hint" formatted="false">点按歌曲标题旁的 ☆</string>
+    <string name="library_empty_hint" formatted="false">添加音乐文件夹，或允许访问手机中的音乐</string>
+    <string name="hide_folder" formatted="false">隐藏“{0}”</string>
+    <string name="choose_folders" formatted="false">选择文件夹…</string>
+    <string name="files_not_deleted" formatted="false">手机上的文件不会被删除</string>
+    <string name="nothing_playing" formatted="false">未在播放</string>
+    <string name="queue_title" formatted="false">播放队列</string>
+    <string name="add_file" formatted="false">+ 文件</string>
+    <string name="add_folder" formatted="false">+ 文件夹</string>
+    <string name="clear" formatted="false">清空</string>
+    <string name="queue_empty" formatted="false">空</string>
+    <string name="db" formatted="false">{0} dB</string>
+    <string name="sound_title" formatted="false">音效设置</string>
+    <string name="equalizer" formatted="false">均衡器</string>
+    <string name="eq_hint" formatted="false">10 个频段，31 Hz 至 16 kHz，步进 1 dB，±20 dB</string>
+    <string name="hfx_desc" formatted="false">恢复压缩文件的高频（来自固件的神经网络）</string>
+    <string name="strength" formatted="false">强度</string>
+    <string name="vinyl_desc" formatted="false">黑胶唱机的温暖声音：唱臂共振、表面噪声</string>
+    <string name="amount" formatted="false">强度</string>
+    <string name="vinyl_hint" formatted="false">0 %——与固件完全一致（非常细微）。更高——高频更亮、染色更强、更多噪声与爆裂声</string>
+    <string name="vinyl_clicks" formatted="false">爆豆声</string>
+    <string name="vinyl_clicks_hint" formatted="false">0 % — 全新唱片，100 % — 严重磨损</string>
+    <string name="tape_title" formatted="false">旧磁带</string>
+    <string name="tape_desc" formatted="false">疲惫的磁带：响亮的高音饱和并变得柔和</string>
+    <string name="tape_wear" formatted="false">磨损</string>
+    <string name="tape_wow" formatted="false">转速漂移</string>
+    <string name="tape_hiss" formatted="false">嘶声</string>
+    <string name="tape_dropouts" formatted="false">信号跌落</string>
+    <string name="tape_by_cassette" formatted="false">按磁带类型</string>
+    <string name="tape_by_cassette_hint" formatted="false">CHF 更脏，UCX 更干净，Metal 近乎透明</string>
+    <string name="tape_romantik" formatted="false">用“Romantik”录制</string>
+    <string name="tape_romantik_hint" formatted="false">苏联便携录音机：单声道，会绞带，电机嗡鸣</string>
+    <string name="tape_side_b" formatted="false">这盘磁带以前被绞过</string>
+    <string name="tape_side_b_hint" formatted="false">不关掉的人会懂这个梗</string>
+    <string name="track_wear" formatted="false">曲目磨损</string>
+    <string name="track_wear_desc" formatted="false">听得越多，磨损越大</string>
+    <string name="track_wear_state" formatted="false">播放次数：{0} · 磨损：{1} %</string>
+    <string name="track_wear_hint" formatted="false">每首歌都有自己的磁带：损伤总在同样的位置。播放过半即计数。不开“旧磁带”也有效</string>
+    <string name="track_wear_renew" formatted="false">为此曲目换新磁带</string>
+    <string name="tube_title" formatted="false">电子管放大器</string>
+    <string name="tube_desc" formatted="false">温暖的三极管：谐波勾勒低音，高音更柔和</string>
+    <string name="tube_heat" formatted="false">热度</string>
+    <string name="dc_desc" formatted="false">像模拟放大器一样的低频相位</string>
+    <string name="rxt_title" formatted="false">环绕声场 (RXT)</string>
+    <string name="rxt_desc" formatted="false">录音室、俱乐部或音乐厅</string>
+    <string name="flatphase_desc" formatted="false">为 IER-NW500N / NW510N 耳机提供平直的频响与相位</string>
+    <string name="headphones" formatted="false">耳机</string>
+    <string name="headphones_other" formatted="false">其他</string>
+    <string name="normalizer_desc" formatted="false">均衡不同歌曲之间的音量</string>
+    <string name="direct_desc" formatted="false">无处理的声音：关闭所有音效</string>
+    <string name="hfx_info" formatted="false">8 个 stdres 模型 + 1 个 highres，12 个卷积，预测 24 个频段中的 8 个</string>
+    <string name="flatphase_pick" formatted="false">请选择耳机——校正仅适用于 IER-NW500N / NW510N</string>
+    <string name="flatphase_info" formatted="false">固件 .lps 系数（256 个采样点），按文件采样率选择</string>
+    <string name="rxt_hint" formatted="false">左右滑动——声音立即变化 · “应用”即保存</string>
+    <string name="cancel" formatted="false">取消</string>
+    <string name="apply" formatted="false">应用</string>
+    <string name="rxt_off" formatted="false">关闭</string>
+    <string name="rxt_studio" formatted="false">录音室</string>
+    <string name="rxt_club" formatted="false">俱乐部</string>
+    <string name="rxt_hall" formatted="false">音乐厅</string>
+    <string name="rxt_off_desc" formatted="false">未添加空间感的原始声音。</string>
+    <string name="rxt_studio_desc" formatted="false">录音室的声音。</string>
+    <string name="rxt_club_desc" formatted="false">现场音乐俱乐部的氛围。</string>
+    <string name="rxt_hall_desc" formatted="false">音乐厅的宽广感。</string>
+    <string name="settings_title" formatted="false">设置</string>
+    <string name="sec_playback" formatted="false">播放</string>
+    <string name="resume" formatted="false">从上次的位置继续</string>
+    <string name="resume_desc" formatted="false">启动时打开上次的歌曲，并从停下的那一秒开始</string>
+    <string name="autoplay" formatted="false">自动播放</string>
+    <string name="autoplay_desc" formatted="false">播放器打开后立即开始播放音乐</string>
+    <string name="output" formatted="false">音频输出</string>
+    <string name="output_playing" formatted="false">{0}。音效按文件的采样率计算，不进行重采样。</string>
+    <string name="output_idle" formatted="false">AudioTrack，float 32 位，立体声，按文件的采样率（不重采样）。</string>
+    <string name="sec_screen" formatted="false">屏幕</string>
+    <string name="open_cassette" formatted="false">显示磁带</string>
+    <string name="open_cassette_desc" formatted="false">启动时直接显示磁带（可视化）而不是封面</string>
+    <string name="sec_library" formatted="false">音乐库</string>
+    <string name="read_tags" formatted="false">读取标签</string>
+    <string name="read_tags_desc" formatted="false">从文件读取标题、艺人和专辑——适用于手动添加的文件夹</string>
+    <string name="visible_folders" formatted="false">显示哪些文件夹</string>
+    <string name="visible_all" formatted="false">正在显示所有音乐文件夹。可以关闭铃声、游戏音效等杂项</string>
+    <string name="visible_hidden" formatted="false">已隐藏的文件夹：{0}</string>
+    <string name="music_folders" formatted="false">音乐文件夹</string>
+    <string name="music_folders_desc" formatted="false">手机中的音乐来自 Android 媒体库；可以在这里添加自己的文件夹</string>
+    <string name="rescan" formatted="false">重新扫描</string>
+    <string name="clear_library" formatted="false">清空音乐库</string>
+    <string name="no_own_folders" formatted="false">没有自己添加的文件夹</string>
+    <string name="internal_storage" formatted="false">内部存储</string>
+    <string name="sec_language" formatted="false">语言</string>
+    <string name="language" formatted="false">界面语言</string>
+    <string name="language_system" formatted="false">跟随系统</string>
+    <string name="sec_about" formatted="false">关于</string>
+    <string name="about_text" formatted="false">磁带播放器：磁带、黑胶、电子管放大器和均衡器</string>
+    <plurals name="albums">
+        <item quantity="other" formatted="false">{0} 张专辑</item>
+    </plurals>
+    <plurals name="tracks">
+        <item quantity="other" formatted="false">{0} 首歌曲</item>
+    </plurals>
+</resources>

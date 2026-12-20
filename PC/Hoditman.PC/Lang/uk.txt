@@ -1,0 +1,206 @@
+# Hoditman Player for Windows: interface strings (uk). key|text, {0} = value, .one/.few/.many/.other = plural forms
+library_title|Бібліотека
+search_hint|Назва, виконавець, альбом
+tab_tracks|Треки
+tab_albums|Альбоми
+tab_artists|Виконавці
+tab_folders|Папки
+tab_favorites|Обране
+listen|▶  Слухати
+library_empty|Бібліотека порожня
+add_music_folder|+ Папка з музикою
+nothing_found|Нічого не знайдено
+no_favorites|Обраного поки немає
+nothing_playing|Нічого не грає
+queue_title|Черга
+add_file|+ Файл
+add_folder|+ Папка
+clear|Очистити
+queue_empty|порожньо
+db|{0} дБ
+equalizer|Еквалайзер
+eq_hint|10 смуг від 31 Гц до 16 кГц, крок 1 дБ, ±20 дБ
+hfx_desc|Відновлює верхні частоти стиснених файлів (нейромережа з прошивки)
+strength|Сила
+vinyl_desc|Теплий звук програвача: резонанс тонарма, шум поверхні
+amount|Виразність
+vinyl_hint|0 % — точно як у прошивці (дуже тонко). Більше — яскравіші верхи, сильніше забарвлення, шум і клацання
+vinyl_clicks|Клацання
+vinyl_clicks_hint|0 % — нова платівка, 100 % — заїжджена
+tape_title|Плівка
+tape_desc|Втомлена касета: гучні верхи насичуються й м’якшають
+tape_wear|Зношеність
+tape_wow|Плавання швидкості
+tape_hiss|Шипіння
+tape_dropouts|Провали звуку
+tape_by_cassette|За типом касети
+tape_by_cassette_hint|CHF брудніша, UCX чистіша, Metal майже прозора
+tape_romantik|Записано на «Романтику»
+tape_romantik_hint|Моно, жує плівку, трохи гуде мотор
+tape_side_b|Раніше плівку жувало
+tape_side_b_hint|Хто не вимкне — зрозуміє, в чому прикол
+track_wear|Знос треку
+track_wear_desc|Що частіше слухаєте, то більший знос
+track_wear_state|Прослухано разів: {0} · знос: {1} %
+track_wear_hint|У кожної пісні своя касета: зминання лишаються на тих самих місцях. Прослуховування зараховується з половини треку. Працює й без «Плівки»
+track_wear_renew|Нова касета для цього треку
+tube_title|Ламповий підсилювач
+tube_desc|Теплий тріод: бас малюють гармоніки, верхи м’якші
+tube_heat|Розжарення
+dc_desc|Фаза низів як в аналогового підсилювача
+rxt_title|Оточення (RXT)
+rxt_desc|Студія, клуб або концертна зала
+flatphase_desc|Рівна АЧХ і фаза для навушників IER-NW500N / NW510N
+headphones|Навушники
+normalizer_desc|Вирівнює гучність між треками
+direct_desc|Звук без обробки: усі ефекти вимкнено
+rxt_hint|Гортайте — звук змінюється одразу · «Застосувати» зберігає
+cancel|Скасувати
+apply|Застосувати
+rxt_off|Вимкнено
+rxt_studio|Студія
+rxt_club|Клуб
+rxt_hall|Концертна зала
+rxt_off_desc|Вихідний звук без доданого простору.
+rxt_studio_desc|Звучання студії звукозапису.
+rxt_club_desc|Атмосфера клубу з живою музикою.
+rxt_hall_desc|Простір концертної зали.
+settings_title|Налаштування
+sec_playback|ВІДТВОРЕННЯ
+resume|Продовжувати з того ж місця
+resume_desc|Під час запуску відкривається останній трек на тій секунді, де зупинилися
+autoplay|Автовідтворення
+autoplay_desc|Музика починає грати одразу після запуску плеєра
+output|Виведення звуку
+sec_language|МОВА
+language|Мова інтерфейсу
+language_system|Як у системі
+clear_library|Очистити бібліотеку
+unknown_artist|Невідомий виконавець
+menu_sound|Налаштування звуку
+menu_visualizer|Візуалізатор
+menu_settings|Налаштування
+status_restoring|відновлюю бібліотеку…
+status_scan_error|помилка сканування: {0}
+status_loading|завантажую {0}…
+unit_khz|{0} кГц
+unit_bit|{0} біт
+unit_kbps|{0} кбіт/с
+sound_title|Налаштування звуку
+tracks.one|{0} трек
+tracks.few|{0} треки
+tracks.many|{0} треків
+tracks.other|{0} трека
+albums.one|{0} альбом
+albums.few|{0} альбоми
+albums.many|{0} альбомів
+albums.other|{0} альбому
+close_search|Закрити пошук (Esc)
+search_tip|Пошук (Ctrl+F)
+add_folder_tip|Додати папку до бібліотеки
+back|Назад
+prev|Попередній
+next|Наступний
+collapse_to_library|Згорнути — бібліотека
+queue_tip|Черга відтворення
+menu|Меню
+volume_tip|Гучність (клік — без звуку, коліщатко — тихіше/гучніше)
+repeat|Повтор
+play_pause|Відтворення / пауза
+shuffle|Перемішати
+drop_title|ВІДПУСТІТЬ
+drop_hint|файл або папка — одразу заграє
+close|Закрити
+minimize|Згорнути
+maximize|Розгорнути
+restore|Відновити
+mode|Режим
+device|Пристрій
+sec_window|ВІКНО І СИСТЕМА
+remember_window|Запам’ятовувати положення вікна
+remember_window_desc|Вікно відкривається там само і того ж розміру, що й під час закриття
+assoc|Асоціювати з аудіофайлами
+assoc_desc|MP3, FLAC, WAV, M4A/ALAC, AAC, DSD, WMA, AIFF, OGG, Opus, APE: плеєр з’явиться в «Відкрити за допомогою» і в програмах за замовчуванням
+default_app|Зробити плеєром за замовчуванням…
+default_app_desc|Windows дозволяє вибрати плеєр за замовчуванням лише самому користувачеві: відкриються «Параметри → Програми за замовчуванням», там виберіть Hoditman Player
+discord|Показувати в Discord
+discord_desc|У профілі Discord видно «Слухає»: назва треку, виконавець, альбом і скільки залишилося
+discord_covers|Обкладинка з інтернету
+discord_covers_desc|Discord показує лише зображення за посиланням, тому обкладинку шукаємо в iTunes і Deezer за виконавцем і альбомом. Не знайшлася — буде логотип HODITMAN
+more_closed|Додатково ▾
+more_open|Додатково ▴
+discord_app_desc|Власний застосунок Discord потрібен, лише якщо хочете іншу назву й зображення. Очистьте поле, щоб повернути «HODITMAN»
+language_desc|Мова меню, підказок і вікон плеєра
+search_empty_hint|За запитом «{0}» на цій вкладці порожньо
+favorites_hint_win|Позначайте треки зірочкою на екрані відтворення
+library_empty_hint_win|Додайте папку з музикою або перетягніть її на вікно
+remove_from_library|Видалити «{0}» з бібліотеки
+files_not_deleted_disk|файли на диску не видаляються
+pick_library_folder|Папка з музикою для бібліотеки
+pick_folder|Папка з музикою
+scanning_folder|сканую папку…
+reading_tags|читаю теги… {0}/{1}
+folder_no_audio|у цій папці аудіофайлів не знайшлося
+audio_files|Аудіо
+all_files|Усі файли
+open_failed|не вдалося відкрити файл
+file|Файл
+level_db|рівень {0} дБ
+level_silence|рівень: тиша
+headphones_other_win|Інші навушники
+output_shared|Звичайний — для всіх
+output_exclusive|Прямий — для аудіофілів
+device_default|Системний за замовчуванням
+device_missing|Від’єднаний пристрій
+output_exclusive_hint|Звук іде просто на звукову карту, повз мікшер Windows, з частотою й розрядністю треку (якщо карта їх підтримує). Поки плеєр грає, інші програми цей пристрій не чують, а регулятор гучності Windows не діє — гучність задається в плеєрі. На паузі довше 5 секунд карта звільняється.
+output_shared_hint|Як у всіх програм: звук іде через мікшер Windows, працює гучність Windows, інші програми звучать одночасно. Без обрізання до 16 біт — потік 32 біт.
+output_now|Зараз: {0}
+status_line|Стан: {0}
+assoc_none|Не пов’язаний з аудіофайлами
+assoc_ok|Пов’язаний з типами файлів: {0}
+assoc_other|Пов’язаний з іншою копією плеєра: {0} — увімкніть ще раз, щоб відкривати цією
+failed|Не вдалося: {0}
+settings_open_failed|Не відкрилися параметри: {0}
+flatphase_nodata|немає даних (assets/data/flat_phase_*.fir)
+flatphase_only|FlatPhase працює лише з IER-NW500N / IER-NW510N — для інших навушників вимкнено.
+flatphase_coeffs|Коефіцієнти прошивки flat_phase_{0}.fir: КІХ на {1} відводів, −6…+7 дБ по смузі, затримка 1,3 мс.
+no_data_suffix| (немає даних)
+hfx_nomodel|модель не завантажено (немає assets/data/hfx_net.bin)
+hfx_model|моделей stdres: {0}, highres: {1}; 12 згорток, передбачає {2} смуг із 24
+prev_scene|Попереднє
+next_scene|Наступне
+out_exclusive|Прямий вивід (WASAPI ексклюзив)
+out_shared|Звичайний (WASAPI)
+out_compat|Сумісний (waveOut)
+out_not_open|WASAPI · не відкрито
+out_direct_unavailable|Прямий вивід недоступний: {0}. Грає звичайний режим
+out_wasapi_unavailable|WASAPI недоступний: {0}. Грає сумісний режим
+out_open_failed|не вдалося відкрити аудіопристрій: {0}
+out_device_not_opened|пристрій не відкрився
+out_no_device|немає пристрою виводу (0x{0})
+out_rate_unsupported|пристрій не приймає {0} кГц в ексклюзивному режимі
+out_busy|пристрій зайнятий іншою програмою в ексклюзивному режимі
+out_exclusive_forbidden|ексклюзивний режим заборонено у властивостях пристрою Windows
+out_format_unsupported|пристрій не приймає цей формат
+out_unplugged|пристрій від’єднано
+out_wasapi_error|помилка WASAPI 0x{0}
+out_waveout_code|waveOut: код {0}
+out_waveout_none|waveOutOpen: код {0} — немає доступного аудіопристрою
+ffmpeg_failed|ffmpeg не розкодував файл
+ffmpeg_not_started|ffmpeg не запустився
+discord_off|вимкнено
+discord_not_running|Discord не запущено
+discord_need_id|вкажіть Application ID
+discord_refused|Discord відмовив
+discord_connected|підключено
+discord_closed|Discord закрив з’єднання
+discord_error|помилка Discord: {0}
+discord_bad_frame|поганий кадр Discord
+discord_paused|Пауза
+discord_playing|Грає
+assoc_file_type|Аудіофайл (Hoditman Player)
+assoc_app_desc|Касетний плеєр: плівка, вініл, ламповий підсилювач та еквалайзер
+error_title|Hoditman Player — помилка
+error_details|Подробиці: {0}
+axis_20hz|20 Гц
+axis_20khz|20 кГц

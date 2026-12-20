@@ -1,0 +1,200 @@
+# Hoditman Player for Windows: interface strings (vi). key|text, {0} = value, .one/.few/.many/.other = plural forms
+library_title|Thư viện
+search_hint|Tên bài, nghệ sĩ, album
+tab_tracks|Bài hát
+tab_albums|Album
+tab_artists|Nghệ sĩ
+tab_folders|Thư mục
+tab_favorites|Yêu thích
+listen|▶  Phát
+library_empty|Thư viện trống
+add_music_folder|+ Thư mục nhạc
+nothing_found|Không tìm thấy gì
+no_favorites|Chưa có bài yêu thích
+nothing_playing|Không phát gì
+queue_title|Danh sách chờ
+add_file|+ Tệp
+add_folder|+ Thư mục
+clear|Xóa hết
+queue_empty|trống
+db|{0} dB
+equalizer|Bộ cân bằng
+eq_hint|10 dải từ 31 Hz đến 16 kHz, bước 1 dB, ±20 dB
+hfx_desc|Khôi phục âm cao của tệp nén (mạng nơ-ron từ firmware)
+strength|Cường độ
+vinyl_desc|Âm thanh ấm của máy hát đĩa than: cộng hưởng cần đọc, tiếng ồn mặt đĩa
+amount|Mức độ
+vinyl_hint|0 % — đúng như firmware (rất nhẹ). Cao hơn — âm cao sáng hơn, màu âm đậm hơn, tiếng ồn và tiếng lách tách
+vinyl_clicks|Tiếng lách tách
+vinyl_clicks_hint|0 % — đĩa mới, 100 % — đĩa mòn
+tape_title|Băng cũ
+tape_desc|Băng đã mệt: âm cao lớn bị bão hòa và dịu lại
+tape_wear|Độ mòn
+tape_wow|Trôi tốc độ
+tape_hiss|Tiếng xì
+tape_dropouts|Mất tiếng
+tape_by_cassette|Theo loại băng
+tape_by_cassette_hint|CHF bẩn hơn, UCX sạch hơn, Metal gần như trong suốt
+tape_romantik|Thu bằng “Romantik”
+tape_romantik_hint|Máy xách tay Liên Xô: mono, nhai băng, tiếng ù mô-tơ
+tape_side_b|Cuộn băng này từng bị nhai
+tape_side_b_hint|Ai không tắt sẽ hiểu trò đùa
+track_wear|Độ mòn bài hát
+track_wear_desc|Nghe càng nhiều, càng mòn
+track_wear_state|Số lần nghe: {0} · mòn: {1} %
+track_wear_hint|Mỗi bài có cuộn băng riêng: chỗ hỏng luôn ở cùng một vị trí. Tính sau nửa bài. Hoạt động cả khi tắt “Băng cũ”
+track_wear_renew|Băng mới cho bài này
+tube_title|Ampli đèn
+tube_desc|Triode ấm: hài âm vẽ nên âm trầm, âm cao dịu hơn
+tube_heat|Độ nóng
+dc_desc|Pha âm trầm như bộ khuếch đại analog
+rxt_title|Không gian (RXT)
+rxt_desc|Phòng thu, câu lạc bộ hoặc phòng hòa nhạc
+flatphase_desc|Đáp tuyến và pha phẳng cho tai nghe IER-NW500N / NW510N
+headphones|Tai nghe
+normalizer_desc|Cân bằng âm lượng giữa các bài hát
+direct_desc|Âm thanh không xử lý: tắt mọi hiệu ứng
+rxt_hint|Vuốt — âm thanh đổi ngay · “Áp dụng” để lưu
+cancel|Hủy
+apply|Áp dụng
+rxt_off|Tắt
+rxt_studio|Phòng thu
+rxt_club|Câu lạc bộ
+rxt_hall|Phòng hòa nhạc
+rxt_off_desc|Âm thanh gốc, không thêm không gian.
+rxt_studio_desc|Âm thanh của phòng thu âm.
+rxt_club_desc|Không khí câu lạc bộ có nhạc sống.
+rxt_hall_desc|Sự rộng mở của phòng hòa nhạc.
+settings_title|Cài đặt
+sec_playback|PHÁT NHẠC
+resume|Tiếp tục từ chỗ đã dừng
+resume_desc|Khi mở, bài cuối cùng bắt đầu từ giây bạn đã dừng
+autoplay|Tự động phát
+autoplay_desc|Nhạc phát ngay sau khi mở trình phát
+output|Đầu ra âm thanh
+sec_language|NGÔN NGỮ
+language|Ngôn ngữ giao diện
+language_system|Theo hệ thống
+clear_library|Xóa thư viện
+unknown_artist|Nghệ sĩ không xác định
+menu_sound|Cài đặt âm thanh
+menu_visualizer|Hiệu ứng hình ảnh
+menu_settings|Cài đặt
+status_restoring|đang khôi phục thư viện…
+status_scan_error|lỗi quét: {0}
+status_loading|đang tải {0}…
+unit_khz|{0} kHz
+unit_bit|{0}-bit
+unit_kbps|{0} kbps
+sound_title|Cài đặt âm thanh
+tracks.other|{0} bài hát
+albums.other|{0} album
+close_search|Đóng tìm kiếm (Esc)
+search_tip|Tìm kiếm (Ctrl+F)
+add_folder_tip|Thêm thư mục vào thư viện
+back|Quay lại
+prev|Trước
+next|Tiếp
+collapse_to_library|Thu gọn — thư viện
+queue_tip|Hàng đợi phát
+menu|Menu
+volume_tip|Âm lượng (bấm — tắt tiếng, con lăn — nhỏ/to)
+repeat|Lặp lại
+play_pause|Phát / tạm dừng
+shuffle|Trộn bài
+drop_title|THẢ RA
+drop_hint|tệp hoặc thư mục — phát ngay
+close|Đóng
+minimize|Thu nhỏ
+maximize|Phóng to
+restore|Khôi phục
+mode|Chế độ
+device|Thiết bị
+sec_window|CỬA SỔ VÀ HỆ THỐNG
+remember_window|Nhớ vị trí cửa sổ
+remember_window_desc|Cửa sổ mở ở cùng vị trí và cùng kích thước như khi đóng
+assoc|Liên kết với tệp âm thanh
+assoc_desc|MP3, FLAC, WAV, M4A/ALAC, AAC, DSD, WMA, AIFF, OGG, Opus, APE: trình phát sẽ xuất hiện trong “Mở bằng” và trong ứng dụng mặc định
+default_app|Đặt làm trình phát mặc định…
+default_app_desc|Windows chỉ cho chính người dùng chọn trình phát mặc định: “Cài đặt → Ứng dụng mặc định” sẽ mở, hãy chọn Hoditman Player ở đó
+discord|Hiển thị trên Discord
+discord_desc|Hồ sơ Discord hiện “Đang nghe”: tên bài, nghệ sĩ, album và thời gian còn lại
+discord_covers|Ảnh bìa từ internet
+discord_covers_desc|Discord chỉ hiển thị ảnh qua liên kết, nên ảnh bìa được tìm trên iTunes và Deezer theo nghệ sĩ và album. Nếu không tìm thấy, sẽ hiện logo HODITMAN
+more_closed|Nâng cao ▾
+more_open|Nâng cao ▴
+discord_app_desc|Chỉ cần ứng dụng Discord riêng nếu muốn tên và ảnh khác. Xóa trống ô để quay về “HODITMAN”
+language_desc|Ngôn ngữ của menu, gợi ý và cửa sổ trình phát
+search_empty_hint|Không có gì trong thẻ này khớp với “{0}”
+favorites_hint_win|Đánh dấu sao bài hát trên màn hình đang phát
+library_empty_hint_win|Thêm thư mục nhạc hoặc kéo nó vào cửa sổ
+remove_from_library|Xóa “{0}” khỏi thư viện
+files_not_deleted_disk|tệp trên ổ đĩa không bị xóa
+pick_library_folder|Thư mục nhạc cho thư viện
+pick_folder|Thư mục nhạc
+scanning_folder|đang quét thư mục…
+reading_tags|đang đọc thẻ… {0}/{1}
+folder_no_audio|không tìm thấy tệp âm thanh trong thư mục này
+audio_files|Âm thanh
+all_files|Tất cả tệp
+open_failed|không mở được tệp
+file|Tệp
+level_db|mức {0} dB
+level_silence|mức: im lặng
+headphones_other_win|Tai nghe khác
+output_shared|Thường — cho mọi người
+output_exclusive|Trực tiếp — cho người mê âm thanh
+device_default|Mặc định của hệ thống
+device_missing|Thiết bị đã ngắt
+output_exclusive_hint|Âm thanh đi thẳng tới card âm thanh, bỏ qua bộ trộn của Windows, ở tần số và độ sâu bit của bài (nếu card hỗ trợ). Khi trình phát đang phát, các chương trình khác không dùng được thiết bị này và âm lượng Windows không có tác dụng — chỉnh âm lượng trong trình phát. Tạm dừng quá 5 giây thì card được giải phóng.
+output_shared_hint|Như mọi chương trình: âm thanh qua bộ trộn Windows, âm lượng Windows hoạt động, các chương trình khác phát cùng lúc. Không cắt xuống 16 bit — luồng 32 bit.
+output_now|Hiện tại: {0}
+status_line|Trạng thái: {0}
+assoc_none|Chưa liên kết với tệp âm thanh
+assoc_ok|Các loại tệp đã liên kết: {0}
+assoc_other|Đã liên kết với bản sao khác của trình phát: {0} — bật lại để mở bằng bản này
+failed|Không thành công: {0}
+settings_open_failed|Không mở được Cài đặt: {0}
+flatphase_nodata|không có dữ liệu (assets/data/flat_phase_*.fir)
+flatphase_only|FlatPhase chỉ hoạt động với IER-NW500N / IER-NW510N — tắt với tai nghe khác.
+flatphase_coeffs|Hệ số firmware flat_phase_{0}.fir: FIR {1} nhánh, −6…+7 dB trên dải, trễ 1,3 ms.
+no_data_suffix| (không có dữ liệu)
+hfx_nomodel|chưa tải mô hình (thiếu assets/data/hfx_net.bin)
+hfx_model|mô hình stdres: {0}, highres: {1}; 12 tích chập, dự đoán {2} trên 24 dải
+prev_scene|Trước
+next_scene|Tiếp
+out_exclusive|Xuất trực tiếp (WASAPI độc quyền)
+out_shared|Thường (WASAPI)
+out_compat|Tương thích (waveOut)
+out_not_open|WASAPI · chưa mở
+out_direct_unavailable|Không dùng được xuất trực tiếp: {0}. Đang phát ở chế độ thường
+out_wasapi_unavailable|Không dùng được WASAPI: {0}. Đang phát ở chế độ tương thích
+out_open_failed|không mở được thiết bị âm thanh: {0}
+out_device_not_opened|thiết bị không mở
+out_no_device|không có thiết bị xuất (0x{0})
+out_rate_unsupported|thiết bị không nhận {0} kHz ở chế độ độc quyền
+out_busy|thiết bị đang bị chương trình khác dùng ở chế độ độc quyền
+out_exclusive_forbidden|chế độ độc quyền bị cấm trong thuộc tính thiết bị của Windows
+out_format_unsupported|thiết bị không nhận định dạng này
+out_unplugged|thiết bị đã ngắt kết nối
+out_wasapi_error|lỗi WASAPI 0x{0}
+out_waveout_code|waveOut: mã {0}
+out_waveout_none|waveOutOpen: mã {0} — không có thiết bị âm thanh
+ffmpeg_failed|ffmpeg không giải mã được tệp
+ffmpeg_not_started|ffmpeg không khởi động
+discord_off|tắt
+discord_not_running|Discord chưa chạy
+discord_need_id|nhập Application ID
+discord_refused|Discord từ chối
+discord_connected|đã kết nối
+discord_closed|Discord đã đóng kết nối
+discord_error|lỗi Discord: {0}
+discord_bad_frame|khung Discord không hợp lệ
+discord_paused|Tạm dừng
+discord_playing|Đang phát
+assoc_file_type|Tệp âm thanh (Hoditman Player)
+assoc_app_desc|Máy nghe băng: băng từ, đĩa than, ampli đèn và bộ chỉnh âm
+error_title|Hoditman Player — lỗi
+error_details|Chi tiết: {0}
+axis_20hz|20 Hz
+axis_20khz|20 kHz

@@ -1,6 +1,6 @@
 MIT License
 
-Copyright (c) 2026 WALKMAN port contributors
+Copyright (c) 2026 HODITMAN contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -22,7 +22,7 @@ SOFTWARE.
 
 ---
 
-This licence covers the source code in src/ and the scripts in tools/.
+This licence covers the source code in Core/, PC/ and Android/ and the scripts in tools/.
 
-It does NOT cover the data files in assets/firmware/ or the artwork in
+It does NOT cover the data files in assets/data/ or the artwork in
 assets/cassette/ and assets/ui/ - see NOTICE.md.

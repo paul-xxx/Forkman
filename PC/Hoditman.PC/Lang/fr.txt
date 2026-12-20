@@ -1,0 +1,202 @@
+# Hoditman Player for Windows: interface strings (fr). key|text, {0} = value, .one/.few/.many/.other = plural forms
+library_title|Bibliothèque
+search_hint|Titre, artiste, album
+tab_tracks|Morceaux
+tab_albums|Albums
+tab_artists|Artistes
+tab_folders|Dossiers
+tab_favorites|Favoris
+listen|▶  Écouter
+library_empty|La bibliothèque est vide
+add_music_folder|+ Dossier de musique
+nothing_found|Aucun résultat
+no_favorites|Pas encore de favoris
+nothing_playing|Aucune lecture
+queue_title|File d’attente
+add_file|+ Fichier
+add_folder|+ Dossier
+clear|Vider
+queue_empty|vide
+db|{0} dB
+equalizer|Égaliseur
+eq_hint|10 bandes de 31 Hz à 16 kHz, pas de 1 dB, ±20 dB
+hfx_desc|Restaure les aigus des fichiers compressés (réseau neuronal du firmware)
+strength|Intensité
+vinyl_desc|Son chaleureux de platine : résonance du bras, bruit de surface
+amount|Intensité
+vinyl_hint|0 % — exactement comme dans le firmware (très subtil). Plus — aigus plus brillants, coloration plus forte, souffle et craquements
+vinyl_clicks|Craquements
+vinyl_clicks_hint|0 % — disque neuf, 100 % — disque usé
+tape_title|Bande usée
+tape_desc|Cassette fatiguée : les aigus forts saturent et s’adoucissent
+tape_wear|Usure
+tape_wow|Pleurage
+tape_hiss|Souffle
+tape_dropouts|Pertes de son
+tape_by_cassette|Selon la cassette
+tape_by_cassette_hint|CHF plus sale, UCX plus propre, Metal presque transparente
+tape_romantik|Enregistré sur un « Romantik »
+tape_romantik_hint|Portable soviétique : mono, mâche la bande, ronflement du moteur
+tape_side_b|Cette bande a déjà été mâchée
+tape_side_b_hint|Laissez activé et vous comprendrez la blague
+track_wear|Usure du titre
+track_wear_desc|Plus vous écoutez, plus il s’use
+track_wear_state|Écoutes : {0} · usure : {1} %
+track_wear_hint|Chaque chanson a sa cassette : les défauts restent toujours aux mêmes endroits. Compte après la moitié du titre. Fonctionne aussi sans « Bande usée »
+track_wear_renew|Nouvelle cassette pour ce titre
+tube_title|Ampli à lampes
+tube_desc|Triode chaude : les harmoniques dessinent les graves, aigus plus doux
+tube_heat|Chauffe
+dc_desc|Phase des basses comme un amplificateur analogique
+rxt_title|Ambiance (RXT)
+rxt_desc|Studio, club ou salle de concert
+flatphase_desc|Réponse et phase linéaires pour les écouteurs IER-NW500N / NW510N
+headphones|Écouteurs
+normalizer_desc|Égalise le volume entre les morceaux
+direct_desc|Son sans traitement : tous les effets désactivés
+rxt_hint|Faites glisser — le son change aussitôt · « Appliquer » enregistre
+cancel|Annuler
+apply|Appliquer
+rxt_off|Désactivé
+rxt_studio|Studio
+rxt_club|Club
+rxt_hall|Salle de concert
+rxt_off_desc|Son d’origine sans espace ajouté.
+rxt_studio_desc|Le son d’un studio d’enregistrement.
+rxt_club_desc|L’ambiance d’un club avec de la musique live.
+rxt_hall_desc|L’ampleur d’une salle de concert.
+settings_title|Paramètres
+sec_playback|LECTURE
+resume|Reprendre là où vous vous êtes arrêté
+resume_desc|Au démarrage, le dernier morceau s’ouvre à la seconde où vous l’avez arrêté
+autoplay|Lecture automatique
+autoplay_desc|La musique démarre dès l’ouverture du lecteur
+output|Sortie audio
+sec_language|LANGUE
+language|Langue de l’interface
+language_system|Langue du système
+clear_library|Vider la bibliothèque
+unknown_artist|Artiste inconnu
+menu_sound|Réglages du son
+menu_visualizer|Visualiseur
+menu_settings|Paramètres
+status_restoring|restauration de la bibliothèque…
+status_scan_error|erreur d’analyse : {0}
+status_loading|chargement de {0}…
+unit_khz|{0} kHz
+unit_bit|{0} bits
+unit_kbps|{0} kbit/s
+sound_title|Réglages du son
+tracks.one|{0} morceau
+tracks.other|{0} morceaux
+albums.one|{0} album
+albums.other|{0} albums
+close_search|Fermer la recherche (Échap)
+search_tip|Rechercher (Ctrl+F)
+add_folder_tip|Ajouter un dossier à la bibliothèque
+back|Retour
+prev|Précédent
+next|Suivant
+collapse_to_library|Réduire — bibliothèque
+queue_tip|File de lecture
+menu|Menu
+volume_tip|Volume (clic — muet, molette — plus bas/plus fort)
+repeat|Répéter
+play_pause|Lecture / pause
+shuffle|Aléatoire
+drop_title|RELÂCHEZ
+drop_hint|un fichier ou un dossier — la lecture démarre aussitôt
+close|Fermer
+minimize|Réduire
+maximize|Agrandir
+restore|Restaurer
+mode|Mode
+device|Appareil
+sec_window|FENÊTRE ET SYSTÈME
+remember_window|Mémoriser la position de la fenêtre
+remember_window_desc|La fenêtre s’ouvre au même endroit et à la même taille qu’à la fermeture
+assoc|Associer aux fichiers audio
+assoc_desc|MP3, FLAC, WAV, M4A/ALAC, AAC, DSD, WMA, AIFF, OGG, Opus, APE : le lecteur apparaît dans « Ouvrir avec » et dans les applications par défaut
+default_app|Définir comme lecteur par défaut…
+default_app_desc|Windows ne laisse que l’utilisateur choisir le lecteur par défaut : « Paramètres → Applications par défaut » va s’ouvrir, choisissez-y Hoditman Player
+discord|Afficher dans Discord
+discord_desc|Votre profil Discord affiche « Écoute » : titre, artiste, album et temps restant
+discord_covers|Pochette depuis Internet
+discord_covers_desc|Discord n’affiche que des images par lien, donc la pochette est cherchée sur iTunes et Deezer par artiste et album. Si rien n’est trouvé, le logo HODITMAN s’affiche
+more_closed|Avancé ▾
+more_open|Avancé ▴
+discord_app_desc|Une application Discord à vous n’est utile que pour un autre nom et d’autres images. Videz le champ pour revenir à « HODITMAN »
+language_desc|Langue des menus, des infobulles et des fenêtres du lecteur
+search_empty_hint|Rien ne correspond à « {0} » dans cet onglet
+favorites_hint_win|Marquez les pistes d’une étoile sur l’écran de lecture
+library_empty_hint_win|Ajoutez un dossier de musique ou faites-le glisser sur la fenêtre
+remove_from_library|Retirer « {0} » de la bibliothèque
+files_not_deleted_disk|les fichiers sur le disque ne sont pas supprimés
+pick_library_folder|Dossier de musique pour la bibliothèque
+pick_folder|Dossier de musique
+scanning_folder|analyse du dossier…
+reading_tags|lecture des tags… {0}/{1}
+folder_no_audio|aucun fichier audio trouvé dans ce dossier
+audio_files|Audio
+all_files|Tous les fichiers
+open_failed|impossible d’ouvrir le fichier
+file|Fichier
+level_db|niveau {0} dB
+level_silence|niveau : silence
+headphones_other_win|Autres écouteurs
+output_shared|Standard — pour tous
+output_exclusive|Direct — pour les audiophiles
+device_default|Par défaut du système
+device_missing|Appareil déconnecté
+output_exclusive_hint|Le son va directement à la carte son, sans passer par le mélangeur Windows, à la fréquence et à la résolution de la piste (si la carte les prend en charge). Pendant la lecture, les autres programmes ne peuvent pas utiliser cet appareil et le volume Windows est sans effet — réglez le volume dans le lecteur. Après plus de 5 secondes de pause, la carte est libérée.
+output_shared_hint|Comme tous les programmes : le son passe par le mélangeur Windows, le volume Windows fonctionne, les autres programmes jouent en même temps. Pas de troncature à 16 bits — le flux est en 32 bits.
+output_now|Maintenant : {0}
+status_line|État : {0}
+assoc_none|Non associé aux fichiers audio
+assoc_ok|Types de fichiers associés : {0}
+assoc_other|Associé à une autre copie du lecteur : {0} — réactivez pour ouvrir avec celle-ci
+failed|Échec : {0}
+settings_open_failed|Impossible d’ouvrir les paramètres : {0}
+flatphase_nodata|pas de données (assets/data/flat_phase_*.fir)
+flatphase_only|FlatPhase ne fonctionne qu’avec les IER-NW500N / IER-NW510N — désactivé pour les autres écouteurs.
+flatphase_coeffs|Coefficients du firmware flat_phase_{0}.fir : FIR à {1} coefficients, −6…+7 dB sur la bande, délai de 1,3 ms.
+no_data_suffix| (pas de données)
+hfx_nomodel|modèle non chargé (assets/data/hfx_net.bin manquant)
+hfx_model|modèles stdres : {0}, highres : {1} ; 12 convolutions, prédit {2} bandes sur 24
+prev_scene|Précédent
+next_scene|Suivant
+out_exclusive|Sortie directe (WASAPI exclusif)
+out_shared|Standard (WASAPI)
+out_compat|Compatible (waveOut)
+out_not_open|WASAPI · non ouvert
+out_direct_unavailable|Sortie directe indisponible : {0}. Lecture en mode standard
+out_wasapi_unavailable|WASAPI indisponible : {0}. Lecture en mode compatible
+out_open_failed|impossible d’ouvrir l’appareil audio : {0}
+out_device_not_opened|l’appareil ne s’est pas ouvert
+out_no_device|aucun appareil de sortie (0x{0})
+out_rate_unsupported|l’appareil n’accepte pas {0} kHz en mode exclusif
+out_busy|l’appareil est utilisé par un autre programme en mode exclusif
+out_exclusive_forbidden|le mode exclusif est désactivé dans les propriétés de l’appareil Windows
+out_format_unsupported|l’appareil n’accepte pas ce format
+out_unplugged|l’appareil est déconnecté
+out_wasapi_error|erreur WASAPI 0x{0}
+out_waveout_code|waveOut : code {0}
+out_waveout_none|waveOutOpen : code {0} — aucun appareil audio disponible
+ffmpeg_failed|ffmpeg n’a pas pu décoder le fichier
+ffmpeg_not_started|ffmpeg n’a pas démarré
+discord_off|désactivé
+discord_not_running|Discord n’est pas lancé
+discord_need_id|indiquez un Application ID
+discord_refused|Discord a refusé
+discord_connected|connecté
+discord_closed|Discord a fermé la connexion
+discord_error|erreur Discord : {0}
+discord_bad_frame|trame Discord invalide
+discord_paused|En pause
+discord_playing|En lecture
+assoc_file_type|Fichier audio (Hoditman Player)
+assoc_app_desc|Lecteur à cassettes : bande, vinyle, ampli à lampes et égaliseur
+error_title|Hoditman Player — erreur
+error_details|Détails : {0}
+axis_20hz|20 Hz
+axis_20khz|20 kHz

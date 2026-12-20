@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Android-версия Windows-плеера (Hoditman.PC): те же экраны, то же ядро Hoditman.Core.
+       Сборка: build.cmd apk локально или GitHub Actions на каждый пуш (.github/workflows/build.yml). -->
+  <PropertyGroup>
+    <TargetFramework>net8.0-android34.0</TargetFramework>
+    <SupportedOSPlatformVersion>30</SupportedOSPlatformVersion>
+    <TargetSdkVersion>34</TargetSdkVersion>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+
+    <RootNamespace>Hoditman.Droid</RootNamespace>
+    <AssemblyName>HoditmanPlayer</AssemblyName>
+    <ApplicationId>org.hoditman.player</ApplicationId>
+    <!-- в CI versionCode = номер сборки (растёт с каждым пушем — обновление ставится поверх) -->
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>0.3.0</ApplicationDisplayVersion>
+    <Version>0.3.0</Version>
+    <ApplicationLabel>HODITMAN</ApplicationLabel>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+
+    <!-- телефоны (arm64/arm) и эмулятор x86_64 -->
+    <RuntimeIdentifiers>android-arm64;android-arm;android-x64</RuntimeIdentifiers>
+
+    <!-- без обрезки и AOT: сборка идёт без интернета, отражение (JSON) остаётся целым -->
+    <PublishTrimmed>false</PublishTrimmed>
+    <RunAOTCompilation>false</RunAOTCompilation>
+    <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
+    <!-- сборки внутри APK: Debug не ждёт fast-deployment через adb -->
+    <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+    <AndroidUseAapt2>true</AndroidUseAapt2>
+    <NoWarn>$(NoWarn);CA1422;CA1416;CS0618</NoWarn>
+    <AndroidManifestPlaceholders>appLabel=HODITMAN</AndroidManifestPlaceholders>
+  </PropertyGroup>
+
+  <!-- проверка на своём телефоне рядом с настоящим плеером, не трогая его данные: -p:TestBuild=true -->
+  <PropertyGroup Condition="'$(TestBuild)' == 'true'">
+    <ApplicationId>org.hoditman.player.test</ApplicationId>
+    <DefineConstants>$(DefineConstants);TESTBUILD</DefineConstants>
+    <AndroidManifestPlaceholders>appLabel=HODITMAN TEST</AndroidManifestPlaceholders>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Core\Hoditman.Core\Hoditman.Core.csproj" />
+  </ItemGroup>
+
+</Project>

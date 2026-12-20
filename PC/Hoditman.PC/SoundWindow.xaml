@@ -1,0 +1,346 @@
+<Window x:Class="Hoditman.PC.SoundWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Hoditman.PC"
+        Title="{local:Tr sound_title}" Height="780" Width="560" MinWidth="420" MinHeight="500"
+        Background="#FF000000" Foreground="#FFFFFFFF" WindowStartupLocation="CenterOwner"
+        WindowStyle="None" ResizeMode="CanResize">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="56" ResizeBorderThickness="6" GlassFrameThickness="0"
+                      CornerRadius="0" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <Border x:Name="Frame" BorderBrush="#26FFFFFF" BorderThickness="1">
+        <Border.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#FF1E1E1E" Offset="0" />
+                <GradientStop Color="#FF0B0B0B" Offset="0.4" />
+                <GradientStop Color="#FF000000" Offset="1" />
+            </LinearGradientBrush>
+        </Border.Background>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="56" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- шапка: перетаскивание окна, заголовок, закрыть -->
+            <Grid Margin="20,0,8,0">
+                <TextBlock Text="{local:Tr sound_title}" Style="{StaticResource Title20}" VerticalAlignment="Center" />
+                <Button Style="{StaticResource IconButton}" Width="40" Height="40" HorizontalAlignment="Right"
+                        Background="#D9C42B1C" Click="Close_Click" ToolTip="{local:Tr close}">
+                    <Path Data="M0,0 L11,11 M11,0 L0,11" Stroke="#E6FFFFFF" StrokeThickness="1.2" />
+                </Button>
+            </Grid>
+
+            <ScrollViewer x:Name="CardsScroll" Grid.Row="1" RenderTransformOrigin="0.5,0.4" VerticalScrollBarVisibility="Auto" Padding="16,4,16,8">
+                <StackPanel x:Name="Cards">
+
+                    <!-- эквалайзер -->
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <Grid>
+                                <TextBlock Text="{local:Tr equalizer}" Style="{StaticResource CardTitle}" />
+                                <ComboBox x:Name="PresetBox" Style="{StaticResource DarkCombo}" Width="170"
+                                          HorizontalAlignment="Right" SelectionChanged="Preset_Changed" />
+                            </Grid>
+                            <Border Background="#0FFFFFFF" CornerRadius="10" Padding="10,10,10,6" Margin="0,14,0,0">
+                                <StackPanel>
+                                    <Canvas x:Name="EqCanvas" Height="140" ClipToBounds="True" />
+                                    <ContentControl x:Name="BandHost" Margin="0,10,0,0" />
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Text="{local:Tr eq_hint}" Style="{StaticResource CardText}"
+                                       Margin="2,8,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Deep Bass -->
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <Grid>
+                                <TextBlock Text="Deep Bass" Style="{StaticResource CardTitle}" />
+                                <TextBlock x:Name="BassLabel" Text="" FontSize="14" Foreground="{StaticResource Accent}"
+                                           HorizontalAlignment="Right" VerticalAlignment="Center" />
+                            </Grid>
+                            <Slider x:Name="BassSlider" Minimum="-10" Maximum="10" TickFrequency="1" IsSnapToTickEnabled="True"
+                                    Style="{StaticResource TrackSlider}" IsMoveToPointEnabled="True" Margin="0,8,0,0"
+                                    ValueChanged="Bass_Changed" />
+                            <Grid>
+                                <TextBlock Text="−10" Style="{StaticResource CardText}" />
+                                <TextBlock Text="+10" Style="{StaticResource CardText}" HorizontalAlignment="Right" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- HFX AI -->
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock Text="HFX · AI" Style="{StaticResource CardTitle}" />
+                                    <TextBlock Text="{local:Tr hfx_desc}"
+                                               Style="{StaticResource CardText}" Margin="0,3,60,0" />
+                                </StackPanel>
+                                <CheckBox x:Name="HfxBox" Style="{StaticResource Switch}" HorizontalAlignment="Right"
+                                          Click="Hfx_Changed" />
+                            </Grid>
+                            <StackPanel IsEnabled="{Binding IsChecked, ElementName=HfxBox}" Margin="0,12,0,0">
+                                <Grid>
+                                    <TextBlock Text="{local:Tr strength}" FontSize="13" Foreground="#CCFFFFFF" />
+                                    <TextBlock x:Name="HfxAmountLabel" Text="" FontSize="13" Foreground="{StaticResource Accent}"
+                                               HorizontalAlignment="Right" />
+                                </Grid>
+                                <Slider x:Name="HfxAmount" Minimum="-12" Maximum="12" TickFrequency="1" IsSnapToTickEnabled="True"
+                                        Style="{StaticResource TrackSlider}" IsMoveToPointEnabled="True" Margin="0,4,0,0"
+                                        ValueChanged="HfxAmount_Changed" />
+                                <TextBlock x:Name="HfxInfo" Style="{StaticResource CardText}" FontSize="11" Foreground="#61FFFFFF" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Vinyl Processor -->
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock Text="Vinyl" Style="{StaticResource CardTitle}" />
+                                    <TextBlock Text="{local:Tr vinyl_desc}"
+                                               Style="{StaticResource CardText}" Margin="0,3,60,0" />
+                                </StackPanel>
+                                <CheckBox x:Name="VinylBox" Style="{StaticResource Switch}" HorizontalAlignment="Right"
+                                          Click="Vinyl_Changed" />
+                            </Grid>
+                            <ComboBox x:Name="VinylTypeBox" Style="{StaticResource DarkCombo}" Margin="0,12,0,0"
+                                      IsEnabled="{Binding IsChecked, ElementName=VinylBox}" SelectionChanged="VinylType_Changed" />
+                            <StackPanel IsEnabled="{Binding IsChecked, ElementName=VinylBox}" Margin="0,12,0,0">
+                                <Grid>
+                                    <TextBlock Text="{local:Tr amount}" FontSize="13" Foreground="#CCFFFFFF" />
+                                    <TextBlock x:Name="VinylAmountLabel" Text="50 %" FontSize="13" Foreground="{StaticResource Accent}"
+                                               HorizontalAlignment="Right" />
+                                </Grid>
+                                <Slider x:Name="VinylAmount" Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True"
+                                        Style="{StaticResource TrackSlider}" IsMoveToPointEnabled="True" Margin="0,4,0,0"
+                                        ValueChanged="VinylAmount_Changed" />
+                                <TextBlock Text="{local:Tr vinyl_hint}"
+                                           Style="{StaticResource CardText}" FontSize="11" Foreground="#61FFFFFF" />
+                                <Grid Margin="0,12,0,0">
+                                    <TextBlock Text="{local:Tr vinyl_clicks}" FontSize="13" Foreground="#CCFFFFFF" />
+                                    <TextBlock x:Name="VinylClicksLabel" FontSize="13" Foreground="{StaticResource Accent}" HorizontalAlignment="Right" />
+                                </Grid>
+                                <Slider x:Name="VinylClicks" Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True"
+                                        Style="{StaticResource TrackSlider}" IsMoveToPointEnabled="True" Margin="0,4,0,0"
+                                        ValueChanged="Analog_Slider" />
+                                <TextBlock Text="{local:Tr vinyl_clicks_hint}" Style="{StaticResource CardText}" FontSize="11" Foreground="#61FFFFFF" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Плёнка -->
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock Text="{local:Tr tape_title}" Style="{StaticResource CardTitle}" />
+                                    <TextBlock Text="{local:Tr tape_desc}" Style="{StaticResource CardText}" Margin="0,3,60,0" />
+                                </StackPanel>
+                                <CheckBox x:Name="TapeBox" Style="{StaticResource Switch}" HorizontalAlignment="Right" Click="Analog_Click" />
+                            </Grid>
+                            <StackPanel IsEnabled="{Binding IsChecked, ElementName=TapeBox}">
+                                <Grid Margin="0,12,0,0">
+                                    <TextBlock Text="{local:Tr tape_wear}" FontSize="13" Foreground="#CCFFFFFF" />
+                                    <TextBlock x:Name="TapeWearLabel" FontSize="13" Foreground="{StaticResource Accent}" HorizontalAlignment="Right" />
+                                </Grid>
+                                <Slider x:Name="TapeWear" Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True"
+                                        Style="{StaticResource TrackSlider}" IsMoveToPointEnabled="True" Margin="0,4,0,0"
+                                        ValueChanged="Analog_Slider" />
+                                <Grid Margin="0,12,0,0">
+                                    <StackPanel Margin="0,0,60,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{local:Tr tape_wow}" FontSize="13" Foreground="#CCFFFFFF" />
+                                    </StackPanel>
+                                    <CheckBox x:Name="TapeWow" Style="{StaticResource Switch}" HorizontalAlignment="Right" Click="Analog_Click" />
+                                </Grid>
+                                <Grid Margin="0,12,0,0">
+                                    <StackPanel Margin="0,0,60,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{local:Tr tape_hiss}" FontSize="13" Foreground="#CCFFFFFF" />
+                                    </StackPanel>
+                                    <CheckBox x:Name="TapeHiss" Style="{StaticResource Switch}" HorizontalAlignment="Right" Click="Analog_Click" />
+                                </Grid>
+                                <Grid Margin="0,12,0,0">
+                                    <StackPanel Margin="0,0,60,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{local:Tr tape_dropouts}" FontSize="13" Foreground="#CCFFFFFF" />
+                                    </StackPanel>
+                                    <CheckBox x:Name="TapeDropouts" Style="{StaticResource Switch}" HorizontalAlignment="Right" Click="Analog_Click" />
+                                </Grid>
+                                <Grid Margin="0,12,0,0">
+                                    <StackPanel Margin="0,0,60,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{local:Tr tape_by_cassette}" FontSize="13" Foreground="#CCFFFFFF" />
+                                        <TextBlock Text="{local:Tr tape_by_cassette_hint}" Style="{StaticResource CardText}" FontSize="11" Foreground="#61FFFFFF" />
+                                    </StackPanel>
+                                    <CheckBox x:Name="TapeByCassette" Style="{StaticResource Switch}" HorizontalAlignment="Right" Click="Analog_Click" />
+                                </Grid>
+                                <Grid Margin="0,12,0,0">
+                                    <StackPanel Margin="0,0,60,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{local:Tr tape_romantik}" FontSize="13" Foreground="#CCFFFFFF" />
+                                        <TextBlock Text="{local:Tr tape_romantik_hint}" Style="{StaticResource CardText}" FontSize="11" Foreground="#61FFFFFF" />
+                                    </StackPanel>
+                                    <CheckBox x:Name="TapeRomantik" Style="{StaticResource Switch}" HorizontalAlignment="Right" Click="Analog_Click" />
+                                </Grid>
+                                <Grid Margin="0,12,0,0">
+                                    <StackPanel Margin="0,0,60,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{local:Tr tape_side_b}" FontSize="13" Foreground="#CCFFFFFF" />
+                                        <TextBlock Text="{local:Tr tape_side_b_hint}" Style="{StaticResource CardText}" FontSize="11" Foreground="#61FFFFFF" />
+                                    </StackPanel>
+                                    <CheckBox x:Name="TapeSideB" Style="{StaticResource Switch}" HorizontalAlignment="Right" Click="Analog_Click" />
+                                </Grid>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Износ трека -->
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock Text="{local:Tr track_wear}" Style="{StaticResource CardTitle}" />
+                                    <TextBlock Text="{local:Tr track_wear_desc}" Style="{StaticResource CardText}" Margin="0,3,60,0" />
+                                </StackPanel>
+                                <CheckBox x:Name="WearBox" Style="{StaticResource Switch}" HorizontalAlignment="Right" Click="Analog_Click" />
+                            </Grid>
+                            <StackPanel IsEnabled="{Binding IsChecked, ElementName=WearBox}" Margin="0,12,0,0">
+                                <TextBlock x:Name="WearState" FontSize="13" Foreground="{StaticResource Accent}" />
+                                <TextBlock Text="{local:Tr track_wear_hint}" Style="{StaticResource CardText}" FontSize="11" Foreground="#61FFFFFF" Margin="0,4,0,0" />
+                                <Button Content="{local:Tr track_wear_renew}" Style="{StaticResource CardButton}" Margin="0,12,0,0" HorizontalAlignment="Left"
+                                        Click="WearRenew_Click" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Ламповый усилитель -->
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock Text="{local:Tr tube_title}" Style="{StaticResource CardTitle}" />
+                                    <TextBlock Text="{local:Tr tube_desc}" Style="{StaticResource CardText}" Margin="0,3,60,0" />
+                                </StackPanel>
+                                <CheckBox x:Name="TubeBox" Style="{StaticResource Switch}" HorizontalAlignment="Right" Click="Analog_Click" />
+                            </Grid>
+                            <StackPanel IsEnabled="{Binding IsChecked, ElementName=TubeBox}">
+                                <Grid Margin="0,12,0,0">
+                                    <TextBlock Text="{local:Tr tube_heat}" FontSize="13" Foreground="#CCFFFFFF" />
+                                    <TextBlock x:Name="TubeHeatLabel" FontSize="13" Foreground="{StaticResource Accent}" HorizontalAlignment="Right" />
+                                </Grid>
+                                <Slider x:Name="TubeHeat" Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True"
+                                        Style="{StaticResource TrackSlider}" IsMoveToPointEnabled="True" Margin="0,4,0,0"
+                                        ValueChanged="Analog_Slider" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Bass Phase -->
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock Text="Bass Phase" Style="{StaticResource CardTitle}" />
+                                    <TextBlock Text="{local:Tr dc_desc}"
+                                               Style="{StaticResource CardText}" Margin="0,3,60,0" />
+                                </StackPanel>
+                                <CheckBox x:Name="DcBox" Style="{StaticResource Switch}" HorizontalAlignment="Right"
+                                          Click="Dc_Changed" />
+                            </Grid>
+                            <ComboBox x:Name="DcTypeBox" Style="{StaticResource DarkCombo}" Margin="0,12,0,0"
+                                      IsEnabled="{Binding IsChecked, ElementName=DcBox}" SelectionChanged="DcType_Changed" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- RXT (окружение) -->
+                    <Border Style="{StaticResource Card}">
+                        <Grid x:Name="RxtCard" Background="Transparent" Cursor="Hand" MouseLeftButtonUp="RxtCard_Click">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{local:Tr rxt_title}" Style="{StaticResource CardTitle}" />
+                                <TextBlock Text="{local:Tr rxt_desc}"
+                                           Style="{StaticResource CardText}" Margin="0,3,8,0" TextWrapping="Wrap" />
+                                <TextBlock x:Name="RxtModeText" FontSize="16" Foreground="{StaticResource Accent}" Margin="0,8,0,0" />
+                            </StackPanel>
+                            <Border Grid.Column="1" BorderBrush="#66FFFFFF" BorderThickness="1" Width="128" Height="80">
+                                <Image x:Name="RxtThumb" Stretch="Uniform" />
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <!-- FlatPhase -->
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock Text="FlatPhase" Style="{StaticResource CardTitle}" />
+                                    <TextBlock Text="{local:Tr flatphase_desc}"
+                                               Style="{StaticResource CardText}" Margin="0,3,60,0" />
+                                </StackPanel>
+                                <CheckBox x:Name="FlatPhaseBox" Style="{StaticResource Switch}" HorizontalAlignment="Right"
+                                          Click="FlatPhase_Changed" />
+                            </Grid>
+                            <Grid Margin="0,12,0,0">
+                                <TextBlock Text="{local:Tr headphones}" Style="{StaticResource CardText}" VerticalAlignment="Center" />
+                                <ComboBox x:Name="HeadphoneBox" Style="{StaticResource DarkCombo}" Width="200"
+                                          HorizontalAlignment="Right" SelectionChanged="Headphone_Changed" />
+                            </Grid>
+                            <Border Background="#0FFFFFFF" CornerRadius="10" Padding="10,10,10,4" Margin="0,14,0,0">
+                                <StackPanel>
+                                    <Canvas x:Name="FlatPhaseCanvas" Height="96" ClipToBounds="True" />
+                                    <Grid Margin="0,4,0,0">
+                                        <TextBlock Text="{local:Tr axis_20hz}" Style="{StaticResource CardText}" FontSize="10" />
+                                        <TextBlock Text="{local:Tr axis_20khz}" Style="{StaticResource CardText}" FontSize="10" HorizontalAlignment="Right" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock x:Name="FlatPhaseInfo" Style="{StaticResource CardText}" Margin="2,8,0,0"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Dynamic Normalizer -->
+                    <Border Style="{StaticResource Card}">
+                        <Grid>
+                            <StackPanel>
+                                <TextBlock Text="Normalizer" Style="{StaticResource CardTitle}" />
+                                <TextBlock Text="{local:Tr normalizer_desc}"
+                                           Style="{StaticResource CardText}" Margin="0,3,60,0" />
+                            </StackPanel>
+                            <CheckBox x:Name="NormalizerBox" Style="{StaticResource Switch}" HorizontalAlignment="Right"
+                                      Click="Normalizer_Changed" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Direct Source -->
+                    <Border Style="{StaticResource Card}">
+                        <Grid>
+                            <StackPanel>
+                                <TextBlock Text="Direct" Style="{StaticResource CardTitle}" />
+                                <TextBlock Text="{local:Tr direct_desc}"
+                                           Style="{StaticResource CardText}" Margin="0,3,60,0" />
+                            </StackPanel>
+                            <CheckBox x:Name="DirectBox" Style="{StaticResource Switch}" HorizontalAlignment="Right"
+                                      Click="Direct_Changed" />
+                        </Grid>
+                    </Border>
+
+                    <TextBlock x:Name="Hint" Visibility="Collapsed" />
+                    <TextBlock x:Name="HintText" Style="{StaticResource CardText}" FontSize="11" Foreground="#4DFFFFFF"
+                               Margin="6,2,6,10" />
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- выбор окружения RXT: панель выезжает снизу поверх карточек, во всё окно -->
+            <Border x:Name="RxtDim" Grid.RowSpan="2" Background="#CC000000" Opacity="0" Visibility="Collapsed" />
+            <local:RxtSheet x:Name="RxtPanel" Grid.RowSpan="2" Visibility="Collapsed" />
+        </Grid>
+    </Border>
+</Window>

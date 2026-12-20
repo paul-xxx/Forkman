@@ -1,0 +1,202 @@
+# Hoditman Player for Windows: interface strings (hi). key|text, {0} = value, .one/.few/.many/.other = plural forms
+library_title|लाइब्रेरी
+search_hint|शीर्षक, कलाकार, एल्बम
+tab_tracks|ट्रैक
+tab_albums|एल्बम
+tab_artists|कलाकार
+tab_folders|फ़ोल्डर
+tab_favorites|पसंदीदा
+listen|▶  सुनें
+library_empty|लाइब्रेरी खाली है
+add_music_folder|+ संगीत फ़ोल्डर
+nothing_found|कुछ नहीं मिला
+no_favorites|अभी कोई पसंदीदा नहीं
+nothing_playing|कुछ नहीं चल रहा
+queue_title|कतार
+add_file|+ फ़ाइल
+add_folder|+ फ़ोल्डर
+clear|खाली करें
+queue_empty|खाली
+db|{0} dB
+equalizer|इक्वलाइज़र
+eq_hint|31 Hz से 16 kHz तक 10 बैंड, 1 dB का अंतर, ±20 dB
+hfx_desc|कंप्रेस्ड फ़ाइलों की ऊँची आवृत्तियाँ लौटाता है (फ़र्मवेयर का न्यूरल नेटवर्क)
+strength|तीव्रता
+vinyl_desc|टर्नटेबल की गर्म आवाज़: टोनआर्म अनुनाद, सतह का शोर
+amount|मात्रा
+vinyl_hint|0 % — बिल्कुल फ़र्मवेयर जैसा (बहुत हल्का)। ज़्यादा — तेज़ ऊँची आवृत्तियाँ, गहरा रंग, शोर और चटचटाहट
+vinyl_clicks|चटक
+vinyl_clicks_hint|0 % — नया रिकॉर्ड, 100 % — घिसा हुआ
+tape_title|पुराना टेप
+tape_desc|थकी हुई कैसेट: तेज़ ऊँचे सुर संतृप्त होकर नरम हो जाते हैं
+tape_wear|घिसावट
+tape_wow|गति का डगमगाना
+tape_hiss|सरसराहट
+tape_dropouts|ध्वनि का टूटना
+tape_by_cassette|कैसेट के प्रकार के अनुसार
+tape_by_cassette_hint|CHF ज़्यादा मैली, UCX साफ़, Metal लगभग पारदर्शी
+tape_romantik|“Romantik” पर रिकॉर्ड
+tape_romantik_hint|सोवियत पोर्टेबल: मोनो, टेप चबाता है, मोटर की गूँज
+tape_side_b|यह टेप पहले चबाया जा चुका है
+tape_side_b_hint|जो बंद नहीं करेगा, वह मज़ाक समझ जाएगा
+track_wear|ट्रैक की घिसावट
+track_wear_desc|जितना ज़्यादा सुनेंगे, उतनी ज़्यादा घिसावट
+track_wear_state|सुना गया: {0} · घिसावट: {1} %
+track_wear_hint|हर गाने की अपनी कैसेट है: नुकसान हमेशा उन्हीं जगहों पर रहता है। आधा ट्रैक सुनने पर गिना जाता है। “पुराना टेप” के बिना भी चलता है
+track_wear_renew|इस ट्रैक के लिए नई कैसेट
+tube_title|ट्यूब एम्पलीफ़ायर
+tube_desc|गर्म ट्रायोड: हार्मोनिक्स बेस बनाते हैं, ऊँचे सुर नरम
+tube_heat|ताप
+dc_desc|एनालॉग एम्पलीफ़ायर जैसा बास फ़ेज़
+rxt_title|परिवेश (RXT)
+rxt_desc|स्टूडियो, क्लब या कॉन्सर्ट हॉल
+flatphase_desc|IER-NW500N / NW510N हेडफ़ोन के लिए समतल रिस्पॉन्स और फ़ेज़
+headphones|हेडफ़ोन
+normalizer_desc|ट्रैकों के बीच आवाज़ बराबर करता है
+direct_desc|बिना प्रोसेसिंग की आवाज़: सभी इफ़ेक्ट बंद
+rxt_hint|स्वाइप करें — आवाज़ तुरंत बदलती है · “लागू करें” सहेजता है
+cancel|रद्द करें
+apply|लागू करें
+rxt_off|बंद
+rxt_studio|स्टूडियो
+rxt_club|क्लब
+rxt_hall|कॉन्सर्ट हॉल
+rxt_off_desc|बिना अतिरिक्त स्पेस की मूल आवाज़।
+rxt_studio_desc|रिकॉर्डिंग स्टूडियो की आवाज़।
+rxt_club_desc|लाइव संगीत वाले क्लब का माहौल।
+rxt_hall_desc|कॉन्सर्ट हॉल का विस्तार।
+settings_title|सेटिंग्स
+sec_playback|प्लेबैक
+resume|जहाँ छोड़ा था वहीं से चलाएँ
+resume_desc|शुरू करने पर आख़िरी ट्रैक उसी सेकंड से खुलता है जहाँ रुका था
+autoplay|ऑटोप्ले
+autoplay_desc|प्लेयर खुलते ही संगीत चलने लगता है
+output|ऑडियो आउटपुट
+sec_language|भाषा
+language|इंटरफ़ेस की भाषा
+language_system|सिस्टम डिफ़ॉल्ट
+clear_library|लाइब्रेरी खाली करें
+unknown_artist|अज्ञात कलाकार
+menu_sound|साउंड सेटिंग्स
+menu_visualizer|विज़ुअलाइज़र
+menu_settings|सेटिंग्स
+status_restoring|लाइब्रेरी बहाल की जा रही है…
+status_scan_error|स्कैन त्रुटि: {0}
+status_loading|{0} लोड हो रहा है…
+unit_khz|{0} kHz
+unit_bit|{0}-बिट
+unit_kbps|{0} kbps
+sound_title|साउंड सेटिंग्स
+tracks.one|{0} ट्रैक
+tracks.other|{0} ट्रैक
+albums.one|{0} एल्बम
+albums.other|{0} एल्बम
+close_search|खोज बंद करें (Esc)
+search_tip|खोजें (Ctrl+F)
+add_folder_tip|लाइब्रेरी में फ़ोल्डर जोड़ें
+back|वापस
+prev|पिछला
+next|अगला
+collapse_to_library|छोटा करें — लाइब्रेरी
+queue_tip|प्लेबैक कतार
+menu|मेनू
+volume_tip|वॉल्यूम (क्लिक — म्यूट, व्हील — कम/ज़्यादा)
+repeat|दोहराएँ
+play_pause|चलाएँ / रोकें
+shuffle|शफ़ल
+drop_title|छोड़ें
+drop_hint|फ़ाइल या फ़ोल्डर — तुरंत बजने लगेगा
+close|बंद करें
+minimize|छोटा करें
+maximize|बड़ा करें
+restore|पुनर्स्थापित करें
+mode|मोड
+device|डिवाइस
+sec_window|विंडो और सिस्टम
+remember_window|विंडो की स्थिति याद रखें
+remember_window_desc|विंडो उसी जगह और उसी आकार में खुलती है जैसी बंद करते समय थी
+assoc|ऑडियो फ़ाइलों से जोड़ें
+assoc_desc|MP3, FLAC, WAV, M4A/ALAC, AAC, DSD, WMA, AIFF, OGG, Opus, APE: प्लेयर “इसके साथ खोलें” और डिफ़ॉल्ट ऐप्स में दिखेगा
+default_app|डिफ़ॉल्ट प्लेयर बनाएँ…
+default_app_desc|Windows डिफ़ॉल्ट प्लेयर सिर्फ़ उपयोगकर्ता को ही चुनने देता है: “सेटिंग्स → डिफ़ॉल्ट ऐप्स” खुलेगा, वहाँ Hoditman Player चुनें
+discord|Discord में दिखाएँ
+discord_desc|Discord प्रोफ़ाइल में “सुन रहे हैं” दिखता है: ट्रैक का नाम, कलाकार, एल्बम और बचा हुआ समय
+discord_covers|इंटरनेट से कवर
+discord_covers_desc|Discord सिर्फ़ लिंक वाली तस्वीरें दिखाता है, इसलिए कवर iTunes और Deezer पर कलाकार और एल्बम से खोजा जाता है। न मिले तो HODITMAN लोगो दिखेगा
+more_closed|उन्नत ▾
+more_open|उन्नत ▴
+discord_app_desc|अपना Discord ऐप तभी चाहिए जब कोई दूसरा नाम और तस्वीरें चाहिए हों। “HODITMAN” पर लौटने के लिए फ़ील्ड खाली करें
+language_desc|प्लेयर के मेनू, संकेतों और विंडो की भाषा
+search_empty_hint|इस टैब में “{0}” से मेल खाता कुछ नहीं है
+favorites_hint_win|प्लेबैक स्क्रीन पर ट्रैक को तारे से चिह्नित करें
+library_empty_hint_win|संगीत फ़ोल्डर जोड़ें या उसे विंडो पर खींचें
+remove_from_library|“{0}” को लाइब्रेरी से हटाएँ
+files_not_deleted_disk|डिस्क पर फ़ाइलें नहीं हटतीं
+pick_library_folder|लाइब्रेरी के लिए संगीत फ़ोल्डर
+pick_folder|संगीत फ़ोल्डर
+scanning_folder|फ़ोल्डर स्कैन हो रहा है…
+reading_tags|टैग पढ़े जा रहे हैं… {0}/{1}
+folder_no_audio|इस फ़ोल्डर में कोई ऑडियो फ़ाइल नहीं मिली
+audio_files|ऑडियो
+all_files|सभी फ़ाइलें
+open_failed|फ़ाइल नहीं खुल सकी
+file|फ़ाइल
+level_db|स्तर {0} dB
+level_silence|स्तर: शांत
+headphones_other_win|अन्य हेडफ़ोन
+output_shared|सामान्य — सबके लिए
+output_exclusive|डायरेक्ट — ऑडियोफ़ाइल के लिए
+device_default|सिस्टम डिफ़ॉल्ट
+device_missing|डिस्कनेक्ट किया गया डिवाइस
+output_exclusive_hint|आवाज़ Windows मिक्सर को छोड़कर सीधे साउंड कार्ड तक ट्रैक की सैंपल रेट और बिट डेप्थ में जाती है (अगर कार्ड इन्हें सपोर्ट करे)। प्लेयर चलते समय दूसरे प्रोग्राम इस डिवाइस का इस्तेमाल नहीं कर सकते और Windows वॉल्यूम काम नहीं करता — वॉल्यूम प्लेयर में सेट करें। 5 सेकंड से ज़्यादा रुकने पर कार्ड छोड़ दिया जाता है।
+output_shared_hint|हर प्रोग्राम की तरह: आवाज़ Windows मिक्सर से जाती है, Windows वॉल्यूम काम करता है, दूसरे प्रोग्राम भी साथ बजते हैं। 16 बिट तक काट-छाँट नहीं — स्ट्रीम 32 बिट है।
+output_now|अभी: {0}
+status_line|स्थिति: {0}
+assoc_none|ऑडियो फ़ाइलों से नहीं जुड़ा
+assoc_ok|जुड़े हुए फ़ाइल प्रकार: {0}
+assoc_other|प्लेयर की दूसरी कॉपी से जुड़ा है: {0} — इस कॉपी से खोलने के लिए फिर से चालू करें
+failed|नहीं हुआ: {0}
+settings_open_failed|सेटिंग्स नहीं खुलीं: {0}
+flatphase_nodata|डेटा नहीं (assets/data/flat_phase_*.fir)
+flatphase_only|FlatPhase सिर्फ़ IER-NW500N / IER-NW510N के साथ काम करता है — दूसरे हेडफ़ोन के लिए बंद है।
+flatphase_coeffs|फ़र्मवेयर गुणांक flat_phase_{0}.fir: {1}-टैप FIR, पूरे बैंड में −6…+7 dB, 1.3 ms देरी।
+no_data_suffix| (डेटा नहीं)
+hfx_nomodel|मॉडल लोड नहीं हुआ (assets/data/hfx_net.bin नहीं है)
+hfx_model|stdres मॉडल: {0}, highres: {1}; 12 कन्वोल्यूशन, 24 में से {2} बैंड का अनुमान
+prev_scene|पिछला
+next_scene|अगला
+out_exclusive|डायरेक्ट आउटपुट (WASAPI एक्सक्लूसिव)
+out_shared|सामान्य (WASAPI)
+out_compat|संगत (waveOut)
+out_not_open|WASAPI · खुला नहीं
+out_direct_unavailable|डायरेक्ट आउटपुट उपलब्ध नहीं: {0}। सामान्य मोड में बज रहा है
+out_wasapi_unavailable|WASAPI उपलब्ध नहीं: {0}। संगत मोड में बज रहा है
+out_open_failed|ऑडियो डिवाइस नहीं खुल सका: {0}
+out_device_not_opened|डिवाइस नहीं खुला
+out_no_device|कोई आउटपुट डिवाइस नहीं (0x{0})
+out_rate_unsupported|डिवाइस एक्सक्लूसिव मोड में {0} kHz स्वीकार नहीं करता
+out_busy|डिवाइस को कोई दूसरा प्रोग्राम एक्सक्लूसिव मोड में इस्तेमाल कर रहा है
+out_exclusive_forbidden|Windows डिवाइस गुणों में एक्सक्लूसिव मोड प्रतिबंधित है
+out_format_unsupported|डिवाइस यह फ़ॉर्मैट स्वीकार नहीं करता
+out_unplugged|डिवाइस डिस्कनेक्ट है
+out_wasapi_error|WASAPI त्रुटि 0x{0}
+out_waveout_code|waveOut: कोड {0}
+out_waveout_none|waveOutOpen: कोड {0} — कोई ऑडियो डिवाइस उपलब्ध नहीं
+ffmpeg_failed|ffmpeg फ़ाइल डिकोड नहीं कर सका
+ffmpeg_not_started|ffmpeg शुरू नहीं हुआ
+discord_off|बंद
+discord_not_running|Discord चल नहीं रहा
+discord_need_id|Application ID डालें
+discord_refused|Discord ने मना कर दिया
+discord_connected|कनेक्ट है
+discord_closed|Discord ने कनेक्शन बंद कर दिया
+discord_error|Discord त्रुटि: {0}
+discord_bad_frame|Discord का गलत फ़्रेम
+discord_paused|रुका हुआ
+discord_playing|बज रहा है
+assoc_file_type|ऑडियो फ़ाइल (Hoditman Player)
+assoc_app_desc|कैसेट प्लेयर: टेप, विनाइल, ट्यूब एम्पलीफ़ायर और इक्वलाइज़र
+error_title|Hoditman Player — त्रुटि
+error_details|विवरण: {0}
+axis_20hz|20 Hz
+axis_20khz|20 kHz
