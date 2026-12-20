@@ -24,7 +24,7 @@ public sealed class TrackFeed : ITrackFeed, IDisposable
 
     public int SampleRate => _decoder.SampleRate;
     public double Duration { get; }
-    public long TotalFrames => (long)(Duration * SampleRate);
+    public long TotalFrames => (long)Math.Round(Duration * SampleRate);
 
     public TrackFeed(IAudioDecoder decoder, double formatDuration)
     {
@@ -74,6 +74,29 @@ public sealed class TrackFeed : ITrackFeed, IDisposable
     {
         try { _decoder.Dispose(); } catch (Exception) { }
     }
+}
+
+/// <summary>Свой декодер FLAC из ядра.</summary>
+public sealed class FlacFileDecoder : IAudioDecoder
+{
+    private readonly FlacDecoder _flac;
+    public FlacFileDecoder(FlacDecoder flac) => _flac = flac;
+
+    public int SampleRate => _flac.SampleRate;
+    public int Channels => _flac.Channels;
+    public int BitDepth => _flac.BitDepth;
+    public double DurationSeconds => _flac.TotalFrames / (double)_flac.SampleRate;
+    public bool Seekable => true;
+    public string CodecName => "flac";
+    public int Read(float[] buffer, int frames) => _flac.Read(buffer, frames);
+
+    public bool Seek(double seconds)
+    {
+        _flac.Seek((long)Math.Round(seconds * _flac.SampleRate));
+        return true;
+    }
+
+    public void Dispose() => _flac.Dispose();
 }
 
 /// <summary>Декодер, чей звук на ходу пересчитывается в другую частоту (сведение треков с разной частотой).</summary>

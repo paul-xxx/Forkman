@@ -28,6 +28,17 @@ public sealed class AudioSource
 
     public static AudioSource FromUri(Android.Net.Uri uri) => new(uri.Scheme == "file" ? uri.Path : null, uri);
 
+    /// <summary>Тип по мнению системы: у content:// в адресе нет расширения.</summary>
+    public string Mime
+    {
+        get
+        {
+            if (FilePath is not null) return "";
+            try { return Boot.Ctx.ContentResolver!.GetType(Uri!) ?? ""; }
+            catch (Exception) { return ""; }
+        }
+    }
+
     public Stream OpenStream()
     {
         if (FilePath is not null) return File.OpenRead(FilePath);

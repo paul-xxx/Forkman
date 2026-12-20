@@ -10,6 +10,9 @@
   <ItemGroup>
     <ProjectReference Include="..\Hoditman.Core\Hoditman.Core.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="flac\*.flac" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
   <ItemGroup Condition="Exists('$(MSBuildThisFileDirectory)..\..\assets\data\hfx_net.bin')">
     <None Include="$(MSBuildThisFileDirectory)..\..\assets\data\hfx_net.bin"
           Link="hfx_net.bin" CopyToOutputDirectory="PreserveNewest" />

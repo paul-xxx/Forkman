@@ -424,6 +424,7 @@ else
 }
 
 OrderChecks.Run((what, ok) => Check(what, ok));
+FlacChecks.Run((what, ok, info) => Check(what, ok, info));
 
 // ── 6c. RXT: сверка с кодом Sony (эталон из эмулятора) ──────────────────────
 Console.WriteLine("\n6c. RXT: _out/rxt/rxt_rooms.bin + эталон rxt_ref48.bin (код Sony в эмуляторе ARM64)");

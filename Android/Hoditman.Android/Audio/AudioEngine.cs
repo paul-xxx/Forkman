@@ -228,7 +228,7 @@ public sealed class AudioEngine : IDisposable
         if (Array.Exists(feeds, f => f is not null)) ThreadPool.QueueUserWorkItem(_ => Dispose(feeds));
     }
 
-    private static IAudioDecoder CreateDecoder(AudioSource source)
+    internal static IAudioDecoder CreateDecoder(AudioSource source)
     {
         // 1) свои читалки: WAV/AIFF/DSD — платформа их либо не открывает, либо теряет разрядность
         var extension = System.IO.Path.GetExtension(source.DisplayName).ToLowerInvariant();
@@ -249,7 +249,23 @@ public sealed class AudioEngine : IDisposable
             if (DsdDecoder.Supports(head)) return DsdDecoder.Open(stream);
             stream.Dispose();
         }
-        // 2) всё остальное — MediaCodec
+        // 2) FLAC — свой: системные декодеры теряют конец трека, без пауз с ними не сыграть
+        if (extension == ".flac" || source.Mime.Contains("flac", StringComparison.OrdinalIgnoreCase))
+        {
+            System.IO.Stream? stream = null;
+            try
+            {
+                stream = source.OpenStream();
+                return new FlacFileDecoder(new Hoditman.Core.Audio.FlacDecoder(stream));
+            }
+            catch (Exception ex)
+            {
+                // 32 бита, FLAC внутри другого контейнера, поток без перемотки
+                Files.Log("flac: " + ex.Message + ", using the system decoder");
+                stream?.Dispose();
+            }
+        }
+        // 3) всё остальное — MediaCodec
         return new MediaCodecDecoder(source);
     }
 

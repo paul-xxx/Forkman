@@ -46,6 +46,8 @@ public static class TestHooks
             int sorted = hub.Albums.Count(a => a.Tracks.Select(t => t.Number).SequenceEqual(a.Tracks.Select(t => t.Number).OrderBy(n => n)));
             Files.Log($"albums in tag order: {sorted} of {hub.Albums.Count}");
         }
+        if (run == "tail") await Task.Run(Tails);
+        if (run == "flac") await Task.Run(() => Flacs(hub));
         if (run == "join") await Join(hub);
         if (run == "headphones")
         {
@@ -121,7 +123,7 @@ public static class TestHooks
             for (int i = 0; i < ms / 20 && !done(); i++) await Task.Delay(20);
             return done();
         }
-        static MediaCodecDecoder Decoder(LibraryTrack t) => new(AudioSource.FromUri(Android.Net.Uri.Parse(t.Uri)!));
+        static IAudioDecoder Decoder(LibraryTrack t) => AudioEngine.CreateDecoder(AudioSource.FromUri(Android.Net.Uri.Parse(t.Uri)!));
 
         // последние секунды первого файла и первые — второго
         static (float[] Tail, float[] Head, long Frames, double Claimed, int Rate) Reference(LibraryTrack a, LibraryTrack b)
@@ -173,7 +175,7 @@ public static class TestHooks
             if (i + 1 >= rise.Tracks.Count) continue;
             var (a, b) = (rise.Tracks[i], rise.Tracks[i + 1]);
             var want = await Task.Run(() => Reference(a, b));
-            Check(Math.Abs(want.Frames - want.Claimed) < 64, FormattableString.Invariant($"{a.FileTitle}: decoded {want.Frames} frames of {want.Claimed:F0}, {want.Rate} Hz"));
+            Check(Math.Abs(want.Frames - want.Claimed) < 0.5, FormattableString.Invariant($"{a.FileTitle}: decoded {want.Frames} frames of {want.Claimed:F0}, {want.Rate} Hz"));
             var (sound, moved, stops) = await Cross(a, b, 8, Seconds + 0.6);
             // найти в услышанном кусок конца первого файла и сверить всё, что вокруг стыка
             int at = -1, probe = want.Rate / 2;
@@ -220,6 +222,52 @@ public static class TestHooks
         hub.ApplyJoin();
         hub.StopPlayback();
         await Task.Delay(500);
+    }
+
+    /// <summary>Вся библиотека: каждый FLAC целиком, со сверкой контрольной суммы из файла.</summary>
+    private static void Flacs(PlayerHub hub)
+    {
+        int good = 0, unsigned = 0, bad = 0, other = 0;
+        double seconds = 0;
+        var clock = Stopwatch.StartNew();
+        Parallel.ForEach(hub.SortedTracks, new ParallelOptions { MaxDegreeOfParallelism = 3 }, track =>
+        {
+            try
+            {
+                using var stream = AudioSource.FromUri(Android.Net.Uri.Parse(track.Uri)!).OpenStream();
+                var head = new byte[4];
+                stream.ReadExactly(head, 0, 4);
+                if (System.Text.Encoding.ASCII.GetString(head) != "fLaC") { System.Threading.Interlocked.Increment(ref other); return; }
+                using var d = new Hoditman.Core.Audio.FlacDecoder(stream);
+                var own = Stopwatch.StartNew();
+                var verdict = d.Verify();
+                double length = d.TotalFrames / (double)d.SampleRate;
+                Files.Log(FormattableString.Invariant($"flac {(verdict == false ? "BAD" : "ok")}: {track.FileTitle}, {d.BitDepth} bit {d.SampleRate} Hz, {length / own.Elapsed.TotalSeconds:F0}x"));
+                lock (hub) seconds += d.TotalFrames / (double)d.SampleRate;
+                if (verdict == true) System.Threading.Interlocked.Increment(ref good);
+                else if (verdict is null) System.Threading.Interlocked.Increment(ref unsigned);
+                else { System.Threading.Interlocked.Increment(ref bad); Files.Log("flac BAD: " + track.FileTitle); }
+            }
+            catch (Exception ex) { System.Threading.Interlocked.Increment(ref bad); Files.Log("flac BAD: " + track.FileTitle + ": " + ex.Message); }
+        });
+        Files.Log(FormattableString.Invariant($"flac: {good} match their checksum, {unsigned} without one, {bad} bad, {other} other formats; {seconds / 60:F0} min in {clock.ElapsedMilliseconds / 1000.0:F0} s"));
+    }
+
+    /// <summary>Файлы из папки приложения: сколько отсчётов отдаёт декодер (сверяется с ffmpeg на компьютере).</summary>
+    private static void Tails()
+    {
+        foreach (var file in System.IO.Directory.GetFiles(Boot.Ctx.GetExternalFilesDir(null)!.AbsolutePath).OrderBy(f => f))
+        {
+            try
+            {
+                using var d = AudioEngine.CreateDecoder(AudioSource.FromFile(file));
+                var part = new float[4096 * 2];
+                long n = 0;
+                for (int got; (got = d.Read(part, 4096)) > 0; n += got) { }
+                Files.Log($"tail|{System.IO.Path.GetFileName(file)}|{n}|{d.SampleRate}");
+            }
+            catch (Exception ex) { Files.Log($"tail|{System.IO.Path.GetFileName(file)}|{ex.Message}|0"); }
+        }
     }
 
     private static bool PlayerLabels(Hoditman.Core.Library.Lyrics? text)
