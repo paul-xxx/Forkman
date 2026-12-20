@@ -52,6 +52,7 @@ public partial class MainWindow
         Panel.SetZIndex(TopBar, 2);           // «свернуть», очередь и меню — поверх кассеты
 
         InitLyrics();
+        InitRowDrag();
         ArtArea.Background = Brushes.Transparent;             // ловит мышь и мимо обложки
         PlayerLayer.PreviewMouseLeftButtonDown += Gesture_Down;
         PlayerLayer.PreviewMouseMove += Gesture_Move;

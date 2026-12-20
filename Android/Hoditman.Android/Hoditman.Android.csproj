@@ -16,8 +16,8 @@
     <ApplicationId>org.hoditman.player</ApplicationId>
     <!-- в CI versionCode = номер сборки (растёт с каждым пушем — обновление ставится поверх) -->
     <ApplicationVersion>1</ApplicationVersion>
-    <ApplicationDisplayVersion>0.4.0</ApplicationDisplayVersion>
-    <Version>0.4.0</Version>
+    <ApplicationDisplayVersion>0.5.0</ApplicationDisplayVersion>
+    <Version>0.5.0</Version>
     <ApplicationLabel>HODITMAN</ApplicationLabel>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
 

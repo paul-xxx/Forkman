@@ -201,3 +201,4 @@ hp_via|Didistribusikan oleh OPRA
 hp_quieter|Level keseluruhan turun {0} dB agar penguatan tidak membuat suara pecah
 hp_about|OPRA adalah katalog terbuka headphone dan kurva EQ yang dikelola komunitas
 lyrics|Lirik
+order_reset|Menurut nomor

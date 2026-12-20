@@ -157,4 +157,5 @@
     <string name="hp_quieter" formatted="false">Level keseluruhan turun {0} dB agar penguatan tidak membuat suara pecah</string>
     <string name="hp_about" formatted="false">OPRA adalah katalog terbuka headphone dan kurva EQ yang dikelola komunitas</string>
     <string name="lyrics" formatted="false">Lirik</string>
+    <string name="order_reset" formatted="false">Menurut nomor</string>
 </resources>

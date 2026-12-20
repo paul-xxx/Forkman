@@ -201,3 +201,4 @@ hp_via|配布元：OPRA
 hp_quieter|ブーストで音が割れないよう、全体の音量を {0} dB 下げます
 hp_about|OPRA はコミュニティが管理する、ヘッドホンと EQ カーブのオープンなカタログです
 lyrics|歌詞
+order_reset|番号順

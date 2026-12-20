@@ -38,6 +38,7 @@ public class MainActivity : Activity
     private QueueSheet _queue = null!;
 #if TESTBUILD
     internal static PlayerScreen? PlayerForTest { get; private set; }
+    internal static LibraryScreen? LibraryForTest { get; private set; }
 #endif
     private SoundScreen _sound = null!;
     private SettingsScreen _settings = null!;
@@ -74,6 +75,9 @@ public class MainActivity : Activity
         _root.AddView(_stage, Fill());
 
         _library = new LibraryScreen(this);
+#if TESTBUILD
+        LibraryForTest = _library;
+#endif
         _library.PlayRequested += (list, index) => _ = PlayAsync(list, index);
         _library.AddFolderRequested += () => PickFolder(forQueue: false);
         _library.SettingsRequested += () => _settings.Show();

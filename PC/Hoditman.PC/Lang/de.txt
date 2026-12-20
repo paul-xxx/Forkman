@@ -203,3 +203,4 @@ hp_via|Bereitgestellt über OPRA
 hp_quieter|Der Gesamtpegel ist {0} dB niedriger, damit Anhebungen nicht übersteuern
 hp_about|OPRA ist ein offenes, von der Community gepflegtes Verzeichnis von Kopfhörern und EQ-Kurven
 lyrics|Songtext
+order_reset|Nach Nummer

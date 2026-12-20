@@ -9,6 +9,7 @@ using Android.Content;
 using Android.Graphics;
 using Android.Media;
 using Android.Provider;
+using Hoditman.Core.Library;
 using Hoditman.Droid.Audio;
 
 namespace Hoditman.Droid.Core;
@@ -61,7 +62,9 @@ public static class LibraryScanner
             MediaStore.Audio.Media.InterfaceConsts.Duration,
             MediaStore.Audio.Media.InterfaceConsts.Data,
             MediaStore.Audio.Media.InterfaceConsts.MimeType,
-            MediaStore.Audio.Media.InterfaceConsts.DisplayName
+            MediaStore.Audio.Media.InterfaceConsts.DisplayName,
+            MediaStore.Audio.Media.InterfaceConsts.Track,
+            "album_artist"
         };
 
         try
@@ -81,6 +84,8 @@ public static class LibraryScanner
             int durationCol = cursor.GetColumnIndexOrThrow(projection[4]);
             int dataCol = cursor.GetColumnIndexOrThrow(projection[5]);
             int nameCol = cursor.GetColumnIndexOrThrow(projection[7]);
+            int trackCol = cursor.GetColumnIndexOrThrow(projection[8]);
+            int albumArtistCol = cursor.GetColumnIndexOrThrow(projection[9]);
 
             while (cursor.MoveToNext() && result.Count < limit)
             {
@@ -97,6 +102,8 @@ public static class LibraryScanner
                     Title = cursor.GetString(titleCol) ?? "",
                     Artist = cursor.GetString(artistCol) ?? "",
                     Album = cursor.GetString(albumCol) ?? "",
+                    AlbumArtist = cursor.GetString(albumArtistCol) ?? "",
+                    Number = AlbumOrder.Number(cursor.GetInt(trackCol)),
                     DurationMs = cursor.GetLong(durationCol),
                     Kind = KindLabel(name)
                 };
@@ -312,6 +319,8 @@ public static class CoverLoader
             if (!string.IsNullOrWhiteSpace(tags.Title)) track.Title = tags.Title;
             if (!string.IsNullOrWhiteSpace(tags.Artist)) track.Artist = tags.Artist;
             if (!string.IsNullOrWhiteSpace(tags.Album)) track.Album = tags.Album;
+            if (tags.Number > 0) track.Number = tags.Number;
+            if (!string.IsNullOrWhiteSpace(tags.AlbumArtist)) track.AlbumArtist = tags.AlbumArtist;
             track.SampleRate = format.SampleRate;
             track.BitDepth = format.BitDepth;
             track.BitRate = format.BitRate;
@@ -335,6 +344,9 @@ public static class TagCache
         public string Artist { get; set; } = "";
         public string Album { get; set; } = "";
         public long Duration { get; set; }
+        public string AlbumArtist { get; set; } = "";
+        /// <summary>null — запись сделана до того, как плеер научился читать номера.</summary>
+        public int? Number { get; set; }
     }
 
     private static Dictionary<string, Entry>? _map;
@@ -368,6 +380,8 @@ public static class TagCache
             if (string.IsNullOrEmpty(track.Artist)) track.Artist = entry.Artist;
             if (string.IsNullOrEmpty(track.Album)) track.Album = entry.Album;
             if (track.DurationMs <= 0) track.DurationMs = entry.Duration;
+            if (track.AlbumArtist.Length == 0) track.AlbumArtist = entry.AlbumArtist;
+            if (track.Number == 0) track.Number = entry.Number ?? 0;
         }
     }
 
@@ -380,7 +394,9 @@ public static class TagCache
                 Title = track.Title,
                 Artist = track.Artist,
                 Album = track.Album,
-                Duration = track.DurationMs
+                Duration = track.DurationMs,
+                AlbumArtist = track.AlbumArtist,
+                Number = track.Number
             };
         }
     }

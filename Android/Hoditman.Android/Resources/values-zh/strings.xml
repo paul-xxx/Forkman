@@ -157,4 +157,5 @@
     <string name="hp_quieter" formatted="false">整体音量降低 {0} dB，避免提升时失真</string>
     <string name="hp_about" formatted="false">OPRA 是由社区维护的开放耳机与均衡曲线目录</string>
     <string name="lyrics" formatted="false">歌词</string>
+    <string name="order_reset" formatted="false">按编号</string>
 </resources>

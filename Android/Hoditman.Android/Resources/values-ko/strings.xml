@@ -157,4 +157,5 @@
     <string name="hp_quieter" formatted="false">부스트로 소리가 찌그러지지 않도록 전체 음량을 {0} dB 낮춥니다</string>
     <string name="hp_about" formatted="false">OPRA는 커뮤니티가 관리하는 헤드폰과 EQ 곡선의 공개 목록입니다</string>
     <string name="lyrics" formatted="false">가사</string>
+    <string name="order_reset" formatted="false">번호순</string>
 </resources>

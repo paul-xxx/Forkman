@@ -423,6 +423,8 @@ else
     Console.WriteLine("  (vinyl_types.csv не найден — проверка Vinyl пропущена)");
 }
 
+OrderChecks.Run((what, ok) => Check(what, ok));
+
 // ── 6c. RXT: сверка с кодом Sony (эталон из эмулятора) ──────────────────────
 Console.WriteLine("\n6c. RXT: _out/rxt/rxt_rooms.bin + эталон rxt_ref48.bin (код Sony в эмуляторе ARM64)");
 {

@@ -203,3 +203,4 @@ hp_via|Distributed by OPRA
 hp_quieter|Overall level is {0} dB lower, so the boosts do not clip
 hp_about|OPRA is an open, community-maintained directory of headphones and EQ curves
 lyrics|Lyrics
+order_reset|By number

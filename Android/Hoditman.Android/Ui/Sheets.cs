@@ -85,6 +85,7 @@ public sealed class QueueSheet : Overlay
     private readonly TextView _status;
     private readonly ListView _list;
     private readonly QueueAdapter _adapter;
+    private readonly RowDragger _dragger;
 
     public event Action? AddFileRequested;
     public event Action? AddFolderRequested;
@@ -147,6 +148,8 @@ public sealed class QueueSheet : Overlay
         _adapter = new QueueAdapter(this);
         _list.Adapter = _adapter;
         _list.ItemClick += (_, e) => _ = Hub.LoadIndexAsync(e.Position, play: true);
+        _dragger = new RowDragger(_list, Root, (from, to) => { if (from != to) Hub.MoveInQueue(from, to); Refresh(); });
+        _list.ItemLongClick += (_, e) => _dragger.Lift(e.Position, e.View!);
         _sheet.AddView(_list, Skin.Lp(-1, 0, 1f));
 
         Root.AddView(_sheet, new FrameLayout.LayoutParams(-1, Skin.Dp(620), GravityFlags.Bottom));
@@ -205,6 +208,7 @@ public sealed class QueueSheet : Overlay
             var row = convertView as LibraryRow ?? new LibraryRow(_sheet.Host);
             var track = _sheet.Hub.Queue[position];
             row.Bind(track, position == _sheet.Hub.CurrentIndex);
+            _sheet._dragger.Apply(row, position);
             return row;
         }
     }

@@ -201,3 +201,4 @@ hp_via|由 OPRA 分发
 hp_quieter|整体音量降低 {0} dB，避免提升时失真
 hp_about|OPRA 是由社区维护的开放耳机与均衡曲线目录
 lyrics|歌词
+order_reset|按编号

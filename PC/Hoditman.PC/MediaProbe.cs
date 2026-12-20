@@ -57,7 +57,8 @@ public sealed class TrackFormat
     }
 }
 
-public sealed record TrackTags(string Title, string Artist, string Album);
+/// <param name="Number">Диск × 1000 + трек; 0 — номера в тегах нет, −1 — ещё не читали.</param>
+public sealed record TrackTags(string Title, string Artist, string Album, int Number = 0);
 
 public static class MediaProbe
 {
@@ -138,7 +139,7 @@ public static class MediaProbe
 
     private static MediaInfo Parse(string output)
     {
-        string title = "", artist = "", albumArtist = "", album = "";
+        string title = "", artist = "", albumArtist = "", album = "", track = "", disc = "";
         string streamTitle = "", streamArtist = "", streamAlbum = "";
         string codec = "";
         int rate = 0, channels = 0, bitDepth = 0, bitRate = 0;
@@ -189,6 +190,8 @@ public static class MediaProbe
             string key = trimmed[..colon].Trim().ToLowerInvariant();
             string value = FixLegacyCyrillic(trimmed[(colon + 1)..].Trim());
             if (key.Length == 0) continue;                 // продолжение многострочного значения
+            if (key == "track" && track.Length == 0) track = value;
+            if (key == "disc" && disc.Length == 0) disc = value;
             if (inFormatMeta)
             {
                 switch (key)
@@ -225,7 +228,7 @@ public static class MediaProbe
             BitRate = bitRate,
             Duration = duration
         };
-        return new MediaInfo(format, new TrackTags(title, artist, album));
+        return new MediaInfo(format, new TrackTags(title, artist, album, Hoditman.Core.Library.AlbumOrder.Number(track, disc)));
     }
 
     /// <summary>«Duration: 00:03:14.25, start: 0.000000, bitrate: 331 kb/s».</summary>

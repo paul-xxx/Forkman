@@ -159,4 +159,5 @@
     <string name="hp_quieter" formatted="false">Le niveau général baisse de {0} dB pour éviter la saturation</string>
     <string name="hp_about" formatted="false">OPRA est un répertoire ouvert de casques et de courbes d’égalisation, tenu par la communauté</string>
     <string name="lyrics" formatted="false">Paroles</string>
+    <string name="order_reset" formatted="false">Par numéro</string>
 </resources>

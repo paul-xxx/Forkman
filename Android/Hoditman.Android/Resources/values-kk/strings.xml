@@ -159,4 +159,5 @@
     <string name="hp_quieter" formatted="false">Көтерулер дыбысты бұрмаламауы үшін жалпы деңгей {0} дБ төмен</string>
     <string name="hp_about" formatted="false">OPRA — қауымдастық жүргізетін құлаққаптар мен эквалайзер қисықтарының ашық каталогы</string>
     <string name="lyrics" formatted="false">Ән мәтіні</string>
+    <string name="order_reset" formatted="false">Нөмір бойынша</string>
 </resources>

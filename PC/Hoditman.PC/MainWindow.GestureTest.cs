@@ -144,6 +144,47 @@ public partial class MainWindow
         Check(TransportPanel.Visibility == Visibility.Visible && TopBar.Opacity > 0.99, "панель управления вернулась");
         Shot("6_back");
 
+        // перетаскивание в очереди: первая строка едет на третье место
+        ShowQueueForTest();
+        UpdateLayout();
+        var names = _items.ToList();
+        var playing = _items[_currentIndex];
+        bool lifted = _queueDrag.Lift(0, 20);
+        _queueDrag.Follow(62 * 2 + 25);
+        Check(await Until(() => Library.ItemContainerGenerator.ContainerFromIndex(1) is FrameworkElement { RenderTransform: TranslateTransform { Y: < -60 } }), "строка приподнята, соседи расступились");
+        Shot("8_queue_drag");
+        _queueDrag.Drop(keep: true);
+        Check(lifted && await Until(() => !_queueDrag.Active && _items[2] == names[0]) && _items[0] == names[1] && _items[1] == names[2] && _items.Count == names.Count, "трек переехал на третье место");
+        Check(_items[_currentIndex] == playing && Library.SelectedIndex == _currentIndex, "играющий трек остался играющим");
+        _queueDrag.Lift(2, 62 * 2 + 20);
+        _queueDrag.Follow(5);
+        _queueDrag.Drop(keep: false);
+        Check(await Until(() => !_queueDrag.Active) && _items[2] == names[0], "перетаскивание отменили — всё на месте");
+        ShowQueue(false);
+
+        // альбом: по номерам из тегов, свой порядок и возврат к номерам
+        _library.Clear();
+        _library.AddRange(_items);
+        for (int i = 0; i < _items.Count; i++) _items[i].SetTags(_items[i].Title, "Кто-то", "Альбом", 1000 + _items.Count - i);
+        RebuildGroups();
+        ShowPlayer(false, animate: false);
+        _drill = _albums.Single();
+        RefreshLibraryView();
+        UpdateLayout();
+        var natural = _drill.Tracks.ToList();
+        Check(natural.Select(t => t.Number).SequenceEqual(natural.Select(t => t.Number).OrderBy(n => n)) && natural[0].Subtitle.StartsWith("1 "), "альбом стоит по номерам из тегов");
+        _albumDrag.Lift(natural.Count - 1, 62 * (natural.Count - 1) + 20);
+        RebuildGroups();                     // фоновое сканирование закончилось, пока строку держат
+        RefreshLibraryView();
+        _albumDrag.Follow(10);
+        _albumDrag.Drop(keep: true);
+        Check(await Until(() => !_albumDrag.Active && _drill.Tracks[0] == natural[^1]) && OrderResetButton.Visibility == Visibility.Visible, "последний трек альбома перетащен в начало");
+        RebuildGroups();
+        Check(_drill.Tracks[0] == natural[^1], "свой порядок пережил пересборку библиотеки");
+        Shot("9_album_order");
+        OrderReset_Click(this, new RoutedEventArgs());
+        Check(_drill.Tracks.SequenceEqual(natural) && OrderResetButton.Visibility == Visibility.Collapsed, "вернули порядок по номерам");
+
         OpenSoundWindow();
         _soundWindow?.SkipIntroForTest();
         _soundWindow?.ShowAnalogForTest();

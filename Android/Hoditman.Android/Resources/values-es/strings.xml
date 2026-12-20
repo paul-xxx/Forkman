@@ -159,4 +159,5 @@
     <string name="hp_quieter" formatted="false">El nivel general baja {0} dB para que los realces no saturen</string>
     <string name="hp_about" formatted="false">OPRA es un directorio abierto de auriculares y curvas de ecualización mantenido por la comunidad</string>
     <string name="lyrics" formatted="false">Letra</string>
+    <string name="order_reset" formatted="false">Por número</string>
 </resources>

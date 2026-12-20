@@ -157,4 +157,5 @@
     <string name="hp_quieter" formatted="false">ブーストで音が割れないよう、全体の音量を {0} dB 下げます</string>
     <string name="hp_about" formatted="false">OPRA はコミュニティが管理する、ヘッドホンと EQ カーブのオープンなカタログです</string>
     <string name="lyrics" formatted="false">歌詞</string>
+    <string name="order_reset" formatted="false">番号順</string>
 </resources>

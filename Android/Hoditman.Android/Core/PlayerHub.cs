@@ -40,6 +40,54 @@ public sealed class PlayerHub
     public string LibraryScanStatus { get; private set; } = "";
     public bool IsScanning { get; private set; }
 
+    // ─── свой порядок ────────────────────────────────────────────────────────
+    /// <summary>Альбомы, где треки переставили руками: ключ альбома → адреса треков по порядку.</summary>
+    public Dictionary<string, List<string>> AlbumOrders { get; private set; } = new(StringComparer.Ordinal);
+
+    /// <param name="shown">Треки в том порядке, в каком их видел палец: пока строку держали, библиотека могла пересобраться.</param>
+    public void MoveInAlbum(string key, IEnumerable<LibraryTrack> shown, int from, int to)
+    {
+        int none = -1;
+        var order = shown.Select(t => t.Uri).ToList();
+        Hoditman.Core.Library.AlbumOrder.Move(order, from, to, ref none);
+        AlbumOrders[key] = order;
+        SortAlbumAgain(key);
+        SaveSession();
+    }
+
+    private void SortAlbumAgain(string key)
+    {
+        if (Albums.FirstOrDefault(a => a.Key == key) is not { } album) return;
+        var sorted = LibraryGrouping.SortAlbum(album.Tracks.ToList(), AlbumOrders.GetValueOrDefault(key));
+        album.Tracks.Clear();
+        album.Tracks.AddRange(sorted);
+    }
+
+    /// <summary>Вернуть альбому порядок по номерам из тегов.</summary>
+    public void ResetAlbumOrder(LibraryGroup album)
+    {
+        if (!AlbumOrders.Remove(album.Key)) return;
+        SortAlbumAgain(album.Key);
+        SaveSession();
+    }
+
+    public void MoveInQueue(int from, int to)
+    {
+        int current = CurrentIndex;
+        var queue = Queue.ToList();
+        Hoditman.Core.Library.AlbumOrder.Move(queue, from, to, ref current);
+        Queue = queue;
+        CurrentIndex = current;
+        if (_pendingLoad is { } next)                   // трек ещё открывается: он тоже мог сдвинуться
+        {
+            int index = next.Index;
+            Hoditman.Core.Library.AlbumOrder.Move(Enumerable.Range(0, queue.Count).ToList(), from, to, ref index);
+            _pendingLoad = (index, next.Play);
+        }
+        QueueChanged?.Invoke(this, EventArgs.Empty);
+        SaveSession();
+    }
+
     // ─── очередь ─────────────────────────────────────────────────────────────
     public List<LibraryTrack> Queue { get; private set; } = new();
     public int CurrentIndex { get; private set; } = -1;
@@ -146,6 +194,7 @@ public sealed class PlayerHub
         Shuffle = session.Shuffle;
         Favorites.Clear();
         foreach (var uri in session.Favorites) Favorites.Add(uri);
+        AlbumOrders = new Dictionary<string, List<string>>(session.AlbumOrders, StringComparer.Ordinal);
         LibraryTrees.Clear();
         foreach (var tree in session.LibraryFolders) LibraryTrees.Add(tree);
         ExcludedFolders.Clear();
@@ -336,7 +385,7 @@ public sealed class PlayerHub
         var visible = Library.Where(IsVisible).ToList();
         SortedTracks = visible.OrderBy(t => string.IsNullOrEmpty(t.Title) ? t.FileName : t.Title,
             StringComparer.CurrentCultureIgnoreCase).ToList();
-        Albums = LibraryGrouping.Albums(visible);
+        Albums = LibraryGrouping.Albums(visible, AlbumOrders);
         Artists = LibraryGrouping.Artists(visible);
         Folders = LibraryGrouping.Folders(visible);
         LibraryChanged?.Invoke(this, EventArgs.Empty);
@@ -853,6 +902,7 @@ public sealed class PlayerHub
             Repeat = Repeat.ToString(),
             Shuffle = Shuffle,
             Favorites = Favorites.ToList(),
+            AlbumOrders = AlbumOrders.ToDictionary(p => p.Key, p => p.Value.ToList()),
             Volume = Volume,
             Muted = Muted,
             CassetteScreen = CassetteScreen,

@@ -28,6 +28,11 @@ public sealed class LibraryTrack : Notifier
     private bool _isCurrent;
 
     public bool HasTags { get; private set; }
+    /// <summary>Номер в альбоме: диск × 1000 + трек; 0 — нет в тегах, −1 — ещё не прочитан.</summary>
+    public int Number { get; private set; } = -1;
+    private string _place = "";
+    /// <summary>Номер перед исполнителем — только в открытом альбоме.</summary>
+    public string Place { get => _place; set { if (_place == value) return; _place = value; Raise(nameof(Subtitle)); } }
     public string FileTitle => System.IO.Path.GetFileNameWithoutExtension(Path);
     public string Folder => System.IO.Path.GetDirectoryName(Path) ?? "";
     public string FolderName => System.IO.Path.GetFileName(Folder);
@@ -36,13 +41,14 @@ public sealed class LibraryTrack : Notifier
     public string Artist => _artist;
     public string Album => _album;
     public string ArtistOrUnknown => _artist.Length > 0 ? _artist : Loc.T("unknown_artist");
-    public string Subtitle => (_artist.Length > 0 ? _artist : FolderName) + (Kind.Length > 0 ? "   ·   " + Kind : "");
+    public string Subtitle => (_place.Length > 0 ? _place + "   ·   " : "") + (_artist.Length > 0 ? _artist : FolderName) + (Kind.Length > 0 ? "   ·   " + Kind : "");
 
     public ImageSource? Cover { get => _cover; set { _cover = value; Raise(); } }
     public bool IsCurrent { get => _isCurrent; set { if (_isCurrent == value) return; _isCurrent = value; Raise(); } }
 
-    public void SetTags(string title, string artist, string album)
+    public void SetTags(string title, string artist, string album, int number = -1)
     {
+        if (number >= 0) Number = number;
         _title = title ?? ""; _artist = artist ?? ""; _album = album ?? "";
         HasTags = true;
         Raise(nameof(Title)); Raise(nameof(Artist)); Raise(nameof(Album)); Raise(nameof(Subtitle));
@@ -56,6 +62,8 @@ public sealed class LibraryGroup : Notifier
 {
     public required GroupKind Kind { get; init; }
     public required string Title { get; init; }
+    /// <summary>По этому ключу хранится свой порядок треков.</summary>
+    public string Key { get; init; } = "";
     public string Subtitle { get; set; } = "";
     public List<LibraryTrack> Tracks { get; } = new();
     public string Initial => Title.Length > 0 ? char.ToUpperInvariant(Title[0]).ToString() : "?";
@@ -67,7 +75,7 @@ public sealed class LibraryGroup : Notifier
 /// <summary>Кэш тегов: ffprobe на каждый файл медленный, поэтому теги храним между запусками.</summary>
 public static class TagCache
 {
-    private sealed record Entry(string T, string A, string Al, long W, long S);
+    private sealed record Entry(string T, string A, string Al, long W, long S, int? N = null);
 
     private static readonly object Gate = new();
     private static Dictionary<string, Entry> _map = new(StringComparer.OrdinalIgnoreCase);
@@ -105,7 +113,7 @@ public static class TagCache
             lock (Gate)
             {
                 if (_map.TryGetValue(path, out var e) && e.W == info.LastWriteTimeUtc.Ticks && e.S == info.Length)
-                    return new TrackTags(e.T, e.A, e.Al);
+                    return new TrackTags(e.T, e.A, e.Al, e.N ?? -1);      // старая запись: название есть, номер дочитаем
             }
         }
         catch (Exception) { }
@@ -114,14 +122,14 @@ public static class TagCache
 
     public static TrackTags Read(string path)
     {
-        if (TryGet(path) is { } cached) return cached;
+        if (TryGet(path) is { Number: >= 0 } cached) return cached;
         var tags = MediaProbe.ReadTags(path);
         try
         {
             var info = new FileInfo(path);
             lock (Gate)
             {
-                _map[path] = new Entry(tags.Title, tags.Artist, tags.Album, info.LastWriteTimeUtc.Ticks, info.Length);
+                _map[path] = new Entry(tags.Title, tags.Artist, tags.Album, info.LastWriteTimeUtc.Ticks, info.Length, tags.Number);
                 _dirty = true;
             }
         }
@@ -176,15 +184,19 @@ public static class CoverCache
 
 public static class LibraryGrouping
 {
-    public static List<LibraryGroup> Albums(IEnumerable<LibraryTrack> tracks)
+    public static List<LibraryTrack> SortAlbum(IEnumerable<LibraryTrack> tracks, IReadOnlyList<string>? own)
+        => Hoditman.Core.Library.AlbumOrder.Sort(tracks, t => t.Number, t => t.Path, t => t.Path, own);
+
+    /// <param name="order">Альбомы, где треки переставили руками: ключ альбома → пути по порядку.</param>
+    public static List<LibraryGroup> Albums(IEnumerable<LibraryTrack> tracks, IReadOnlyDictionary<string, List<string>> order)
     {
         var groups = new List<LibraryGroup>();
         foreach (var g in tracks.GroupBy(t => t.Album.Length > 0 ? "a:" + t.Album.ToLowerInvariant() : "f:" + t.Folder,
                      StringComparer.OrdinalIgnoreCase))
         {
             var first = g.First();
-            var group = new LibraryGroup { Kind = GroupKind.Album, Title = first.Album.Length > 0 ? first.Album : first.FolderName };
-            group.Tracks.AddRange(g.OrderBy(t => t.Path, StringComparer.OrdinalIgnoreCase));
+            var group = new LibraryGroup { Kind = GroupKind.Album, Key = g.Key.ToLowerInvariant(), Title = first.Album.Length > 0 ? first.Album : first.FolderName };
+            group.Tracks.AddRange(SortAlbum(g, order.GetValueOrDefault(group.Key)));
             string artist = g.Where(t => t.Artist.Length > 0).GroupBy(t => t.Artist)
                 .OrderByDescending(a => a.Count()).Select(a => a.Key).FirstOrDefault() ?? "";
             group.Subtitle = artist.Length > 0 ? artist : Words.Tracks(group.Tracks.Count);
@@ -200,7 +212,7 @@ public static class LibraryGrouping
         {
             var group = new LibraryGroup { Kind = GroupKind.Artist, Title = g.Key };
             group.Tracks.AddRange(g.OrderBy(t => t.Album, StringComparer.CurrentCultureIgnoreCase)
-                .ThenBy(t => t.Path, StringComparer.OrdinalIgnoreCase));
+                .ThenBy(t => t.Number <= 0 ? int.MaxValue : t.Number).ThenBy(t => t.Path, StringComparer.OrdinalIgnoreCase));
             int albums = g.Select(t => t.Album).Distinct(StringComparer.OrdinalIgnoreCase).Count();
             group.Subtitle = $"{Words.Albums(albums)} · {Words.Tracks(group.Tracks.Count)}";
             groups.Add(group);

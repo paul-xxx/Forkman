@@ -159,4 +159,5 @@
     <string name="hp_quieter" formatted="false">Il livello generale scende di {0} dB per evitare la saturazione</string>
     <string name="hp_about" formatted="false">OPRA è un catalogo aperto di cuffie e curve di equalizzazione curato dalla comunità</string>
     <string name="lyrics" formatted="false">Testo</string>
+    <string name="order_reset" formatted="false">Per numero</string>
 </resources>

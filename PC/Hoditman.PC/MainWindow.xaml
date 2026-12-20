@@ -362,8 +362,11 @@
                             <TextBlock x:Name="DrillTitle" FontSize="16" TextTrimming="CharacterEllipsis" />
                             <TextBlock x:Name="DrillSubtitle" FontSize="11.5" Foreground="#80FFFFFF" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
-                        <Button Grid.Column="2" Content="{local:Tr listen}" Style="{StaticResource GlassPill}" Margin="0"
-                                Click="DrillPlay_Click" />
+                        <StackPanel Grid.Column="2" Orientation="Horizontal">
+                            <Button x:Name="OrderResetButton" Content="{local:Tr order_reset}" Style="{StaticResource GlassPill}" Margin="0,0,8,0"
+                                    Click="OrderReset_Click" Visibility="Collapsed" />
+                            <Button Content="{local:Tr listen}" Style="{StaticResource GlassPill}" Margin="0" Click="DrillPlay_Click" />
+                        </StackPanel>
                     </Grid>
 
                     <ListBox x:Name="LibraryList" Grid.Row="1" Style="{StaticResource GlassList}" Margin="0,4,0,0"

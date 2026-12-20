@@ -207,3 +207,4 @@ hp_via|Rozpowszechnia OPRA
 hp_quieter|Ogólny poziom jest niższy o {0} dB, aby podbicia nie przesterowały dźwięku
 hp_about|OPRA to otwarty katalog słuchawek i krzywych korekcji prowadzony przez społeczność
 lyrics|Tekst utworu
+order_reset|Wg numerów

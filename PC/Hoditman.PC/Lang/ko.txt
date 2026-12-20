@@ -201,3 +201,4 @@ hp_via|배포: OPRA
 hp_quieter|부스트로 소리가 찌그러지지 않도록 전체 음량을 {0} dB 낮춥니다
 hp_about|OPRA는 커뮤니티가 관리하는 헤드폰과 EQ 곡선의 공개 목록입니다
 lyrics|가사
+order_reset|번호순

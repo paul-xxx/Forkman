@@ -163,4 +163,5 @@
     <string name="hp_quieter" formatted="false">Загальний рівень нижчий на {0} дБ, щоб підйоми не перевантажували звук</string>
     <string name="hp_about" formatted="false">OPRA — відкритий каталог навушників і кривих еквалайзера, який веде спільнота</string>
     <string name="lyrics" formatted="false">Текст пісні</string>
+    <string name="order_reset" formatted="false">За номерами</string>
 </resources>

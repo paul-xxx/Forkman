@@ -203,3 +203,4 @@ hp_via|Dağıtan: OPRA
 hp_quieter|Yükseltmeler sesi bozmasın diye genel seviye {0} dB daha düşük
 hp_about|OPRA, topluluğun yürüttüğü açık bir kulaklık ve ekolayzer eğrisi kataloğudur
 lyrics|Şarkı sözleri
+order_reset|Numaraya göre

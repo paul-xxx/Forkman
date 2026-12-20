@@ -58,7 +58,7 @@ public sealed class TrackFormat
     }
 }
 
-public sealed record TrackTags(string Title, string Artist, string Album);
+public sealed record TrackTags(string Title, string Artist, string Album, int Number = 0, string AlbumArtist = "");
 
 public sealed record ProbeResult(TrackFormat Format, TrackTags Tags, string? CoverPath);
 
@@ -275,7 +275,8 @@ public static class AudioProbe
             string artist = retriever.ExtractMetadata(MetadataKey.Artist) ?? "";
             string album = retriever.ExtractMetadata(MetadataKey.Album) ?? "";
             if (artist.Length == 0) artist = retriever.ExtractMetadata(MetadataKey.Author) ?? "";
-            return new TrackTags(title.Trim(), artist.Trim(), album.Trim());
+            int number = AlbumOrder.Number(retriever.ExtractMetadata(MetadataKey.CdTrackNumber), retriever.ExtractMetadata(MetadataKey.DiscNumber));
+            return new TrackTags(title.Trim(), artist.Trim(), album.Trim(), number, (retriever.ExtractMetadata(MetadataKey.Albumartist) ?? "").Trim());
         }
         catch (Exception)
         {

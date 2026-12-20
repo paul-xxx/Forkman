@@ -163,4 +163,5 @@
     <string name="hp_quieter" formatted="false">Ogólny poziom jest niższy o {0} dB, aby podbicia nie przesterowały dźwięku</string>
     <string name="hp_about" formatted="false">OPRA to otwarty katalog słuchawek i krzywych korekcji prowadzony przez społeczność</string>
     <string name="lyrics" formatted="false">Tekst utworu</string>
+    <string name="order_reset" formatted="false">Wg numerów</string>
 </resources>

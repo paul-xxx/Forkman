@@ -23,6 +23,12 @@ public sealed class LibraryTrack
     public string Artist { get => _artist; set => _artist = CleanTag(value); }
     public string Album { get => _album; set => _album = CleanTag(value); }
 
+    private string _albumArtist = "";
+    /// <summary>Исполнитель альбома: по нему альбом не рассыпается из-за песен с гостями.</summary>
+    public string AlbumArtist { get => _albumArtist; set => _albumArtist = CleanTag(value); }
+    /// <summary>Номер в альбоме: диск × 1000 + трек, 0 — неизвестен (<see cref="AlbumOrder"/>).</summary>
+    public int Number { get; set; }
+
     /// <summary>MediaStore пишет «&lt;unknown&gt;», когда тега нет: для нас это просто пусто.</summary>
     public static string CleanTag(string? value)
     {
@@ -98,6 +104,8 @@ public sealed class LibraryGroup
 {
     public required GroupKind Kind { get; init; }
     public required string Title { get; init; }
+    /// <summary>По этому ключу хранится свой порядок треков.</summary>
+    public string Key { get; init; } = "";
     public string Subtitle { get; set; } = "";
     public List<LibraryTrack> Tracks { get; init; } = new();
     public string? Cover { get; set; }
@@ -107,17 +115,22 @@ public sealed class LibraryGroup
 
 public static class LibraryGrouping
 {
-    public static List<LibraryGroup> Albums(IEnumerable<LibraryTrack> tracks)
+    public static List<LibraryTrack> SortAlbum(IEnumerable<LibraryTrack> tracks, IReadOnlyList<string>? own)
+        => AlbumOrder.Sort(tracks, t => t.Number, t => t.FileName, t => t.Uri, own);
+
+    /// <param name="order">Альбомы, где треки переставили руками: ключ альбома → адреса по порядку.</param>
+    public static List<LibraryGroup> Albums(IEnumerable<LibraryTrack> tracks, IReadOnlyDictionary<string, List<string>> order)
     {
         var map = new Dictionary<string, LibraryGroup>(StringComparer.CurrentCultureIgnoreCase);
         foreach (var t in tracks)
         {
             string album = string.IsNullOrWhiteSpace(t.Album) ? System.IO.Path.GetFileName(t.Folder) : t.Album;
             if (string.IsNullOrWhiteSpace(album)) album = Tr.S(Resource.String.no_album);
-            string key = album + "|" + t.Artist;
+            string artist = t.AlbumArtist.Length > 0 ? t.AlbumArtist : t.Artist;
+            string key = (album + "|" + artist).ToLowerInvariant();
             if (!map.TryGetValue(key, out var group))
             {
-                group = new LibraryGroup { Kind = GroupKind.Album, Title = album, Subtitle = t.Artist };
+                group = new LibraryGroup { Kind = GroupKind.Album, Title = album, Key = key, Subtitle = artist };
                 map[key] = group;
             }
             group.Tracks.Add(t);
@@ -125,6 +138,9 @@ public static class LibraryGrouping
         foreach (var g in map.Values)
         {
             g.Subtitle = string.IsNullOrWhiteSpace(g.Subtitle) ? "" : g.Subtitle;
+            var sorted = SortAlbum(g.Tracks, order.GetValueOrDefault(g.Key));
+            g.Tracks.Clear();
+            g.Tracks.AddRange(sorted);
             g.Cover = g.Tracks.FirstOrDefault(t => t.Cover is not null)?.Cover;
         }
         return map.Values.OrderBy(g => g.Title, StringComparer.CurrentCultureIgnoreCase).ToList();

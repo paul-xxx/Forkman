@@ -159,4 +159,5 @@
     <string name="hp_quieter" formatted="false">Yükseltmeler sesi bozmasın diye genel seviye {0} dB daha düşük</string>
     <string name="hp_about" formatted="false">OPRA, topluluğun yürüttüğü açık bir kulaklık ve ekolayzer eğrisi kataloğudur</string>
     <string name="lyrics" formatted="false">Şarkı sözleri</string>
+    <string name="order_reset" formatted="false">Numaraya göre</string>
 </resources>

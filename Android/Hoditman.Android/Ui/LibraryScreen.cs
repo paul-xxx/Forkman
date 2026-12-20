@@ -43,6 +43,8 @@ public sealed class LibraryScreen
     private readonly TextView _emptyButton;
     private readonly TextView _scanStatus;
     private readonly RowsAdapter _adapter;
+    private readonly RowDragger _dragger;
+    private readonly TextView _byNumber;
 
     // мини-плеер
     private readonly LinearLayout _mini;
@@ -178,6 +180,13 @@ public sealed class LibraryScreen
         var drillTextLp = Skin.Lp(0, -2, 1f);
         drillTextLp.SetMargins(Skin.Dp(6), 0, Skin.Dp(8), 0);
         _drillHeader.AddView(drillText, drillTextLp);
+        _byNumber = Skin.Pill(Tr.S(Resource.String.order_reset), () =>
+        {
+            if (_drill is null) return;
+            _hub.ResetAlbumOrder(_drill);
+            Refresh();
+        });
+        _drillHeader.AddView(_byNumber);
         var listen = Skin.Pill(Tr.S(Resource.String.listen), () =>
         {
             if (_tracks.Count > 0) PlayRequested?.Invoke(_tracks, 0);
@@ -290,9 +299,22 @@ public sealed class LibraryScreen
         };
 
         _list.ItemClick += (_, e) => OnRowClick(e.Position);
-        _list.ItemLongClick += (_, e) => OnRowLongClick(e.Position, e.View!);
+        _dragger = new RowDragger(_list, Root, (from, to) =>
+        {
+            if (from != to && _drill is { Kind: GroupKind.Album }) _hub.MoveInAlbum(_drill.Key, _tracks, from, to);
+            Refresh();
+        });
+        _list.ItemLongClick += (_, e) =>
+        {
+            if (_drill is { Kind: GroupKind.Album }) _dragger.Lift(e.Position, e.View!);
+            else OnRowLongClick(e.Position, e.View!);
+        };
         SetTab(0);
     }
+
+#if TESTBUILD
+    internal void OpenAlbumForTest(string title) { _tab = 1; if (_hub.Albums.FirstOrDefault(g => g.Title == title) is { } g) Drill(g); }
+#endif
 
     private FrameLayout MiniFrame { get; }
 
@@ -375,6 +397,10 @@ public sealed class LibraryScreen
         _shownTab = _tab;
 
         _drillHeader.Visibility = drilled ? ViewStates.Visible : ViewStates.Gone;
+        if (_dragger.Active) return;                   // строку держат пальцем: список обновится, когда её отпустят
+        if (drilled && _drill!.Key.Length > 0)         // библиотеку пересобрали — берём свежую группу
+            _drill = _hub.Albums.FirstOrDefault(g => g.Key == _drill.Key) ?? _drill;
+        _byNumber.Visibility = drilled && _hub.AlbumOrders.ContainsKey(_drill!.Key) ? ViewStates.Visible : ViewStates.Gone;
         if (drilled)
         {
             _drillTitle.Text = _drill!.Title;
@@ -560,8 +586,11 @@ public sealed class LibraryScreen
             else
             {
                 var track = _s._tracks[position];
-                line.Bind(track, PlayerHub.SameTrack(track, _s._hub.Current));
+                bool album = _s._drill is { Kind: GroupKind.Album };
+                line.Bind(track, PlayerHub.SameTrack(track, _s._hub.Current),
+                          album ? Hoditman.Core.Library.AlbumOrder.Label(track.Number, _s._tracks.Any(t => t.Number >= 2000)) : "");
             }
+            _s._dragger.Apply(line, position);
             return line;
         }
     }
@@ -627,7 +656,8 @@ public sealed class LibraryRow : FrameLayout
         inner.AddView(_chevron, chevLp);
     }
 
-    public void Bind(LibraryTrack track, bool current)
+    /// <param name="number">Номер в альбоме (пусто — не показывать).</param>
+    public void Bind(LibraryTrack track, bool current, string number = "")
     {
         _thumb.Background = Skin.Round(unchecked((int)0xFF2A2A2A), 5);
         _initial.Visibility = ViewStates.Gone;
@@ -635,7 +665,7 @@ public sealed class LibraryRow : FrameLayout
         Images.LoadInto(_image, track.Cover, Skin.Dp(46), Assets.Bitmap("ui/no_track.png"));
         _title.Text = track.FileTitle;
         _title.SetTextColor(new Color(current ? Skin.Accent : Skin.Text));
-        _subtitle.Text = track.Subtitle;
+        _subtitle.Text = number.Length > 0 ? number + " · " + track.Subtitle : track.Subtitle;
         _bars.Visibility = current ? ViewStates.Visible : ViewStates.Gone;
         _chevron.Visibility = ViewStates.Gone;
     }

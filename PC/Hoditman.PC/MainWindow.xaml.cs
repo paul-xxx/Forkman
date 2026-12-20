@@ -100,6 +100,7 @@ public partial class MainWindow : Window
         // настройки и положение окна читаем до показа окна, чтобы оно не прыгало из центра
         var early = LoadSession();
         if (early?.Settings is not null) Settings = early.Settings;
+        if (early?.AlbumOrders is { } orders) _albumOrders = new Dictionary<string, List<string>>(orders, StringComparer.Ordinal);
         Loc.Set(Settings.Language);
         Loc.Changed += OnLanguageChanged;
         if (early is not null) RestorePlacement(early);
@@ -166,6 +167,7 @@ public partial class MainWindow : Window
         public double Volume { get; set; } = 95;
         public bool Muted { get; set; }
         public List<string> ExcludedFolders { get; set; } = new();   // подпапки, убранные из библиотеки
+        public Dictionary<string, List<string>> AlbumOrders { get; set; } = new();   // свой порядок в альбомах: ключ → пути
         public PlayerSettings? Settings { get; set; }
         public Hoditman.Core.Sound.SoundSettings? Sound { get; set; }                 // эквалайзер, HFX, Vinyl… — всё окно звука
         public double? WindowLeft { get; set; }                   // положение окна в обычном состоянии
@@ -331,6 +333,7 @@ public partial class MainWindow : Window
                 Volume = _volume,
                 Muted = _muted,
                 ExcludedFolders = _excludedFolders.ToList(),
+                AlbumOrders = _albumOrders.ToDictionary(p => p.Key, p => p.Value.ToList()),
                 Settings = Settings,
                 Sound = _engine.Settings
             };
@@ -507,7 +510,7 @@ public partial class MainWindow : Window
                 label = "UNKNOWN";
             }
             var track = new LibraryTrack { Path = Norm(path), Kind = label };
-            if (TagCache.TryGet(path) is { } tags) track.SetTags(tags.Title, tags.Artist, tags.Album);
+            if (TagCache.TryGet(path) is { } tags) track.SetTags(tags.Title, tags.Artist, tags.Album, tags.Number);
             fresh.Add(track);
             if (fresh.Count >= 20000) break;
         }
@@ -540,7 +543,7 @@ public partial class MainWindow : Window
     private void StartTagScan(List<LibraryTrack> tracks)
     {
         int generation = Interlocked.Increment(ref _scanGeneration);
-        var todo = tracks.Where(t => !t.HasTags).ToList();
+        var todo = tracks.Where(t => !t.HasTags || t.Number < 0).ToList();
         if (todo.Count == 0) { RebuildGroups(); RefreshLibraryView(); StartCoverScan(generation); return; }
 
         int done = 0;
@@ -551,7 +554,7 @@ public partial class MainWindow : Window
             {
                 if (generation != _scanGeneration) { loop.Stop(); return; }
                 var tags = TagCache.Read(t.Path);
-                t.SetTags(tags.Title, tags.Artist, tags.Album);
+                t.SetTags(tags.Title, tags.Artist, tags.Album, Math.Max(0, tags.Number));
                 int n = Interlocked.Increment(ref done);
                 if (n % 25 == 0)
                     Dispatcher.BeginInvoke(() => LibraryScanStatus.Text = Loc.F("reading_tags", n, todo.Count));
@@ -591,7 +594,7 @@ public partial class MainWindow : Window
     private void RebuildGroups()
     {
         _sortedTracks = _library.OrderBy(t => t.Title, StringComparer.CurrentCultureIgnoreCase).ToList();
-        _albums = LibraryGrouping.Albums(_library);
+        _albums = LibraryGrouping.Albums(_library, _albumOrders);
         _artists = LibraryGrouping.Artists(_library);
         _folders = LibraryGrouping.Folders(_library);
         foreach (var g in _albums.Concat(_artists).Concat(_folders))
@@ -601,7 +604,7 @@ public partial class MainWindow : Window
         if (_drill is not null)
         {
             var pool = _drill.Kind switch { GroupKind.Album => _albums, GroupKind.Artist => _artists, _ => _folders };
-            _drill = pool.FirstOrDefault(g => g.Title == _drill.Title) ?? _drill;
+            _drill = pool.FirstOrDefault(g => g.Title == _drill.Title && g.Key == _drill.Key) ?? _drill;
         }
     }
 
@@ -636,12 +639,17 @@ public partial class MainWindow : Window
             .OrderBy(t => t.Title, StringComparer.CurrentCultureIgnoreCase).ToList();
     }
 
-    private void RefreshLibraryView() => ShowLibraryView(animate: false);
+    private void RefreshLibraryView()
+    {
+        if (_albumDrag is { Active: true }) return;      // строку держат: список обновится, когда её отпустят
+        ShowLibraryView(animate: false);
+    }
 
     /// <param name="slide">0 — проявление снизу, +1 — вглубь (справа), −1 — назад (слева).</param>
     private void ShowLibraryView(bool animate = true, int slide = 0)
     {
         DrillHeader.Visibility = _drill is null ? Visibility.Collapsed : Visibility.Visible;
+        ShowPlaces();
         bool grid = _drill is null && _tab == LibTab.Albums;
         AlbumGrid.Visibility = grid ? Visibility.Visible : Visibility.Collapsed;
         LibraryList.Visibility = grid ? Visibility.Collapsed : Visibility.Visible;
@@ -944,6 +952,77 @@ public partial class MainWindow : Window
         {
             SetBusy(false, null);
         }
+    }
+
+    // ─── свой порядок: перетаскивание строк ────────────────────────────────
+    private Dictionary<string, List<string>> _albumOrders = new(StringComparer.Ordinal);
+    private List<LibraryTrack> _placed = new();
+    private RowDrag _albumDrag = null!, _queueDrag = null!;
+
+    private void InitRowDrag()
+    {
+        _albumDrag = new RowDrag(LibraryList, Root, () => _drill is { Kind: GroupKind.Album } && _searchQuery.Length == 0, MoveInAlbum);
+        _queueDrag = new RowDrag(Library, Root, () => !_loading && _items.Count > 1, MoveInQueue);
+    }
+
+    /// <summary>Номера треков видны только в открытом альбоме.</summary>
+    private void ShowPlaces()
+    {
+        foreach (var t in _placed) t.Place = "";
+        _placed = _drill is { Kind: GroupKind.Album } album ? album.Tracks.ToList() : new List<LibraryTrack>();
+        bool discs = _placed.Any(t => t.Number >= 2000);
+        foreach (var t in _placed) t.Place = Hoditman.Core.Library.AlbumOrder.Label(t.Number, discs);
+        OrderResetButton.Visibility = _drill is not null && _albumOrders.ContainsKey(_drill.Key) ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void MoveInAlbum(int from, int to)
+    {
+        if (_drill is not { Kind: GroupKind.Album } album) return;
+        if (from != to)
+        {
+            // порядок — по списку, который был на экране: библиотека могла пересобраться, пока строку держали
+            int none = -1;
+            var order = LibraryList.Items.Cast<LibraryTrack>().Select(t => t.Path).ToList();
+            Hoditman.Core.Library.AlbumOrder.Move(order, from, to, ref none);
+            _albumOrders[album.Key] = order;
+            var sorted = LibraryGrouping.SortAlbum(album.Tracks.ToList(), order);
+            album.Tracks.Clear();
+            album.Tracks.AddRange(sorted);
+            SaveSession();
+        }
+        KeepScroll(LibraryList, RefreshLibraryView);
+    }
+
+    private void OrderReset_Click(object sender, RoutedEventArgs e)
+    {
+        if (_drill is null || !_albumOrders.Remove(_drill.Key)) return;
+        var sorted = LibraryGrouping.SortAlbum(_drill.Tracks.ToList(), null);
+        _drill.Tracks.Clear();
+        _drill.Tracks.AddRange(sorted);
+        RefreshLibraryView();
+        SaveSession();
+    }
+
+    private void MoveInQueue(int from, int to)
+    {
+        if (from == to) return;
+        var items = _items.ToList();
+        Hoditman.Core.Library.AlbumOrder.Move(items, from, to, ref _currentIndex);
+        _items = items;
+        KeepScroll(Library, RefreshLibrary);
+        Library.SelectedIndex = _currentIndex;
+        UpdateQueuePosition();
+        SaveSession();
+    }
+
+    /// <summary>Список перечитали — он остаётся на том же месте, а не прыгает в начало.</summary>
+    private static void KeepScroll(ListBox list, Action refresh)
+    {
+        var viewer = RowDrag.Find(list);
+        double at = viewer?.VerticalOffset ?? 0;
+        refresh();
+        list.UpdateLayout();
+        viewer?.ScrollToVerticalOffset(at);
     }
 
     // ─── очередь ───────────────────────────────────────────────────────────

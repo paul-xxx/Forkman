@@ -203,3 +203,4 @@ hp_via|Distribuido por OPRA
 hp_quieter|El nivel general baja {0} dB para que los realces no saturen
 hp_about|OPRA es un directorio abierto de auriculares y curvas de ecualización mantenido por la comunidad
 lyrics|Letra
+order_reset|Por número

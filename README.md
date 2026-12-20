@@ -36,6 +36,7 @@ Looking for the old WALKMAN build? It is still there: [v0.2.0.14](https://github
 ## Player
 
 - Library by tracks, albums, artists, folders and favorites, with search.
+- Albums follow the track numbers in the tags. Hold a track in the queue or in an album to lift it and drag it up or down; "By number" brings the album order back.
 - Plays MP3, FLAC, WAV, M4A, AAC, OGG and Opus on both platforms. The Windows version also opens AIFF, WMA, APE and DSD (DSF, DFF).
 - Drag the cover sideways to change the track, drag it down to go back to the library. Tap the cover to turn it into a cassette.
 - Turn the phone sideways, or make the window wide, and the cassette fills the screen.

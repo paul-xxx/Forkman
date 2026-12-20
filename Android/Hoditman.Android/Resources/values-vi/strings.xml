@@ -157,4 +157,5 @@
     <string name="hp_quieter" formatted="false">Mức chung giảm {0} dB để phần tăng không làm vỡ tiếng</string>
     <string name="hp_about" formatted="false">OPRA là danh mục mở về tai nghe và đường cong EQ do cộng đồng duy trì</string>
     <string name="lyrics" formatted="false">Lời bài hát</string>
+    <string name="order_reset" formatted="false">Theo số</string>
 </resources>

@@ -159,4 +159,5 @@
     <string name="hp_quieter" formatted="false">Der Gesamtpegel ist {0} dB niedriger, damit Anhebungen nicht übersteuern</string>
     <string name="hp_about" formatted="false">OPRA ist ein offenes, von der Community gepflegtes Verzeichnis von Kopfhörern und EQ-Kurven</string>
     <string name="lyrics" formatted="false">Songtext</string>
+    <string name="order_reset" formatted="false">Nach Nummer</string>
 </resources>

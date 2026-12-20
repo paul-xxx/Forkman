@@ -38,6 +38,14 @@ public static class TestHooks
             var karaoke = found.FirstOrDefault(f => f.Text is { Synced: true, Lines.Count: > 8 });
             if (karaoke.Track is not null) await LyricsScreen(hub, karaoke.Track, karaoke.Text!, found.FirstOrDefault(f => f.Text is null).Track, openPlayer);
         }
+        if (run == "album")
+        {
+            var album = hub.Albums.FirstOrDefault(a => a.Title == intent!.GetStringExtra("title")) ?? hub.Albums.OrderByDescending(a => a.Tracks.Count).First();
+            MainActivity.LibraryForTest!.OpenAlbumForTest(album.Title);
+            Files.Log($"album {album.Title}: " + string.Join(", ", album.Tracks.Select(t => t.Number)));
+            int sorted = hub.Albums.Count(a => a.Tracks.Select(t => t.Number).SequenceEqual(a.Tracks.Select(t => t.Number).OrderBy(n => n)));
+            Files.Log($"albums in tag order: {sorted} of {hub.Albums.Count}");
+        }
         if (run == "headphones")
         {
             var clock = Stopwatch.StartNew();

@@ -55,6 +55,8 @@ public sealed class SessionState
     public string Repeat { get; set; } = "Off";
     public bool Shuffle { get; set; }
     public List<string> Favorites { get; set; } = new();
+    /// <summary>Свой порядок треков в альбомах: ключ альбома → адреса.</summary>
+    public Dictionary<string, List<string>> AlbumOrders { get; set; } = new();
     public double Volume { get; set; } = 95;
     public bool Muted { get; set; }
     public bool CassetteScreen { get; set; }

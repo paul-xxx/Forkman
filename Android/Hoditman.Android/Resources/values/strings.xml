@@ -159,4 +159,5 @@
     <string name="hp_quieter" formatted="false">Overall level is {0} dB lower, so the boosts do not clip</string>
     <string name="hp_about" formatted="false">OPRA is an open, community-maintained directory of headphones and EQ curves</string>
     <string name="lyrics" formatted="false">Lyrics</string>
+    <string name="order_reset" formatted="false">By number</string>
 </resources>

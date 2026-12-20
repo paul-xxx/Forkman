@@ -203,3 +203,4 @@ hp_via|Distribuído por OPRA
 hp_quieter|O nível geral cai {0} dB para que os reforços não saturem
 hp_about|OPRA é um catálogo aberto de fones e curvas de equalização mantido pela comunidade
 lyrics|Letra
+order_reset|Por número

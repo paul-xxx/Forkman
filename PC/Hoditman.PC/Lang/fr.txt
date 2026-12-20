@@ -203,3 +203,4 @@ hp_via|Distribué par OPRA
 hp_quieter|Le niveau général baisse de {0} dB pour éviter la saturation
 hp_about|OPRA est un répertoire ouvert de casques et de courbes d’égalisation, tenu par la communauté
 lyrics|Paroles
+order_reset|Par numéro
