@@ -494,10 +494,23 @@ public partial class SoundWindow : Window
         int plays = _engine.Wear.Plays;
         string text = Loc.F("track_wear_state", plays, Math.Round(TapeEmulator.Worn(plays) * 100));
         if (WearState.Text != text) WearState.Text = text;
-        int scars = _engine.Wear.ScarCount;
-        ScarState.Text = Loc.F("track_scars", scars);
-        ScarState.Visibility = scars > 0 ? Visibility.Visible : Visibility.Collapsed;
-        RenewButton.IsEnabled = _engine.Settings.TrackWear || scars > 0;
+        // дефекты плёнки от экспериментов есть и без счёта прослушиваний
+        var wear = _engine.Wear;
+        var parts = new System.Collections.Generic.List<string>();
+        if (wear.TornAt is { } torn) parts.Add(Loc.F("track_torn", TimeSpan.FromSeconds(torn).ToString(torn >= 3600 ? @"h\:mm\:ss" : @"m\:ss")));
+        if (wear.ScarCount > 0) parts.Add(Loc.F("track_scars", wear.ScarCount));
+        if (wear.SpliceCount > 0) parts.Add(Loc.F("track_splices", wear.SpliceCount));
+        string text2 = string.Join(" · ", parts);
+        if (ScarState.Text != text2) ScarState.Text = text2;
+        ScarState.Visibility = parts.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        SpliceButton.Visibility = wear.TornAt is null ? Visibility.Collapsed : Visibility.Visible;
+        RenewButton.IsEnabled = _engine.Settings.TrackWear || parts.Count > 0;
+    }
+
+    private void Splice_Click(object sender, RoutedEventArgs e)
+    {
+        _engine.Wear.Splice();
+        ShowWear();
     }
 
     private void WearRenew_Click(object sender, RoutedEventArgs e)

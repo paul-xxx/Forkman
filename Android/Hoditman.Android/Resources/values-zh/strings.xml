@@ -171,6 +171,11 @@
     <string name="join_albums_hint" formatted="false">同一专辑的相邻曲目无缝播放</string>
     <string name="sec_experiments" formatted="false">实验功能</string>
     <string name="shake_title" formatted="false">摇一摇，磁带卡住</string>
-    <string name="shake_desc" formatted="false">播放器打开并播放时摇动手机。Direct 模式下无效。受损处会一直留在这首歌里，直到换上新磁带：声音设置中的磨损卡片</string>
+    <string name="shake_desc" formatted="false">轻轻一晃，磁带会慢一下；用力摇，磁带会被卷带。仅在播放器打开且正在播放时有效，Direct 模式下无效。受损处会一直留在这首歌里，直到换上新磁带：声音设置中的磨损卡片</string>
     <string name="track_scars" formatted="false">磁带受损处：{0}</string>
+    <string name="reel_title" formatted="false">按住磁带轮</string>
+    <string name="reel_desc" formatted="false">按住一个磁带轮，磁带会走得更慢。用力按住太久，磁带会断，之后一直无声，直到在声音设置的磨损卡片里把它接好。接头处会有一个小凹陷</string>
+    <string name="track_torn" formatted="false">磁带在 {0} 处断了</string>
+    <string name="track_splices" formatted="false">接头：{0}</string>
+    <string name="splice_tape" formatted="false">接好磁带</string>
 </resources>

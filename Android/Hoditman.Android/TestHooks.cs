@@ -85,6 +85,45 @@ public static class TestHooks
             hub.ApplySound();
             hub.StopPlayback();
         }
+        if (run == "reel")
+        {
+            hub.SetReelTouch(true);
+            hub.SetCassetteScreen(true);
+            await hub.PlayFromListAsync(hub.SortedTracks, 2);
+            openPlayer();
+            MainActivity.PlayerForTest!.ShowCassette(true, animate: false);
+            await Task.Delay(2500);
+            hub.Engine.Wear.Renew();
+            var chew = hub.Engine.Chain.Chew;
+            var cassette = MainActivity.PlayerForTest!.CassetteForTest;
+            var (x, y) = cassette.ReelOnScreen();
+            // настоящее касание: палец лёг на катушку и держит; результат смотрит сам тест по логу
+            Files.Log(FormattableString.Invariant($"reel: at {x} {y}, touchable {cassette.ReelsTouchable}"));
+            double slowest = 1, slack = 0;
+            var clock = Stopwatch.StartNew();
+            while (clock.ElapsedMilliseconds < 9000 && !hub.TapeTorn)
+            {
+                slowest = Math.Min(slowest, chew.Speed);
+                slack = Math.Max(slack, chew.SlackSeconds);
+                await Task.Delay(40);
+            }
+            Files.Log(FormattableString.Invariant($"reel: slowest {slowest:F2}, slack {slack:F2} s, torn {hub.TapeTorn} at {hub.Engine.Wear.TornAt:F1}, drawn torn {cassette.Torn}, after {clock.ElapsedMilliseconds} ms"));
+            await Task.Delay(1500);
+            Files.Log(FormattableString.Invariant($"reel: still torn {hub.TapeTorn}, playing {hub.IsPlaying}, position {hub.Position:F1}"));
+            hub.SpliceTape();
+            await Task.Delay(400);
+            Files.Log($"reel: spliced, torn {hub.TapeTorn}, splices {hub.Engine.Wear.SpliceCount}, drawn torn {cassette.Torn}");
+            hub.Seek(Math.Max(0, (hub.Engine.Wear.TornAt ?? hub.Position) - 3));
+            hub.Engine.Wear.Renew();
+            Files.Log($"reel: new tape, splices {hub.Engine.Wear.SpliceCount}");
+            hub.StopPlayback();
+            hub.SetReelTouch(false);
+        }
+        if (run == "pages")
+        {
+            Files.Log("pages: ready");             // листает сам тест настоящими свайпами, вкладки видно в логе
+            await Task.Delay(12000);
+        }
         if (run == "join") await Join(hub);
         if (run == "headphones")
         {

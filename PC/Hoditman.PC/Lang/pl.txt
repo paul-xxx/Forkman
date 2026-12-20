@@ -223,3 +223,8 @@ sec_experiments|EKSPERYMENTY
 shake_title|Potrząśnij, a wciągnie taśmę
 shake_desc|Chwyć okładkę lub kasetę myszą i potrząśnij na boki. W trybie Direct nie działa. Miejsce zostaje w tym utworze, dopóki nie włożysz nowej kasety: ustawienia dźwięku, karta zużycia 
 track_scars|Pogniecione miejsca: {0}
+reel_title|Przytrzymaj szpulę
+reel_desc|Naciśnij i trzymaj szpulę: taśma zwalnia. Trzymaj długo i mocno, a taśma się zerwie: cisza, dopóki jej nie skleisz w ustawieniach dźwięku, karta zużycia. Sklejenie zostawia mały dołek
+track_torn|Taśma zerwana na {0}
+track_splices|Sklejenia: {0}
+splice_tape|Skleić taśmę

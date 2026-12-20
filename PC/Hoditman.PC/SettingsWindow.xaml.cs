@@ -27,6 +27,7 @@ public partial class SettingsWindow : Window
         AutoPlayBox.IsChecked = settings.AutoPlay;
         WindowBox.IsChecked = settings.RememberWindow;
         ShakeBox.IsChecked = settings.ShakeChews;
+        ReelBox.IsChecked = settings.ReelTouch;
         DiscordBox.IsChecked = settings.DiscordPresence;
         CoversBox.IsChecked = settings.DiscordCovers;
         FillJoin();
@@ -52,6 +53,7 @@ public partial class SettingsWindow : Window
         _settings.AutoPlay = AutoPlayBox.IsChecked == true;
         _settings.RememberWindow = WindowBox.IsChecked == true;
         _settings.ShakeChews = ShakeBox.IsChecked == true;
+        _settings.ReelTouch = ReelBox.IsChecked == true;
         _save();
     }
 

@@ -26,8 +26,10 @@ public sealed class TrackWear
     public bool Enabled { get; set; }
 
     // ─── зажёванные места ──────────────────────────────────────────────────
-    /// <summary>Место, где плёнку зажевало от встряски: секунда трека и сила.</summary>
-    public sealed record Scar(double At, float Power);
+    /// <summary>Дефект плёнки: секунда трека и сила. Kind: null — зажевало, «cut» — порвана, «splice» — склейка.</summary>
+    public sealed record Scar(double At, float Power, string? Kind = null);
+
+    public const string Torn = "cut", Spliced = "splice";
 
     private const int MaxScars = 60;
     private Dictionary<string, List<Scar>> _scars = new(StringComparer.Ordinal);
@@ -36,31 +38,88 @@ public sealed class TrackWear
     /// <summary>Эксперимент «Тряхнул — плёнку зажевало» включён: старые места жуют, новые запоминаются.</summary>
     public bool ScarsEnabled { get; set; }
     /// <summary>Сколько мест зажёвано у текущего трека.</summary>
-    public int ScarCount => Volatile.Read(ref _here).Length;
+    public int ScarCount => Count(null);
+    /// <summary>Сколько склеек у текущего трека.</summary>
+    public int SpliceCount => Count(Spliced);
+    /// <summary>Где порвана плёнка текущего трека (null — цела).</summary>
+    public double? TornAt
+    {
+        get
+        {
+            foreach (var scar in Volatile.Read(ref _here)) if (scar.Kind == Torn) return scar.At;
+            return null;
+        }
+    }
 
-    /// <summary>Перед куском звука [from, to) секунд: если здесь зажёвано — плёнка снова цепляется.</summary>
+    private int Count(string? kind)
+    {
+        int n = 0;
+        foreach (var scar in Volatile.Read(ref _here)) if (scar.Kind == kind) n++;
+        return n;
+    }
+
+    /// <summary>Плёнка порвана, и это место уже позади: звука нет.</summary>
+    public bool SilentAt(double seconds) => ScarsEnabled && TornAt is { } at && seconds >= at;
+
+    /// <summary>Перед куском звука [from, to) секунд: зажёванное место цепляет снова, склейка проходит ямкой,
+    /// за обрывом плёнки нет.</summary>
     public void Approach(TapeChew chew, double from, double to)
     {
+        chew.Cut = SilentAt(to);
         if (!ScarsEnabled) return;
         foreach (var scar in Volatile.Read(ref _here))
-            if (scar.At >= from && scar.At < to) { chew.Replay(scar.Power); return; }
+            if (scar.At >= from && scar.At < to)
+            {
+                if (scar.Kind == Spliced) chew.Splice();
+                else if (scar.Kind is null) chew.Replay(scar.Power);
+            }
     }
 
     /// <summary>После куска: если плёнку только что зажевало от встряски, место останется дефектом.</summary>
     public void Remember(TapeChew chew, double at)
     {
+        if (chew.TakeSnapped() && ScarsEnabled) Tear(at);
         float power = chew.TakeBegun();
         if (power <= 0 || !ScarsEnabled) return;
         lock (_gate)
         {
             if (_key.Length == 0) return;
             if (!_scars.TryGetValue(_key, out var list)) _scars[_key] = list = new List<Scar>();
-            int near = list.FindIndex(s => Math.Abs(s.At - at) < 1.5);
+            int near = list.FindIndex(s => s.Kind is null && Math.Abs(s.At - at) < 1.5);
             // второй раз на том же месте — складка глубже; новое место — чуть мягче самого рывка
             if (near >= 0) list[near] = list[near] with { Power = Math.Min(1f, list[near].Power + 0.15f) };
             else if (list.Count < MaxScars) list.Add(new Scar(Math.Round(at, 2), (float)Math.Round(0.8 * power, 2)));
             Volatile.Write(ref _here, list.ToArray());
             SaveScars();
+        }
+    }
+
+    /// <summary>Плёнка порвалась здесь. Обрыв у плёнки один: дальше него она не идёт.</summary>
+    public void Tear(double at)
+    {
+        lock (_gate)
+        {
+            if (_key.Length == 0) return;
+            if (!_scars.TryGetValue(_key, out var list)) _scars[_key] = list = new List<Scar>();
+            list.RemoveAll(s => s.Kind == Torn);
+            list.Add(new Scar(Math.Round(Math.Max(0, at), 2), 1, Torn));
+            Volatile.Write(ref _here, list.ToArray());
+            SaveScars();
+        }
+    }
+
+    /// <summary>«Склеить плёнку»: обрыв становится склейкой, звук снова идёт, на этом месте ямка.</summary>
+    public bool Splice()
+    {
+        lock (_gate)
+        {
+            if (!_scars.TryGetValue(_key, out var list)) return false;
+            int i = list.FindIndex(s => s.Kind == Torn);
+            if (i < 0) return false;
+            list[i] = list[i] with { Kind = Spliced, Power = 0.6f };
+            Volatile.Write(ref _here, list.ToArray());
+            SaveScars();
+            return true;
         }
     }
 
@@ -129,7 +188,7 @@ public sealed class TrackWear
         }
     }
 
-    /// <summary>«Новая кассета»: счёт текущего трека — с нуля, зажёванных мест нет.</summary>
+    /// <summary>«Новая кассета»: счёт текущего трека — с нуля, ни зажёванных мест, ни обрыва, ни склеек.</summary>
     public void Renew()
     {
         lock (_gate)

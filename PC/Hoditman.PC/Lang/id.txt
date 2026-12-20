@@ -217,3 +217,8 @@ sec_experiments|EKSPERIMEN
 shake_title|Guncang, pita tersangkut
 shake_desc|Pegang sampul atau kaset dengan mouse lalu guncang ke kiri dan kanan. Tidak berfungsi di Direct. Bagian kusut tetap ada di lagu itu sampai pita diganti: pengaturan suara, kartu keausan 
 track_scars|Bagian kusut: {0}
+reel_title|Tahan gulungan
+reel_desc|Tekan dan tahan gulungan: pita berjalan lebih lambat. Tahan lama dan kuat, pita putus: tidak ada suara sampai Anda menyambungnya di pengaturan suara, kartu keausan. Sambungan meninggalkan cekungan kecil
+track_torn|Pita putus di {0}
+track_splices|Sambungan: {0}
+splice_tape|Sambung pita

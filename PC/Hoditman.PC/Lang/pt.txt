@@ -219,3 +219,8 @@ sec_experiments|EXPERIMENTOS
 shake_title|Agite e a fita enrosca
 shake_desc|Segure a capa ou a fita com o mouse e sacuda de um lado para o outro. Em Direct não faz nada. O trecho fica assim nessa música até colocar uma fita nova: ajustes de som, cartão de desgaste 
 track_scars|Trechos amassados: {0}
+reel_title|Segurar o carretel
+reel_desc|Toque e segure um carretel: a fita anda mais devagar. Segure por muito tempo e com força, e ela arrebenta: silêncio até emendá-la em ajustes de som, cartão de desgaste. A emenda deixa uma pequena falha
+track_torn|Fita arrebentada em {0}
+track_splices|Emendas: {0}
+splice_tape|Emendar a fita

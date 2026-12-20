@@ -8,7 +8,7 @@ namespace Hoditman.Core.Sound;
 /// </summary>
 public sealed class ShakeDetector
 {
-    public const double Threshold = 13;               // м/с²
+    public const double Threshold = 17;               // м/с²: ниже — телефон просто несут или кладут
     private const double Cooldown = 1.5;              // с: серия встряхиваний — не пулемёт
     private const int Needed = 3;
     private readonly bool _removeGravity;
@@ -19,7 +19,7 @@ public sealed class ShakeDetector
     /// <param name="removeGravity">Датчик отдаёт ускорение вместе с силой тяжести.</param>
     public ShakeDetector(bool removeGravity = false) => _removeGravity = removeGravity;
 
-    /// <summary>Отсчёт датчика (м/с², секунды). Больше нуля — тряхнули: сила от 0,35 до 1.</summary>
+    /// <summary>Отсчёт датчика (м/с², секунды). Больше нуля — тряхнули: сила от 0,35 до 1 (с 0,7 — сильно).</summary>
     public float Feed(double x, double y, double z, double seconds)
     {
         if (_removeGravity)
@@ -37,7 +37,7 @@ public sealed class ShakeDetector
         if (_over < Needed || seconds - _fired < Cooldown) return 0;
         _fired = seconds;
         _over = 0;
-        return (float)Math.Clamp(0.35 + (_peak - Threshold) / 35, 0.35, 1);
+        return (float)Math.Clamp(0.35 + (_peak - Threshold) / 30, 0.35, 1);     // 0,7 — с 27,5 м/с²
     }
 }
 

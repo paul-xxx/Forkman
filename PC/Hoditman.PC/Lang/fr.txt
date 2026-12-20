@@ -219,3 +219,8 @@ sec_experiments|EXPÉRIENCES
 shake_title|Secouez, la bande s’emmêle
 shake_desc|Attrapez la pochette ou la cassette avec la souris et secouez-la de gauche à droite. Sans effet en mode Direct. Le passage reste abîmé pour ce morceau jusqu’à une nouvelle cassette : réglages du son, carte de l’usure 
 track_scars|Passages abîmés : {0}
+reel_title|Retenir la bobine
+reel_desc|Appuyez sur une bobine et maintenez : la bande ralentit. Maintenez longtemps et fort, et elle casse : silence jusqu’à la recoller dans les réglages du son, carte de l’usure. Le collage laisse un petit creux
+track_torn|Bande cassée à {0}
+track_splices|Collages : {0}
+splice_tape|Recoller la bande

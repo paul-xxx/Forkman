@@ -217,3 +217,8 @@ sec_experiments|实验功能
 shake_title|摇一摇，磁带卡住
 shake_desc|用鼠标抓住封面或磁带左右晃动。Direct 模式下无效。受损处会一直留在这首歌里，直到换上新磁带：声音设置中的磨损卡片
 track_scars|磁带受损处：{0}
+reel_title|按住磁带轮
+reel_desc|按住一个磁带轮，磁带会走得更慢。用力按住太久，磁带会断，之后一直无声，直到在声音设置的磨损卡片里把它接好。接头处会有一个小凹陷
+track_torn|磁带在 {0} 处断了
+track_splices|接头：{0}
+splice_tape|接好磁带

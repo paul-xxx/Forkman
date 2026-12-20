@@ -173,6 +173,11 @@
     <string name="join_albums_hint" formatted="false">I brani consecutivi dello stesso album suonano senza pause</string>
     <string name="sec_experiments" formatted="false">ESPERIMENTI</string>
     <string name="shake_title" formatted="false">Scuoti e il nastro si inceppa</string>
-    <string name="shake_desc" formatted="false">Scuoti il telefono con il lettore aperto e la musica in riproduzione. In Direct non ha effetto. Il punto resta rovinato in quel brano finché non metti un nastro nuovo: impostazioni audio, scheda dell’usura</string>
+    <string name="shake_desc" formatted="false">Una scossa leggera rallenta il nastro, una forte lo rovina. Solo con il lettore aperto e in riproduzione, non in Direct. Il punto resta rovinato in quel brano finché non metti un nastro nuovo: impostazioni audio, scheda dell’usura</string>
     <string name="track_scars" formatted="false">Punti rovinati: {0}</string>
+    <string name="reel_title" formatted="false">Trattenere la bobina</string>
+    <string name="reel_desc" formatted="false">Tieni premuta una bobina: il nastro va più piano. Tienila a lungo e con forza e il nastro si spezza: silenzio finché non lo giunti in impostazioni audio, scheda dell’usura. La giunta lascia un piccolo buco</string>
+    <string name="track_torn" formatted="false">Nastro spezzato a {0}</string>
+    <string name="track_splices" formatted="false">Giunte: {0}</string>
+    <string name="splice_tape" formatted="false">Giuntare il nastro</string>
 </resources>

@@ -219,3 +219,8 @@ sec_experiments|EXPERIMENTOS
 shake_title|Agítalo y se enreda la cinta
 shake_desc|Agarra la carátula o el casete con el ratón y sacúdelo de lado a lado. En Direct no hace nada. El punto queda dañado en esa canción hasta poner una cinta nueva: ajustes de sonido, tarjeta de desgaste 
 track_scars|Puntos dañados: {0}
+reel_title|Sujetar la bobina
+reel_desc|Mantén pulsada una bobina: la cinta va más lenta. Si la sujetas mucho rato y con fuerza, se rompe: silencio hasta que la empalmes en ajustes de sonido, tarjeta de desgaste. El empalme deja un pequeño bache
+track_torn|Cinta rota en {0}
+track_splices|Empalmes: {0}
+splice_tape|Empalmar la cinta

@@ -177,6 +177,11 @@
     <string name="join_albums_hint" formatted="false">Соседние треки одного альбома идут без пауз</string>
     <string name="sec_experiments" formatted="false">ЭКСПЕРИМЕНТЫ</string>
     <string name="shake_title" formatted="false">Тряхнул — плёнку зажевало</string>
-    <string name="shake_desc" formatted="false">Встряхните телефон, пока плеер открыт и играет музыка. В Direct не действует. Зажёванное место останется у этой песни, пока не поставите новую кассету: настройки звука → «Износ трека»</string>
+    <string name="shake_desc" formatted="false">Слабо тряхнули — плёнка притормозит, сильно — зажуёт. Пока плеер открыт и играет, в Direct не действует. Зажёванное место останется у песни, пока не поставите новую кассету: настройки звука → «Износ трека»</string>
     <string name="track_scars" formatted="false">Зажёвано мест: {0}</string>
+    <string name="reel_title" formatted="false">Придержать катушку</string>
+    <string name="reel_desc" formatted="false">Нажмите на катушку и держите: плёнка пойдёт медленнее. Держите долго и сильно — порвётся, и будет тишина, пока не склеите её: настройки звука → «Износ трека». На склейке останется ямка</string>
+    <string name="track_torn" formatted="false">Плёнка порвана на {0}</string>
+    <string name="track_splices" formatted="false">Склеек: {0}</string>
+    <string name="splice_tape" formatted="false">Склеить плёнку</string>
 </resources>

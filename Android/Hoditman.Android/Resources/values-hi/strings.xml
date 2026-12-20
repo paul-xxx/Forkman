@@ -173,6 +173,11 @@
     <string name="join_albums_hint" formatted="false">एक एल्बम के लगातार गाने बिना रुके चलते हैं</string>
     <string name="sec_experiments" formatted="false">प्रयोग</string>
     <string name="shake_title" formatted="false">हिलाओ, टेप फँस जाएगा</string>
-    <string name="shake_desc" formatted="false">प्लेयर खुला हो और गाना चल रहा हो, तब फ़ोन हिलाएँ। Direct में असर नहीं होता. नई टेप लगाने तक वह जगह उस गाने में ख़राब रहेगी: साउंड सेटिंग में घिसाव वाला कार्ड</string>
+    <string name="shake_desc" formatted="false">हल्का हिलाने पर टेप धीमी होती है, ज़ोर से हिलाने पर उलझ जाती है। सिर्फ़ तब जब प्लेयर खुला हो और गाना चल रहा हो, Direct में नहीं। नई टेप लगाने तक वह जगह उस गाने में ख़राब रहेगी: साउंड सेटिंग में घिसाव वाला कार्ड</string>
     <string name="track_scars" formatted="false">ख़राब जगहें: {0}</string>
+    <string name="reel_title" formatted="false">रील पकड़ें</string>
+    <string name="reel_desc" formatted="false">किसी रील को दबाकर रखें: टेप धीमी चलेगी। देर तक ज़ोर से दबाएँ तो टेप टूट जाएगी, और साउंड सेटिंग के घिसाव वाले कार्ड में जोड़ने तक आवाज़ नहीं आएगी। जोड़ वाली जगह पर हल्का गड्ढा रहेगा</string>
+    <string name="track_torn" formatted="false">टेप {0} पर टूटी</string>
+    <string name="track_splices" formatted="false">जोड़: {0}</string>
+    <string name="splice_tape" formatted="false">टेप जोड़ें</string>
 </resources>

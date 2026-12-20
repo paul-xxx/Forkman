@@ -147,7 +147,7 @@ public sealed class PlayerHub
         Engine.Ended += (_, _) => main.Post(OnTrackEnded);
         Engine.Advanced += feed => main.Post(() => OnAdvanced(feed));
         Engine.SetJoin(Settings.Join, Settings.CrossfadeSeconds);
-        Engine.Wear.ScarsEnabled = Settings.ShakeChews;
+        Engine.Wear.ScarsEnabled = Settings.ShakeChews || Settings.ReelTouch;
         // следующий трек готовится и при выключенном экране: такт — от самого звука, раз в полсекунды
         Engine.PositionChanged += (_, _) =>
         {
@@ -926,14 +926,32 @@ public sealed class PlayerHub
     public void SetShake(bool on)
     {
         Settings.ShakeChews = on;
-        Engine.Wear.ScarsEnabled = on;
+        Engine.Wear.ScarsEnabled = on || Settings.ReelTouch;
         SaveSession();
     }
+
+    public void SetReelTouch(bool on)
+    {
+        Settings.ReelTouch = on;
+        Engine.Wear.ScarsEnabled = on || Settings.ShakeChews;
+        if (!on) Engine.Chain.Chew.Hold(0);
+        SaveSession();
+    }
+
+    /// <summary>Палец на катушке: 0 — отпустили, 1 — держат изо всех сил.</summary>
+    public void HoldReel(float force)
+        => Engine.Chain.Chew.Hold(Settings.ReelTouch && Engine.IsPlaying && !Sound.DirectSource ? force : 0);
+
+    /// <summary>Плёнка этого трека порвана, и обрыв уже позади: звука нет.</summary>
+    public bool TapeTorn => Engine.HasTrack && Engine.Wear.SilentAt(Position);
+
+    /// <summary>Склеить порванную плёнку текущего трека.</summary>
+    public bool SpliceTape() => Engine.Wear.Splice();
 
     public void Shock(float power)
     {
         if (!Settings.ShakeChews || !Engine.IsPlaying || Sound.DirectSource || Engine.Chain.Chew.Active) return;
-        Engine.Chain.Chew.Shock(power);
+        Engine.Chain.Chew.Shake(power);           // слабо — притормозило, сильно — зажевало
         Chewed?.Invoke(power);
     }
 

@@ -211,6 +211,16 @@
                         </Grid>
                     </Border>
 
+                    <Border Style="{StaticResource Card}">
+                        <Grid>
+                            <StackPanel>
+                                <TextBlock Text="{local:Tr reel_title}" Style="{StaticResource CardTitle}" />
+                                <TextBlock Text="{local:Tr reel_desc}" Style="{StaticResource CardText}" Margin="0,3,60,0" />
+                            </StackPanel>
+                            <CheckBox x:Name="ReelBox" Style="{StaticResource Switch}" HorizontalAlignment="Right" Click="Option_Changed" />
+                        </Grid>
+                    </Border>
+
                     <TextBlock Text="{local:Tr sec_language}" FontSize="11" Foreground="#80FFFFFF" Margin="6,10,0,8" />
 
                     <Border Style="{StaticResource Card}">

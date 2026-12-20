@@ -173,6 +173,11 @@
     <string name="join_albums_hint" formatted="false">Las canciones seguidas de un mismo álbum suenan sin pausas</string>
     <string name="sec_experiments" formatted="false">EXPERIMENTOS</string>
     <string name="shake_title" formatted="false">Agítalo y se enreda la cinta</string>
-    <string name="shake_desc" formatted="false">Agita el teléfono con el reproductor abierto y sonando. En Direct no hace nada. El punto queda dañado en esa canción hasta poner una cinta nueva: ajustes de sonido, tarjeta de desgaste</string>
+    <string name="shake_desc" formatted="false">Una sacudida suave frena la cinta, una fuerte la arruga. Solo con el reproductor abierto y sonando, no en Direct. El punto queda dañado en esa canción hasta poner una cinta nueva: ajustes de sonido, tarjeta de desgaste</string>
     <string name="track_scars" formatted="false">Puntos dañados: {0}</string>
+    <string name="reel_title" formatted="false">Sujetar la bobina</string>
+    <string name="reel_desc" formatted="false">Mantén pulsada una bobina: la cinta va más lenta. Si la sujetas mucho rato y con fuerza, se rompe: silencio hasta que la empalmes en ajustes de sonido, tarjeta de desgaste. El empalme deja un pequeño bache</string>
+    <string name="track_torn" formatted="false">Cinta rota en {0}</string>
+    <string name="track_splices" formatted="false">Empalmes: {0}</string>
+    <string name="splice_tape" formatted="false">Empalmar la cinta</string>
 </resources>

@@ -173,6 +173,11 @@
     <string name="join_albums_hint" formatted="false">Aynı albümün art arda gelen parçaları aralıksız çalar</string>
     <string name="sec_experiments" formatted="false">DENEYLER</string>
     <string name="shake_title" formatted="false">Salla, bant sarsın</string>
-    <string name="shake_desc" formatted="false">Oynatıcı açık ve müzik çalarken telefonu sallayın. Direct modunda çalışmaz. Hasarlı yer, yeni kaset takana kadar o şarkıda kalır: ses ayarları, aşınma kartı</string>
+    <string name="shake_desc" formatted="false">Hafif sallayınca bant yavaşlar, sert sallayınca buruşur. Yalnızca oynatıcı açıkken ve müzik çalarken, Direct modunda değil. Hasarlı yer, yeni kaset takana kadar o şarkıda kalır: ses ayarları, aşınma kartı</string>
     <string name="track_scars" formatted="false">Hasarlı yer: {0}</string>
+    <string name="reel_title" formatted="false">Makarayı tut</string>
+    <string name="reel_desc" formatted="false">Bir makaraya basılı tutun: bant yavaşlar. Uzun ve sıkı tutarsanız bant kopar: ses ayarlarındaki aşınma kartından yapıştırana kadar ses gelmez. Yapıştırılan yerde küçük bir çukur kalır</string>
+    <string name="track_torn" formatted="false">Bant {0} noktasında koptu</string>
+    <string name="track_splices" formatted="false">Yapıştırma: {0}</string>
+    <string name="splice_tape" formatted="false">Bandı yapıştır</string>
 </resources>

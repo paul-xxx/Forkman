@@ -32,6 +32,8 @@ public sealed class LibraryScreen
     private readonly EditText _searchBox;
     private readonly IconButton _searchButton;
     private readonly TextView[] _tabTexts = new TextView[5];
+    private readonly View[] _tabCells = new View[5];
+    private readonly HorizontalScrollView _tabsScroll;
     private readonly View[] _tabLines = new View[5];
     private readonly LinearLayout _drillHeader;
     private readonly TextView _drillTitle;
@@ -148,12 +150,13 @@ public sealed class LibraryScreen
             cell.Clickable = true;
             cell.Click += (_, _) => SetTab(index);
             _tabTexts[i] = text;
+            _tabCells[i] = cell;
             _tabLines[i] = line;
             var lp = Skin.Lp(-2, -2);
             lp.RightMargin = Skin.Dp(22);
             tabs.AddView(cell, lp);
         }
-        var tabsScroll = new HorizontalScrollView(host) { HorizontalScrollBarEnabled = false };
+        var tabsScroll = _tabsScroll = new HorizontalScrollView(host) { HorizontalScrollBarEnabled = false };
         tabsScroll.AddView(tabs);
         var tabsLp = Skin.Lp(-1, -2);
         tabsLp.SetMargins(Skin.Dp(20), 0, Skin.Dp(12), 0);
@@ -198,7 +201,10 @@ public sealed class LibraryScreen
         _column.AddView(_drillHeader, drillLp);
 
         // ── список / пустое состояние ───────────────────────────────────────────
-        var stage = new FrameLayout(host);
+        // страницы листаются пальцем вбок; внутри альбома свайп вправо — назад
+        var stage = new PageStage(host) { CanStart = () => !_dragger!.Active && !SearchOpen };
+        stage.Dragging += PageDrag;
+        stage.Released += PageReleased;
         _list = new ListView(host)
         {
             Divider = null,
@@ -394,7 +400,12 @@ public sealed class LibraryScreen
                 _tabLines[i].Animate()!.Alpha(0f).ScaleX(0.2f).SetDuration(150).Start();
             }
         }
+        if (_shownTab != _tab && _tabCells[_tab] is { } shown)
+            _tabsScroll.Post(() => _tabsScroll.SmoothScrollTo(Math.Max(0, shown.Left - Skin.Dp(40)), 0));
         _shownTab = _tab;
+#if TESTBUILD
+        Files.Log($"pages: tab {_tab}");
+#endif
 
         _drillHeader.Visibility = drilled ? ViewStates.Visible : ViewStates.Gone;
         if (_dragger.Active) return;                   // строку держат пальцем: список обновится, когда её отпустят
@@ -470,6 +481,126 @@ public sealed class LibraryScreen
             _list.TranslationX = -Skin.Dp(30);
             _list.Alpha = 0.4f;
             _list.Animate()!.TranslationX(0).Alpha(1f).SetDuration(220).Start();
+        }
+    }
+
+    // ── листание страниц ───────────────────────────────────────────────────────
+    /// <summary>Куда уйдёт свайп со смещением <paramref name="offset"/>: −1/+1 — соседняя вкладка, 2 — назад из альбома, 0 — некуда.</summary>
+    private int PageTarget(float offset)
+    {
+        if (_drill is not null) return offset > 0 ? 2 : 0;
+        int to = _tab + (offset < 0 ? 1 : -1);
+        return to >= 0 && to < _tabTexts.Length ? to - _tab : 0;
+    }
+
+    private View[] Pages => new View[] { _list, _empty };
+
+    private void PageDrag(float offset)
+    {
+        // есть куда — страница идёт за пальцем; некуда — тянется резинкой
+        float x = PageTarget(offset) != 0 ? offset : offset * 0.22f;
+        float fade = 1f - 0.5f * Math.Min(1f, Math.Abs(x) / Math.Max(1f, Root.Width));
+        foreach (var page in Pages) { page.Animate()!.Cancel(); page.TranslationX = x; page.Alpha = fade; }
+    }
+
+    private void PageReleased(float offset, float velocity)
+    {
+        int target = PageTarget(offset);
+        float width = Math.Max(1f, Root.Width);
+        bool flick = Math.Abs(velocity) > 900 && Math.Sign(velocity) == Math.Sign(offset);
+        if (target == 0 || (Math.Abs(offset) < width * 0.22f && !flick))
+        {
+            foreach (var page in Pages) page.Animate()!.TranslationX(0).Alpha(1f).SetDuration(200).Start();
+            return;
+        }
+        float side = Math.Sign(offset);
+        _list.Animate()!.TranslationX(side * width * 0.5f).Alpha(0f).SetDuration(130).WithEndAction(new Java.Lang.Runnable(() =>
+        {
+            if (target == 2) _drill = null;
+            else { _tab += target; _drill = null; }
+            Refresh();
+            _list.SetSelection(0);
+            foreach (var page in Pages)
+            {
+                page.TranslationX = -side * width * 0.3f;
+                page.Alpha = 0.3f;
+                page.Animate()!.TranslationX(0).Alpha(1f).SetDuration(220)
+                    .SetInterpolator(new Android.Views.Animations.DecelerateInterpolator(1.6f))!.Start();
+            }
+        }))!.Start();
+        _empty.Animate()!.TranslationX(side * width * 0.5f).Alpha(0f).SetDuration(130).Start();
+    }
+
+    /// <summary>Слой под списком: перехватывает движение пальца вбок, вертикаль оставляет списку.</summary>
+    private sealed class PageStage : FrameLayout
+    {
+        private readonly int _slop;
+        private float _x0, _y0;
+        private bool _tracking, _dragging;
+        private VelocityTracker? _velocity;
+
+        public Func<bool>? CanStart { get; set; }
+        public event Action<float>? Dragging;
+        public event Action<float, float>? Released;
+
+        public PageStage(Context context) : base(context) => _slop = ViewConfiguration.Get(context)!.ScaledTouchSlop;
+
+        private bool Track(MotionEvent e)
+        {
+            switch (e.ActionMasked)
+            {
+                case MotionEventActions.Down:
+                    (_x0, _y0) = (e.RawX, e.RawY);
+                    _tracking = CanStart?.Invoke() ?? true;
+                    _dragging = false;
+                    _velocity?.Recycle();
+                    _velocity = VelocityTracker.Obtain();
+                    _velocity!.AddMovement(e);
+                    break;
+                case MotionEventActions.Move:
+                    if (!_tracking || _dragging) break;
+                    _velocity?.AddMovement(e);
+                    float dx = e.RawX - _x0, dy = e.RawY - _y0;
+                    if (Math.Abs(dy) > _slop * 1.5f && Math.Abs(dy) > Math.Abs(dx)) _tracking = false;      // список листают вверх-вниз
+                    else if (Math.Abs(dx) > _slop * 1.5f && Math.Abs(dx) > Math.Abs(dy) * 1.6f)
+                    {
+                        _dragging = true;
+                        Parent?.RequestDisallowInterceptTouchEvent(true);
+                    }
+                    break;
+                case MotionEventActions.Up:
+                case MotionEventActions.Cancel:
+                    _tracking = false;
+                    break;
+            }
+            return _dragging;
+        }
+
+        public override bool OnInterceptTouchEvent(MotionEvent? e) => e is not null && Track(e);
+
+        public override bool OnTouchEvent(MotionEvent? e)
+        {
+            if (e is null) return false;
+            if (!_dragging) { Track(e); return true; }          // пустая страница: палец ловим сами
+            _velocity?.AddMovement(e);
+            float side = e.RawX - _x0;
+            side -= Math.Sign(side) * Math.Min(_slop * 1.5f, Math.Abs(side));
+            switch (e.ActionMasked)
+            {
+                case MotionEventActions.Move:
+                    Dragging?.Invoke(side);
+                    break;
+                case MotionEventActions.Up:
+                case MotionEventActions.Cancel:
+                    _velocity?.ComputeCurrentVelocity(1000);
+                    float v = e.ActionMasked == MotionEventActions.Cancel ? 0 : _velocity?.XVelocity ?? 0;
+                    _dragging = _tracking = false;
+                    _velocity?.Recycle();
+                    _velocity = null;
+                    Released?.Invoke(e.ActionMasked == MotionEventActions.Cancel ? 0 : side, v);
+                    break;
+            }
+            return true;
         }
     }
 

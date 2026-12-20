@@ -171,6 +171,11 @@
     <string name="join_albums_hint" formatted="false">같은 앨범의 이어진 곡은 끊김 없이 재생합니다</string>
     <string name="sec_experiments" formatted="false">실험 기능</string>
     <string name="shake_title" formatted="false">흔들면 테이프가 씹힘</string>
-    <string name="shake_desc" formatted="false">플레이어가 열려 있고 재생 중일 때 휴대폰을 흔드세요. Direct에서는 작동하지 않습니다. 손상된 곳은 새 테이프로 바꿀 때까지 그 곡에 남습니다: 사운드 설정의 마모 카드</string>
+    <string name="shake_desc" formatted="false">살짝 흔들면 테이프가 느려지고, 세게 흔들면 테이프가 씹힙니다. 플레이어가 열려 있고 재생 중일 때만, Direct에서는 동작하지 않습니다. 손상된 곳은 새 테이프로 바꿀 때까지 그 곡에 남습니다: 사운드 설정의 마모 카드</string>
     <string name="track_scars" formatted="false">손상된 곳: {0}</string>
+    <string name="reel_title" formatted="false">릴 잡기</string>
+    <string name="reel_desc" formatted="false">릴을 길게 누르면 테이프가 느리게 갑니다. 오래 세게 누르면 테이프가 끊어지고, 사운드 설정의 마모 카드에서 이을 때까지 소리가 나지 않습니다. 이은 자리에는 작은 홈이 남습니다</string>
+    <string name="track_torn" formatted="false">{0}에서 테이프가 끊어졌습니다</string>
+    <string name="track_splices" formatted="false">이은 곳: {0}</string>
+    <string name="splice_tape" formatted="false">테이프 잇기</string>
 </resources>

@@ -173,6 +173,11 @@
     <string name="join_albums_hint" formatted="false">Neighbouring tracks of one album play without gaps</string>
     <string name="sec_experiments" formatted="false">EXPERIMENTS</string>
     <string name="shake_title" formatted="false">Shake it and the tape gets chewed</string>
-    <string name="shake_desc" formatted="false">Shake the phone while the player is open and playing. Does nothing in Direct. The chewed spot stays in that song until you put in a new tape: Sound adjustment → Track wear</string>
+    <string name="shake_desc" formatted="false">A light shake slows the tape down, a hard one chews it. Works while the player is open and playing, not in Direct. The chewed spot stays in that song until you put in a new tape: Sound adjustment → Track wear</string>
     <string name="track_scars" formatted="false">Chewed spots: {0}</string>
+    <string name="reel_title" formatted="false">Hold the reel</string>
+    <string name="reel_desc" formatted="false">Press and hold a reel and the tape runs slower. Hold it long and hard and the tape snaps: silence until you splice it in Sound adjustment → Track wear. The splice leaves a small dip</string>
+    <string name="track_torn" formatted="false">Tape snapped at {0}</string>
+    <string name="track_splices" formatted="false">Splices: {0}</string>
+    <string name="splice_tape" formatted="false">Splice the tape</string>
 </resources>

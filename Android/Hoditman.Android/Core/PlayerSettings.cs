@@ -32,6 +32,9 @@ public sealed class PlayerSettings
     /// <summary>Эксперимент: тряхнул телефон — плёнку зажевало.</summary>
     public bool ShakeChews { get; set; }
 
+    /// <summary>Эксперимент: катушку можно придержать пальцем, плёнка от этого может порваться.</summary>
+    public bool ReelTouch { get; set; }
+
     /// <summary>Показывать уведомление с управлением (иначе плеер живёт без foreground-сервиса).</summary>
     public bool Notification { get; set; } = true;
 

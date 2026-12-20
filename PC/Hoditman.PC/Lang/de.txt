@@ -219,3 +219,8 @@ sec_experiments|EXPERIMENTE
 shake_title|Schütteln – Bandsalat
 shake_desc|Cover oder Kassette mit der Maus greifen und hin und her schütteln. In Direct ohne Wirkung. Die Stelle bleibt in diesem Titel, bis eine neue Kassette eingelegt wird: Klangeinstellungen, Bereich mit der Abnutzung 
 track_scars|Zerknitterte Stellen: {0}
+reel_title|Spule festhalten
+reel_desc|Eine Spule drücken und halten: Das Band läuft langsamer. Lange und fest halten, und das Band reißt: Stille, bis es geklebt wird, in den Klangeinstellungen bei der Abnutzung. Die Klebestelle hinterlässt eine kleine Delle
+track_torn|Band gerissen bei {0}
+track_splices|Klebestellen: {0}
+splice_tape|Band kleben

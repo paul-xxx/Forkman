@@ -219,3 +219,8 @@ sec_experiments|ESPERIMENTI
 shake_title|Scuoti e il nastro si inceppa
 shake_desc|Afferra la copertina o la cassetta con il mouse e scuotila da un lato all’altro. In Direct non ha effetto. Il punto resta rovinato in quel brano finché non metti un nastro nuovo: impostazioni audio, scheda dell’usura 
 track_scars|Punti rovinati: {0}
+reel_title|Trattenere la bobina
+reel_desc|Tieni premuta una bobina: il nastro va più piano. Tienila a lungo e con forza e il nastro si spezza: silenzio finché non lo giunti in impostazioni audio, scheda dell’usura. La giunta lascia un piccolo buco
+track_torn|Nastro spezzato a {0}
+track_splices|Giunte: {0}
+splice_tape|Giuntare il nastro

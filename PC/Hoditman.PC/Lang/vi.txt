@@ -217,3 +217,8 @@ sec_experiments|THỬ NGHIỆM
 shake_title|Lắc là băng bị cuốn
 shake_desc|Giữ bìa hoặc băng cassette bằng chuột rồi lắc sang hai bên. Không có tác dụng ở chế độ Direct. Chỗ bị nhăn ở lại trong bài đó cho đến khi thay băng mới: cài đặt âm thanh, thẻ độ mòn 
 track_scars|Chỗ băng bị nhăn: {0}
+reel_title|Giữ cuộn băng
+reel_desc|Nhấn giữ một cuộn: băng chạy chậm hơn. Giữ lâu và mạnh thì băng đứt, sẽ im lặng cho đến khi bạn nối lại trong cài đặt âm thanh, thẻ độ mòn. Chỗ nối để lại một vết lõm nhỏ
+track_torn|Băng đứt ở {0}
+track_splices|Chỗ nối: {0}
+splice_tape|Nối băng

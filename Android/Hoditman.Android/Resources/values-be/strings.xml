@@ -177,6 +177,11 @@
     <string name="join_albums_hint" formatted="false">Суседнія трэкі аднаго альбома ідуць без паўз</string>
     <string name="sec_experiments" formatted="false">ЭКСПЕРЫМЕНТЫ</string>
     <string name="shake_title" formatted="false">Страсянуў — плёнку зажавала</string>
-    <string name="shake_desc" formatted="false">Страсяніце тэлефон, пакуль плэер адкрыты і грае музыка. У Direct не дзейнічае. Зажаванае месца застанецца ў гэтай песні, пакуль не паставіце новую касету: налады гуку → «Знос трэка»</string>
+    <string name="shake_desc" formatted="false">Лёгка страсянулі — стужка прытармозіць, моцна — зажуе. Пакуль плэер адкрыты і грае, у Direct не дзейнічае. Зажаванае месца застанецца ў песні, пакуль не паставіце новую касету: налады гуку → «Знос трэка»</string>
     <string name="track_scars" formatted="false">Зажавана месцаў: {0}</string>
+    <string name="reel_title" formatted="false">Прытрымаць шпульку</string>
+    <string name="reel_desc" formatted="false">Націсніце на шпульку і трымайце: стужка пойдзе павольней. Трымайце доўга і моцна — парвецца, і будзе цішыня, пакуль не скліце яе: налады гуку → «Знос трэка». На склейцы застанецца ямка</string>
+    <string name="track_torn" formatted="false">Стужка парвалася на {0}</string>
+    <string name="track_splices" formatted="false">Склеек: {0}</string>
+    <string name="splice_tape" formatted="false">Скліць стужку</string>
 </resources>

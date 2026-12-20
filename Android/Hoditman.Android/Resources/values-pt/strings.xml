@@ -173,6 +173,11 @@
     <string name="join_albums_hint" formatted="false">Faixas seguidas do mesmo álbum tocam sem pausas</string>
     <string name="sec_experiments" formatted="false">EXPERIMENTOS</string>
     <string name="shake_title" formatted="false">Agite e a fita enrosca</string>
-    <string name="shake_desc" formatted="false">Agite o telefone com o player aberto e tocando. Em Direct não faz nada. O trecho fica assim nessa música até colocar uma fita nova: ajustes de som, cartão de desgaste</string>
+    <string name="shake_desc" formatted="false">Uma sacudida leve freia a fita, uma forte a amassa. Só com o player aberto e tocando, não em Direct. O trecho fica assim nessa música até colocar uma fita nova: ajustes de som, cartão de desgaste</string>
     <string name="track_scars" formatted="false">Trechos amassados: {0}</string>
+    <string name="reel_title" formatted="false">Segurar o carretel</string>
+    <string name="reel_desc" formatted="false">Toque e segure um carretel: a fita anda mais devagar. Segure por muito tempo e com força, e ela arrebenta: silêncio até emendá-la em ajustes de som, cartão de desgaste. A emenda deixa uma pequena falha</string>
+    <string name="track_torn" formatted="false">Fita arrebentada em {0}</string>
+    <string name="track_splices" formatted="false">Emendas: {0}</string>
+    <string name="splice_tape" formatted="false">Emendar a fita</string>
 </resources>

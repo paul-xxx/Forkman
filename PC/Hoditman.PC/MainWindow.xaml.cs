@@ -117,7 +117,7 @@ public partial class MainWindow : Window
         LoadEffectData(firstRun: early?.Sound is null);
         StartupTrace.Mark("данные прошивки (Vinyl CSV + модель HFX)");
         _engine.Ended += (_, _) => Dispatcher.InvokeAsync(OnTrackEnded);
-        _engine.Wear.ScarsEnabled = Settings.ShakeChews;
+        _engine.Wear.ScarsEnabled = Settings.ShakeChews || Settings.ReelTouch;
         _engine.Advanced += deck => Dispatcher.InvokeAsync(() => OnAdvanced(deck));
         _engine.SetJoin(Settings.Join, Settings.CrossfadeSeconds);
         LevelBars.Source = () => _engine.Levels;
@@ -185,7 +185,8 @@ public partial class MainWindow : Window
 
     public void SaveSettings()
     {
-        _engine.Wear.ScarsEnabled = Settings.ShakeChews;
+        _engine.Wear.ScarsEnabled = Settings.ShakeChews || Settings.ReelTouch;
+        if (!Settings.ReelTouch) _engine.Chain.Chew.Hold(0);
         _engine.SetOutput(Settings.OutputMode, Settings.OutputDevice);
         _engine.SetJoin(Settings.Join, Settings.CrossfadeSeconds);
         SaveSession();
@@ -2124,6 +2125,7 @@ public partial class MainWindow : Window
 
     private void UpdateTransport()
     {
+        CheckTorn();
         PlanNext();
         if (_engine.Duration > 0 && !_draggingSeek && _currentIndex >= 0)
         {

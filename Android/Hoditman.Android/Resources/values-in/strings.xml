@@ -171,6 +171,11 @@
     <string name="join_albums_hint" formatted="false">Lagu berurutan dari satu album diputar tanpa jeda</string>
     <string name="sec_experiments" formatted="false">EKSPERIMEN</string>
     <string name="shake_title" formatted="false">Guncang, pita tersangkut</string>
-    <string name="shake_desc" formatted="false">Guncang ponsel saat pemutar terbuka dan musik diputar. Tidak berfungsi di Direct. Bagian kusut tetap ada di lagu itu sampai pita diganti: pengaturan suara, kartu keausan</string>
+    <string name="shake_desc" formatted="false">Goyangan pelan memperlambat pita, goyangan keras membuatnya kusut. Hanya saat pemutar terbuka dan memutar musik, tidak di Direct. Bagian kusut tetap ada di lagu itu sampai pita diganti: pengaturan suara, kartu keausan</string>
     <string name="track_scars" formatted="false">Bagian kusut: {0}</string>
+    <string name="reel_title" formatted="false">Tahan gulungan</string>
+    <string name="reel_desc" formatted="false">Tekan dan tahan gulungan: pita berjalan lebih lambat. Tahan lama dan kuat, pita putus: tidak ada suara sampai Anda menyambungnya di pengaturan suara, kartu keausan. Sambungan meninggalkan cekungan kecil</string>
+    <string name="track_torn" formatted="false">Pita putus di {0}</string>
+    <string name="track_splices" formatted="false">Sambungan: {0}</string>
+    <string name="splice_tape" formatted="false">Sambung pita</string>
 </resources>

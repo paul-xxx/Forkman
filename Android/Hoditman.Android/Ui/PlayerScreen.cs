@@ -230,6 +230,14 @@ public sealed class PlayerScreen
         _cassette = new CassetteView(host) { CropToBody = true };
         _cassette.Elevation = Skin.Dp(16);
         _cassetteHost.AddView(_cassette);
+        _cassette.ReelHeld += force =>
+        {
+            _hub.HoldReel(force);
+            if (!_hub.IsPlaying) return;
+            if (force > 0) _cassette.SetSpeed(_hub.TapeTorn ? 1 : Math.Max(0.15, 1 - 1.6 * force));   // палец держит катушку — она еле ползёт
+            else _cassette.PlayState = PlayState.Playing;
+            CheckTorn();
+        };
         var cassetteLp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.MatchParent);
         cassetteLp.SetMargins(Skin.Dp(10), Skin.Dp(4), Skin.Dp(10), 0);
         _artArea.AddView(_cassetteHost, cassetteLp);
@@ -670,10 +678,21 @@ public sealed class PlayerScreen
             }))!.Start();
     }
 
-    /// <summary>Плёнку зажевало: катушки встают, дёргаются и догоняют, корпус вздрагивает.</summary>
+#if TESTBUILD
+    internal CassetteView CassetteForTest => _cassette;
+#endif
+
+    /// <summary>Плёнку зажевало: катушки встают, дёргаются и догоняют, корпус вздрагивает.
+    /// Слабая встряска только притормаживает катушки.</summary>
     public void Chew(float power)
     {
         if (!_cassetteScreen || _lyricsShown || Root.Visibility != ViewStates.Visible) return;
+        if (power < Hoditman.Core.Sound.TapeChew.StrongShake)
+        {
+            _cassette.SetSpeed(0.45);
+            _cassette.PostDelayed(() => _cassette.PlayState = _hub.IsPlaying ? PlayState.Playing : PlayState.Paused, 650);
+            return;
+        }
         _cassette.PlayState = PlayState.Paused;
         _cassette.PostDelayed(() => { if (_hub.IsPlaying) _cassette.PlayState = PlayState.FastForward; }, 420);
         _cassette.PostDelayed(() => _cassette.PlayState = _hub.IsPlaying ? PlayState.Playing : PlayState.Paused, 900);
@@ -831,6 +850,17 @@ public sealed class PlayerScreen
         _timeTotal.Text = Skin.Time(duration);
         int count = _hub.Queue.Count;
         _queuePosition.Text = count > 0 && _hub.CurrentIndex >= 0 ? (_hub.CurrentIndex + 1) + "/" + count : "";
+        _cassette.ReelsTouchable = _hub.Settings.ReelTouch && !_hub.Sound.DirectSource;
+        CheckTorn();
+    }
+
+    /// <summary>Плёнка порвалась — катушка под пальцем дёрнулась; после обрыва одна крутится вхолостую.</summary>
+    private void CheckTorn()
+    {
+        bool torn = _hub.TapeTorn;
+        if (torn == _cassette.Torn) return;
+        if (torn && _cassette.Holding) Haptics.Hit();
+        _cassette.Torn = torn;
     }
 
     private void UpdateVolumeIcon()

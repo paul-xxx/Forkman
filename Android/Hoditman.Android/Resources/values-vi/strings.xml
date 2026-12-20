@@ -171,6 +171,11 @@
     <string name="join_albums_hint" formatted="false">Các bài liền nhau trong một album phát liền mạch</string>
     <string name="sec_experiments" formatted="false">THỬ NGHIỆM</string>
     <string name="shake_title" formatted="false">Lắc là băng bị cuốn</string>
-    <string name="shake_desc" formatted="false">Lắc điện thoại khi trình phát đang mở và đang phát. Không có tác dụng ở chế độ Direct. Chỗ bị nhăn ở lại trong bài đó cho đến khi thay băng mới: cài đặt âm thanh, thẻ độ mòn</string>
+    <string name="shake_desc" formatted="false">Lắc nhẹ thì băng chậm lại, lắc mạnh thì băng bị nhăn. Chỉ khi trình phát đang mở và đang phát, không áp dụng ở Direct. Chỗ bị nhăn ở lại trong bài đó cho đến khi thay băng mới: cài đặt âm thanh, thẻ độ mòn</string>
     <string name="track_scars" formatted="false">Chỗ băng bị nhăn: {0}</string>
+    <string name="reel_title" formatted="false">Giữ cuộn băng</string>
+    <string name="reel_desc" formatted="false">Nhấn giữ một cuộn: băng chạy chậm hơn. Giữ lâu và mạnh thì băng đứt, sẽ im lặng cho đến khi bạn nối lại trong cài đặt âm thanh, thẻ độ mòn. Chỗ nối để lại một vết lõm nhỏ</string>
+    <string name="track_torn" formatted="false">Băng đứt ở {0}</string>
+    <string name="track_splices" formatted="false">Chỗ nối: {0}</string>
+    <string name="splice_tape" formatted="false">Nối băng</string>
 </resources>

@@ -219,3 +219,8 @@ sec_experiments|EXPERIMENTS
 shake_title|Shake it and the tape gets chewed
 shake_desc|Grab the cover or the cassette with the mouse and shake it from side to side. Does nothing in Direct. The chewed spot stays in that song until you put in a new tape: Sound adjustment → Track wear 
 track_scars|Chewed spots: {0}
+reel_title|Hold the reel
+reel_desc|Press and hold a reel and the tape runs slower. Hold it long and hard and the tape snaps: silence until you splice it in Sound adjustment → Track wear. The splice leaves a small dip
+track_torn|Tape snapped at {0}
+track_splices|Splices: {0}
+splice_tape|Splice the tape

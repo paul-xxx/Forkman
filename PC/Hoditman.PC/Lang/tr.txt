@@ -219,3 +219,8 @@ sec_experiments|DENEYLER
 shake_title|Salla, bant sarsın
 shake_desc|Kapağı veya kaseti fareyle tutup sağa sola sallayın. Direct modunda çalışmaz. Hasarlı yer, yeni kaset takana kadar o şarkıda kalır: ses ayarları, aşınma kartı 
 track_scars|Hasarlı yer: {0}
+reel_title|Makarayı tut
+reel_desc|Bir makaraya basılı tutun: bant yavaşlar. Uzun ve sıkı tutarsanız bant kopar: ses ayarlarındaki aşınma kartından yapıştırana kadar ses gelmez. Yapıştırılan yerde küçük bir çukur kalır
+track_torn|Bant {0} noktasında koptu
+track_splices|Yapıştırma: {0}
+splice_tape|Bandı yapıştır

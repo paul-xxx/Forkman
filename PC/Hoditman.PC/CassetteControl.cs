@@ -59,6 +59,38 @@ public sealed class CassetteControl : FrameworkElement
 
     private static readonly Rect BodyRect = new(0, 104, 720, 1156);
 
+    /// <summary>Плёнка порвана: одна катушка крутится вхолостую, вторая стоит.</summary>
+    public bool Torn
+    {
+        get => _torn;
+        set
+        {
+            if (_torn == value) return;
+            _torn = value;
+            _stuck = _animator.Level;
+            InvalidateVisual();
+        }
+    }
+    private bool _torn;
+    private int _stuck;
+    private double _ox, _oy, _scale = 1;
+
+    /// <summary>Скорость катушек, пока их держат: 1 — как при игре.</summary>
+    public void SetSpeed(double speed)
+    {
+        if (speed <= 0.02) { _animator.Stop(); _timer.Stop(); InvalidateVisual(); return; }
+        _animator.Start(3000 / speed, reversed: false);
+        _timer.Start();
+    }
+
+    /// <summary>Точка элемента лежит на катушках.</summary>
+    public bool OnReels(Point p)
+    {
+        double cx = (p.X - _ox) / _scale, cy = (p.Y - _oy) / _scale;
+        var r = CassetteLayout.ReelFrame;
+        return cx > r.Left - 40 && cx < r.Left + r.Width + 40 && cy > r.Top - 20 && cy < r.Top + r.Height + 20;
+    }
+
     public void SetPlayState(PlayState state)
     {
         _animator.SetState(state);
@@ -125,6 +157,7 @@ public sealed class CassetteControl : FrameworkElement
         double scale = Math.Min(w / fit.Width, h / fit.Height);
         double ox = (w - fit.Width * scale) / 2 - fit.X * scale;
         double oy = (h - fit.Height * scale) / 2 - fit.Y * scale;
+        (_ox, _oy, _scale) = (ox, oy, scale);
 
         dc.PushTransform(new TranslateTransform(ox, oy));
         dc.PushTransform(new ScaleTransform(scale, scale));
@@ -145,11 +178,20 @@ public sealed class CassetteControl : FrameworkElement
         // 3) катушки поверх
         var frames = ReelFrames(CassetteChoice.ReelStyle(_kind));
         var frame = frames[Math.Clamp(_animator.Level, 0, frames.Length - 1)];
-        if (frame is not null)
+        var reel = CassetteLayout.ReelFrame;
+        var place = new Rect(reel.Left, reel.Top, reel.Width, reel.Height);
+        if (_torn && frames[Math.Clamp(_stuck, 0, frames.Length - 1)] is { } stuck)
         {
-            var r = CassetteLayout.ReelFrame;
-            dc.DrawImage(frame, new Rect(r.Left, r.Top, r.Width, r.Height));
+            // порванная плёнка: нижняя катушка стоит, верхняя крутится вхолостую
+            dc.DrawImage(stuck, place);
+            if (frame is not null)
+            {
+                dc.PushClip(new RectangleGeometry(new Rect(place.X, place.Y, place.Width, place.Height / 2)));
+                dc.DrawImage(frame, place);
+                dc.Pop();
+            }
         }
+        else if (frame is not null) dc.DrawImage(frame, place);
 
         dc.Pop();
         dc.Pop();

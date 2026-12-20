@@ -173,6 +173,11 @@
     <string name="join_albums_hint" formatted="false">Aufeinanderfolgende Titel eines Albums laufen ohne Pause</string>
     <string name="sec_experiments" formatted="false">EXPERIMENTE</string>
     <string name="shake_title" formatted="false">Schütteln – Bandsalat</string>
-    <string name="shake_desc" formatted="false">Das Telefon schütteln, während der Player offen ist und spielt. In Direct ohne Wirkung. Die Stelle bleibt in diesem Titel, bis eine neue Kassette eingelegt wird: Klangeinstellungen, Bereich mit der Abnutzung</string>
+    <string name="shake_desc" formatted="false">Leicht geschüttelt bremst das Band, kräftig geschüttelt wird es zerknittert. Nur bei offenem Player und laufender Musik, nicht in Direct. Die Stelle bleibt in diesem Titel, bis eine neue Kassette eingelegt wird: Klangeinstellungen, Bereich mit der Abnutzung</string>
     <string name="track_scars" formatted="false">Zerknitterte Stellen: {0}</string>
+    <string name="reel_title" formatted="false">Spule festhalten</string>
+    <string name="reel_desc" formatted="false">Eine Spule drücken und halten: Das Band läuft langsamer. Lange und fest halten, und das Band reißt: Stille, bis es geklebt wird, in den Klangeinstellungen bei der Abnutzung. Die Klebestelle hinterlässt eine kleine Delle</string>
+    <string name="track_torn" formatted="false">Band gerissen bei {0}</string>
+    <string name="track_splices" formatted="false">Klebestellen: {0}</string>
+    <string name="splice_tape" formatted="false">Band kleben</string>
 </resources>

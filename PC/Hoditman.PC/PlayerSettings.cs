@@ -39,6 +39,9 @@ public sealed class PlayerSettings
     /// <summary>Эксперимент: потряс обложку или кассету мышью — плёнку зажевало.</summary>
     public bool ShakeChews { get; set; }
 
+    /// <summary>Эксперимент: катушку можно придержать мышью, плёнка от этого может порваться.</summary>
+    public bool ReelTouch { get; set; }
+
     /// <summary>Язык интерфейса (код из <see cref="Loc.Languages"/>; пусто — как в системе).</summary>
     public string Language { get; set; } = "";
 }

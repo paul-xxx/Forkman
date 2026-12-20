@@ -26,6 +26,9 @@ public partial class MainWindow
     private CassetteControls _sideControls = null!;
 
     private readonly MouseShake _mouseShake = new();
+    private System.Windows.Threading.DispatcherTimer? _reelTimer;
+    private long _reelAt;
+    private bool _reelPressed, _reelHolding;      // мышь на катушке; задержали — держим катушку
     private bool _shaken;                     // обложку трясли: отпущенная, она не листает трек
 
     private enum Drag { None, Pressed, Side, Down }
@@ -63,7 +66,7 @@ public partial class MainWindow
         PlayerLayer.PreviewMouseLeftButtonDown += Gesture_Down;
         PlayerLayer.PreviewMouseMove += Gesture_Move;
         PlayerLayer.PreviewMouseLeftButtonUp += Gesture_Up;
-        PlayerLayer.LostMouseCapture += (_, _) => { if (_drag is Drag.Side or Drag.Down) FinishDrag(canceled: true); _drag = Drag.None; };
+        PlayerLayer.LostMouseCapture += (_, _) => { if (_reelHolding) ReleaseReel(); if (_drag is Drag.Side or Drag.Down) FinishDrag(canceled: true); _drag = Drag.None; };
         Root.SizeChanged += (_, _) => UpdateFullCassette();
     }
 
@@ -82,6 +85,13 @@ public partial class MainWindow
         if (at.X < 0 || at.Y < 0 || at.X > ArtArea.ActualWidth || at.Y > ArtArea.ActualHeight) return;
         _drag = Drag.Pressed;
         _pressed = _lastPoint = e.GetPosition(Root);
+        if (Settings.ReelTouch && _cassetteScreen && !_lyricsShown && Cassette.IsVisible && Cassette.OnReels(e.GetPosition(Cassette)))
+        {
+            _reelPressed = true;
+            _reelAt = Environment.TickCount64;
+            _reelTimer ??= CreateReelTimer();
+            _reelTimer.Start();
+        }
         _lastTime = e.Timestamp;
         _speedX = _speedY = 0;
     }
@@ -101,6 +111,8 @@ public partial class MainWindow
             _lastTime = e.Timestamp;
         }
         double dx = at.X - _pressed.X, dy = at.Y - _pressed.Y;
+        if (_reelHolding) { e.Handled = true; return; }
+        if (_reelPressed && Math.Abs(dx) + Math.Abs(dy) > 8) ReleaseReel();      // повели мышью — это свайп, а не катушка
         if (_drag == Drag.Pressed)
         {
             if (Math.Abs(dx) > 8 && Math.Abs(dx) > Math.Abs(dy) * 1.3) _drag = Drag.Side;
@@ -122,6 +134,12 @@ public partial class MainWindow
         if (drag == Drag.None) return;
         // остановился перед тем, как отпустить, — это уже не рывок
         if (e.Timestamp - _lastTime > 80) _speedX = _speedY = 0;
+        if (_reelPressed)
+        {
+            bool held = _reelHolding;
+            ReleaseReel();
+            if (held) { _drag = Drag.None; e.Handled = true; return; }
+        }
         if (drag == Drag.Pressed)
         {
             _drag = Drag.None;
@@ -150,6 +168,53 @@ public partial class MainWindow
         if (_cassetteScreen || _lyricsShown) return;
         var at = e.GetPosition(CoverFrame);
         if (at.X >= 0 && at.Y >= 0 && at.X <= CoverFrame.ActualWidth && at.Y <= CoverFrame.ActualHeight) ShowCassetteScreen(true);
+    }
+
+    private System.Windows.Threading.DispatcherTimer CreateReelTimer()
+    {
+        var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(50) };
+        t.Tick += (_, _) =>
+        {
+            double held = (Environment.TickCount64 - _reelAt) / 1000.0 - 0.16;
+            if (!_reelPressed || held < 0) return;
+            if (!_reelHolding)
+            {
+                _reelHolding = true;
+                PlayerLayer.CaptureMouse();
+            }
+            HoldReel((float)Math.Clamp(0.35 + 0.65 * Math.Min(1, held / 1.4), 0, 1));     // чем дольше держат, тем сильнее
+        };
+        return t;
+    }
+
+    private void ReleaseReel()
+    {
+        _reelTimer?.Stop();
+        bool was = _reelHolding;
+        _reelPressed = _reelHolding = false;
+        if (!was) return;
+        HoldReel(0);
+        if (PlayerLayer.IsMouseCaptured) PlayerLayer.ReleaseMouseCapture();
+    }
+
+    /// <summary>Мышь держит катушку: 0 — отпустили, 1 — изо всех сил.</summary>
+    internal void HoldReel(float force)
+    {
+        bool can = Settings.ReelTouch && _engine.IsPlaying && !_engine.Settings.DirectSource;
+        _engine.Chain.Chew.Hold(can ? force : 0);
+        if (!_engine.IsPlaying) return;
+        if (force > 0) Cassette.SetSpeed(TapeTorn ? 1 : Math.Max(0.15, 1 - 1.6 * force));
+        else Cassette.SetPlayState(PlayState.Playing);
+        CheckTorn();
+    }
+
+    /// <summary>Плёнка этого трека порвана, и обрыв уже позади: звука нет.</summary>
+    internal bool TapeTorn => _engine.Wear.CurrentKey.Length > 0 && _engine.Wear.SilentAt(_engine.PositionSeconds);
+
+    private void CheckTorn()
+    {
+        bool torn = TapeTorn;
+        if (Cassette.Torn != torn) Cassette.Torn = torn;
     }
 
     /// <summary>Плёнку зажевало: звук рвётся, катушки встают и догоняют.</summary>

@@ -108,6 +108,104 @@ internal static class ShakeChecks
             System.IO.Directory.Delete(folder, true);
         }
 
+        // палец на катушке, обрыв, склейка, слабая встряска
+        {
+            const int rate = 48_000;
+            float Tone(long i) => (float)(0.5 * Math.Sin(2 * Math.PI * 440 * i / rate));
+            long clock = 0;
+            float[] Run(TapeChew c, double seconds, Action<double>? at = null)
+            {
+                var y = new float[(int)(seconds * rate)];
+                for (int i = 0; i < y.Length; i++, clock++)
+                {
+                    at?.Invoke(i / (double)rate);
+                    float l = Tone(clock), r = l;
+                    c.Process(ref l, ref r);
+                    y[i] = l;
+                }
+                return y;
+            }
+            double PitchOf(float[] y, double from, double to)
+            {
+                int first = -1, last = -1, count = -1;
+                for (int i = (int)(from * rate) + 1; i < (int)(to * rate); i++)
+                    if (y[i - 1] < 0 && y[i] >= 0) { if (first < 0) first = i; last = i; count++; }
+                return count < 1 ? 0 : count * (double)rate / (last - first) / 440;
+            }
+            double Loud(float[] y, double from, double to) => Math.Sqrt(Enumerable.Range((int)(from * rate), (int)((to - from) * rate)).Average(i => (double)y[i] * y[i]));
+            var c = new TapeChew();
+            c.Configure(rate);
+            Run(c, 0.5);
+            c.Hold(0.5f);
+            var held = Run(c, 0.8);
+            double slack = c.SlackSeconds, slow = PitchOf(held, 0.4, 0.8);
+            c.Hold(0);
+            var free = Run(c, 12);
+            double chase = PitchOf(free, 0.4, 1.0);
+            bool back = c.SlackSeconds == 0 && c.Speed == 1;
+            var after = Run(c, 0.2);
+            bool clean = Enumerable.Range(0, after.Length).All(i => after[i] == Tone(clock - after.Length + i));
+            check("катушка: придержали — тон ниже, отпустили — мотор подтянул", slow is > 0.8 and < 0.9 && slack > 0.04 && chase is > 1.005 and < 1.06 && back && clean,
+                $"{slow:F2}, потом {chase:F3}, отстало {slack:F2} с");
+            double step = Enumerable.Range(1, held.Length - 1).Max(i => Math.Abs(held[i] - held[i - 1]));
+            check("катушка: без щелчков", step < 2 * Math.PI * 440 / rate * 0.5 * 1.3 && free.All(float.IsFinite), "");
+
+            c.Hold(1);
+            var hard = Run(c, 1.6);
+            bool snapped = c.TakeSnapped() && c.Cut;
+            c.Hold(0);
+            var torn = Run(c, 1);
+            check("катушка: держали сильно — плёнка порвалась, звука нет", snapped && Loud(hard, 0.2, 0.6) > 0.2 && Loud(torn, 0.1, 1) < 1e-4, "");
+            c.Cut = false;
+            var mended = Run(c, 0.5);
+            c.Splice();
+            var dip = Run(c, 0.3);
+            double before = Loud(mended, 0.2, 0.5), hole = dip.Take(rate / 10).Select(Math.Abs).Skip(rate / 25).Take(rate / 50).Max();
+            check("склейка: звук вернулся, на месте склейки ямка", before > 0.3 && hole < 0.35 && Loud(dip, 0.15, 0.3) > 0.3, $"ямка до {hole:F2}");
+
+            var weak = new TapeChew();
+            weak.Configure(rate);
+            Run(weak, 0.2);
+            bool chewed = weak.Shake(0.5f);
+            var sag = Run(weak, 4);
+            double low = PitchOf(sag, 0.1, 0.35);
+            check("слабая встряска: только притормозило, не зажевало", !chewed && weak.Count == 0 && weak.Sags == 1 && low is > 0.85 and < 0.97 && weak.SlackSeconds == 0,
+                $"тон {low:F2}");
+            check("сильная встряска: зажевало", weak.Shake(0.9f) && Run(weak, 0.1).Length > 0 && weak.Count == 1, "");
+        }
+
+        // обрыв запоминается за треком, склейка остаётся
+        {
+            string folder = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "hoditman-torn-" + Guid.NewGuid().ToString("N"));
+            System.IO.Directory.CreateDirectory(folder);
+            string file = System.IO.Path.Combine(folder, "wear.json");
+            var wear = new TrackWear { ScarsEnabled = true };
+            wear.Load(file);
+            wear.Begin("a|song", 100);
+            wear.Tear(42);
+            wear.Flush();
+            var again = new TrackWear { ScarsEnabled = true };
+            again.Load(file);
+            again.Begin("a|song", 100);
+            var chew = new TapeChew();
+            again.Approach(chew, 10, 10.05);
+            bool plays = !chew.Cut;
+            again.Approach(chew, 42, 42.05);
+            bool silent = chew.Cut;
+            bool spliced = again.Splice();
+            again.Approach(chew, 41.98, 42.03);
+            bool back = !chew.Cut && again.SpliceCount == 1 && again.TornAt is null;
+            again.Flush();
+            var third = new TrackWear { ScarsEnabled = true };
+            third.Load(file);
+            third.Begin("a|song", 100);
+            check("обрыв: до него играет, после — тишина, и так после перезапуска", plays && silent, "");
+            check("обрыв: склеили — играет, склейка запомнилась", spliced && back && third.SpliceCount == 1 && third.TornAt is null, "");
+            third.Renew();
+            check("обрыв: новая кассета — ни обрыва, ни склеек", third.SpliceCount == 0 && third.ScarCount == 0, "");
+            System.IO.Directory.Delete(folder, true);
+        }
+
         // датчик: 50 отсчётов в секунду
         int Shakes(Func<double, double> a, double seconds, bool gravity = false)
         {
@@ -120,6 +218,15 @@ internal static class ShakeChecks
         check("встряска: тряхнули — сработало один раз", Shakes(Burst, 3) == 1 && Shakes(Burst, 3, gravity: true) == 1, "");
         check("встряска: ходьба и наклон не считаются", Shakes(t => 8 * Math.Abs(Math.Sin(2 * Math.PI * 2 * t)), 60) == 0 && Shakes(t => 9.81 * Math.Sin(t), 60) == 0, "");
         check("встряска: удар по корпусу не считается", Shakes(t => t is > 0.99 and < 1.03 ? 45 : 0, 3) == 0, "");
+        float Strength(double amplitude)
+        {
+            var d = new ShakeDetector();
+            float most = 0;
+            for (int i = 0; i < 150; i++) most = Math.Max(most, d.Feed(i is > 50 and < 75 ? amplitude * Math.Sin(2 * Math.PI * 4 * i / 50.0) : 0, 0, 0, i / 50.0));
+            return most;
+        }
+        check("встряска: слабая и сильная различаются, лёгкое покачивание не считается", Strength(21) is > 0 and < TapeChew.StrongShake
+            && Strength(36) >= TapeChew.StrongShake && Strength(15) == 0, $"{Strength(21):F2} и {Strength(36):F2}");
         int long10 = Shakes(t => 30 * Math.Sin(2 * Math.PI * 4 * t), 10);
         check("встряска: трясут без остановки — не пулемёт", long10 is >= 5 and <= 7, $"{long10} раз за 10 с");
 

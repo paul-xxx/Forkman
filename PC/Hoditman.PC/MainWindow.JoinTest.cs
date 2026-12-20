@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -179,6 +179,28 @@ public partial class MainWindow
         _engine.Seek(0);
         await Until(() => _engine.PositionSeconds > 2, 4000);
         Check(_engine.Chain.Chew.Count == count + 1 && _engine.Wear.ScarCount == 0, "новая кассета — место чистое, не зажевало");
+        // катушку придержали мышью: тормозит; держали сильно — плёнка порвалась, склеили — играет
+        Settings.ReelTouch = true;
+        SaveSettings();
+        HoldReel(0.5f);
+        await Task.Delay(700);
+        double slow = _engine.Chain.Chew.Speed;
+        HoldReel(0);
+        Check(slow is > 0.8 and < 0.92 && await Until(() => _engine.Chain.Chew.SlackSeconds == 0, 8000), $"придержали катушку — притормозило ({slow:F2}), отпустили — догнало");
+        _engine.Seek(0);                       // тестовый трек короткий: 8 с
+        await Until(() => _engine.PositionSeconds > 0.3, 3000);
+        HoldReel(1);
+        bool torn = await Until(() => TapeTorn, 4000);
+        HoldReel(0);
+        await Task.Delay(300);
+        Check(torn && Cassette.Torn && _engine.Chain.Chew.Cut && _engine.Wear.TornAt is not null && _engine.IsPlaying, $"держали сильно — плёнка порвалась, звука нет, одна катушка крутится ({torn} {Cassette.Torn} {_engine.Chain.Chew.Cut} {_engine.Wear.TornAt} {_engine.PositionSeconds:F1} {_engine.IsPlaying} {_engine.Wear.ScarsEnabled} {_engine.Chain.Chew.Speed:F2} {_engine.Chain.Chew.Allowed})");
+        _engine.Wear.Splice();
+        Check(await Until(() => !_engine.Chain.Chew.Cut, 2000) && _engine.Wear.SpliceCount == 1, "склеили — звук вернулся");
+        UpdateTransport();
+        Check(!Cassette.Torn, "склеили — катушки снова крутятся вместе");
+        _engine.Wear.Renew();
+        Settings.ReelTouch = false;
+        SaveSettings();
         _engine.Settings.DirectSource = true;
         _engine.ApplySettings();
         Check(!Chew(1), "в Direct встряска не действует");
