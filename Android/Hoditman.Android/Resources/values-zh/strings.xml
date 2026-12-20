@@ -158,4 +158,15 @@
     <string name="hp_about" formatted="false">OPRA 是由社区维护的开放耳机与均衡曲线目录</string>
     <string name="lyrics" formatted="false">歌词</string>
     <string name="order_reset" formatted="false">按编号</string>
+    <string name="join_title" formatted="false">曲目之间</string>
+    <string name="join_off" formatted="false">有停顿</string>
+    <string name="join_gapless" formatted="false">无缝播放</string>
+    <string name="join_crossfade" formatted="false">交叉淡化</string>
+    <string name="join_off_hint" formatted="false">当前曲目结束后再打开下一首</string>
+    <string name="join_gapless_hint" formatted="false">提前打开下一首，并在当前曲目结束处准确接上</string>
+    <string name="join_crossfade_hint" formatted="false">一首的结尾与下一首的开头平滑融合。采样率不同的曲目会转换为当前采样率</string>
+    <string name="join_length" formatted="false">淡化时长</string>
+    <string name="join_seconds" formatted="false">{0} 秒</string>
+    <string name="join_albums" formatted="false">专辑内不淡化</string>
+    <string name="join_albums_hint" formatted="false">同一专辑的相邻曲目无缝播放</string>
 </resources>

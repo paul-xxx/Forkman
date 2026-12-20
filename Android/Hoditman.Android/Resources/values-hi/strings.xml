@@ -160,4 +160,15 @@
     <string name="hp_about" formatted="false">OPRA हेडफ़ोन और EQ कर्व की खुली सूची है, जिसे समुदाय संभालता है</string>
     <string name="lyrics" formatted="false">गीत के बोल</string>
     <string name="order_reset" formatted="false">क्रम संख्या से</string>
+    <string name="join_title" formatted="false">गानों के बीच</string>
+    <string name="join_off" formatted="false">विराम के साथ</string>
+    <string name="join_gapless" formatted="false">बिना रुके</string>
+    <string name="join_crossfade" formatted="false">क्रॉसफ़ेड</string>
+    <string name="join_off_hint" formatted="false">मौजूदा गाना ख़त्म होने पर अगला खुलता है</string>
+    <string name="join_gapless_hint" formatted="false">अगला गाना पहले से खुला रहता है और ठीक वहीं से शुरू होता है जहाँ मौजूदा ख़त्म होता है</string>
+    <string name="join_crossfade_hint" formatted="false">एक गाने का अंत अगले की शुरुआत में घुल जाता है। अलग सैंपल रेट वाला गाना मौजूदा के अनुसार बदला जाता है</string>
+    <string name="join_length" formatted="false">क्रॉसफ़ेड की अवधि</string>
+    <string name="join_seconds" formatted="false">{0} से॰</string>
+    <string name="join_albums" formatted="false">एल्बम न मिलाएँ</string>
+    <string name="join_albums_hint" formatted="false">एक एल्बम के लगातार गाने बिना रुके चलते हैं</string>
 </resources>

@@ -158,4 +158,15 @@
     <string name="hp_about" formatted="false">OPRA는 커뮤니티가 관리하는 헤드폰과 EQ 곡선의 공개 목록입니다</string>
     <string name="lyrics" formatted="false">가사</string>
     <string name="order_reset" formatted="false">번호순</string>
+    <string name="join_title" formatted="false">곡 사이</string>
+    <string name="join_off" formatted="false">쉬었다 재생</string>
+    <string name="join_gapless" formatted="false">끊김 없이</string>
+    <string name="join_crossfade" formatted="false">크로스페이드</string>
+    <string name="join_off_hint" formatted="false">현재 곡이 끝난 뒤 다음 곡을 엽니다</string>
+    <string name="join_gapless_hint" formatted="false">다음 곡을 미리 열어 두고 현재 곡이 끝나는 지점에서 정확히 이어 재생합니다</string>
+    <string name="join_crossfade_hint" formatted="false">한 곡의 끝과 다음 곡의 시작이 부드럽게 겹칩니다. 샘플레이트가 다른 곡은 현재 곡에 맞춥니다</string>
+    <string name="join_length" formatted="false">크로스페이드 길이</string>
+    <string name="join_seconds" formatted="false">{0}초</string>
+    <string name="join_albums" formatted="false">앨범은 겹치지 않기</string>
+    <string name="join_albums_hint" formatted="false">같은 앨범의 이어진 곡은 끊김 없이 재생합니다</string>
 </resources>

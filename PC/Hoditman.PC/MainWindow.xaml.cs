@@ -117,6 +117,8 @@ public partial class MainWindow : Window
         LoadEffectData(firstRun: early?.Sound is null);
         StartupTrace.Mark("данные прошивки (Vinyl CSV + модель HFX)");
         _engine.Ended += (_, _) => Dispatcher.InvokeAsync(OnTrackEnded);
+        _engine.Advanced += deck => Dispatcher.InvokeAsync(() => OnAdvanced(deck));
+        _engine.SetJoin(Settings.Join, Settings.CrossfadeSeconds);
         LevelBars.Source = () => _engine.Levels;
 
         // Клик по полосе перемотки. Обычный XAML-обработчик не сработает: Slider сам
@@ -183,6 +185,7 @@ public partial class MainWindow : Window
     public void SaveSettings()
     {
         _engine.SetOutput(Settings.OutputMode, Settings.OutputDevice);
+        _engine.SetJoin(Settings.Join, Settings.CrossfadeSeconds);
         SaveSession();
     }
 
@@ -1646,7 +1649,8 @@ public partial class MainWindow : Window
         int index;
         if (_shuffle && _items.Count > 1)
         {
-            do { index = _random.Next(_items.Count); } while (index == from);
+            index = direction > 0 && from == _currentIndex ? ShuffledNext() : RandomExcept(from);
+            _shuffled = null;
         }
         else
         {
@@ -1654,6 +1658,67 @@ public partial class MainWindow : Window
         }
         Library.SelectedIndex = index;
         _ = LoadSelectedAsync(play: true, direction: _shuffle ? 1 : direction);
+    }
+
+    private int RandomExcept(int index)
+    {
+        int other = _random.Next(_items.Count - 1);
+        return other >= index && index >= 0 ? other + 1 : other;
+    }
+
+    private LibraryTrack? _shuffled;                 // случайный следующий выбран заранее: его нужно успеть открыть
+
+    private int ShuffledNext()
+    {
+        int at = _shuffled is null ? -1 : _items.IndexOf(_shuffled);
+        if (at < 0 || at == _currentIndex) at = RandomExcept(_currentIndex);
+        _shuffled = _items[at];
+        return at;
+    }
+
+    /// <summary>Что заиграет само после текущего трека (−1 — ничего). Те же правила, что в OnTrackEnded.</summary>
+    private int ComingIndex()
+    {
+        if (_currentIndex < 0 || _currentIndex >= _items.Count) return -1;
+        if (_repeat == RepeatMode.One) return _currentIndex;
+        if (_shuffle && _items.Count > 1) return ShuffledNext();
+        if (_currentIndex + 1 < _items.Count) return _currentIndex + 1;
+        return _repeat == RepeatMode.All ? 0 : -1;
+    }
+
+    /// <summary>Под конец трека — открыть следующий; передумали (очередь, повтор, перемешивание) — открыть другой.</summary>
+    private void PlanNext()
+    {
+        if (Settings.Join == Hoditman.Core.Sound.JoinMode.Off || _loading || !_engine.IsPlaying) return;
+        double left = _engine.Duration - _engine.PositionSeconds;
+        if (left > 20 + Settings.CrossfadeSeconds)
+        {
+            if (_engine.NextPath is not null) _engine.CancelNext();      // отмотали назад
+            return;
+        }
+        int next = ComingIndex();
+        if (next < 0) { if (_engine.NextPath is not null) _engine.CancelNext(); return; }
+        var now = _items[_currentIndex];
+        var then = _items[next];
+        bool sameAlbum = now != then && now.Album.Length > 0 && now.Album == then.Album && now.Folder == then.Folder;
+        _engine.PrepareNext(then.Path, gapless: Settings.AlbumsGapless && sameAlbum);
+    }
+
+    /// <summary>Следующий трек уже звучит — перевести на него экран, не трогая звук.</summary>
+    private void OnAdvanced(TrackDeck deck)
+    {
+        if (_loading || _engine.CurrentPath != deck.Path) return;        // уже выбрали другой руками
+        int index = ComingIndex();
+        if (index < 0 || _items[index].Path != deck.Path) index = _items.FindIndex(t => t.Path == deck.Path);
+        if (index < 0) return;
+        _shuffled = null;
+        _currentIndex = index;
+        Library.SelectedIndex = index;
+        PreviewTrack(_items[index]);
+        if (_playerOpen && !_cassetteScreen && !_lyricsShown) AnimateTrackIn(1);
+        ApplyTrackPresentation();
+        UpdateEffectStatus();
+        SaveSession();
     }
 
     private void OnTrackEnded()
@@ -2057,6 +2122,7 @@ public partial class MainWindow : Window
 
     private void UpdateTransport()
     {
+        PlanNext();
         if (_engine.Duration > 0 && !_draggingSeek && _currentIndex >= 0)
         {
             Seek.Value = Math.Clamp(_engine.PositionSeconds, 0, _engine.Duration);

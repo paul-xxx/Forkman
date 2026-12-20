@@ -160,4 +160,15 @@
     <string name="hp_about" formatted="false">OPRA è un catalogo aperto di cuffie e curve di equalizzazione curato dalla comunità</string>
     <string name="lyrics" formatted="false">Testo</string>
     <string name="order_reset" formatted="false">Per numero</string>
+    <string name="join_title" formatted="false">Tra i brani</string>
+    <string name="join_off" formatted="false">Con pausa</string>
+    <string name="join_gapless" formatted="false">Senza pause</string>
+    <string name="join_crossfade" formatted="false">Dissolvenza</string>
+    <string name="join_off_hint" formatted="false">Il brano successivo si apre quando finisce quello attuale</string>
+    <string name="join_gapless_hint" formatted="false">Il brano successivo è già aperto e inizia esattamente dove finisce quello attuale</string>
+    <string name="join_crossfade_hint" formatted="false">La fine di un brano sfuma nell’inizio del successivo. Un brano con frequenza diversa viene adattato a quella attuale</string>
+    <string name="join_length" formatted="false">Durata della dissolvenza</string>
+    <string name="join_seconds" formatted="false">{0} s</string>
+    <string name="join_albums" formatted="false">Non sfumare gli album</string>
+    <string name="join_albums_hint" formatted="false">I brani consecutivi dello stesso album suonano senza pause</string>
 </resources>

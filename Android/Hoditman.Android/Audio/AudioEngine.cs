@@ -29,7 +29,8 @@ public sealed class AudioEngine : IDisposable
     /// </summary>
     private sealed class Run
     {
-        public required IAudioDecoder Decoder { get; init; }
+        /// <summary>Сшитые треки. Свой у каждой загрузки: застрявший поток не держит новую.</summary>
+        public required TrackJoiner<TrackFeed> Join { get; init; }
         public volatile bool Stop;
         /// <summary>Поток не успел выйти вовремя: декодер закроет он сам, когда закончит.</summary>
         public volatile bool Orphan;
@@ -44,7 +45,13 @@ public sealed class AudioEngine : IDisposable
     private volatile bool _finished;          // декодер дошёл до конца файла (поток уже завершён)
     private double _seekSeconds;
 
-    private IAudioDecoder? _decoder;
+    private TrackFeed? _feed;                 // что играет сейчас
+    private TrackJoiner<TrackFeed> _join = new();
+    private TrackFeed? _spare;                // следующий открыт, но на другой частоте: для него AudioTrack откроется заново
+    private TrackFeed? _seekFor;              // к какому треку относится перемотка
+    private int _prepareRun;
+    private JoinMode _joinMode = JoinMode.Gapless;
+    private double _crossfade = 5;
     private long _framesFed;
     private double _frozenPosition;
     private double _anchor;                   // позиция не может быть меньше места последней перемотки
@@ -66,7 +73,7 @@ public sealed class AudioEngine : IDisposable
     /// </summary>
     public bool IsPlaying => _thread is not null && !_paused;
     public bool IsPaused => _paused;
-    public bool HasTrack => _decoder is not null && Duration > 0;
+    public bool HasTrack => _feed is not null && Duration > 0;
     public string? LastError { get; private set; }
     public double LastBlockPeak { get; private set; }
     public long BlocksProcessed { get; private set; }
@@ -74,11 +81,13 @@ public sealed class AudioEngine : IDisposable
     public string OutputDescription =>
         Tr.F(Resource.String.output_desc, (int)(SampleRate / 1000.0 * 10) / 10.0);
 
-    public double Duration => _decoder is null ? 0 : _durationSeconds;
+    public double Duration => _feed is null ? 0 : _durationSeconds;
     private double _durationSeconds;
 
     public event EventHandler? PositionChanged;
     public event EventHandler? Ended;
+    /// <summary>Без остановки зазвучал следующий трек.</summary>
+    public event Action<TrackFeed>? Advanced;
     public event EventHandler? StateChanged;
 
     public double PositionSeconds
@@ -101,7 +110,7 @@ public sealed class AudioEngine : IDisposable
     /// Открыть трек: выбираем декодер, готовим цепочку под частоту и разрядность файла.
     /// Возвращает false — файл не открылся (причина в <see cref="LastError"/>).
     /// </summary>
-    public bool Load(AudioSource source, TrackFormat format, string wearKey = "")
+    public bool Load(AudioSource source, TrackFormat format, string wearKey = "", Hoditman.Core.Cassette.CassetteKind cassette = Hoditman.Core.Cassette.CassetteKind.Chf)
     {
         lock (_control)
         {
@@ -112,32 +121,28 @@ public sealed class AudioEngine : IDisposable
             try
             {
                 var decoder = CreateDecoder(source);
-                Format = format;
-                Source = source;
+                var feed = new TrackFeed(decoder, format.Duration) { Source = source, Format = format, WearKey = wearKey, Cassette = cassette };
                 SampleRate = decoder.SampleRate > 0 ? decoder.SampleRate : 44_100;
-                _durationSeconds = decoder.DurationSeconds;
-                if (_durationSeconds <= 0 && format.Duration > 0) _durationSeconds = format.Duration;
+                _join = new TrackJoiner<TrackFeed> { Mode = _joinMode, Overlap = (long)(_crossfade * SampleRate) };
+                _join.Open(feed);
 
                 lock (_lock)
                 {
                     _chain.Configure(SampleRate);
-                    // HFX: полоса среза и модель сети — по кодеку и битрейту, как в прошивке
-                    _chain.Hfx.SetSourceCodec(format.CodecName, format.BitRate, format.SampleRate);
-                    Wear.Enabled = Settings.TrackWear;
-                    Wear.Begin(wearKey, _durationSeconds);
-                    _chain.Tape.SetTrack(wearKey, _durationSeconds, Wear.Plays);
+                _chain.Configure(SampleRate);
+                    Enter(feed);
+                    Settings.ApplyTo(_chain);
                     Settings.ApplyTo(_chain);
                     _chain.Reset();               // звук прошлого трека в новый не переходит
                     _lpLow = _lpMid = 0;
                 }
 
-                CurrentPath = source.FilePath;
                 Interlocked.Exchange(ref _framesFed, 0);
                 _frozenPosition = 0;
                 _anchor = 0;
                 _seekSeconds = 0;
                 _seekPending = false;
-                _decoder = decoder;               // последним: с этого момента Play разрешён
+                _feed = feed;                     // последним: с этого момента Play разрешён
                 return true;
             }
             catch (Exception ex)
@@ -148,6 +153,79 @@ public sealed class AudioEngine : IDisposable
                 return false;
             }
         }
+    }
+
+    /// <summary>Что в цепочке и на экране зависит от трека. На стыке меняется на ходу, без сброса эффектов (под _lock).</summary>
+    private void Enter(TrackFeed feed)
+    {
+        Format = feed.Format;
+        Source = feed.Source;
+        CurrentPath = feed.Source.FilePath;
+        _durationSeconds = feed.Duration;
+        // плёнка «по типу кассеты» звучит как та кассета, что нарисована для этого трека
+        _chain.Tape.Cassette = feed.Cassette;
+        // HFX: полоса среза и модель сети — по кодеку и битрейту, как в прошивке
+        _chain.Hfx.SetSourceCodec(feed.Format.CodecName, feed.Format.BitRate, feed.Format.SampleRate);
+        Wear.Enabled = Settings.TrackWear;
+        Wear.Begin(feed.WearKey, feed.Duration);
+        _chain.Tape.SetTrack(feed.WearKey, feed.Duration, Wear.Plays);
+    }
+
+    // ─── следующий трек ──────────────────────────────────────────────────────
+    /// <summary>Что между треками и сколько секунд длится сведение.</summary>
+    public void SetJoin(JoinMode mode, double seconds)
+    {
+        _joinMode = mode;
+        _crossfade = seconds;
+        _join.Mode = mode;
+        _join.Overlap = (long)(seconds * SampleRate);
+        if (mode == JoinMode.Off) CancelNext();
+    }
+
+    /// <summary>
+    /// Открыть следующий трек заранее (в фоне). На той же частоте он встанет вплотную. При сведении
+    /// другая частота пересчитывается в текущую; без сведения для неё откроется новый AudioTrack.
+    /// </summary>
+    /// <param name="gapless">Не сводить с текущим (соседи по альбому).</param>
+    /// <param name="info">Вернётся в <see cref="Advanced"/>, когда трек зазвучит.</param>
+    public void PrepareNext(AudioSource source, TrackFormat format, string wearKey, Hoditman.Core.Cassette.CassetteKind cassette, bool gapless, object? info)
+    {
+        int run = Volatile.Read(ref _prepareRun);
+        var join = _join;
+        int rate = SampleRate;
+        var decoder = CreateDecoder(source);
+        if (decoder.SampleRate != rate && _joinMode == JoinMode.Crossfade && !gapless) decoder = new ResamplingDecoder(decoder, rate);
+        var feed = new TrackFeed(decoder, format.Duration) { Source = source, Format = format, WearKey = wearKey, Cassette = cassette, Info = info };
+        feed.Prefetch(ChunkFrames * 4);
+        lock (_lock)
+        {
+            if (run != _prepareRun || join != _join) { feed.Dispose(); return; }
+            if (feed.SampleRate == rate) Dispose(join.Prepare(feed, gapless));
+            else { _spare?.Dispose(); _spare = feed; }
+        }
+    }
+
+    /// <summary>Следующий изменился (очередь, повтор, перемешивание) — заранее открытый не нужен.</summary>
+    public void CancelNext()
+    {
+        lock (_lock)
+        {
+            _prepareRun++;
+            Dispose(_join.Prepare(null));
+            _spare?.Dispose();
+            _spare = null;
+        }
+    }
+
+    private static void Dispose(params TrackFeed?[] feeds)
+    {
+        foreach (var feed in feeds) feed?.Dispose();
+    }
+
+    /// <summary>Кодек закрывается миллисекунды — звуковой поток их не ждёт.</summary>
+    private static void DisposeLater(params TrackFeed?[] feeds)
+    {
+        if (Array.Exists(feeds, f => f is not null)) ThreadPool.QueueUserWorkItem(_ => Dispose(feeds));
     }
 
     private static IAudioDecoder CreateDecoder(AudioSource source)
@@ -189,7 +267,7 @@ public sealed class AudioEngine : IDisposable
     {
         lock (_control)
         {
-            if (_decoder is null) return;
+            if (_feed is null) return;
             var running = _thread;
             if (running is not null && running.IsAlive)
             {
@@ -201,7 +279,7 @@ public sealed class AudioEngine : IDisposable
                 if (_finished && !_seekPending) RequestSeek(0);
                 _finished = false;
                 _paused = false;
-                var run = new Run { Decoder = _decoder };
+                var run = new Run { Join = _join };
                 var thread = new Thread(() => AudioLoop(run))
                 {
                     IsBackground = true,
@@ -241,7 +319,8 @@ public sealed class AudioEngine : IDisposable
                     // поток застрял в кодеке: он сам закроет свой декодер, новый трек его не ждёт
                     run.Orphan = true;
                     Files.Log("audio loop: previous run did not stop in time");
-                    _decoder = null;
+                    _feed = null;
+                    _join = new TrackJoiner<TrackFeed>();
                     _durationSeconds = 0;
                 }
                 _thread = null;
@@ -250,7 +329,7 @@ public sealed class AudioEngine : IDisposable
             lock (_lock) { _chain.Reset(); }
             _paused = false;
             _finished = false;
-            if (_decoder is not null) RequestSeek(0);
+            if (_feed is not null) RequestSeek(0);
             else
             {
                 _seekPending = false;
@@ -264,7 +343,7 @@ public sealed class AudioEngine : IDisposable
 
     public void Seek(double seconds)
     {
-        if (_decoder is null) return;
+        if (_feed is null) return;
         // после конца трека перемотка снова «оживляет» его: Play продолжит с нового места
         _finished = false;
         RequestSeek(seconds);
@@ -278,6 +357,7 @@ public sealed class AudioEngine : IDisposable
         _frozenPosition = clamped;
         _anchor = clamped;
         Interlocked.Exchange(ref _framesFed, (long)(clamped * SampleRate));
+        _seekFor = _feed;
         _seekPending = true;
     }
 
@@ -291,7 +371,7 @@ public sealed class AudioEngine : IDisposable
         AudioTrack? track = null;
         bool statePlaying = false;
         var block = new float[ChunkFrames * Channels];
-        var part = new float[ChunkFrames * Channels];
+        long written = 0;                         // сколько кадров записано в этот AudioTrack
         int fadeIn = FadeFrames;                  // первые миллисекунды — плавно, без щелчка
         try
         {
@@ -320,6 +400,7 @@ public sealed class AudioEngine : IDisposable
                 if (_seekPending)
                 {
                     DoSeek(run, track);
+                    written = 0;
                     statePlaying = false;
                     fadeIn = FadeFrames;
                 }
@@ -330,33 +411,63 @@ public sealed class AudioEngine : IDisposable
                     statePlaying = true;
                 }
 
-                int frames = FillBlock(run, block, part);
+                int frames = run.Join.Read(block, ChunkFrames, out var started, out var finished);
+                DisposeLater(finished);
                 if (run.Stop) break;
+                if (started is not null) Start(started);
+                if (frames <= 0 && TakeSpare(run) is { } other)
+                {
+                    // следующий трек на другой частоте: пока доигрывает хвост, его начало уже лежит в новом AudioTrack
+                    var next = CreateTrack();
+                    long ahead = 0;
+                    fadeIn = 0;
+                    for (int i = 0; i < 2 && !run.Stop; i++)
+                    {
+                        int n = run.Join.Read(block, ChunkFrames, out _, out _);
+                        if (n <= 0) break;
+                        Process(run, block, n, ref fadeIn);
+                        next.Write(block, 0, n * Channels, WriteMode.Blocking);
+                        ahead += n;
+                    }
+                    Drain(run, track, written, untilPause: false);
+                    next.Play();
+                    Files.Log($"next track at {SampleRate} Hz, {ahead} frames were ready");
+                    var old = track;
+                    track = next;
+                    written = ahead;
+                    ThreadPool.QueueUserWorkItem(_ => { try { old.Release(); } catch (Exception) { } });
+                    if (!_seekPending) Interlocked.Exchange(ref _framesFed, run.Join.Position);
+                    Announce(other);
+                    continue;
+                }
                 if (frames <= 0)
                 {
                     // декодер дошёл до конца: даём AudioTrack доиграть хвост, потом сообщаем
-                    Drain(run, track);
+                    Drain(run, track, written, untilPause: true);
                     // во время «доигрывания» перемотали или поставили на паузу — продолжаем цикл
                     if (!run.Stop && (_seekPending || _paused)) continue;
                     reachedEnd = !run.Stop;
                     break;
                 }
-                Process(block, frames, ref fadeIn);
+                Process(run, block, frames, ref fadeIn);
                 if (run.Stop) break;
 
-                int written = track.Write(block, 0, frames * Channels, WriteMode.Blocking);
-                if (written < 0)
+                int sent = track.Write(block, 0, frames * Channels, WriteMode.Blocking);
+                if (sent < 0)
                 {
                     // выход пропал (отключились Bluetooth-наушники): открываем заново, не теряя блок
-                    Files.Log($"audiotrack: write error {written}, reopening");
+                    Files.Log($"audiotrack: write error {sent}, reopening");
                     try { track.Release(); } catch (Exception) { }
                     track = CreateTrack();
+                    written = 0;
                     track.Play();
                     if (track.Write(block, 0, frames * Channels, WriteMode.Blocking) < 0)
-                        throw new InvalidOperationException("AudioTrack: " + written);
+                        throw new InvalidOperationException("AudioTrack: " + sent);
                 }
                 if (run.Stop) break;
-                Interlocked.Add(ref _framesFed, frames);
+                written += frames;
+                if (!_seekPending) Interlocked.Exchange(ref _framesFed, run.Join.Position);
+                if (started is not null) Announce(started);      // когда позиция уже отсчитывается от его начала
                 PositionChanged?.Invoke(this, EventArgs.Empty);
             }
         }
@@ -383,7 +494,7 @@ public sealed class AudioEngine : IDisposable
             if (run.Orphan)
             {
                 // движок давно играет другое: своё закрываем сами, общее состояние не трогаем
-                try { run.Decoder.Dispose(); } catch (Exception) { }
+                Dispose(run.Join.Open(null));
             }
             else
             {
@@ -405,6 +516,10 @@ public sealed class AudioEngine : IDisposable
         }
     }
 
+#if TESTBUILD
+    /// <summary>Звук после стыка треков, до эффектов.</summary>
+    internal Action<float[], int>? Tap;
+#endif
     private const int FadeFrames = 441;           // ≈ 10 мс
     private long _loggedFaults;
     // итог запуска для журнала: пик и постоянная составляющая (у здоровой музыки ≈ 0)
@@ -418,48 +533,66 @@ public sealed class AudioEngine : IDisposable
         return Math.Clamp(Math.Max(_anchor, fed - latency), 0, Math.Max(0, Duration));
     }
 
+    private void Start(TrackFeed feed)
+    {
+        lock (_lock)
+        {
+            Enter(feed);
+            _feed = feed;
+            _anchor = 0;
+        }
+    }
+
+    private void Announce(TrackFeed feed) => ThreadPool.QueueUserWorkItem(_ => Advanced?.Invoke(feed));
+
+    /// <summary>Текущий доиграл, а следующий открыт на другой частоте — перевести на неё всю цепочку.</summary>
+    private TrackFeed? TakeSpare(Run run)
+    {
+        lock (_lock)
+        {
+            if (_spare is not { } feed || _seekPending || run.Stop) return null;
+            _spare = null;
+            DisposeLater(run.Join.Open(feed));
+            SampleRate = feed.SampleRate;
+            run.Join.Overlap = (long)(_crossfade * SampleRate);
+            _chain.Configure(SampleRate);
+            _chain.Reset();
+            _lpLow = _lpMid = 0;
+            Enter(feed);
+            _feed = feed;
+            _anchor = 0;
+            Interlocked.Exchange(ref _framesFed, 0);
+            return feed;
+        }
+    }
+
     /// <summary>Ждём, пока AudioTrack проиграет то, что уже записано (иначе обрезается хвост трека).</summary>
-    private void Drain(Run run, AudioTrack track)
+    private void Drain(Run run, AudioTrack track, long written, bool untilPause)
     {
         if (SampleRate <= 0) return;
-        long written = Interlocked.Read(ref _framesFed) - (long)(_seekSeconds * SampleRate);
         int waitedMs = 0;
         int limitMs = (int)(_bufferFrames * 1000.0 / SampleRate) + 400;
         int lastHead = -1;
-        while (!run.Stop && !_paused && !_seekPending && waitedMs < limitMs)
+        while (!run.Stop && !(untilPause && _paused) && !_seekPending && waitedMs < limitMs)
         {
             int head;
             try { head = track.PlaybackHeadPosition; } catch (Exception) { break; }
             if (written > 0 && head >= written) break;
             if (head == lastHead && waitedMs > _bufferFrames * 1000.0 / SampleRate) break;
             lastHead = head;
-            Thread.Sleep(20);
-            waitedMs += 20;
+            Thread.Sleep(5);
+            waitedMs += 5;
         }
     }
 
-    /// <summary>Собирает полный блок 2048 кадров; хвост трека отдаётся короче.</summary>
-    private static int FillBlock(Run run, float[] block, float[] part)
-    {
-        int got = 0;
-        while (got < ChunkFrames && !run.Stop)
-        {
-            // декодер пишет с начала буфера: продолжение блока читаем отдельно и приклеиваем
-            // (раньше второй кусок ложился поверх первого, а хвост оставался от прошлого блока)
-            var target = got == 0 ? block : part;
-            int n = run.Decoder.Read(target, ChunkFrames - got);
-            if (n <= 0) break;
-            if (got > 0) Array.Copy(part, 0, block, got * Channels, n * Channels);
-            got += n;
-        }
-        return got;
-    }
-
-    private void Process(float[] _block, int frames, ref int fadeIn)
+    private void Process(Run run, float[] _block, int frames, ref int fadeIn)
     {
         lock (_lock)
         {
-            _chain.Tape.Position = Interlocked.Read(ref _framesFed) / (double)SampleRate;
+            _chain.Tape.Position = Math.Max(0, run.Join.Position - frames) / (double)SampleRate;
+#if TESTBUILD
+            Tap?.Invoke(_block, frames);
+#endif
             _chain.ProcessInterleaved(_block.AsSpan(0, frames * Channels));
             if (Wear.Advance(frames / (double)SampleRate)) _chain.Tape.Plays = Wear.Plays;
             // уровни для полосок — до регулятора громкости: индикатор показывает музыку, а не ползунок
@@ -560,13 +693,15 @@ public sealed class AudioEngine : IDisposable
     {
         _seekPending = false;
         double target = _seekSeconds;
+        if (_seekFor != _feed) return;            // перематывали трек, который только что кончился
         try
         {
             track.Pause();
             track.Flush();
         }
         catch (Exception) { }
-        run.Decoder.Seek(target);
+        _feed?.Seek(target);
+        DisposeLater(run.Join.Moved((long)(target * SampleRate)));
         lock (_lock) _chain.Reset();
         // счётчик записанных кадров теперь отсчитывается от места перемотки
         _anchor = target;
@@ -576,8 +711,9 @@ public sealed class AudioEngine : IDisposable
 
     private void Close()
     {
-        try { _decoder?.Dispose(); } catch (Exception) { }
-        _decoder = null;
+        CancelNext();
+        Dispose(_join.Open(null));
+        _feed = null;
         _durationSeconds = 0;
     }
 

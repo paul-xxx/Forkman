@@ -202,3 +202,14 @@ hp_quieter|부스트로 소리가 찌그러지지 않도록 전체 음량을 {0}
 hp_about|OPRA는 커뮤니티가 관리하는 헤드폰과 EQ 곡선의 공개 목록입니다
 lyrics|가사
 order_reset|번호순
+join_title|곡 사이
+join_off|쉬었다 재생
+join_gapless|끊김 없이
+join_crossfade|크로스페이드
+join_off_hint|현재 곡이 끝난 뒤 다음 곡을 엽니다
+join_gapless_hint|다음 곡을 미리 열어 두고 현재 곡이 끝나는 지점에서 정확히 이어 재생합니다
+join_crossfade_hint|한 곡의 끝과 다음 곡의 시작이 부드럽게 겹칩니다. 샘플레이트가 다른 곡은 현재 곡에 맞춥니다
+join_length|크로스페이드 길이
+join_seconds|{0}초
+join_albums|앨범은 겹치지 않기
+join_albums_hint|같은 앨범의 이어진 곡은 끊김 없이 재생합니다

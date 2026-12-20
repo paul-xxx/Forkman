@@ -160,4 +160,15 @@
     <string name="hp_about" formatted="false">OPRA, topluluğun yürüttüğü açık bir kulaklık ve ekolayzer eğrisi kataloğudur</string>
     <string name="lyrics" formatted="false">Şarkı sözleri</string>
     <string name="order_reset" formatted="false">Numaraya göre</string>
+    <string name="join_title" formatted="false">Parçalar arasında</string>
+    <string name="join_off" formatted="false">Ara vererek</string>
+    <string name="join_gapless" formatted="false">Aralıksız</string>
+    <string name="join_crossfade" formatted="false">Geçişli</string>
+    <string name="join_off_hint" formatted="false">Sonraki parça, çalan parça bitince açılır</string>
+    <string name="join_gapless_hint" formatted="false">Sonraki parça önceden açılır ve çalan parçanın bittiği yerde tam olarak başlar</string>
+    <string name="join_crossfade_hint" formatted="false">Bir parçanın sonu diğerinin başına karışır. Örnekleme hızı farklı parça, çalan parçaya uyarlanır</string>
+    <string name="join_length" formatted="false">Geçiş süresi</string>
+    <string name="join_seconds" formatted="false">{0} sn</string>
+    <string name="join_albums" formatted="false">Albümleri karıştırma</string>
+    <string name="join_albums_hint" formatted="false">Aynı albümün art arda gelen parçaları aralıksız çalar</string>
 </resources>

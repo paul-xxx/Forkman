@@ -204,3 +204,14 @@ hp_quieter|Overall level is {0} dB lower, so the boosts do not clip
 hp_about|OPRA is an open, community-maintained directory of headphones and EQ curves
 lyrics|Lyrics
 order_reset|By number
+join_title|Between tracks
+join_off|With a pause
+join_gapless|No gaps
+join_crossfade|Crossfade
+join_off_hint|The next track opens after the current one ends
+join_gapless_hint|The next track is opened in advance and starts exactly where the current one ends
+join_crossfade_hint|The end of one track blends into the start of the next. A track with another sample rate is converted to the current one
+join_length|Crossfade length
+join_seconds|{0} s
+join_albums|Do not blend albums
+join_albums_hint|Neighbouring tracks of one album play without gaps

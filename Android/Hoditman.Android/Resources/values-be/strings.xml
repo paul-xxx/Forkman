@@ -164,4 +164,15 @@
     <string name="hp_about" formatted="false">OPRA — адкрыты каталог навушнікаў і крывых эквалайзера, які вядзе супольнасць</string>
     <string name="lyrics" formatted="false">Тэкст песні</string>
     <string name="order_reset" formatted="false">Па нумарах</string>
+    <string name="join_title" formatted="false">Паміж трэкамі</string>
+    <string name="join_off" formatted="false">З паўзай</string>
+    <string name="join_gapless" formatted="false">Без паўз</string>
+    <string name="join_crossfade" formatted="false">Звядзенне</string>
+    <string name="join_off_hint" formatted="false">Наступны трэк адкрываецца, калі скончыўся бягучы</string>
+    <string name="join_gapless_hint" formatted="false">Наступны трэк адкрыты загадзя і пачынаецца роўна там, дзе скончыўся бягучы</string>
+    <string name="join_crossfade_hint" formatted="false">Канец аднаго трэка плаўна пераходзіць у пачатак іншага. Трэк з іншай частатой падладжваецца пад бягучы</string>
+    <string name="join_length" formatted="false">Даўжыня звядзення</string>
+    <string name="join_seconds" formatted="false">{0} с</string>
+    <string name="join_albums" formatted="false">Не зводзіць альбомы</string>
+    <string name="join_albums_hint" formatted="false">Суседнія трэкі аднаго альбома ідуць без паўз</string>
 </resources>

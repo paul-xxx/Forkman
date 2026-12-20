@@ -160,4 +160,15 @@
     <string name="hp_about" formatted="false">OPRA est un répertoire ouvert de casques et de courbes d’égalisation, tenu par la communauté</string>
     <string name="lyrics" formatted="false">Paroles</string>
     <string name="order_reset" formatted="false">Par numéro</string>
+    <string name="join_title" formatted="false">Entre les morceaux</string>
+    <string name="join_off" formatted="false">Avec une pause</string>
+    <string name="join_gapless" formatted="false">Sans blanc</string>
+    <string name="join_crossfade" formatted="false">Fondu enchaîné</string>
+    <string name="join_off_hint" formatted="false">Le morceau suivant s’ouvre après la fin du morceau en cours</string>
+    <string name="join_gapless_hint" formatted="false">Le morceau suivant est ouvert à l’avance et commence exactement où le précédent s’arrête</string>
+    <string name="join_crossfade_hint" formatted="false">La fin d’un morceau se fond dans le début du suivant. Un morceau d’une autre fréquence est adapté à celle en cours</string>
+    <string name="join_length" formatted="false">Durée du fondu</string>
+    <string name="join_seconds" formatted="false">{0} s</string>
+    <string name="join_albums" formatted="false">Ne pas fondre les albums</string>
+    <string name="join_albums_hint" formatted="false">Les morceaux voisins d’un même album s’enchaînent sans blanc</string>
 </resources>

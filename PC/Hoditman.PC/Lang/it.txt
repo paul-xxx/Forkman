@@ -204,3 +204,14 @@ hp_quieter|Il livello generale scende di {0} dB per evitare la saturazione
 hp_about|OPRA è un catalogo aperto di cuffie e curve di equalizzazione curato dalla comunità
 lyrics|Testo
 order_reset|Per numero
+join_title|Tra i brani
+join_off|Con pausa
+join_gapless|Senza pause
+join_crossfade|Dissolvenza
+join_off_hint|Il brano successivo si apre quando finisce quello attuale
+join_gapless_hint|Il brano successivo è già aperto e inizia esattamente dove finisce quello attuale
+join_crossfade_hint|La fine di un brano sfuma nell’inizio del successivo. Un brano con frequenza diversa viene adattato a quella attuale
+join_length|Durata della dissolvenza
+join_seconds|{0} s
+join_albums|Non sfumare gli album
+join_albums_hint|I brani consecutivi dello stesso album suonano senza pause

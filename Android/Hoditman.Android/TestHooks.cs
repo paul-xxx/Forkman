@@ -46,6 +46,7 @@ public static class TestHooks
             int sorted = hub.Albums.Count(a => a.Tracks.Select(t => t.Number).SequenceEqual(a.Tracks.Select(t => t.Number).OrderBy(n => n)));
             Files.Log($"albums in tag order: {sorted} of {hub.Albums.Count}");
         }
+        if (run == "join") await Join(hub);
         if (run == "headphones")
         {
             var clock = Stopwatch.StartNew();
@@ -105,6 +106,120 @@ public static class TestHooks
             player.LyricsForTest.ClickLine(line);
             await Until(() => player.LyricsForTest.ActiveLine >= line && player.LyricsForTest.OffCenter < 3);
         }
+    }
+
+    /// <summary>
+    /// Стык настоящих треков: звук движка (до эффектов) сверяется отсчёт в отсчёт с концом одного
+    /// файла и началом другого. Потом сведение и треки с разной частотой.
+    /// </summary>
+    private static async Task Join(PlayerHub hub)
+    {
+        const int Seconds = 2;
+        void Check(bool ok, string what) => Files.Log("join " + (ok ? "ok: " : "BAD: ") + what);
+        async Task<bool> Until(Func<bool> done, int ms)
+        {
+            for (int i = 0; i < ms / 20 && !done(); i++) await Task.Delay(20);
+            return done();
+        }
+        static MediaCodecDecoder Decoder(LibraryTrack t) => new(AudioSource.FromUri(Android.Net.Uri.Parse(t.Uri)!));
+
+        // последние секунды первого файла и первые — второго
+        static (float[] Tail, float[] Head, long Frames, double Claimed, int Rate) Reference(LibraryTrack a, LibraryTrack b)
+        {
+            using var da = Decoder(a);
+            int keep = da.SampleRate * Seconds;
+            var ring = new float[keep * 2];
+            var part = new float[4096 * 2];
+            long n = 0;
+            for (int got; (got = da.Read(part, 4096)) > 0;)
+                for (int i = 0; i < got; i++, n++) { ring[n % keep * 2] = part[i * 2]; ring[n % keep * 2 + 1] = part[i * 2 + 1]; }
+            var tail = new float[keep * 2];
+            for (int i = 0; i < keep; i++) { long at = (n + i) % keep; tail[i * 2] = ring[at * 2]; tail[i * 2 + 1] = ring[at * 2 + 1]; }
+            using var db = Decoder(b);
+            var head = new float[keep * 2];
+            for (int have = 0, got; have < keep && (got = db.Read(part, Math.Min(4096, keep - have))) > 0; have += got) Array.Copy(part, 0, head, have * 2, got * 2);
+            return (tail, head, n, da.DurationSeconds * da.SampleRate, da.SampleRate);
+        }
+
+        async Task<(float[] Sound, bool Moved, int Stops)> Cross(LibraryTrack a, LibraryTrack b, double before, double after)
+        {
+            var sound = new System.Collections.Generic.List<float>();
+            bool moved = false;
+            int stops = 0;
+            void Heard(float[] block, int frames) { lock (sound) for (int i = 0; i < frames * 2; i++) sound.Add(block[i]); }
+            void Advanced(TrackFeed f) => moved = true;
+            void Ended(object? s, EventArgs e) => stops++;
+            await hub.PlayFromListAsync(new[] { a, b }, 0);
+            hub.Seek(hub.Duration - before);
+            await Task.Delay(300);
+            hub.Engine.Tap = Heard;
+            hub.Engine.Advanced += Advanced;
+            hub.Engine.Ended += Ended;
+            await Until(() => moved && hub.CurrentIndex == 1 && hub.Position > after, (int)(before + after) * 1000 + 5000);
+            hub.Engine.Tap = null;
+            hub.Engine.Advanced -= Advanced;
+            hub.Engine.Ended -= Ended;
+            lock (sound) return (sound.ToArray(), moved, stops);
+        }
+
+        hub.Engine.Settings = new SoundSettings();
+        hub.Engine.ApplySettings();
+        hub.Settings.Join = JoinMode.Gapless;
+        hub.ApplyJoin();
+        var rise = hub.Albums.FirstOrDefault(a => a.Title.StartsWith("Rise", StringComparison.OrdinalIgnoreCase)) ?? hub.Albums.OrderByDescending(a => a.Tracks.Count).First();
+        Files.Log("join: " + rise.Title);
+        foreach (int i in new[] { 2, 0 })
+        {
+            if (i + 1 >= rise.Tracks.Count) continue;
+            var (a, b) = (rise.Tracks[i], rise.Tracks[i + 1]);
+            var want = await Task.Run(() => Reference(a, b));
+            Check(Math.Abs(want.Frames - want.Claimed) < 64, FormattableString.Invariant($"{a.FileTitle}: decoded {want.Frames} frames of {want.Claimed:F0}, {want.Rate} Hz"));
+            var (sound, moved, stops) = await Cross(a, b, 8, Seconds + 0.6);
+            // найти в услышанном кусок конца первого файла и сверить всё, что вокруг стыка
+            int at = -1, probe = want.Rate / 2;
+            for (int s = 0; s + want.Rate * Seconds * 2 < sound.Length / 2 && at < 0; s++)
+            {
+                int k = 0;
+                while (k < 400 && sound[(s + k) * 2] == want.Tail[(probe + k) * 2] && sound[(s + k) * 2 + 1] == want.Tail[(probe + k) * 2 + 1]) k++;
+                if (k == 400) at = s - probe;
+            }
+            int wrong = 0, total = want.Rate * Seconds * 2;
+            for (int n = probe; n < total && at + n < sound.Length / 2; n++)
+            {
+                bool tail = n < total / 2;
+                float l = tail ? want.Tail[n * 2] : want.Head[(n - total / 2) * 2];
+                if (sound[(at + n) * 2] != l) wrong++;
+            }
+            Check(moved && stops == 0 && at >= 0 && sound.Length / 2 >= at + total && wrong == 0, $"{a.FileTitle} -> {b.FileTitle}: {(at < 0 ? "tail not found" : wrong + " samples differ")}, stops {stops}");
+            Check(hub.Current == b && hub.TagTitle == b.FileTitle && hub.IsPlaying, $"screen shows {hub.TagTitle}");
+        }
+
+        // другая частота: найти такой трек в библиотеке
+        var first = rise.Tracks[0];
+        int rate = AudioProbe.ProbeFormat(AudioSource.FromUri(Android.Net.Uri.Parse(first.Uri)!)).SampleRate;
+        var other = await Task.Run(() => hub.SortedTracks.FirstOrDefault(t => AudioProbe.ProbeFormat(AudioSource.FromUri(Android.Net.Uri.Parse(t.Uri)!)).SampleRate != rate));
+        if (other is null) Files.Log($"join: every track is {rate} Hz");
+        else
+        {
+            var (_, moved, stops) = await Cross(first, other, 6, 1.5);
+            Check(moved && stops == 0 && hub.Current == other && hub.IsPlaying, $"gapless, {rate} -> {hub.Engine.SampleRate} Hz");
+        }
+        hub.Settings.Join = JoinMode.Crossfade;
+        hub.Settings.CrossfadeSeconds = 3;
+        hub.Settings.AlbumsGapless = false;
+        hub.ApplyJoin();
+        foreach (var next in new[] { rise.Tracks[1], other })
+        {
+            if (next is null) continue;
+            var (sound, moved, stops) = await Cross(first, next, 7, 4.5);
+            Check(moved && stops == 0 && hub.Current == next && hub.IsPlaying && hub.Engine.SampleRate == rate, $"crossfade to {next.FileTitle}, {hub.Engine.SampleRate} Hz");
+        }
+        hub.Settings.AlbumsGapless = true;
+        hub.Settings.CrossfadeSeconds = 5;
+        hub.Settings.Join = JoinMode.Gapless;
+        hub.ApplyJoin();
+        hub.StopPlayback();
+        await Task.Delay(500);
     }
 
     private static bool PlayerLabels(Hoditman.Core.Library.Lyrics? text)

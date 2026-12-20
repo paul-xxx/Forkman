@@ -145,6 +145,16 @@ public sealed class PlayerHub
         // как Dispatcher.InvokeAsync(OnTrackEnded) в Windows-плеере
         var main = new Android.OS.Handler(Android.OS.Looper.MainLooper!);
         Engine.Ended += (_, _) => main.Post(OnTrackEnded);
+        Engine.Advanced += feed => main.Post(() => OnAdvanced(feed));
+        Engine.SetJoin(Settings.Join, Settings.CrossfadeSeconds);
+        // следующий трек готовится и при выключенном экране: такт — от самого звука, раз в полсекунды
+        Engine.PositionChanged += (_, _) =>
+        {
+            long now = System.Environment.TickCount64;
+            if (now - _planned < 500) return;
+            _planned = now;
+            main.Post(PlanNext);
+        };
 
         if (session is not null) RestoreFrom(session);
     }
@@ -562,12 +572,160 @@ public sealed class PlayerHub
         TrackChanged?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>Файл разобран: что отдать движку и что показать на экране.</summary>
+    private sealed record Opened(LibraryTrack Track, AudioSource Source, TrackFormat Format, string WearKey, Hoditman.Core.Cassette.CassetteKind Cassette,
+                                 string? Cover, string Title, string Artist, string Album);
+
+    /// <summary>Параметры, теги и обложка (в фоне).</summary>
+    private static Opened Open(LibraryTrack track)
+    {
+        var source = AudioSource.FromUri(Android.Net.Uri.Parse(track.Uri)!);
+        var probe = AudioProbe.Inspect(source, Files.CoverDir);
+        var info = new Hoditman.Core.Library.TrackInfo { Path = track.FilePath ?? track.FileName };
+        if (probe.Format.SampleRate > 0) info.SampleRate = probe.Format.SampleRate;
+        if (probe.Format.BitDepth > 0) info.BitDepth = probe.Format.BitDepth;
+        if (probe.Format.BitRate > 0) info.Bitrate = probe.Format.BitRate;
+        Hoditman.Core.Cassette.CassetteKind cassette;
+        try { cassette = info.Decision.Kind; }
+        catch (Exception) { cassette = track.Cassette; }
+        string key = TrackWear.KeyOf(probe.Tags.Artist.Length > 0 ? probe.Tags.Artist : track.Artist,
+                                     probe.Tags.Title.Length > 0 ? probe.Tags.Title : track.Title, track.FileName);
+        string? cover = probe.CoverPath ?? CoverLoader.For(track);
+        string title = !string.IsNullOrWhiteSpace(probe.Tags.Title) ? probe.Tags.Title
+                     : (!string.IsNullOrWhiteSpace(track.Title) ? track.Title : Path.GetFileNameWithoutExtension(track.FileName));
+        string artist = LibraryTrack.CleanTag(!string.IsNullOrWhiteSpace(probe.Tags.Artist) ? probe.Tags.Artist : track.Artist);
+        string album = LibraryTrack.CleanTag(!string.IsNullOrWhiteSpace(probe.Tags.Album) ? probe.Tags.Album : track.Album);
+        if (track.Cover is null) track.Cover = cover;
+        if (!track.HasTags)
+        {
+            track.Title = title;
+            track.Artist = artist;
+            track.Album = album;
+            track.SampleRate = probe.Format.SampleRate;
+            track.BitDepth = probe.Format.BitDepth;
+            track.BitRate = probe.Format.BitRate;
+            track.HasTags = true;
+            TagCache.Store(track);
+        }
+        return new Opened(track, source, probe.Format, key, cassette, cover, title, artist, album);
+    }
+
+    /// <summary>Трек зазвучал (или готов играть) — точные сведения на экран.</summary>
+    private void Show(Opened opened)
+    {
+        var track = opened.Track;
+        CoverPath = opened.Cover;
+        TagTitle = opened.Title;
+        TagArtist = opened.Artist;
+        TagAlbum = opened.Album;
+        _preview = null;
+        foreach (var item in Queue) item.IsCurrent = false;
+        track.IsCurrent = true;
+        track.SampleRate = opened.Format.SampleRate;
+        track.BitDepth = opened.Format.BitDepth;
+        track.BitRate = opened.Format.BitRate;
+        if (track.Kind.Length == 0) track.Kind = opened.Format.CodecName.ToUpperInvariant();
+    }
+
+    // ─── следующий трек ──────────────────────────────────────────────────────
+    private long _planned;
+    private LibraryTrack? _preparing;         // открыт или открывается следующим
+    private LibraryTrack? _shuffled;          // случайный следующий выбран заранее: его нужно успеть открыть
+    private LibraryTrack? _unopened;          // не открылся заранее — обычным путём сообщит об ошибке
+
+    /// <summary>Настройка «между треками» изменилась.</summary>
+    public void ApplyJoin()
+    {
+        Forget();
+        Engine.SetJoin(Settings.Join, Settings.CrossfadeSeconds);
+        SaveSession();
+    }
+
+    private void Forget()
+    {
+        if (_preparing is null) return;
+        _preparing = null;
+        Engine.CancelNext();
+    }
+
+    private int RandomExcept(int index)
+    {
+        int other = _random.Next(Queue.Count - 1);
+        return other >= index && index >= 0 ? other + 1 : other;
+    }
+
+    private int ShuffledNext()
+    {
+        int at = _shuffled is null ? -1 : Queue.FindIndex(t => SameTrack(t, _shuffled));
+        if (at < 0 || at == CurrentIndex) at = RandomExcept(CurrentIndex);
+        _shuffled = Queue[at];
+        return at;
+    }
+
+    /// <summary>Что заиграет само после текущего трека (−1 — ничего). Те же правила, что в OnTrackEnded.</summary>
+    private int ComingIndex()
+    {
+        if (Current is null) return -1;
+        if (Repeat == RepeatMode.One) return CurrentIndex;
+        if (Shuffle && Queue.Count > 1) return ShuffledNext();
+        if (CurrentIndex + 1 < Queue.Count) return CurrentIndex + 1;
+        return Repeat == RepeatMode.All ? 0 : -1;
+    }
+
+    /// <summary>Под конец трека — открыть следующий; передумали (очередь, повтор, перемешивание) — открыть другой.</summary>
+    private void PlanNext()
+    {
+        if (Settings.Join == JoinMode.Off || _loading || !Engine.IsPlaying) return;
+        if (Engine.Duration - Engine.PositionSeconds > 20 + Settings.CrossfadeSeconds) { Forget(); return; }      // в том числе отмотали назад
+        int index = ComingIndex();
+        if (index < 0) { Forget(); return; }
+        var next = Queue[index];
+        if (SameTrack(next, _preparing) || SameTrack(next, _unopened)) return;
+        Forget();
+        _preparing = next;
+        var now = Current!;
+        bool sameAlbum = !SameTrack(now, next) && now.Album.Length > 0 && now.Album == next.Album && now.Folder == next.Folder;
+        bool gapless = Settings.AlbumsGapless && sameAlbum;
+        _ = Task.Run(() =>
+        {
+            try
+            {
+                var o = Open(next);
+                Engine.PrepareNext(o.Source, o.Format, o.WearKey, o.Cassette, gapless, o);
+            }
+            catch (Exception ex)
+            {
+                Files.Log("next track: " + ex.Message);
+                _unopened = next;
+            }
+        });
+    }
+
+    /// <summary>Следующий трек уже звучит — перевести на него экран, не трогая звук.</summary>
+    private void OnAdvanced(TrackFeed feed)
+    {
+        _preparing = null;
+        if (_loading || feed.Info is not Opened opened || !ReferenceEquals(Engine.Source, opened.Source)) return;     // уже выбрали другой руками
+        int index = ComingIndex();
+        if (index < 0 || !SameTrack(Queue[index], opened.Track)) index = Queue.FindIndex(t => SameTrack(t, opened.Track));
+        if (index < 0) return;
+        _shuffled = null;
+        CurrentIndex = index;
+        Show(opened with { Track = Queue[index] });
+        TrackChanged?.Invoke(this, EventArgs.Empty);
+        StateChanged?.Invoke(this, EventArgs.Empty);
+        Seeked?.Invoke(this, EventArgs.Empty);              // шторка отсчитывает время сама — сбросить на начало
+        UpdateStatusLine();
+        SaveSession();
+    }
+
     public async Task<bool> LoadIndexAsync(int index, bool play, int direction = 0)
     {
         if (index < 0 || index >= Queue.Count) return false;
         // экран переключается сразу — до того, как файл открылся
         CurrentIndex = index;
         var track = Queue[index];
+        _preparing = null;                     // открытый заранее закроет сама загрузка
         Preview(track);
         if (_loading)
         {
@@ -578,43 +736,13 @@ public sealed class PlayerHub
         _loading = true;
         SetStatus(Tr.F(Resource.String.status_loading, track.FileTitle));
 
-        bool loaded = false;
-        string? cover = null;
-        string title = "", artist = "", album = "";
+        Opened? opened = null;
         try
         {
-            loaded = await Task.Run(() =>
+            opened = await Task.Run(() =>
             {
-                var source = AudioSource.FromUri(Android.Net.Uri.Parse(track.Uri)!);
-                var probe = AudioProbe.Inspect(source, Files.CoverDir);
-                // плёнка «по типу кассеты» звучит как та кассета, что нарисована для этого трека
-                var info = new Hoditman.Core.Library.TrackInfo { Path = track.FilePath ?? track.FileName };
-                if (probe.Format.SampleRate > 0) info.SampleRate = probe.Format.SampleRate;
-                if (probe.Format.BitDepth > 0) info.BitDepth = probe.Format.BitDepth;
-                if (probe.Format.BitRate > 0) info.Bitrate = probe.Format.BitRate;
-                try { Engine.Chain.Tape.Cassette = info.Decision.Kind; }
-                catch (Exception) { Engine.Chain.Tape.Cassette = track.Cassette; }
-                string key = TrackWear.KeyOf(probe.Tags.Artist.Length > 0 ? probe.Tags.Artist : track.Artist,
-                                             probe.Tags.Title.Length > 0 ? probe.Tags.Title : track.Title, track.FileName);
-                if (!Engine.Load(source, probe.Format, key)) return false;
-                cover = probe.CoverPath ?? CoverLoader.For(track);
-                title = !string.IsNullOrWhiteSpace(probe.Tags.Title) ? probe.Tags.Title
-                      : (!string.IsNullOrWhiteSpace(track.Title) ? track.Title : Path.GetFileNameWithoutExtension(track.FileName));
-                artist = LibraryTrack.CleanTag(!string.IsNullOrWhiteSpace(probe.Tags.Artist) ? probe.Tags.Artist : track.Artist);
-                album = LibraryTrack.CleanTag(!string.IsNullOrWhiteSpace(probe.Tags.Album) ? probe.Tags.Album : track.Album);
-                if (track.Cover is null) track.Cover = cover;
-                if (!track.HasTags)
-                {
-                    track.Title = title;
-                    track.Artist = artist;
-                    track.Album = album;
-                    track.SampleRate = probe.Format.SampleRate;
-                    track.BitDepth = probe.Format.BitDepth;
-                    track.BitRate = probe.Format.BitRate;
-                    track.HasTags = true;
-                    TagCache.Store(track);
-                }
-                return true;
+                var o = Open(track);
+                return Engine.Load(o.Source, o.Format, o.WearKey, o.Cassette) ? o : null;
             });
         }
         finally
@@ -629,7 +757,7 @@ public sealed class PlayerHub
             if (next.Index >= 0 && next.Index < Queue.Count) return await LoadIndexAsync(next.Index, next.Play, direction);
         }
 
-        if (!loaded)
+        if (opened is null)
         {
             _preview = null;
             SetStatus(Tr.F(Resource.String.status_open_failed, Engine.LastError ?? Tr.S(Resource.String.unknown_error)));
@@ -637,17 +765,7 @@ public sealed class PlayerHub
             return false;
         }
 
-        CoverPath = cover;
-        TagTitle = title;
-        TagArtist = artist;
-        TagAlbum = album;
-        _preview = null;
-        foreach (var item in Queue) item.IsCurrent = false;
-        track.IsCurrent = true;
-        track.SampleRate = Engine.Format.SampleRate;
-        track.BitDepth = Engine.Format.BitDepth;
-        track.BitRate = Engine.Format.BitRate;
-        if (track.Kind.Length == 0) track.Kind = Engine.Format.CodecName.ToUpperInvariant();
+        Show(opened);
 
         if (play) Engine.Play();
         TrackChanged?.Invoke(this, EventArgs.Empty);
@@ -727,7 +845,8 @@ public sealed class PlayerHub
         int index;
         if (Shuffle && Queue.Count > 1)
         {
-            do { index = _random.Next(Queue.Count); } while (index == from);
+            index = direction > 0 && from == CurrentIndex ? ShuffledNext() : RandomExcept(from);
+            _shuffled = null;
         }
         else
         {

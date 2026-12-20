@@ -160,4 +160,15 @@
     <string name="hp_about" formatted="false">OPRA — қауымдастық жүргізетін құлаққаптар мен эквалайзер қисықтарының ашық каталогы</string>
     <string name="lyrics" formatted="false">Ән мәтіні</string>
     <string name="order_reset" formatted="false">Нөмір бойынша</string>
+    <string name="join_title" formatted="false">Тректер арасында</string>
+    <string name="join_off" formatted="false">Үзіліспен</string>
+    <string name="join_gapless" formatted="false">Үзіліссіз</string>
+    <string name="join_crossfade" formatted="false">Араластырып өту</string>
+    <string name="join_off_hint" formatted="false">Келесі трек ағымдағысы біткенде ашылады</string>
+    <string name="join_gapless_hint" formatted="false">Келесі трек алдын ала ашылады және ағымдағысы біткен жерден дәл басталады</string>
+    <string name="join_crossfade_hint" formatted="false">Бір тректің соңы келесісінің басына біртіндеп ауысады. Жиілігі басқа трек ағымдағысына бейімделеді</string>
+    <string name="join_length" formatted="false">Өту ұзақтығы</string>
+    <string name="join_seconds" formatted="false">{0} с</string>
+    <string name="join_albums" formatted="false">Альбомдарды араластырмау</string>
+    <string name="join_albums_hint" formatted="false">Бір альбомның көрші тректері үзіліссіз ойнайды</string>
 </resources>

@@ -202,3 +202,14 @@ hp_quieter|Level keseluruhan turun {0} dB agar penguatan tidak membuat suara pec
 hp_about|OPRA adalah katalog terbuka headphone dan kurva EQ yang dikelola komunitas
 lyrics|Lirik
 order_reset|Menurut nomor
+join_title|Di antara lagu
+join_off|Dengan jeda
+join_gapless|Tanpa jeda
+join_crossfade|Crossfade
+join_off_hint|Lagu berikutnya dibuka setelah lagu saat ini selesai
+join_gapless_hint|Lagu berikutnya dibuka lebih awal dan mulai tepat di akhir lagu saat ini
+join_crossfade_hint|Akhir satu lagu menyatu dengan awal lagu berikutnya. Lagu dengan sample rate lain disesuaikan dengan lagu saat ini
+join_length|Durasi crossfade
+join_seconds|{0} dtk
+join_albums|Jangan campur album
+join_albums_hint|Lagu berurutan dari satu album diputar tanpa jeda

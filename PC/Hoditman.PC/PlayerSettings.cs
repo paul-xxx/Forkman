@@ -27,6 +27,15 @@ public sealed class PlayerSettings
     /// <summary>Устройство вывода (ID из Windows; пусто — системное по умолчанию).</summary>
     public string OutputDevice { get; set; } = "";
 
+    /// <summary>Что между треками: пауза, стык без пауз или сведение.</summary>
+    public Hoditman.Core.Sound.JoinMode Join { get; set; } = Hoditman.Core.Sound.JoinMode.Gapless;
+
+    /// <summary>Длина сведения, секунд.</summary>
+    public int CrossfadeSeconds { get; set; } = 5;
+
+    /// <summary>При сведении соседние треки одного альбома стыковать без пауз, а не сводить.</summary>
+    public bool AlbumsGapless { get; set; } = true;
+
     /// <summary>Язык интерфейса (код из <see cref="Loc.Languages"/>; пусто — как в системе).</summary>
     public string Language { get; set; } = "";
 }

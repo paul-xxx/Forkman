@@ -58,13 +58,14 @@ public sealed class PlayerEngine : IDisposable
         bool playing = IsPlaying;
         double pos = PositionSeconds;
         Stop();
+        CancelNext();
         _out.Dispose();
         OutputMode = mode;
         OutputDevice = device;
         OutputNote = null;
         _out = CreateOutput(mode, device);
-        if (CurrentPath.Length == 0 || _sourceFrames == 0) return;
-        int rate = _out.PreferredRate(Format.SampleRate);
+        if (CurrentPath.Length == 0 || Frames == 0) return;
+        int rate = RateFor(Format);
         if (rate != SampleRate)
         {
             if (!Load(CurrentPath)) return;
@@ -74,13 +75,6 @@ public sealed class PlayerEngine : IDisposable
     }
     private CancellationTokenSource? _cts;
 
-    private float[] _source = Array.Empty<float>();
-    private int _sourceFrames;                 // всего кадров (пока идёт декодирование — оценка по длительности)
-    private volatile int _decodedFrames;       // сколько уже раскодировано
-    private volatile bool _decodeDone = true;
-    private Process? _decoder;
-    private int _decodeGeneration;
-    private int _feedFrame;
     private int _seekFrame = -1;
     private readonly object _lock = new();
     private float[] _pending = new float[4096 * Channels];
@@ -95,19 +89,30 @@ public sealed class PlayerEngine : IDisposable
     /// <summary>Настройки эффектов (восстанавливаются из сессии при запуске).</summary>
     public SoundSettings Settings { get; set; } = new();
     public double Volume { get; set; } = 0.9;
-    public string CurrentPath { get; private set; } = "";
-    public TrackInfo? Track { get; private set; }
+    private readonly TrackJoiner<TrackDeck> _join = new();
+    private TrackDeck? _spare;                // следующий открыт заранее, но на другой частоте: в тот же поток не встанет
+    private int _spareOutput;                 // частота вывода для него: на стыке спрашивать устройство уже нельзя
+    private int _trackRate = 48_000;          // частота, на которой раскодированы и сшиты треки
+    private Resampler? _resampler;            // из неё — в частоту вывода (null — они совпали)
+    private TrackDeck? _started, _finished;
+    private int _prepareRun;
+    private string? _failedNext;
+    private double _crossfade = 5;
+
+    private int Frames => _join.Current?.Frames ?? 0;
+    public string CurrentPath => _join.Current?.Path ?? "";
+    public TrackInfo? Track => _join.Current?.Track;
     /// <summary>Параметры потока (кодек, частота, разрядность) — для строки формата на экране.</summary>
-    public TrackFormat Format { get; private set; } = new();
+    public TrackFormat Format => _join.Current?.Format ?? new TrackFormat();
     /// <summary>Путь к извлечённой обложке (null — обложки нет).</summary>
-    public string? CoverPath { get; private set; }
+    public string? CoverPath => _join.Current?.CoverPath;
     /// <summary>Метаданные из тегов (если они есть в файле).</summary>
-    public string TagTitle { get; private set; } = "";
-    public string TagArtist { get; private set; } = "";
-    public string TagAlbum { get; private set; } = "";
-    public double Duration => _sourceFrames / (double)SampleRate;
+    public string TagTitle => _join.Current?.Tags.Title ?? "";
+    public string TagArtist => _join.Current?.Tags.Artist ?? "";
+    public string TagAlbum => _join.Current?.Tags.Album ?? "";
+    public double Duration => Frames / (double)_trackRate;
     /// <summary>Фоновое декодирование закончено (длительность точная).</summary>
-    public bool DecodeFinished => _decodeDone;
+    public bool DecodeFinished => _join.Current?.Done ?? true;
     public bool IsPlaying => _cts is not null && !_cts.IsCancellationRequested && !_out.IsPaused;
     public string? LastError { get; private set; }
     /// <summary>Пик последнего обработанного блока (диагностика: слышно ли вообще что-то).</summary>
@@ -117,6 +122,8 @@ public sealed class PlayerEngine : IDisposable
     public event EventHandler? PositionChanged;
     /// <summary>Трек доиграл до конца (приходит из потока вывода).</summary>
     public event EventHandler? Ended;
+    /// <summary>Без остановки зазвучал следующий трек (приходит из потока вывода).</summary>
+    public event Action<TrackDeck>? Advanced;
     private bool _endedSignalled;
 
     /// <summary>
@@ -128,7 +135,7 @@ public sealed class PlayerEngine : IDisposable
         get
         {
             if (_cts is null) return Math.Clamp(_frozenPosition, 0, Math.Max(0, Duration));
-            double fed = Interlocked.Read(ref _framesFed) / (double)SampleRate;
+            double fed = Interlocked.Read(ref _framesFed) / (double)_trackRate;
             double latency = _out.LatencyMs / 1000.0;
             return Math.Clamp(Math.Max(0, fed - latency), 0, Math.Max(0, Duration));
         }
@@ -137,26 +144,35 @@ public sealed class PlayerEngine : IDisposable
     /// <summary>Встать на позицию, не начиная играть (восстановление прошлой сессии).</summary>
     public void SetPositionWhilePaused(double seconds)
     {
-        int frame = (int)Math.Clamp(seconds * SampleRate, 0, Math.Max(0, _sourceFrames - 1));
+        int frame = (int)Math.Clamp(seconds * _trackRate, 0, Math.Max(0, Frames - 1));
         _seekFrame = frame;
-        _frozenPosition = frame / (double)SampleRate;
+        _frozenPosition = frame / (double)_trackRate;
         Interlocked.Exchange(ref _framesFed, frame);
+    }
+
+    /// <summary>
+    /// Частота обработки для трека. Он раскодируется в память целиком (float, стерео): длинный микс на
+    /// 96/192 кГц занял бы гигабайты — такие играем на базовой частоте своей «семьи» (44,1 / 48 кГц).
+    /// </summary>
+    private int RateFor(TrackFormat format)
+    {
+        int rate = _out.PreferredRate(format.SampleRate);
+        return rate > 48_000 && format.Duration * rate * Channels * sizeof(float) > MaxDecodedBytes
+            ? _out.PreferredRate(rate % 11_025 == 0 ? 44_100 : 48_000) : rate;
     }
 
     /// <summary>
     /// Открыть трек. Декодирование потоковое: ffmpeg отдаёт float прямо в память (без
     /// временного WAV на диске), играть можно, как только готова первая секунда — остальное
-    /// докодируется в фоне. Обложка и теги читаются параллельно.
+    /// докодируется в фоне. Обложка и теги читаются параллельно. Если этот трек уже открыт заранее, берётся он.
     /// </summary>
     public bool Load(string path)
     {
         Stop();
-        CancelDecode();
+        Interlocked.Increment(ref _prepareRun);
         LastError = null;
         try
         {
-            // формат и длительность — первым: по длительности выделяем буфер сразу целиком
-            Format = MediaProbe.Probe(path);
             if (OutputMode == OutputMode.Exclusive && _out is not WasapiOut { Exclusive: true })
             {
                 // прошлый трек пришлось играть в обычном режиме (карта была занята) — пробуем снова
@@ -164,49 +180,23 @@ public sealed class PlayerEngine : IDisposable
                 _out = CreateOutput(OutputMode, OutputDevice);
                 OutputNote = null;
             }
-            SampleRate = _out.PreferredRate(Format.SampleRate);
-            // трек раскодируется в память целиком (float, стерео): длинный микс на 96/192 кГц
-            // занял бы гигабайты — такие играем на базовой частоте своей «семьи» (44,1 / 48 кГц)
-            if (SampleRate > 48_000 && Format.Duration * SampleRate * Channels * sizeof(float) > MaxDecodedBytes)
-                SampleRate = _out.PreferredRate(SampleRate % 11_025 == 0 ? 44_100 : 48_000);
-            var coverTask = Task.Run(() => MediaProbe.ExtractCover(path, Path.Combine(Path.GetTempPath(), "hoditman-covers")));
-            var tagsTask = Task.Run(() => MediaProbe.ReadTags(path));
-
-            StartDecode(path, Format.Duration);
-            // ждём первую секунду (или весь трек, если он короче / длительность неизвестна)
-            var sw = Stopwatch.StartNew();
-            while (!_decodeDone && _decodedFrames < SampleRate && sw.ElapsedMilliseconds < 15_000) Thread.Sleep(5);
-            if (_decodeDone && _decodedFrames == 0)
-                throw new InvalidOperationException(LastError ?? Loc.T("ffmpeg_failed"));
-
-            _feedFrame = 0;
-            CurrentPath = path;
-            Track = new TrackInfo
+            var ready = _join.Next ?? _spare;
+            if (ready is null || ready.Path != path || ready.SampleRate != DecodeRate(ready.Format))
             {
-                Path = path,
-                Title = Path.GetFileNameWithoutExtension(path)
-            };
+                // старый трек отпускаем до открытия нового: вместе они могли бы занять слишком много памяти
+                Close(_join.Open(null));
+                var format = MediaProbe.Probe(path);
+                ready = new TrackDeck(path, format, DecodeRate(format));
+            }
+            ready.Seek(0);
+            SampleRate = RateFor(ready.Format);
+            if (ReferenceEquals(_spare, ready)) _spare = null;
+            Close(_join.Open(ready));
+            CancelNext();
+            SetTrackRate(ready.SampleRate);
 
-            // параметры из медиатеки: ffmpeg знает больше, чем заголовок (например, ALAC в m4a)
-            if (Format.SampleRate > 0) Track.SampleRate = Format.SampleRate;
-            if (Format.BitDepth > 0) Track.BitDepth = Format.BitDepth;
-            if (Format.BitRate > 0) Track.Bitrate = Format.BitRate;
-
-            CoverPath = coverTask.Result;
-            var tags = tagsTask.Result;
-            TagTitle = tags.Title;
-            TagArtist = tags.Artist;
-            TagAlbum = tags.Album;
-
-            // плёнка «по типу кассеты» звучит как та кассета, что нарисована для этого трека
-            _chain.Tape.Cassette = Track.Decision.Kind;
             _chain.Configure(SampleRate);
-            // HFX: полоса среза и модель сети — по кодеку и битрейту, как в прошивке
-            _chain.Hfx.SetSourceCodec(Format.CodecName, Format.BitRate, Format.SampleRate);
-            string wearKey = TrackWear.KeyOf(TagArtist, TagTitle, path);
-            Wear.Enabled = Settings.TrackWear;
-            Wear.Begin(wearKey, Duration);
-            _chain.Tape.SetTrack(wearKey, Duration, Wear.Plays);
+            Enter(ready);
             Settings.ApplyTo(_chain);
             _chain.Reset();            // новый трек: эффекты сразу на местах, без памяти о прошлом
             Interlocked.Exchange(ref _framesFed, 0);
@@ -216,117 +206,126 @@ public sealed class PlayerEngine : IDisposable
         }
         catch (Exception ex)
         {
-            CancelDecode();
+            Close(_join.Open(null));
+            CancelNext();
             LastError = ex.Message;
-            _source = Array.Empty<float>();
-            _sourceFrames = 0;
-            _decodedFrames = 0;
-            _decodeDone = true;
             return false;
         }
     }
 
-    // ─── потоковое декодирование ───────────────────────────────────────────
-    private void StartDecode(string path, double durationSeconds)
+    /// <summary>Что в цепочке зависит от трека. На стыке меняется на ходу, без сброса.</summary>
+    private void Enter(TrackDeck deck)
     {
-        int estimate = durationSeconds > 0 ? (int)Math.Ceiling(durationSeconds * SampleRate) : 0;
-        _source = new float[Math.Max(estimate, SampleRate * 10) * Channels];
-        _sourceFrames = estimate;
-        _decodedFrames = 0;
-        _decodeDone = false;
-        int generation = ++_decodeGeneration;
-
-        var psi = new ProcessStartInfo
-        {
-            FileName = FFTools.Ffmpeg,
-            RedirectStandardError = true,
-            RedirectStandardOutput = true,
-            UseShellExecute = false,
-            CreateNoWindow = true
-        };
-        foreach (var arg in new[]
-                 {
-                     "-hide_banner", "-loglevel", "error", "-nostdin", "-i", path, "-vn",
-                     "-ac", Channels.ToString(CultureInfo.InvariantCulture),
-                     "-ar", SampleRate.ToString(CultureInfo.InvariantCulture),
-                     "-f", "f32le", "-c:a", "pcm_f32le", "-"
-                 })
-            psi.ArgumentList.Add(arg);
-
-        var proc = Process.Start(psi) ?? throw new InvalidOperationException(Loc.T("ffmpeg_not_started"));
-        _decoder = proc;
-        var errTask = proc.StandardError.ReadToEndAsync();
-        var thread = new Thread(() => DecodeLoop(proc, errTask, generation))
-        {
-            IsBackground = true,
-            Name = "hoditman-decode",
-            Priority = ThreadPriority.BelowNormal
-        };
-        thread.Start();
+        // плёнка «по типу кассеты» звучит как та кассета, что нарисована для этого трека
+        _chain.Tape.Cassette = deck.Track.Decision.Kind;
+        // HFX: полоса среза и модель сети — по кодеку и битрейту, как в прошивке
+        _chain.Hfx.SetSourceCodec(deck.Format.CodecName, deck.Format.BitRate, deck.Format.SampleRate);
+        Wear.Enabled = Settings.TrackWear;
+        Wear.Begin(deck.WearKey, deck.Duration);
+        _chain.Tape.SetTrack(deck.WearKey, deck.Duration, Wear.Plays);
     }
 
-    private void DecodeLoop(Process proc, Task<string> errTask, int generation)
+    /// <summary>
+    /// На какой частоте раскодировать. Обычно на родной: соседние треки сшиваются отсчёт в отсчёт, и
+    /// уже общий поток пересчитывается под вывод. Если пересчитывать каждый трек отдельно, фильтр на
+    /// их краях видит тишину, и на стыке остаётся провал. DSD и выше 96 кГц — сразу на частоте вывода.
+    /// </summary>
+    private int DecodeRate(TrackFormat format)
     {
-        var buffer = new byte[256 * 1024];
-        int carry = 0;                 // байты неполного кадра с прошлого чтения
-        int frameBytes = Channels * sizeof(float);
-        try
-        {
-            var stream = proc.StandardOutput.BaseStream;
-            while (generation == _decodeGeneration)
-            {
-                int read = stream.Read(buffer, carry, buffer.Length - carry);
-                if (read <= 0) break;
-                int total = carry + read;
-                int frames = total / frameBytes;
-                if (frames > 0)
-                {
-                    int at = _decodedFrames;
-                    var src = _source;
-                    if ((at + frames) * Channels > src.Length)
-                    {
-                        // длительность была неизвестна или занижена — растим буфер
-                        var bigger = new float[Math.Max(src.Length * 3 / 2, (at + frames) * Channels)];
-                        Array.Copy(src, bigger, at * Channels);
-                        lock (_lock) { _source = bigger; }
-                        src = bigger;
-                    }
-                    Buffer.BlockCopy(buffer, 0, src, at * frameBytes, frames * frameBytes);
-                    _decodedFrames = at + frames;
-                    if (_decodedFrames > _sourceFrames) _sourceFrames = _decodedFrames;
-                }
-                carry = total - frames * frameBytes;
-                if (carry > 0) Buffer.BlockCopy(buffer, frames * frameBytes, buffer, 0, carry);
-            }
-            proc.WaitForExit(5_000);
-            if (generation == _decodeGeneration && _decodedFrames == 0)
-            {
-                string err = errTask.Wait(2_000) ? errTask.Result : "";
-                LastError = "ffmpeg: " + (err.Length > 400 ? err[^400..] : err);
-            }
-        }
-        catch (Exception ex)
-        {
-            if (generation == _decodeGeneration) LastError = ex.Message;
-        }
-        finally
-        {
-            if (generation == _decodeGeneration)
-            {
-                _sourceFrames = _decodedFrames;     // точная длина — по факту
-                _decodeDone = true;
-            }
-            try { proc.Dispose(); } catch (Exception) { }
-        }
+        int output = RateFor(format), own = format.SampleRate;
+        if (own == output || own < 8_000 || own > 96_000) return output;
+        return format.Duration * own * Channels * sizeof(float) > MaxDecodedBytes ? output : own;
     }
 
-    private void CancelDecode()
+    private void SetTrackRate(int rate)
     {
-        Interlocked.Increment(ref _decodeGeneration);
-        var proc = _decoder;
-        _decoder = null;
-        if (proc is null) return;
-        try { if (!proc.HasExited) proc.Kill(); } catch (Exception) { }
+        _trackRate = rate;
+        _resampler = rate == SampleRate ? null : new Resampler(rate, SampleRate, (buffer, frames) => Pull(buffer, frames));
+        ApplyJoin();
+    }
+
+    /// <summary>Сшитый поток на частоте треков (под _lock).</summary>
+    private int Pull(float[] buffer, int frames)
+    {
+        int n = _join.Read(buffer, frames, out var started, out var finished);
+        if (started is not null) _started = started;
+        if (finished is not null) _finished = finished;
+        return n;
+    }
+
+    private static void Close(params TrackDeck?[] decks)
+    {
+        foreach (var deck in decks) deck?.Close();
+    }
+
+    // ─── следующий трек ────────────────────────────────────────────────────
+    /// <summary>Что между треками и сколько секунд длится сведение.</summary>
+    public void SetJoin(JoinMode mode, double seconds)
+    {
+        _crossfade = seconds;
+        _join.Mode = mode;
+        ApplyJoin();
+        if (mode == JoinMode.Off) CancelNext();
+    }
+
+    private void ApplyJoin() => _join.Overlap = (long)(_crossfade * _trackRate);
+
+    /// <summary>Путь трека, который открыт (или открывается) следующим.</summary>
+    public string? NextPath { get; private set; }
+
+    /// <summary>
+    /// Открыть следующий трек заранее. При сведении он идёт на частоте текущего (подгонит ffmpeg).
+    /// Без сведения у каждого своя частота: в обычном выводе на стыке просто меняется пересчёт, а в
+    /// прямом карту переключат на новую частоту — заранее открытый файл сократит эту паузу.
+    /// </summary>
+    /// <param name="gapless">Не сводить с текущим (соседи по альбому).</param>
+    public void PrepareNext(string path, bool gapless)
+    {
+        if (path == NextPath || path == _failedNext || _join.Current is null) return;
+        CancelNext();
+        NextPath = path;
+        int run = _prepareRun;
+        bool blend = _join.Mode == JoinMode.Crossfade && !gapless;
+        int rate = _trackRate;
+        Task.Run(() =>
+        {
+            TrackDeck? deck = null;
+            int output = 0;
+            try
+            {
+                var format = MediaProbe.Probe(path);
+                output = RateFor(format);
+                deck = new TrackDeck(path, format, blend ? rate : DecodeRate(format));
+            }
+            catch (Exception ex)
+            {
+                _failedNext = path;
+#if DEBUG
+                _failedWhy = ex.Message;
+#else
+                _ = ex;
+#endif
+            }        // откроется (или сообщит об ошибке) обычным путём
+            lock (_lock)
+            {
+                if (deck is null || run != _prepareRun) { deck?.Close(); return; }
+                if (deck.SampleRate == _trackRate && (blend || output == SampleRate || _out is not WasapiOut { Exclusive: true })) Close(_join.Prepare(deck, gapless));
+                else (_spare, _spareOutput) = (deck, output);
+            }
+        });
+    }
+
+    /// <summary>Следующий изменился (очередь, повтор, перемешивание) — заранее открытый не нужен.</summary>
+    public void CancelNext()
+    {
+        Interlocked.Increment(ref _prepareRun);
+        NextPath = null;
+        lock (_lock)
+        {
+            Close(_join.Prepare(null));
+            Close(_spare);
+            _spare = null;
+        }
     }
 
     /// <summary>
@@ -347,7 +346,7 @@ public sealed class PlayerEngine : IDisposable
 
     public void Play()
     {
-        if (_sourceFrames == 0) return;
+        if (Frames == 0) return;
         if (_cts is not null)
         {
             _out.Resume();
@@ -356,8 +355,8 @@ public sealed class PlayerEngine : IDisposable
 
         if (_seekFrame >= 0)
         {
-            _feedFrame = _seekFrame;
             Interlocked.Exchange(ref _framesFed, _seekFrame);
+            MoveTo(_seekFrame);
             _seekFrame = -1;
         }
 
@@ -410,18 +409,26 @@ public sealed class PlayerEngine : IDisposable
         }
         _out.Silence();
         lock (_lock) { _chain.Reset(); }
-        _feedFrame = 0;
+        MoveTo(0);
         lock (_lock) { _pendingFrames = 0; _pendingPos = 0; }
+    }
+
+    private void MoveTo(int frame)
+    {
+        _join.Current?.Seek(frame);
+        Close(_join.Moved(frame));
+        _resampler?.Reset();
+        _endedSignalled = false;
     }
 
     public void Seek(double seconds)
     {
-        int frame = (int)Math.Clamp(seconds * SampleRate, 0, Math.Max(0, _sourceFrames - 1));
+        int frame = (int)Math.Clamp(seconds * _trackRate, 0, Math.Max(0, Frames - 1));
         bool wasPlaying = _cts is not null;
         Stop();
         _seekFrame = frame;
         // на паузе позиция должна сразу показывать новое место
-        _frozenPosition = frame / (double)SampleRate;
+        _frozenPosition = frame / (double)_trackRate;
         Interlocked.Exchange(ref _framesFed, frame);
         if (wasPlaying) Play();
     }
@@ -430,7 +437,7 @@ public sealed class PlayerEngine : IDisposable
     {
         if (_seekFrame >= 0)
         {
-            _feedFrame = _seekFrame;
+            MoveTo(_seekFrame);
             _seekFrame = -1;
         }
 
@@ -454,14 +461,45 @@ public sealed class PlayerEngine : IDisposable
         return frames;
     }
 
+    /// <summary>Сшитый поток на частоте вывода: −1 — данных ещё нет, 0 — всё доиграло.</summary>
+    private int Joined(int frames)
+    {
+        if (_resampler is null) return Pull(_pending, frames);
+        int n = _resampler.Read(_pending, frames);
+        return n == 0 && !_resampler.Ended ? -1 : n;
+    }
+
     private bool Refill()
     {
         const int chunkFrames = 2048;
         if (_pending.Length < chunkFrames * Channels) Array.Resize(ref _pending, chunkFrames * Channels);
 
-        int ready = _decodeDone ? _sourceFrames : _decodedFrames;
-        int remaining = ready - _feedFrame;
-        if (remaining <= 0 && !_decodeDone)
+        int n;
+        TrackDeck? started, finished;
+        lock (_lock)
+        {
+            _started = _finished = null;
+            n = Joined(chunkFrames);
+            if (n == 0 && _spare is { } other && (_spareOutput == SampleRate || _out is not WasapiOut { Exclusive: true }))
+            {
+                // у следующего другая частота, но вывод тот же: поток не прерывается, меняется только пересчёт
+                _spare = null;
+                _finished = _join.Current;
+                Close(Array.FindAll(_join.Open(other), d => d != _finished));
+                SetTrackRate(other.SampleRate);
+                _started = other;
+                n = Joined(chunkFrames);
+            }
+            started = _started;
+            finished = _finished;
+            if (started is not null)
+            {
+                NextPath = null;
+                Enter(started);
+            }
+        }
+        finished?.Close();
+        if (n < 0)
         {
             // декодер ещё не дошёл сюда (сразу после открытия или перемотки вперёд) —
             // короткая тишина, позиция не двигается
@@ -470,7 +508,7 @@ public sealed class PlayerEngine : IDisposable
             _pendingPos = 0;
             return true;
         }
-        if (remaining <= 0)
+        if (n == 0)
         {
             if (!_endedSignalled)
             {
@@ -479,14 +517,15 @@ public sealed class PlayerEngine : IDisposable
             }
             return false;
         }
-        int n = Math.Min(chunkFrames, remaining);
-
-        lock (_lock) { Array.Copy(_source, _feedFrame * Channels, _pending, 0, n * Channels); }
+        long position = _join.Position;
+#if DEBUG
+        Tap?.Invoke(_pending, n);
+#endif
         float volume = (float)Volume;
 
         lock (_lock)
         {
-            _chain.Tape.Position = _feedFrame / (double)SampleRate;
+            _chain.Tape.Position = Math.Max(0, position / (double)_trackRate - n / (double)SampleRate);
             _chain.ProcessInterleaved(_pending.AsSpan(0, n * Channels));
             if (Wear.Advance(n / (double)SampleRate)) _chain.Tape.Plays = Wear.Plays;
             // уровни для полосок — до регулятора громкости: индикатор показывает музыку,
@@ -503,13 +542,20 @@ public sealed class PlayerEngine : IDisposable
             BlocksProcessed++;
         }
 
-        _feedFrame += n;
-        Interlocked.Add(ref _framesFed, n);
+        Interlocked.Exchange(ref _framesFed, position);
+        if (started is not null) Advanced?.Invoke(started);      // когда позиция уже отсчитывается от его начала
         _pendingFrames = n;
         _pendingPos = 0;
         PositionChanged?.Invoke(this, EventArgs.Empty);
         return true;
     }
+
+#if DEBUG
+    /// <summary>Автотест: звук после стыка треков, до эффектов.</summary>
+    internal Action<float[], int>? Tap;
+    internal string JoinState => $"{_join.Mode}, поток {_trackRate}→{SampleRate}, готов {_join.Next?.SampleRate}, запасной {_spare?.SampleRate}, не открылся {_failedNext} {_failedWhy}";
+    private string? _failedWhy;
+#endif
 
     // уровни трёх полос для «живых» полосок у играющего трека: низ / середина / верх
     private float _lpLow, _lpMid;
@@ -545,7 +591,8 @@ public sealed class PlayerEngine : IDisposable
     public void Dispose()
     {
         Stop();
-        CancelDecode();
+        CancelNext();
+        Close(_join.Open(null));
         _out.Dispose();
     }
 }

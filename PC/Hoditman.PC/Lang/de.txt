@@ -204,3 +204,14 @@ hp_quieter|Der Gesamtpegel ist {0} dB niedriger, damit Anhebungen nicht überste
 hp_about|OPRA ist ein offenes, von der Community gepflegtes Verzeichnis von Kopfhörern und EQ-Kurven
 lyrics|Songtext
 order_reset|Nach Nummer
+join_title|Zwischen den Titeln
+join_off|Mit Pause
+join_gapless|Ohne Pause
+join_crossfade|Überblenden
+join_off_hint|Der nächste Titel wird nach dem Ende des aktuellen geöffnet
+join_gapless_hint|Der nächste Titel ist schon geöffnet und beginnt genau dort, wo der aktuelle endet
+join_crossfade_hint|Das Ende eines Titels geht in den Anfang des nächsten über. Titel mit anderer Abtastrate werden an den aktuellen angepasst
+join_length|Dauer der Überblendung
+join_seconds|{0} s
+join_albums|Alben nicht überblenden
+join_albums_hint|Aufeinanderfolgende Titel eines Albums laufen ohne Pause

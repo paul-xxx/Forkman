@@ -204,3 +204,14 @@ hp_quieter|Le niveau général baisse de {0} dB pour éviter la saturation
 hp_about|OPRA est un répertoire ouvert de casques et de courbes d’égalisation, tenu par la communauté
 lyrics|Paroles
 order_reset|Par numéro
+join_title|Entre les morceaux
+join_off|Avec une pause
+join_gapless|Sans blanc
+join_crossfade|Fondu enchaîné
+join_off_hint|Le morceau suivant s’ouvre après la fin du morceau en cours
+join_gapless_hint|Le morceau suivant est ouvert à l’avance et commence exactement où le précédent s’arrête
+join_crossfade_hint|La fin d’un morceau se fond dans le début du suivant. Un morceau d’une autre fréquence est adapté à celle en cours
+join_length|Durée du fondu
+join_seconds|{0} s
+join_albums|Ne pas fondre les albums
+join_albums_hint|Les morceaux voisins d’un même album s’enchaînent sans blanc

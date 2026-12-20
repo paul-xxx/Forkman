@@ -28,6 +28,7 @@ public partial class SettingsWindow : Window
         WindowBox.IsChecked = settings.RememberWindow;
         DiscordBox.IsChecked = settings.DiscordPresence;
         CoversBox.IsChecked = settings.DiscordCovers;
+        FillJoin();
         FillOutput();
         DiscordIdBox.Text = DiscordPresence.EffectiveAppId(settings.DiscordAppId);
         RefreshAssociation();
@@ -49,6 +50,54 @@ public partial class SettingsWindow : Window
         _settings.ResumePosition = ResumeBox.IsChecked == true;
         _settings.AutoPlay = AutoPlayBox.IsChecked == true;
         _settings.RememberWindow = WindowBox.IsChecked == true;
+        _save();
+    }
+
+    // ─── что между треками ─────────────────────────────────────────────────
+    private bool _joinLoading = true;
+
+    private void FillJoin()
+    {
+        _joinLoading = true;
+        JoinBox.ItemsSource = new[] { Loc.T("join_off"), Loc.T("join_gapless"), Loc.T("join_crossfade") };
+        JoinBox.SelectedIndex = (int)_settings.Join;
+        CrossfadeSlider.Value = _settings.CrossfadeSeconds;
+        AlbumsBox.IsChecked = _settings.AlbumsGapless;
+        _joinLoading = false;
+        ShowJoin();
+    }
+
+    private void ShowJoin()
+    {
+        JoinHint.Text = Loc.T(_settings.Join switch
+        {
+            Hoditman.Core.Sound.JoinMode.Off => "join_off_hint",
+            Hoditman.Core.Sound.JoinMode.Gapless => "join_gapless_hint",
+            _ => "join_crossfade_hint"
+        });
+        CrossfadeText.Text = Loc.F("join_seconds", _settings.CrossfadeSeconds);
+        CrossfadeBody.Visibility = _settings.Join == Hoditman.Core.Sound.JoinMode.Crossfade ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void Join_Changed(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (_joinLoading) return;
+        _settings.Join = (Hoditman.Core.Sound.JoinMode)Math.Max(0, JoinBox.SelectedIndex);
+        ShowJoin();
+        _save();
+    }
+
+    private void Crossfade_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (_joinLoading) return;
+        _settings.CrossfadeSeconds = (int)Math.Round(e.NewValue);
+        ShowJoin();
+        _save();
+    }
+
+    private void Albums_Changed(object sender, RoutedEventArgs e)
+    {
+        _settings.AlbumsGapless = AlbumsBox.IsChecked == true;
         _save();
     }
 

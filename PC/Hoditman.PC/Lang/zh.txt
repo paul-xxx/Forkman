@@ -202,3 +202,14 @@ hp_quieter|整体音量降低 {0} dB，避免提升时失真
 hp_about|OPRA 是由社区维护的开放耳机与均衡曲线目录
 lyrics|歌词
 order_reset|按编号
+join_title|曲目之间
+join_off|有停顿
+join_gapless|无缝播放
+join_crossfade|交叉淡化
+join_off_hint|当前曲目结束后再打开下一首
+join_gapless_hint|提前打开下一首，并在当前曲目结束处准确接上
+join_crossfade_hint|一首的结尾与下一首的开头平滑融合。采样率不同的曲目会转换为当前采样率
+join_length|淡化时长
+join_seconds|{0} 秒
+join_albums|专辑内不淡化
+join_albums_hint|同一专辑的相邻曲目无缝播放

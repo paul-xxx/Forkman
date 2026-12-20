@@ -158,4 +158,15 @@
     <string name="hp_about" formatted="false">OPRA là danh mục mở về tai nghe và đường cong EQ do cộng đồng duy trì</string>
     <string name="lyrics" formatted="false">Lời bài hát</string>
     <string name="order_reset" formatted="false">Theo số</string>
+    <string name="join_title" formatted="false">Giữa các bài</string>
+    <string name="join_off" formatted="false">Có khoảng nghỉ</string>
+    <string name="join_gapless" formatted="false">Liền mạch</string>
+    <string name="join_crossfade" formatted="false">Chuyển tiếp mờ dần</string>
+    <string name="join_off_hint" formatted="false">Bài tiếp theo mở sau khi bài hiện tại kết thúc</string>
+    <string name="join_gapless_hint" formatted="false">Bài tiếp theo được mở sẵn và bắt đầu đúng chỗ bài hiện tại kết thúc</string>
+    <string name="join_crossfade_hint" formatted="false">Cuối bài này hòa vào đầu bài sau. Bài có tần số lấy mẫu khác được chuyển theo bài hiện tại</string>
+    <string name="join_length" formatted="false">Thời lượng chuyển tiếp</string>
+    <string name="join_seconds" formatted="false">{0} giây</string>
+    <string name="join_albums" formatted="false">Không trộn album</string>
+    <string name="join_albums_hint" formatted="false">Các bài liền nhau trong một album phát liền mạch</string>
 </resources>

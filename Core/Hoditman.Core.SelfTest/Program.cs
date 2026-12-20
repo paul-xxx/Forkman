@@ -1181,6 +1181,7 @@ Console.WriteLine("\n── аналог: треск, плёнка, лампа �
     Check("выключено — звук не тронут", Math.Abs(Level(plain, 1000) - 20 * Math.Log10(0.3)) < 0.02);
 }
 
+JoinChecks.Run((what, ok, info) => Check(what, ok, info ?? ""));
 LyricsChecks.Run((what, ok, info) => Check(what, ok, info ?? ""));
 
 // ─── данные из комплекта: каждый файл загружается и меняет звук ─────────────

@@ -202,3 +202,14 @@ hp_quieter|Mức chung giảm {0} dB để phần tăng không làm vỡ tiếng
 hp_about|OPRA là danh mục mở về tai nghe và đường cong EQ do cộng đồng duy trì
 lyrics|Lời bài hát
 order_reset|Theo số
+join_title|Giữa các bài
+join_off|Có khoảng nghỉ
+join_gapless|Liền mạch
+join_crossfade|Chuyển tiếp mờ dần
+join_off_hint|Bài tiếp theo mở sau khi bài hiện tại kết thúc
+join_gapless_hint|Bài tiếp theo được mở sẵn và bắt đầu đúng chỗ bài hiện tại kết thúc
+join_crossfade_hint|Cuối bài này hòa vào đầu bài sau. Bài có tần số lấy mẫu khác được chuyển theo bài hiện tại
+join_length|Thời lượng chuyển tiếp
+join_seconds|{0} giây
+join_albums|Không trộn album
+join_albums_hint|Các bài liền nhau trong một album phát liền mạch

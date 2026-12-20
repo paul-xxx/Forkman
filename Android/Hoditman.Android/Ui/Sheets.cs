@@ -997,7 +997,12 @@ public sealed class SoundScreen : PageScreen
 /// <summary>Настройки — перенос SettingsWindow.xaml (то, что имеет смысл на телефоне): разделы и карточки.</summary>
 public sealed class SettingsScreen : PageScreen
 {
-    private readonly ToggleSwitch _resume, _autoPlay, _cassette, _tags;
+    private readonly ToggleSwitch _resume, _autoPlay, _cassette, _tags, _albums;
+    private readonly DarkCombo _join;
+    private readonly TextView _joinHint, _crossfadeText;
+    private readonly TrackSlider _crossfade;
+    private readonly LinearLayout _crossfadeBody;
+    private bool _joinSyncing;
     private readonly TextView _output;
     private readonly LinearLayout _folders;
     private readonly TextView _libraryInfo;
@@ -1018,6 +1023,30 @@ public sealed class SettingsScreen : PageScreen
         _autoPlay = new ToggleSwitch(host);
         _autoPlay.Toggled += on => { Hub.Settings.AutoPlay = on; Hub.SaveSession(); };
         AddCard().AddView(TitleRow(Tr.S(Resource.String.autoplay), Tr.S(Resource.String.autoplay_desc), _autoPlay));
+
+        // ── что между треками ───────────────────────────────────────────────────
+        var join = AddCard();
+        join.AddView(TitleRow(Tr.S(Resource.String.join_title), null, null));
+        _join = new DarkCombo(host);
+        _join.SelectionChanged += i => { Hub.Settings.Join = (JoinMode)i; Hub.ApplyJoin(); ShowJoin(); };
+        join.AddView(_join, Top(12, Skin.Dp(36)));
+        _joinHint = Skin.CardText("", 11, unchecked((int)0x99FFFFFF));
+        join.AddView(_joinHint, Top(8));
+        _crossfadeBody = Skin.Column();
+        _crossfadeBody.AddView(ValueRow(Tr.S(Resource.String.join_length), out _crossfadeText));
+        _crossfade = new TrackSlider(host, 1, 15) { Step = 1 };
+        _crossfade.Changing += v =>
+        {
+            if (_joinSyncing) return;
+            Hub.Settings.CrossfadeSeconds = (int)Math.Round(v);
+            _crossfadeText.Text = Tr.F(Resource.String.join_seconds, Hub.Settings.CrossfadeSeconds);
+        };
+        _crossfade.Committed += _ => { if (!_joinSyncing) Hub.ApplyJoin(); };
+        _crossfadeBody.AddView(_crossfade, Top(4));
+        _albums = new ToggleSwitch(host);
+        _albums.Toggled += on => { Hub.Settings.AlbumsGapless = on; Hub.ApplyJoin(); };
+        _crossfadeBody.AddView(TitleRow(Tr.S(Resource.String.join_albums), Tr.S(Resource.String.join_albums_hint), _albums), Top(10));
+        join.AddView(_crossfadeBody, Top(12));
 
         var output = AddCard();
         output.AddView(TitleRow(Tr.S(Resource.String.output), null, null));
@@ -1095,9 +1124,28 @@ public sealed class SettingsScreen : PageScreen
 
     public void Refresh() { if (Visible) OnShowing(); }
 
+    private void ShowJoin()
+    {
+        var mode = Hub.Settings.Join;
+        _joinHint.Text = Tr.S(mode switch
+        {
+            JoinMode.Off => Resource.String.join_off_hint,
+            JoinMode.Gapless => Resource.String.join_gapless_hint,
+            _ => Resource.String.join_crossfade_hint
+        });
+        _crossfadeBody.Visibility = mode == JoinMode.Crossfade ? ViewStates.Visible : ViewStates.Gone;
+    }
+
     protected override void OnShowing()
     {
         var s = Hub.Settings;
+        _joinSyncing = true;
+        _join.SetItems(new[] { Tr.S(Resource.String.join_off), Tr.S(Resource.String.join_gapless), Tr.S(Resource.String.join_crossfade) }, (int)s.Join);
+        _crossfade.Value = s.CrossfadeSeconds;
+        _crossfadeText.Text = Tr.F(Resource.String.join_seconds, s.CrossfadeSeconds);
+        _albums.Checked = s.AlbumsGapless;
+        _joinSyncing = false;
+        ShowJoin();
         var names = new List<string> { Tr.S(Resource.String.language_system) };
         names.AddRange(Tr.Languages.Select(l => l.Name));
         int current = Array.FindIndex(Tr.Languages, l => l.Tag == Tr.Language);

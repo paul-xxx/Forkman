@@ -164,4 +164,15 @@
     <string name="hp_about" formatted="false">OPRA to otwarty katalog słuchawek i krzywych korekcji prowadzony przez społeczność</string>
     <string name="lyrics" formatted="false">Tekst utworu</string>
     <string name="order_reset" formatted="false">Wg numerów</string>
+    <string name="join_title" formatted="false">Między utworami</string>
+    <string name="join_off" formatted="false">Z przerwą</string>
+    <string name="join_gapless" formatted="false">Bez przerw</string>
+    <string name="join_crossfade" formatted="false">Przenikanie</string>
+    <string name="join_off_hint" formatted="false">Następny utwór otwiera się po zakończeniu bieżącego</string>
+    <string name="join_gapless_hint" formatted="false">Następny utwór jest otwarty wcześniej i zaczyna się dokładnie tam, gdzie kończy się bieżący</string>
+    <string name="join_crossfade_hint" formatted="false">Koniec jednego utworu przechodzi w początek następnego. Utwór o innej częstotliwości jest dopasowywany do bieżącej</string>
+    <string name="join_length" formatted="false">Długość przenikania</string>
+    <string name="join_seconds" formatted="false">{0} s</string>
+    <string name="join_albums" formatted="false">Nie łącz albumów</string>
+    <string name="join_albums_hint" formatted="false">Sąsiednie utwory jednego albumu grają bez przerw</string>
 </resources>

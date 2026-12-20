@@ -160,4 +160,15 @@
     <string name="hp_about" formatted="false">OPRA é um catálogo aberto de fones e curvas de equalização mantido pela comunidade</string>
     <string name="lyrics" formatted="false">Letra</string>
     <string name="order_reset" formatted="false">Por número</string>
+    <string name="join_title" formatted="false">Entre as faixas</string>
+    <string name="join_off" formatted="false">Com pausa</string>
+    <string name="join_gapless" formatted="false">Sem pausas</string>
+    <string name="join_crossfade" formatted="false">Transição suave</string>
+    <string name="join_off_hint" formatted="false">A próxima faixa abre quando a atual termina</string>
+    <string name="join_gapless_hint" formatted="false">A próxima faixa já está aberta e começa exatamente onde a atual termina</string>
+    <string name="join_crossfade_hint" formatted="false">O fim de uma faixa se mistura ao início da próxima. Faixas com outra frequência são ajustadas à atual</string>
+    <string name="join_length" formatted="false">Duração da transição</string>
+    <string name="join_seconds" formatted="false">{0} s</string>
+    <string name="join_albums" formatted="false">Não misturar álbuns</string>
+    <string name="join_albums_hint" formatted="false">Faixas seguidas do mesmo álbum tocam sem pausas</string>
 </resources>

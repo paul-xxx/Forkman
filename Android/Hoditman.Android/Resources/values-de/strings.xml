@@ -160,4 +160,15 @@
     <string name="hp_about" formatted="false">OPRA ist ein offenes, von der Community gepflegtes Verzeichnis von Kopfhörern und EQ-Kurven</string>
     <string name="lyrics" formatted="false">Songtext</string>
     <string name="order_reset" formatted="false">Nach Nummer</string>
+    <string name="join_title" formatted="false">Zwischen den Titeln</string>
+    <string name="join_off" formatted="false">Mit Pause</string>
+    <string name="join_gapless" formatted="false">Ohne Pause</string>
+    <string name="join_crossfade" formatted="false">Überblenden</string>
+    <string name="join_off_hint" formatted="false">Der nächste Titel wird nach dem Ende des aktuellen geöffnet</string>
+    <string name="join_gapless_hint" formatted="false">Der nächste Titel ist schon geöffnet und beginnt genau dort, wo der aktuelle endet</string>
+    <string name="join_crossfade_hint" formatted="false">Das Ende eines Titels geht in den Anfang des nächsten über. Titel mit anderer Abtastrate werden an den aktuellen angepasst</string>
+    <string name="join_length" formatted="false">Dauer der Überblendung</string>
+    <string name="join_seconds" formatted="false">{0} s</string>
+    <string name="join_albums" formatted="false">Alben nicht überblenden</string>
+    <string name="join_albums_hint" formatted="false">Aufeinanderfolgende Titel eines Albums laufen ohne Pause</string>
 </resources>

@@ -240,6 +240,20 @@ public partial class App : Application
             });
         }
 
+        // стык треков и сведение: звук до эффектов сверяется с идеалом, динамик молчит
+        int joinIndex = Array.FindIndex(e.Args, a => a.Equals("--jointest", StringComparison.OrdinalIgnoreCase));
+        if (joinIndex >= 0 && joinIndex + 1 < e.Args.Length)
+        {
+            string folder = e.Args[joinIndex + 1];
+            window.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, async () =>
+            {
+                int code = 1;
+                try { code = await window.JoinTestAsync(folder); }
+                catch (Exception ex) { System.IO.File.WriteAllText(System.IO.Path.Combine(folder, "join.txt"), "[ОШИБКА] " + ex); }
+                Shutdown(code);
+            });
+        }
+
         // тексты песен: караоке, обычный, без текста — без звука, снимки и отчёт в папку
         int lyricsIndex = Array.FindIndex(e.Args, a => a.Equals("--lyricstest", StringComparison.OrdinalIgnoreCase));
         if (lyricsIndex >= 0 && lyricsIndex + 1 < e.Args.Length)

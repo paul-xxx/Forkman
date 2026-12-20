@@ -160,4 +160,15 @@
     <string name="hp_about" formatted="false">OPRA es un directorio abierto de auriculares y curvas de ecualización mantenido por la comunidad</string>
     <string name="lyrics" formatted="false">Letra</string>
     <string name="order_reset" formatted="false">Por número</string>
+    <string name="join_title" formatted="false">Entre canciones</string>
+    <string name="join_off" formatted="false">Con pausa</string>
+    <string name="join_gapless" formatted="false">Sin pausas</string>
+    <string name="join_crossfade" formatted="false">Fundido</string>
+    <string name="join_off_hint" formatted="false">La siguiente canción se abre cuando termina la actual</string>
+    <string name="join_gapless_hint" formatted="false">La siguiente canción ya está abierta y empieza justo donde termina la actual</string>
+    <string name="join_crossfade_hint" formatted="false">El final de una canción se funde con el inicio de la siguiente. Si su frecuencia es distinta, se adapta a la actual</string>
+    <string name="join_length" formatted="false">Duración del fundido</string>
+    <string name="join_seconds" formatted="false">{0} s</string>
+    <string name="join_albums" formatted="false">No fundir álbumes</string>
+    <string name="join_albums_hint" formatted="false">Las canciones seguidas de un mismo álbum suenan sin pausas</string>
 </resources>

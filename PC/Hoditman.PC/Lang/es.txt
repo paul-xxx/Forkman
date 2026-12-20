@@ -204,3 +204,14 @@ hp_quieter|El nivel general baja {0} dB para que los realces no saturen
 hp_about|OPRA es un directorio abierto de auriculares y curvas de ecualización mantenido por la comunidad
 lyrics|Letra
 order_reset|Por número
+join_title|Entre canciones
+join_off|Con pausa
+join_gapless|Sin pausas
+join_crossfade|Fundido
+join_off_hint|La siguiente canción se abre cuando termina la actual
+join_gapless_hint|La siguiente canción ya está abierta y empieza justo donde termina la actual
+join_crossfade_hint|El final de una canción se funde con el inicio de la siguiente. Si su frecuencia es distinta, se adapta a la actual
+join_length|Duración del fundido
+join_seconds|{0} s
+join_albums|No fundir álbumes
+join_albums_hint|Las canciones seguidas de un mismo álbum suenan sin pausas

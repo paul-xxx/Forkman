@@ -66,6 +66,31 @@
                         </Grid>
                     </Border>
 
+                    <!-- что между треками -->
+                    <Border x:Name="JoinCard" Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="{local:Tr join_title}" Style="{StaticResource CardTitle}" />
+                            <ComboBox x:Name="JoinBox" Style="{StaticResource DarkCombo}" Margin="0,12,0,0" SelectionChanged="Join_Changed" />
+                            <TextBlock x:Name="JoinHint" Style="{StaticResource CardText}" FontSize="11"
+                                       Foreground="#99FFFFFF" Margin="0,8,0,0" TextWrapping="Wrap" />
+                            <StackPanel x:Name="CrossfadeBody" Margin="0,12,0,0">
+                                <Grid>
+                                    <TextBlock Text="{local:Tr join_length}" Style="{StaticResource CardText}" />
+                                    <TextBlock x:Name="CrossfadeText" Style="{StaticResource CardText}" Foreground="{StaticResource Accent}" HorizontalAlignment="Right" />
+                                </Grid>
+                                <Slider x:Name="CrossfadeSlider" Style="{StaticResource TrackSlider}" Minimum="1" Maximum="15" TickFrequency="1"
+                                        IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" Margin="0,4,0,0" ValueChanged="Crossfade_Changed" />
+                                <Grid Margin="0,10,0,0">
+                                    <StackPanel>
+                                        <TextBlock Text="{local:Tr join_albums}" Style="{StaticResource CardText}" Foreground="#CCFFFFFF" />
+                                        <TextBlock Text="{local:Tr join_albums_hint}" Style="{StaticResource CardText}" FontSize="11" Margin="0,3,60,0" />
+                                    </StackPanel>
+                                    <CheckBox x:Name="AlbumsBox" Style="{StaticResource Switch}" HorizontalAlignment="Right" Click="Albums_Changed" />
+                                </Grid>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
                             <TextBlock Text="{local:Tr output}" Style="{StaticResource CardTitle}" />

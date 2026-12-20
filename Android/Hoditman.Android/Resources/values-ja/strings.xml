@@ -158,4 +158,15 @@
     <string name="hp_about" formatted="false">OPRA はコミュニティが管理する、ヘッドホンと EQ カーブのオープンなカタログです</string>
     <string name="lyrics" formatted="false">歌詞</string>
     <string name="order_reset" formatted="false">番号順</string>
+    <string name="join_title" formatted="false">曲間</string>
+    <string name="join_off" formatted="false">間をあける</string>
+    <string name="join_gapless" formatted="false">ギャップレス</string>
+    <string name="join_crossfade" formatted="false">クロスフェード</string>
+    <string name="join_off_hint" formatted="false">再生中の曲が終わってから次の曲を開きます</string>
+    <string name="join_gapless_hint" formatted="false">次の曲を先に開いておき、終わった位置からぴったり続けます</string>
+    <string name="join_crossfade_hint" formatted="false">曲の終わりと次の曲の始まりを重ねます。サンプリング周波数が違う曲は再生中の曲に合わせます</string>
+    <string name="join_length" formatted="false">クロスフェードの長さ</string>
+    <string name="join_seconds" formatted="false">{0} 秒</string>
+    <string name="join_albums" formatted="false">アルバム内では重ねない</string>
+    <string name="join_albums_hint" formatted="false">同じアルバムの続いた曲はギャップレスで再生します</string>
 </resources>

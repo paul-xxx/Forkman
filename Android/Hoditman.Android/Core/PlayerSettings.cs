@@ -20,6 +20,15 @@ public sealed class PlayerSettings
     /// <summary>Сразу играть при запуске (иначе — пауза на сохранённом месте).</summary>
     public bool AutoPlay { get; set; }
 
+    /// <summary>Что между треками: пауза, стык без пауз или сведение.</summary>
+    public JoinMode Join { get; set; } = JoinMode.Gapless;
+
+    /// <summary>Длина сведения, секунд.</summary>
+    public int CrossfadeSeconds { get; set; } = 5;
+
+    /// <summary>При сведении соседние треки одного альбома стыковать без пауз, а не сводить.</summary>
+    public bool AlbumsGapless { get; set; } = true;
+
     /// <summary>Показывать уведомление с управлением (иначе плеер живёт без foreground-сервиса).</summary>
     public bool Notification { get; set; } = true;
 

@@ -8,7 +8,7 @@ A cassette player for music files, for Windows and Android.
 
 The track plays on a cassette: the title and the artist are written on the label, the reels turn, and the quality of the file decides which tape you get. Under the hood there is an equalizer and a set of effects that can make a clean file sound like a worn tape, a vinyl record or a tube amplifier.
 
-It is an alpha. It plays music fine, but there are no playlists and no gapless playback yet.
+It is an alpha. It plays music fine, but there are no playlists yet.
 
 ## Download
 
@@ -41,6 +41,7 @@ Looking for the old WALKMAN build? It is still there: [v0.2.0.14](https://github
 - Drag the cover sideways to change the track, drag it down to go back to the library. Tap the cover to turn it into a cassette.
 - Turn the phone sideways, or make the window wide, and the cassette fills the screen.
 - Shows the lyrics stored in the file. If they have timestamps, the current line is highlighted (word by word where the file allows it), and tapping a line jumps to it. Otherwise it is plain text to read. The Windows version also reads an `.lrc` file next to the song.
+- Plays without gaps: the next track is opened in advance and starts exactly where the current one ends. Or pick a crossfade of 1 to 15 seconds, or the old pause, in the settings.
 - Remembers the queue, the track and the position.
 - 18 interface languages.
 

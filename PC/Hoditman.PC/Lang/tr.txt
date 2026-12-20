@@ -204,3 +204,14 @@ hp_quieter|Yükseltmeler sesi bozmasın diye genel seviye {0} dB daha düşük
 hp_about|OPRA, topluluğun yürüttüğü açık bir kulaklık ve ekolayzer eğrisi kataloğudur
 lyrics|Şarkı sözleri
 order_reset|Numaraya göre
+join_title|Parçalar arasında
+join_off|Ara vererek
+join_gapless|Aralıksız
+join_crossfade|Geçişli
+join_off_hint|Sonraki parça, çalan parça bitince açılır
+join_gapless_hint|Sonraki parça önceden açılır ve çalan parçanın bittiği yerde tam olarak başlar
+join_crossfade_hint|Bir parçanın sonu diğerinin başına karışır. Örnekleme hızı farklı parça, çalan parçaya uyarlanır
+join_length|Geçiş süresi
+join_seconds|{0} sn
+join_albums|Albümleri karıştırma
+join_albums_hint|Aynı albümün art arda gelen parçaları aralıksız çalar

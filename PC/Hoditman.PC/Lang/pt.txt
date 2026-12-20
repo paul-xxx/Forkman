@@ -204,3 +204,14 @@ hp_quieter|O nível geral cai {0} dB para que os reforços não saturem
 hp_about|OPRA é um catálogo aberto de fones e curvas de equalização mantido pela comunidade
 lyrics|Letra
 order_reset|Por número
+join_title|Entre as faixas
+join_off|Com pausa
+join_gapless|Sem pausas
+join_crossfade|Transição suave
+join_off_hint|A próxima faixa abre quando a atual termina
+join_gapless_hint|A próxima faixa já está aberta e começa exatamente onde a atual termina
+join_crossfade_hint|O fim de uma faixa se mistura ao início da próxima. Faixas com outra frequência são ajustadas à atual
+join_length|Duração da transição
+join_seconds|{0} s
+join_albums|Não misturar álbuns
+join_albums_hint|Faixas seguidas do mesmo álbum tocam sem pausas

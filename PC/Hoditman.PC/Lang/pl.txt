@@ -208,3 +208,14 @@ hp_quieter|Ogólny poziom jest niższy o {0} dB, aby podbicia nie przesterowały
 hp_about|OPRA to otwarty katalog słuchawek i krzywych korekcji prowadzony przez społeczność
 lyrics|Tekst utworu
 order_reset|Wg numerów
+join_title|Między utworami
+join_off|Z przerwą
+join_gapless|Bez przerw
+join_crossfade|Przenikanie
+join_off_hint|Następny utwór otwiera się po zakończeniu bieżącego
+join_gapless_hint|Następny utwór jest otwarty wcześniej i zaczyna się dokładnie tam, gdzie kończy się bieżący
+join_crossfade_hint|Koniec jednego utworu przechodzi w początek następnego. Utwór o innej częstotliwości jest dopasowywany do bieżącej
+join_length|Długość przenikania
+join_seconds|{0} s
+join_albums|Nie łącz albumów
+join_albums_hint|Sąsiednie utwory jednego albumu grają bez przerw

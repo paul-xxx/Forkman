@@ -160,4 +160,15 @@
     <string name="hp_about" formatted="false">OPRA is an open, community-maintained directory of headphones and EQ curves</string>
     <string name="lyrics" formatted="false">Lyrics</string>
     <string name="order_reset" formatted="false">By number</string>
+    <string name="join_title" formatted="false">Between tracks</string>
+    <string name="join_off" formatted="false">With a pause</string>
+    <string name="join_gapless" formatted="false">No gaps</string>
+    <string name="join_crossfade" formatted="false">Crossfade</string>
+    <string name="join_off_hint" formatted="false">The next track opens after the current one ends</string>
+    <string name="join_gapless_hint" formatted="false">The next track is opened in advance and starts exactly where the current one ends</string>
+    <string name="join_crossfade_hint" formatted="false">The end of one track blends into the start of the next. A track with another sample rate is converted to the current one</string>
+    <string name="join_length" formatted="false">Crossfade length</string>
+    <string name="join_seconds" formatted="false">{0} s</string>
+    <string name="join_albums" formatted="false">Do not blend albums</string>
+    <string name="join_albums_hint" formatted="false">Neighbouring tracks of one album play without gaps</string>
 </resources>
