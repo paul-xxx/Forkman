@@ -99,14 +99,9 @@
     <string name="dc_desc" formatted="false">Phase des basses comme un amplificateur analogique</string>
     <string name="rxt_title" formatted="false">Ambiance (RXT)</string>
     <string name="rxt_desc" formatted="false">Studio, club ou salle de concert</string>
-    <string name="flatphase_desc" formatted="false">Réponse et phase linéaires pour les écouteurs IER-NW500N / NW510N</string>
-    <string name="headphones" formatted="false">Écouteurs</string>
-    <string name="headphones_other" formatted="false">Autres</string>
     <string name="normalizer_desc" formatted="false">Égalise le volume entre les morceaux</string>
     <string name="direct_desc" formatted="false">Son sans traitement : tous les effets désactivés</string>
     <string name="hfx_info" formatted="false">8 modèles stdres + 1 highres, 12 convolutions, prédit 8 bandes sur 24</string>
-    <string name="flatphase_pick" formatted="false">Choisissez les écouteurs — la correction ne fonctionne qu’avec IER-NW500N / NW510N</string>
-    <string name="flatphase_info" formatted="false">Coefficients .lps du firmware (256 échantillons), adaptés à la fréquence du fichier</string>
     <string name="rxt_hint" formatted="false">Faites glisser — le son change aussitôt · « Appliquer » enregistre</string>
     <string name="cancel" formatted="false">Annuler</string>
     <string name="apply" formatted="false">Appliquer</string>
@@ -155,4 +150,13 @@
         <item quantity="one" formatted="false">{0} morceau</item>
         <item quantity="other" formatted="false">{0} morceaux</item>
     </plurals>
+    <string name="hp_title" formatted="false">Correction du casque</string>
+    <string name="hp_desc" formatted="false">Équilibre le son de votre modèle</string>
+    <string name="hp_choose" formatted="false">Choisir un casque</string>
+    <string name="hp_search" formatted="false">Marque ou modèle</string>
+    <string name="hp_by" formatted="false">Profil de {0}</string>
+    <string name="hp_via" formatted="false">Distribué par OPRA</string>
+    <string name="hp_quieter" formatted="false">Le niveau général baisse de {0} dB pour éviter la saturation</string>
+    <string name="hp_about" formatted="false">OPRA est un répertoire ouvert de casques et de courbes d’égalisation, tenu par la communauté</string>
+    <string name="lyrics" formatted="false">Paroles</string>
 </resources>

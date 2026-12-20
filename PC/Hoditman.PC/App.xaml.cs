@@ -240,6 +240,20 @@ public partial class App : Application
             });
         }
 
+        // тексты песен: караоке, обычный, без текста — без звука, снимки и отчёт в папку
+        int lyricsIndex = Array.FindIndex(e.Args, a => a.Equals("--lyricstest", StringComparison.OrdinalIgnoreCase));
+        if (lyricsIndex >= 0 && lyricsIndex + 1 < e.Args.Length)
+        {
+            string folder = e.Args[lyricsIndex + 1];
+            window.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, async () =>
+            {
+                int code = 1;
+                try { code = await window.LyricsTestAsync(folder); }
+                catch (Exception ex) { System.IO.File.WriteAllText(System.IO.Path.Combine(folder, "lyrics.txt"), "[ОШИБКА] " + ex); }
+                Shutdown(code);
+            });
+        }
+
         // снимок окна для визуальной проверки: --shot <файл.png> [--cassette] [--queue]
         int shotIndex = Array.FindIndex(e.Args, a => a.Equals("--shot", StringComparison.OrdinalIgnoreCase));
         if (shotIndex >= 0 && shotIndex + 1 < e.Args.Length)
@@ -254,7 +268,7 @@ public partial class App : Application
             int libraryTab = libraryIndex >= 0 && libraryIndex + 1 < e.Args.Length && int.TryParse(e.Args[libraryIndex + 1], out int t) ? t : 0;
 
             var shotTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3.5) };
-            shotTimer.Tick += (_, _) =>
+            shotTimer.Tick += async (_, _) =>
             {
                 shotTimer.Stop();
                 try
@@ -275,6 +289,8 @@ public partial class App : Application
                     if (rxtIndex >= 0)
                         window.SnapshotRxtWindow(shotPath,
                             rxtIndex + 1 < e.Args.Length && int.TryParse(e.Args[rxtIndex + 1], out int vp) ? vp : 0);
+                    else if (Array.FindIndex(e.Args, a => a is "--headphones" or "--catalog") is >= 0 and var hp && hp + 1 < e.Args.Length)
+                        await window.SnapshotHeadphonesAsync(shotPath, e.Args[hp + 1], e.Args[hp] == "--catalog");
                     else if (sound) window.SnapshotSoundWindow(shotPath);
                     else if (settings) window.SnapshotSettingsWindow(shotPath);
                     else window.Snapshot(shotPath);

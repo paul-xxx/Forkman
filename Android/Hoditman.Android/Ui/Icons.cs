@@ -21,7 +21,8 @@ public enum Icon
     Close,      // ✕
     Chevron,    // › в строках групп
     Speaker,    // громкость
-    SpeakerMute
+    SpeakerMute,
+    Lyrics      // текст песни: строки в облачке
 }
 
 /// <summary>
@@ -79,6 +80,19 @@ public sealed class IconView : View
             case Icon.Collapse:
                 canvas.Translate(-7f, -2f);
                 Poly(canvas, 1.7f, 0, 0, 7, 7, 14, 0);
+                break;
+            case Icon.Lyrics:
+                canvas.Translate(-9f, -7.5f);
+                _stroke.StrokeWidth = 1.5f;
+                using (var p = new Path())
+                {
+                    p.MoveTo(2.5f, 0); p.LineTo(15.5f, 0); p.QuadTo(18, 0, 18, 2.5f); p.LineTo(18, 10.5f); p.QuadTo(18, 13, 15.5f, 13);
+                    p.LineTo(9, 13); p.LineTo(5, 16.5f); p.LineTo(5, 13); p.LineTo(2.5f, 13); p.QuadTo(0, 13, 0, 10.5f); p.LineTo(0, 2.5f);
+                    p.QuadTo(0, 0, 2.5f, 0); p.Close();
+                    canvas.DrawPath(p, _stroke);
+                }
+                canvas.DrawLine(4.5f, 4.5f, 13.5f, 4.5f, _stroke);
+                canvas.DrawLine(4.5f, 8.5f, 10.5f, 8.5f, _stroke);
                 break;
             case Icon.Queue:
                 canvas.Translate(-8.5f, -8f);

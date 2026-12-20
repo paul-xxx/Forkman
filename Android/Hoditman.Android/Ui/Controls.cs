@@ -476,6 +476,8 @@ public sealed class SwipeLayout : FrameLayout
     private VelocityTracker? _velocity;
 
     public Func<bool>? CanStart { get; set; }
+    /// <summary>Можно ли начать основной (вертикальный) свайп в этой точке экрана; null — везде.</summary>
+    public Func<float, float, bool>? CanStartAt { get; set; }
     /// <summary>Можно ли начать горизонтальный свайп в этой точке экрана (null — нельзя нигде).</summary>
     public Func<float, float, bool>? CanStartSideways { get; set; }
     /// <summary>Палец едет вбок: смещение со знаком (px).</summary>
@@ -510,7 +512,8 @@ public sealed class SwipeLayout : FrameLayout
                 if (!_tracking) break;
                 _velocity?.AddMovement(e);
                 float d = (e.RawY - _y0) * _direction, dx = e.RawX - _x0;
-                if (!_dragging && d > _slop * 1.5f && d > Math.Abs(dx) * 1.3f && (CanStart?.Invoke() ?? true))
+                if (!_dragging && d > _slop * 1.5f && d > Math.Abs(dx) * 1.3f && (CanStart?.Invoke() ?? true)
+                    && (CanStartAt?.Invoke(_x0, _y0) ?? true))
                 {
                     _dragging = true;
                     _horizontal = false;

@@ -41,7 +41,8 @@ public partial class SoundWindow : Window
         Load();
 
         EqCanvas.SizeChanged += (_, _) => DrawCurve();
-        FlatPhaseCanvas.SizeChanged += (_, _) => DrawFlatPhase();
+        HpCanvas.SizeChanged += (_, _) => DrawHeadphones();
+        HpPanel.Finished += OnHeadphonesPicked;
         _loading = false;
         DrawCurve();
         Loaded += (_, _) => PlayIntro();
@@ -155,22 +156,115 @@ public partial class SoundWindow : Window
             "Type B LOW", "Type B STANDARD", "Type B HIGH",
             "Type C LOW", "Type C STANDARD", "Type C HIGH"
         };
-        HeadphoneBox.ItemsSource = new[] { Loc.T("headphones_other_win"), "IER-NW500N", "IER-NW510N" };
     }
 
-    /// <summary>Наушники: FlatPhase доступен только для IER-NW500N/NW510N (как на плеере).</summary>
-    private void UpdateHeadphoneState()
+    // ─── коррекция под свои наушники ─────────────────────────────────────────
+    private HeadphoneModel? _hpModel;
+
+    private async void UpdateHeadphones()
     {
         var s = _engine.Settings;
-        bool supported = s.Headphones != HeadphoneType.Other;
-        FlatPhaseBox.IsEnabled = _engine.Chain.FlatPhase.Loaded && supported;
-        FlatPhaseBox.IsChecked = s.FlatPhaseActive;
-        var cp = _engine.Chain.FlatPhase;
-        FlatPhaseInfo.Text = !cp.Loaded
-            ? Loc.T("flatphase_nodata")
-            : !supported
-                ? Loc.T("flatphase_only")
-                : Loc.F("flatphase_coeffs", cp.ActiveFileRate, Hoditman.Core.Sound.FlatPhaseFilter.Taps);
+        var p = s.HeadphoneProfile;
+        HpBox.IsChecked = s.HeadphoneEqActive;
+        HpName.Text = p?.Headphones ?? Loc.T("hp_choose");
+        HpBody.Visibility = p is null ? Visibility.Collapsed : Visibility.Visible;
+        DrawHeadphones();
+        if (p is null) return;
+        HpAuthor.Text = Loc.F("hp_by", p.Author);
+        HpLevel.Text = Loc.F("hp_quieter", HeadphoneEq.Preamp(p).ToString("0.#", Loc.Culture));
+        if (_hpModel?.Name != p.Headphones) ShowProfiles(new[] { p }, p);       // база ещё читается — пока один
+        var model = _hpModel?.Name == p.Headphones ? _hpModel : (await HeadphoneSheet.LoadAsync())?.Find(p.Headphones);
+        if (model is null || s.HeadphoneProfile != p) return;
+        _hpModel = model;
+        ShowProfiles(model.Profiles, p);
+    }
+
+    private void ShowProfiles(IReadOnlyList<HeadphoneProfile> profiles, HeadphoneProfile current)
+    {
+        bool was = _loading;
+        _loading = true;
+        HpProfileBox.ItemsSource = profiles.Select(p => p.Source).ToArray();
+        HpProfileBox.SelectedIndex = Math.Max(0, profiles.ToList().FindIndex(p => p.Id == current.Id));
+        HpProfileBox.IsEnabled = profiles.Count > 1;
+        _loading = was;
+    }
+
+    private void SetHeadphoneProfile(HeadphoneProfile profile)
+    {
+        _engine.Settings.HeadphoneProfile = profile;
+        _engine.Settings.HeadphoneEqEnabled = true;
+        UpdateHeadphones();
+        Apply();
+    }
+
+    private void Hp_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        if (HpBox.IsChecked == true && _engine.Settings.HeadphoneProfile is null)
+        {
+            HpBox.IsChecked = false;          // сначала надо выбрать модель
+            OpenHeadphones();
+            return;
+        }
+        _engine.Settings.HeadphoneEqEnabled = HpBox.IsChecked == true;
+        UpdateHeadphones();
+        Apply();
+    }
+
+    private void HpProfile_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loading || _hpModel is null || HpProfileBox.SelectedIndex < 0) return;
+        SetHeadphoneProfile(_hpModel.Profiles[HpProfileBox.SelectedIndex]);
+    }
+
+    private void HpPick_Click(object sender, RoutedEventArgs e) => OpenHeadphones();
+    private void HpLink_Click(object sender, RoutedEventArgs e) => HeadphoneSheet.OpenProject();
+
+    private void OpenHeadphones(bool animate = true)
+    {
+        HpPanel.Visibility = Visibility.Visible;
+        HpPanel.Begin(_engine.Settings.HeadphoneProfile?.Headphones);
+        HpPanel.BeginAnimation(OpacityProperty, animate ? new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(200)) : null);
+        if (!animate) return;
+        var shift = new TranslateTransform();
+        HpPanel.RenderTransform = shift;
+        shift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(Math.Max(200, ActualHeight) * 0.1, 0, TimeSpan.FromMilliseconds(320))
+            { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+    }
+
+    private void OnHeadphonesPicked(HeadphoneModel? model)
+    {
+        if (model is not null)
+        {
+            _hpModel = model;
+            SetHeadphoneProfile(model.Profiles[0]);
+        }
+        var fade = new DoubleAnimation(0, TimeSpan.FromMilliseconds(180));
+        fade.Completed += (_, _) => HpPanel.Visibility = Visibility.Collapsed;
+        HpPanel.BeginAnimation(OpacityProperty, fade);
+    }
+
+    /// <summary>Автотест: выбрать модель, как щелчком по строке, и показать карточку или каталог.</summary>
+    public async System.Threading.Tasks.Task<string> ShowHeadphonesForTest(string query, bool catalog)
+    {
+        OpenHeadphones(animate: false);
+        await HpPanel.SearchForTestAsync(query);
+        var db = await HeadphoneSheet.LoadAsync();
+        if (catalog) { UpdateLayout(); return ""; }
+        OnHeadphonesPicked(db!.Search(query)[0]);
+        HpPanel.BeginAnimation(OpacityProperty, null);
+        HpPanel.Visibility = Visibility.Collapsed;
+        UpdateLayout();
+        CardsScroll.ScrollToVerticalOffset(Math.Max(0, HpCard.TransformToAncestor(Cards).Transform(new Point(0, 0)).Y - 10));
+        UpdateLayout();
+        return $"{_engine.Settings.HeadphoneProfile!.Headphones}: фильтр {(_engine.Chain.HeadphoneEq.Enabled ? "включён" : "ВЫКЛЮЧЕН")}";
+    }
+
+    private void DrawHeadphones()
+    {
+        var p = _engine.Settings.HeadphoneProfile;
+        if (p is null) { HpCanvas.Children.Clear(); return; }
+        DrawResponse(HpCanvas, 15, 10, _engine.Settings.HeadphoneEqActive && !_engine.Settings.DirectSource, f => HeadphoneEq.Shape(p, f));
     }
 
     private void UpdateRxtCard()
@@ -244,14 +338,6 @@ public partial class SoundWindow : Window
         UpdateLayout();
     }
 
-    private void Headphone_Changed(object sender, SelectionChangedEventArgs e)
-    {
-        if (_loading) return;
-        _engine.Settings.Headphones = (HeadphoneType)Math.Max(0, HeadphoneBox.SelectedIndex);
-        UpdateHeadphoneState();
-        Apply();
-    }
-
     private void Load()
     {
         var s = _engine.Settings;
@@ -280,8 +366,7 @@ public partial class SoundWindow : Window
         ShowAnalogLabels();
         DcBox.IsChecked = s.BassPhaseEnabled;
         DcTypeBox.SelectedIndex = (int)s.BassPhaseType;
-        HeadphoneBox.SelectedIndex = (int)s.Headphones;
-        UpdateHeadphoneState();
+        UpdateHeadphones();
         UpdateRxtCard();
         NormalizerBox.IsChecked = s.NormalizerEnabled;
         DirectBox.IsChecked = s.DirectSource;
@@ -315,7 +400,7 @@ public partial class SoundWindow : Window
     {
         _engine.ApplySettings();
         DrawCurve();
-        DrawFlatPhase();
+        DrawHeadphones();
         SettingsChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -457,41 +542,30 @@ public partial class SoundWindow : Window
         Apply();
     }
 
-    /// <summary>Автотест: прокрутить к карточке FlatPhase (для снимка экрана).</summary>
-    public void ScrollToFlatPhaseForTest()
+    /// <summary>Автотест: прокрутить к коррекции наушников (для снимка экрана).</summary>
+    public void ScrollToEndForTest()
     {
         UpdateLayout();
-        var pos = FlatPhaseCanvas.TransformToAncestor(Cards).Transform(new Point(0, 0));
-        CardsScroll.ScrollToVerticalOffset(Math.Max(0, pos.Y - 120));
+        CardsScroll.ScrollToEnd();
         UpdateLayout();
     }
 
-    private void FlatPhase_Changed(object sender, RoutedEventArgs e)
+    /// <summary>АЧХ коррекции: сетка 0 / ±<paramref name="grid"/> дБ, высота ±<paramref name="range"/> дБ.</summary>
+    private static void DrawResponse(Canvas canvas, double range, int grid, bool on, Func<double[], double[]>? response)
     {
-        if (_loading) return;
-        _engine.Settings.FlatPhaseEnabled = FlatPhaseBox.IsChecked == true;
-        Apply();
-    }
-
-    /// <summary>АЧХ FlatPhase: сетка 0 / ±6 дБ, лог. ось 20 Гц…20 кГц; приглушена, когда выключено.</summary>
-    private void DrawFlatPhase()
-    {
-        double w = FlatPhaseCanvas.ActualWidth, h = FlatPhaseCanvas.ActualHeight;
-        var cp = _engine.Chain.FlatPhase;
+        double w = canvas.ActualWidth, h = canvas.ActualHeight;
         if (w < 10 || h < 10) return;
-        FlatPhaseCanvas.Children.Clear();
+        canvas.Children.Clear();
         var faint = new SolidColorBrush(Color.FromArgb(26, 255, 255, 255));
         var zero = new SolidColorBrush(Color.FromArgb(77, 255, 255, 255));
-        bool on = _engine.Settings.FlatPhaseActive && !_engine.Settings.DirectSource;
         var gold = Color.FromRgb(192, 165, 101);
         var ink = on ? gold : Color.FromRgb(128, 128, 128);
-        const double range = 8;                      // ±8 дБ на высоту
         double Y(double db) => h / 2 - db / (2 * range) * (h - 6);
 
-        foreach (int db in new[] { 6, 0, -6 })
+        foreach (int db in new[] { grid, 0, -grid })
         {
             double y = Math.Round(Y(db)) + 0.5;
-            FlatPhaseCanvas.Children.Add(new System.Windows.Shapes.Line
+            canvas.Children.Add(new System.Windows.Shapes.Line
             {
                 X1 = 0, X2 = w, Y1 = y, Y2 = y, Stroke = db == 0 ? zero : faint, StrokeThickness = 1,
                 StrokeDashArray = db == 0 ? null : new DoubleCollection { 3, 4 }
@@ -500,31 +574,31 @@ public partial class SoundWindow : Window
         foreach (double f in new[] { 100.0, 1000, 10000 })
         {
             double x = Math.Round(w * Math.Log(f / 20) / Math.Log(1000)) + 0.5;
-            FlatPhaseCanvas.Children.Add(new System.Windows.Shapes.Line
+            canvas.Children.Add(new System.Windows.Shapes.Line
             {
                 X1 = x, X2 = x, Y1 = 0, Y2 = h, Stroke = faint, StrokeThickness = 1, StrokeDashArray = new DoubleCollection { 3, 4 }
             });
         }
-        if (!cp.Loaded) return;
+        if (response is null) return;
 
         var fig = new PathFigure();
         var fill = new PathFigure { StartPoint = new Point(0, h / 2), IsClosed = true };
         int steps = (int)Math.Max(60, w / 2);
+        var values = response(Enumerable.Range(0, steps + 1).Select(i => 20 * Math.Pow(1000, (double)i / steps)).ToArray());
         for (int i = 0; i <= steps; i++)
         {
             double x = w * i / steps;
-            double f = 20 * Math.Pow(1000, (double)i / steps);
-            var p = new Point(x, Math.Clamp(Y(cp.ResponseDbRaw(f)), 1, h - 1));
+            var p = new Point(x, Math.Clamp(Y(values[i]), 1, h - 1));
             if (i == 0) fig.StartPoint = p; else fig.Segments.Add(new LineSegment(p, true));
             fill.Segments.Add(new LineSegment(p, false));
         }
         fill.Segments.Add(new LineSegment(new Point(w, h / 2), false));
-        FlatPhaseCanvas.Children.Add(new System.Windows.Shapes.Path
+        canvas.Children.Add(new System.Windows.Shapes.Path
         {
             Data = new PathGeometry(new[] { fill }),
             Fill = new SolidColorBrush(Color.FromArgb((byte)(on ? 46 : 20), ink.R, ink.G, ink.B))
         });
-        FlatPhaseCanvas.Children.Add(new System.Windows.Shapes.Path
+        canvas.Children.Add(new System.Windows.Shapes.Path
         {
             Data = new PathGeometry(new[] { fig }),
             Stroke = new SolidColorBrush(Color.FromArgb((byte)(on ? 255 : 140), ink.R, ink.G, ink.B)),

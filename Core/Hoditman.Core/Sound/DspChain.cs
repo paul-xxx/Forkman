@@ -3,8 +3,8 @@ using System;
 namespace Hoditman.Core.Sound;
 
 /// <summary>
-/// Цепочка эффектов порта: запас по уровню → HFX → EQ → Deep Bass → Bass Phase → RXT → FlatPhase →
-/// плёнка → Vinyl (с живым треском) → ламповый усилитель → Dynamic Normalizer → ограничитель.
+/// Цепочка эффектов порта: запас по уровню → HFX → EQ → Deep Bass → Bass Phase → RXT →
+/// плёнка → Vinyl (с живым треском) → ламповый усилитель → коррекция наушников → Normalizer → ограничитель.
 /// Порядок — наш (в прошивке его задаёт HAL, точный порядок DPF-эффектов неизвестен),
 /// поэтому он вынесен в одно место и легко меняется.
 /// </summary>
@@ -15,11 +15,11 @@ public sealed class DspChain
     public DeepBass DeepBass { get; } = new();
     public BassPhaseLinearizer BassPhase { get; } = new();
     public RxtProcessor Rxt { get; } = new();
-    public FlatPhaseFilter FlatPhase { get; } = new();
     public TapeEmulator Tape { get; } = new();
     public VinylProcessor Vinyl { get; } = new();
     public VinylCrackle Crackle { get; } = new();
     public TubeAmp Tube { get; } = new();
+    public HeadphoneEq HeadphoneEq { get; } = new();
     public DynamicNormalizer Normalizer { get; } = new();
     public OutputLimiter Limiter { get; } = new();
 
@@ -46,11 +46,11 @@ public sealed class DspChain
         DeepBass.Configure(sampleRate);
         BassPhase.Configure(sampleRate);
         Rxt.Configure(sampleRate);
-        FlatPhase.Configure(sampleRate);
         Tape.Configure(sampleRate);
         Vinyl.Configure(sampleRate);
         Crackle.Configure(sampleRate);
         Tube.Configure(sampleRate);
+        HeadphoneEq.Configure(sampleRate);
         Normalizer.Configure(sampleRate);
         Limiter.Configure(sampleRate);
     }
@@ -67,11 +67,11 @@ public sealed class DspChain
         DeepBass.Reset();
         BassPhase.Reset();
         Rxt.Reset();
-        FlatPhase.Reset();
         Tape.Reset();
         Vinyl.Reset();
         Crackle.Reset();
         Tube.Reset();
+        HeadphoneEq.Reset();
         Normalizer.Reset();
         Limiter.Reset();
         _snapPreGain = true;
@@ -90,7 +90,7 @@ public sealed class DspChain
         for (double f = 20; f <= 20_000; f *= 1.06)
         {
             double db = (Equalizer.Enabled ? Equalizer.ResponseDb(f) : 0) + DeepBass.ResponseDb(f) + BassPhase.ResponseDb(f)
-                      + Rxt.ResponseDb(f) + FlatPhase.ResponseDb(f)
+                      + Rxt.ResponseDb(f) + HeadphoneEq.ResponseDb(f)
                       + (Vinyl.Enabled ? Vinyl.ResponseDb(f) : 0);
             if (db > max) max = db;
         }
@@ -128,8 +128,8 @@ public sealed class DspChain
     {
         // запас по уровню — плавно (за блок) к новому значению, без щелчка при смене настроек
         // пересчёт только при смене настроек (АЧХ по сетке частот — не на каждый блок)
-        var key = (Equalizer.Enabled, string.Join(",", Equalizer.Gains.ToArray()), DeepBass.Level, BassPhase.Enabled, BassPhase.Type, Rxt.Mode, FlatPhase.Enabled,
-                   Vinyl.Enabled, Vinyl.Type, Vinyl.Amount);
+        var key = (Equalizer.Enabled, string.Join(",", Equalizer.Gains.ToArray()), DeepBass.Level, BassPhase.Enabled, BassPhase.Type, Rxt.Mode,
+                   Vinyl.Enabled, Vinyl.Type, Vinyl.Amount, HeadphoneEq.Version);
         if (!key.Equals(_headroomKey))
         {
             _headroomKey = key;
@@ -159,7 +159,6 @@ public sealed class DspChain
             DeepBass.Process(ref l, ref r);
             BassPhase.Process(ref l, ref r);
             Rxt.Process(ref l, ref r);
-            FlatPhase.Process(ref l, ref r);
             Tape.Process(ref l, ref r);
             if (Vinyl.Enabled)
             {
@@ -167,6 +166,7 @@ public sealed class DspChain
                 Crackle.Process(ref l, ref r);
             }
             Tube.Process(ref l, ref r);
+            HeadphoneEq.Process(ref l, ref r);
             Normalizer.Process(ref l, ref r);
             Limiter.Process(ref l, ref r);
             buffer[i] = l;
@@ -178,6 +178,6 @@ public sealed class DspChain
 
     public bool AnyEnabled =>
         Hfx.CurrentMode != HfxProcessor.Mode.Off || Equalizer.Enabled || DeepBass.Enabled ||
-        BassPhase.Enabled || Rxt.Enabled || FlatPhase.Enabled || Tape.Enabled || Vinyl.Enabled ||
-        Tube.Enabled || Normalizer.Enabled;
+        BassPhase.Enabled || Rxt.Enabled || Tape.Enabled || Vinyl.Enabled ||
+        Tube.Enabled || HeadphoneEq.Enabled || Normalizer.Enabled;
 }

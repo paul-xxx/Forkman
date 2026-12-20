@@ -99,14 +99,9 @@
     <string name="dc_desc" formatted="false">アナログアンプのような低音の位相</string>
     <string name="rxt_title" formatted="false">サラウンド (RXT)</string>
     <string name="rxt_desc" formatted="false">スタジオ、クラブ、コンサートホール</string>
-    <string name="flatphase_desc" formatted="false">IER-NW500N / NW510N ヘッドホン向けのフラットな周波数特性と位相</string>
-    <string name="headphones" formatted="false">ヘッドホン</string>
-    <string name="headphones_other" formatted="false">その他</string>
     <string name="normalizer_desc" formatted="false">曲ごとの音量差をそろえます</string>
     <string name="direct_desc" formatted="false">処理なしの音: すべてのエフェクトをオフ</string>
     <string name="hfx_info" formatted="false">stdres モデル 8 個 + highres 1 個、畳み込み 12 層、24 バンド中 8 バンドを予測</string>
-    <string name="flatphase_pick" formatted="false">ヘッドホンを選んでください — 補正は IER-NW500N / NW510N のみ有効です</string>
-    <string name="flatphase_info" formatted="false">ファームウェアの .lps 係数（256 タップ）、ファイルのサンプリング周波数に合わせて選択</string>
     <string name="rxt_hint" formatted="false">スワイプで音がすぐ変わります ·「適用」で保存</string>
     <string name="cancel" formatted="false">キャンセル</string>
     <string name="apply" formatted="false">適用</string>
@@ -153,4 +148,13 @@
     <plurals name="tracks">
         <item quantity="other" formatted="false">{0} 曲</item>
     </plurals>
+    <string name="hp_title" formatted="false">ヘッドホン補正</string>
+    <string name="hp_desc" formatted="false">お使いのモデルの音を整えます</string>
+    <string name="hp_choose" formatted="false">ヘッドホンを選ぶ</string>
+    <string name="hp_search" formatted="false">メーカーまたは型番</string>
+    <string name="hp_by" formatted="false">プロファイル作成者：{0}</string>
+    <string name="hp_via" formatted="false">配布元：OPRA</string>
+    <string name="hp_quieter" formatted="false">ブーストで音が割れないよう、全体の音量を {0} dB 下げます</string>
+    <string name="hp_about" formatted="false">OPRA はコミュニティが管理する、ヘッドホンと EQ カーブのオープンなカタログです</string>
+    <string name="lyrics" formatted="false">歌詞</string>
 </resources>

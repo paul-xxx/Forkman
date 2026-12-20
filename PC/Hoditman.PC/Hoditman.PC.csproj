@@ -59,9 +59,9 @@
     <!-- RXT: отклики Студия/Клуб/Зал, снятые с кода Sony (_work/rxt/export.py) -->
     <EmbeddedResource Include="$(MSBuildThisFileDirectory)..\..\assets\data\rxt_rooms.bin"
           LogicalName="assets/data/rxt_rooms.bin" />
-    <!-- FlatPhase: коррекция под IER-NW510N, все 6 частот (NW500N побайтово тот же) -->
-    <EmbeddedResource Include="$(MSBuildThisFileDirectory)..\..\assets\data\flat_phase_*.fir"
-          LogicalName="assets/data/%(Filename)%(Extension)" />
+    <!-- каталог наушников OPRA (CC BY-SA 4.0) вместе с лицензией и списком авторов -->
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)..\..\assets\opra\*"
+          LogicalName="assets/opra/%(Filename)%(Extension)" />
     <EmbeddedResource Include="$(MSBuildThisFileDirectory)..\..\assets\data\vinyl_types.csv"
           LogicalName="assets/data/vinyl_types.csv"
           Condition="Exists('$(MSBuildThisFileDirectory)..\..\assets\data\vinyl_types.csv')" />

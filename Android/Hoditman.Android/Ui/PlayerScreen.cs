@@ -8,6 +8,7 @@ using Android.Views;
 using Android.Views.Animations;
 using Android.Widget;
 using Hoditman.Core.Cassette;
+using Hoditman.Core.Library;
 using Hoditman.Droid.Core;
 using RepeatMode = Hoditman.Droid.Core.RepeatMode;
 
@@ -44,6 +45,11 @@ public sealed class PlayerScreen
     private readonly IconButton _favorite;
     private readonly CassetteHost _cassetteHost;
     private readonly CassetteView _cassette;
+    private readonly LyricsView _lyricsView;
+    private readonly IconButton _lyricsButton;
+    private Lyrics? _lyrics;
+    private bool _lyricsOn, _lyricsShown;
+    private int _lyricsRun;
     private readonly TrackSlider _seek;
     private readonly TextView _timeNow;
     private readonly TextView _timeTotal;
@@ -84,6 +90,7 @@ public sealed class PlayerScreen
         root.Dragging += dy => Dragging?.Invoke(dy);
         root.Released += (dy, velocity) => DragReleased?.Invoke(dy, velocity);
         root.CanStartSideways = InArtArea;
+        root.CanStartAt = (x, y) => !_lyricsShown || !InArtArea(x, y);      // по тексту вниз — листать, а не сворачивать
         root.SideDragging += OnSideDrag;
         root.SideReleased += OnSideReleased;
         root.LayoutChange += (_, _) => Root!.Post(UpdateFullCassette);
@@ -122,6 +129,11 @@ public sealed class PlayerScreen
         collapse.Clicked += () => CollapseRequested?.Invoke();
         bar.AddView(collapse, Skin.Lp(Skin.Dp(40), Skin.Dp(40)));
         bar.AddView(new View(host), Skin.Lp(0, 1, 1f));
+        _lyricsButton = new IconButton(host, Icon.Lyrics) { Visibility = ViewStates.Gone, ContentDescription = Tr.S(Resource.String.lyrics) };
+        _lyricsButton.Clicked += () => ShowLyrics(!_lyricsOn);
+        var lyricsLp = Skin.Lp(Skin.Dp(40), Skin.Dp(40));
+        lyricsLp.RightMargin = Skin.Dp(2);
+        bar.AddView(_lyricsButton, lyricsLp);
         var queue = new IconButton(host, Icon.Queue);
         queue.Clicked += () => QueueRequested?.Invoke();
         bar.AddView(queue, Skin.Lp(Skin.Dp(40), Skin.Dp(40)));
@@ -222,6 +234,16 @@ public sealed class PlayerScreen
         cassetteLp.SetMargins(Skin.Dp(10), Skin.Dp(4), Skin.Dp(10), 0);
         _artArea.AddView(_cassetteHost, cassetteLp);
 
+        // текст песни на том же месте, под ним — размытая обложка
+        _lyricsView = new LyricsView(host) { Visibility = ViewStates.Gone, Position = () => _hub.Position };
+        _lyricsView.SeekRequested += seconds =>
+        {
+            _hub.Seek(seconds);
+            UpdateProgress();
+            _lyricsView.Update(seconds);
+        };
+        _artArea.AddView(_lyricsView, Fill());
+
         // ── перемотка (Margin 14,10,14,0) ───────────────────────────────────────
         _seek = new TrackSlider(host);
         _seek.Touched += v => { _hub.Seek(v); _timeNow!.Text = Skin.Time(v); };
@@ -276,6 +298,7 @@ public sealed class PlayerScreen
         _sideControls.CollapseRequested += () => CollapseRequested?.Invoke();
         _sideControls.QueueRequested += () => QueueRequested?.Invoke();
         _sideControls.MenuRequested += v => MenuRequested?.Invoke(v);
+        _sideControls.LyricsRequested += () => ShowLyrics(true);
         Root.AddView(_sideControls, Fill());
         _upright = new View[] { bar, _seek, times, transport };
 
@@ -323,7 +346,7 @@ public sealed class PlayerScreen
     /// <summary>Телефон боком и на экране кассета — она занимает всё место, кнопки ложатся на неё.</summary>
     private void UpdateFullCassette()
     {
-        bool full = _open && _cassetteScreen && Root.Width > Root.Height * 1.05f;
+        bool full = _open && _cassetteScreen && !_lyricsShown && Root.Width > Root.Height * 1.05f;
         if (full == _fullCassette) return;
         _fullCassette = full;
         foreach (var view in _upright) view.Visibility = full ? ViewStates.Gone : ViewStates.Visible;
@@ -359,7 +382,9 @@ public sealed class PlayerScreen
     }
 
     /// <summary>Что едет за пальцем и насколько: обложка целиком, подписи чуть отстают.</summary>
-    private (View View, float Ratio)[] SlidingParts() => _cassetteScreen
+    private (View View, float Ratio)[] SlidingParts() => _lyricsShown
+        ? new (View, float)[] { (_lyricsView, 1f) }
+        : _cassetteScreen
         ? new (View, float)[] { (_cassetteHost, 1f) }
         : new (View, float)[]
         {
@@ -527,7 +552,88 @@ public sealed class PlayerScreen
     public bool CassetteScreen => _cassetteScreen;
 
     // ── кассета (Visualizer): переворот, как ShowCassetteScreen ─────────────────
-    public void ToggleCassette() => ShowCassette(!_cassetteScreen, animate: true);
+    public void ToggleCassette()
+    {
+        if (_lyricsShown)
+        {
+            ShowLyrics(false);                  // из текста — сразу на кассету
+            if (_cassetteScreen) return;
+        }
+        ShowCassette(!_cassetteScreen, animate: true);
+    }
+
+    // ── текст песни ─────────────────────────────────────────────────────────────
+    // Значок виден, только когда текст есть. Включённый текст остаётся включённым: у трека
+    // без текста покажется обложка, у следующего с текстом — снова текст.
+    public bool LyricsShown => _lyricsShown;
+#if TESTBUILD
+    internal LyricsView LyricsForTest => _lyricsView;
+    internal bool HasLyricsForTest => _lyricsButton.Visibility == ViewStates.Visible;
+#endif
+
+    public void ShowLyrics(bool on)
+    {
+        _lyricsOn = on;
+        UpdateLyricsScreen();
+    }
+
+    private async void LoadLyrics(LibraryTrack? track)
+    {
+        int run = ++_lyricsRun;
+        var lyrics = track is null ? null : await Task.Run(() => ReadLyrics(track));
+        if (run != _lyricsRun) return;          // уже выбрали другой трек
+        _lyrics = lyrics;
+        _lyricsView.Show(lyrics);
+        _lyricsButton.Visibility = lyrics is null ? ViewStates.Gone : ViewStates.Visible;
+        _sideControls.HasLyrics = lyrics is not null;
+        UpdateLyricsScreen();
+    }
+
+    internal static Lyrics? ReadLyrics(LibraryTrack track)
+    {
+        try
+        {
+            using var file = Hoditman.Droid.Audio.AudioSource.FromUri(Android.Net.Uri.Parse(track.Uri)!).OpenStream();
+            if (!file.CanSeek) { Files.Log("lyrics: no seek: " + track.FileName); return null; }
+            return LyricsReader.Read(file);
+        }
+        catch (Exception ex) { Files.Log("lyrics: " + track.FileName + ": " + ex.Message); return null; }
+    }
+
+    /// <summary>Текст проявляется на месте обложки или кассеты; фон — размытая обложка.</summary>
+    private void UpdateLyricsScreen()
+    {
+        bool show = _lyricsOn && _lyrics is not null;
+        _lyricsButton.Vector!.Color = show ? Skin.Accent : unchecked((int)0xE6FFFFFF);
+        if (show == _lyricsShown) return;
+        _lyricsShown = show;
+        UpdateFullCassette();
+
+        View host = _cassetteScreen ? _cassetteHost : _artGroup;
+        _backdrop.Animate()!.Cancel();
+        _backdrop.Animate()!.Alpha(show || !_cassetteScreen ? 1f : 0f).SetDuration(420).Start();
+        host.Animate()!.Cancel();
+        _lyricsView.Animate()!.Cancel();
+        if (show)
+        {
+            _lyricsView.TranslationX = 0f;
+            _lyricsView.TranslationY = Skin.Dp(24);
+            _lyricsView.Alpha = 0f;
+            _lyricsView.Visibility = ViewStates.Visible;
+            _lyricsView.Update(_hub.Position, animate: false);
+        }
+        else
+        {
+            host.Visibility = ViewStates.Visible;
+            host.ScaleX = host.ScaleY = 1f;
+        }
+        host.Animate()!.Alpha(show ? 0f : 1f).SetDuration(260).WithEndAction(new Java.Lang.Runnable(() =>
+        {
+            if (_lyricsShown) _artGroup.Visibility = _cassetteHost.Visibility = ViewStates.Invisible;
+        }))!.Start();
+        _lyricsView.Animate()!.Alpha(show ? 1f : 0f).TranslationY(0f).SetStartDelay(0).SetDuration(320).SetInterpolator(new DecelerateInterpolator(2f))!
+            .WithEndAction(new Java.Lang.Runnable(() => { if (!_lyricsShown) _lyricsView.Visibility = ViewStates.Gone; }))!.Start();
+    }
 
     public void ShowCassette(bool cassette, bool animate)
     {
@@ -598,6 +704,7 @@ public sealed class PlayerScreen
             _hr.Visibility = ViewStates.Gone;
             SetCover(null);
             UpdateCassette();
+            LoadLyrics(null);
             return;
         }
 
@@ -608,6 +715,8 @@ public sealed class PlayerScreen
         _hr.Visibility = _hub.Format.IsHiRes ? ViewStates.Visible : ViewStates.Gone;
         SetCover(_hub.CoverPath ?? track.Cover);
         UpdateCassette();
+        _lyricsView.SetTrack(_title.Text, _artist.Text);
+        if (changed) LoadLyrics(track);
         _shownFavorite = null;
         UpdateTransport(animate: false);
 

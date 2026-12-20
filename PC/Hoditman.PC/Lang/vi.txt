@@ -50,8 +50,6 @@ tube_heat|Độ nóng
 dc_desc|Pha âm trầm như bộ khuếch đại analog
 rxt_title|Không gian (RXT)
 rxt_desc|Phòng thu, câu lạc bộ hoặc phòng hòa nhạc
-flatphase_desc|Đáp tuyến và pha phẳng cho tai nghe IER-NW500N / NW510N
-headphones|Tai nghe
 normalizer_desc|Cân bằng âm lượng giữa các bài hát
 direct_desc|Âm thanh không xử lý: tắt mọi hiệu ứng
 rxt_hint|Vuốt — âm thanh đổi ngay · “Áp dụng” để lưu
@@ -141,7 +139,6 @@ open_failed|không mở được tệp
 file|Tệp
 level_db|mức {0} dB
 level_silence|mức: im lặng
-headphones_other_win|Tai nghe khác
 output_shared|Thường — cho mọi người
 output_exclusive|Trực tiếp — cho người mê âm thanh
 device_default|Mặc định của hệ thống
@@ -155,9 +152,6 @@ assoc_ok|Các loại tệp đã liên kết: {0}
 assoc_other|Đã liên kết với bản sao khác của trình phát: {0} — bật lại để mở bằng bản này
 failed|Không thành công: {0}
 settings_open_failed|Không mở được Cài đặt: {0}
-flatphase_nodata|không có dữ liệu (assets/data/flat_phase_*.fir)
-flatphase_only|FlatPhase chỉ hoạt động với IER-NW500N / IER-NW510N — tắt với tai nghe khác.
-flatphase_coeffs|Hệ số firmware flat_phase_{0}.fir: FIR {1} nhánh, −6…+7 dB trên dải, trễ 1,3 ms.
 no_data_suffix| (không có dữ liệu)
 hfx_nomodel|chưa tải mô hình (thiếu assets/data/hfx_net.bin)
 hfx_model|mô hình stdres: {0}, highres: {1}; 12 tích chập, dự đoán {2} trên 24 dải
@@ -198,3 +192,12 @@ error_title|Hoditman Player — lỗi
 error_details|Chi tiết: {0}
 axis_20hz|20 Hz
 axis_20khz|20 kHz
+hp_title|Hiệu chỉnh tai nghe
+hp_desc|Cân bằng âm thanh cho mẫu tai nghe của bạn
+hp_choose|Chọn tai nghe
+hp_search|Hãng hoặc mẫu
+hp_by|Hồ sơ của {0}
+hp_via|Phân phối bởi OPRA
+hp_quieter|Mức chung giảm {0} dB để phần tăng không làm vỡ tiếng
+hp_about|OPRA là danh mục mở về tai nghe và đường cong EQ do cộng đồng duy trì
+lyrics|Lời bài hát

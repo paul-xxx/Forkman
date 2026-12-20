@@ -50,8 +50,6 @@ tube_heat|Panas
 dc_desc|Fase bass seperti amplifier analog
 rxt_title|Ruang (RXT)
 rxt_desc|Studio, klub, atau gedung konser
-flatphase_desc|Respons dan fase datar untuk earphone IER-NW500N / NW510N
-headphones|Headphone
 normalizer_desc|Menyamakan volume antarlagu
 direct_desc|Suara tanpa pemrosesan: semua efek mati
 rxt_hint|Geser — suara langsung berubah · “Terapkan” menyimpan
@@ -141,7 +139,6 @@ open_failed|file tidak dapat dibuka
 file|File
 level_db|level {0} dB
 level_silence|level: hening
-headphones_other_win|Headphone lain
 output_shared|Biasa — untuk semua
 output_exclusive|Langsung — untuk audiofil
 device_default|Default sistem
@@ -155,9 +152,6 @@ assoc_ok|Jenis file yang dikaitkan: {0}
 assoc_other|Dikaitkan dengan salinan pemutar lain: {0} — nyalakan lagi untuk membuka dengan yang ini
 failed|Gagal: {0}
 settings_open_failed|Pengaturan tidak dapat dibuka: {0}
-flatphase_nodata|tidak ada data (assets/data/flat_phase_*.fir)
-flatphase_only|FlatPhase hanya bekerja dengan IER-NW500N / IER-NW510N — nonaktif untuk headphone lain.
-flatphase_coeffs|Koefisien firmware flat_phase_{0}.fir: FIR {1} tap, −6…+7 dB di seluruh pita, tunda 1,3 md.
 no_data_suffix| (tidak ada data)
 hfx_nomodel|model tidak dimuat (assets/data/hfx_net.bin tidak ada)
 hfx_model|model stdres: {0}, highres: {1}; 12 konvolusi, memprediksi {2} dari 24 pita
@@ -198,3 +192,12 @@ error_title|Hoditman Player — kesalahan
 error_details|Detail: {0}
 axis_20hz|20 Hz
 axis_20khz|20 kHz
+hp_title|Koreksi headphone
+hp_desc|Meratakan suara model Anda
+hp_choose|Pilih headphone
+hp_search|Merek atau model
+hp_by|Profil oleh {0}
+hp_via|Didistribusikan oleh OPRA
+hp_quieter|Level keseluruhan turun {0} dB agar penguatan tidak membuat suara pecah
+hp_about|OPRA adalah katalog terbuka headphone dan kurva EQ yang dikelola komunitas
+lyrics|Lirik

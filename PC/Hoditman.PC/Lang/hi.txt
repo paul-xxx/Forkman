@@ -50,8 +50,6 @@ tube_heat|ताप
 dc_desc|एनालॉग एम्पलीफ़ायर जैसा बास फ़ेज़
 rxt_title|परिवेश (RXT)
 rxt_desc|स्टूडियो, क्लब या कॉन्सर्ट हॉल
-flatphase_desc|IER-NW500N / NW510N हेडफ़ोन के लिए समतल रिस्पॉन्स और फ़ेज़
-headphones|हेडफ़ोन
 normalizer_desc|ट्रैकों के बीच आवाज़ बराबर करता है
 direct_desc|बिना प्रोसेसिंग की आवाज़: सभी इफ़ेक्ट बंद
 rxt_hint|स्वाइप करें — आवाज़ तुरंत बदलती है · “लागू करें” सहेजता है
@@ -143,7 +141,6 @@ open_failed|फ़ाइल नहीं खुल सकी
 file|फ़ाइल
 level_db|स्तर {0} dB
 level_silence|स्तर: शांत
-headphones_other_win|अन्य हेडफ़ोन
 output_shared|सामान्य — सबके लिए
 output_exclusive|डायरेक्ट — ऑडियोफ़ाइल के लिए
 device_default|सिस्टम डिफ़ॉल्ट
@@ -157,9 +154,6 @@ assoc_ok|जुड़े हुए फ़ाइल प्रकार: {0}
 assoc_other|प्लेयर की दूसरी कॉपी से जुड़ा है: {0} — इस कॉपी से खोलने के लिए फिर से चालू करें
 failed|नहीं हुआ: {0}
 settings_open_failed|सेटिंग्स नहीं खुलीं: {0}
-flatphase_nodata|डेटा नहीं (assets/data/flat_phase_*.fir)
-flatphase_only|FlatPhase सिर्फ़ IER-NW500N / IER-NW510N के साथ काम करता है — दूसरे हेडफ़ोन के लिए बंद है।
-flatphase_coeffs|फ़र्मवेयर गुणांक flat_phase_{0}.fir: {1}-टैप FIR, पूरे बैंड में −6…+7 dB, 1.3 ms देरी।
 no_data_suffix| (डेटा नहीं)
 hfx_nomodel|मॉडल लोड नहीं हुआ (assets/data/hfx_net.bin नहीं है)
 hfx_model|stdres मॉडल: {0}, highres: {1}; 12 कन्वोल्यूशन, 24 में से {2} बैंड का अनुमान
@@ -200,3 +194,12 @@ error_title|Hoditman Player — त्रुटि
 error_details|विवरण: {0}
 axis_20hz|20 Hz
 axis_20khz|20 kHz
+hp_title|हेडफ़ोन सुधार
+hp_desc|आपके मॉडल की ध्वनि को संतुलित करता है
+hp_choose|हेडफ़ोन चुनें
+hp_search|ब्रांड या मॉडल
+hp_by|प्रोफ़ाइल निर्माता: {0}
+hp_via|वितरण: OPRA
+hp_quieter|कुल स्तर {0} dB कम रहता है, ताकि बूस्ट से आवाज़ न फटे
+hp_about|OPRA हेडफ़ोन और EQ कर्व की खुली सूची है, जिसे समुदाय संभालता है
+lyrics|गीत के बोल

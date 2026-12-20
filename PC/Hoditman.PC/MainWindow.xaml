@@ -502,6 +502,12 @@
                     </StackPanel>
 
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button x:Name="LyricsButton" Click="Lyrics_Click" Style="{StaticResource IconButton}" Visibility="Collapsed"
+                                Width="40" Height="40" Margin="0,0,2,0" ToolTip="{local:Tr lyrics}">
+                            <Path x:Name="LyricsIcon" Data="M2.5,0 H15.5 A2.5,2.5 0 0 1 18,2.5 V10.5 A2.5,2.5 0 0 1 15.5,13 H9 L5,16.5 V13 H2.5 A2.5,2.5 0 0 1 0,10.5 V2.5 A2.5,2.5 0 0 1 2.5,0 Z M4.5,4.5 H13.5 M4.5,8.5 H10.5"
+                                  Stroke="#E6FFFFFF" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  StrokeLineJoin="Round" Margin="0,2,0,0" />
+                        </Button>
                         <Button x:Name="QueueButton" Click="Queue_Click" Style="{StaticResource IconButton}"
                                 Width="40" Height="40" ToolTip="{local:Tr queue_tip}">
                             <Path Data="M0,1 H16 M0,6.5 H16 M0,12 H10 M13,10 L13,15 L17,12.5 Z" Stroke="#E6FFFFFF" Fill="#E6FFFFFF"

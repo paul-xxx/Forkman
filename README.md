@@ -25,9 +25,13 @@ Looking for the old WALKMAN build? It is still there: [v0.2.0.14](https://github
 |---|---|---|
 | ![Now playing](docs/screens/playing.jpg) | ![Library](docs/screens/library.jpg) | ![Queue](docs/screens/queue.jpg) |
 
-| Equalizer | Tape and tube | Room modes |
+| Lyrics | Headphone correction | Equalizer |
 |---|---|---|
-| ![Equalizer](docs/screens/equalizer.jpg) | ![Tape and tube](docs/screens/tape.jpg) | ![Room modes](docs/screens/rooms.jpg) |
+| ![Lyrics](docs/screens/lyrics.jpg) | ![Headphone correction](docs/screens/headphones.jpg) | ![Equalizer](docs/screens/equalizer.jpg) |
+
+| Tape and tube | Room modes |
+|---|---|
+| ![Tape and tube](docs/screens/tape.jpg) | ![Room modes](docs/screens/rooms.jpg) |
 
 ## Player
 
@@ -35,6 +39,7 @@ Looking for the old WALKMAN build? It is still there: [v0.2.0.14](https://github
 - Plays MP3, FLAC, WAV, M4A, AAC, OGG and Opus on both platforms. The Windows version also opens AIFF, WMA, APE and DSD (DSF, DFF).
 - Drag the cover sideways to change the track, drag it down to go back to the library. Tap the cover to turn it into a cassette.
 - Turn the phone sideways, or make the window wide, and the cassette fills the screen.
+- Shows the lyrics stored in the file. If they have timestamps, the current line is highlighted (word by word where the file allows it), and tapping a line jumps to it. Otherwise it is plain text to read. The Windows version also reads an `.lrc` file next to the song.
 - Remembers the queue, the track and the position.
 - 18 interface languages.
 
@@ -51,7 +56,7 @@ Android only: background playback with controls in the notification, on the lock
 | Bass Phase | Shifts the bass phase the way an analog amplifier does |
 | HFX | Restores the highs that MP3 and AAC cut off, using a small neural network |
 | RXT (Room eXTension) | Room modes: studio, club, concert hall |
-| FlatPhase | Correction for IER-NW500N and IER-NW510N headphones only |
+| Headphone correction | Evens out the sound of your own model: 6229 headphones from the open [OPRA](https://github.com/opra-project/OPRA) database |
 | Vinyl | 20 turntable types, with live crackle |
 | Worn tape | Speed drift, hiss, dropouts and saturated highs; depends on the cassette type |
 | Romantik | A Soviet portable recorder: mono, motor hum, chewed tape |
@@ -94,13 +99,15 @@ Every push to `main` is tested, built and released by GitHub Actions.
 Core/      sound processing and cassette rules, shared by both apps, with tests
 PC/        Windows player (WPF)
 Android/   Android player (.NET for Android)
-assets/    cassettes, icons, effect data
+assets/    cassettes, icons, effect data, headphone profiles
 tools/     scripts for builds and artwork
 docs/      working notes in Russian, written before the rename
 ```
 
 ## Legal
 
-The code is under the [MIT licence](LICENSE). The data for several effects, the cassette pictures and most of the interface icons come from a Sony player. They are not covered by that licence, and nobody gave permission to use them. [NOTICE.md](NOTICE.md) lists them file by file.
+The code is under the [MIT licence](LICENSE). Headphone profiles come from [OPRA](https://github.com/opra-project/OPRA) and are licensed under CC BY-SA 4.0; sources and authors are in [ATTRIBUTION.md](assets/opra/ATTRIBUTION.md).
+
+The data for several other effects, the cassette pictures and most of the interface icons come from a Sony player. They are not covered by that licence, and nobody gave permission to use them. [NOTICE.md](NOTICE.md) lists them file by file.
 
 This is a free hobby project. It is not affiliated with Sony.

@@ -50,8 +50,6 @@ tube_heat|Isı
 dc_desc|Analog amfideki gibi bas fazı
 rxt_title|Ortam (RXT)
 rxt_desc|Stüdyo, kulüp veya konser salonu
-flatphase_desc|IER-NW500N / NW510N kulaklıklar için düz frekans yanıtı ve faz
-headphones|Kulaklık
 normalizer_desc|Parçalar arasındaki ses seviyesini eşitler
 direct_desc|İşlenmemiş ses: tüm efektler kapalı
 rxt_hint|Kaydırın — ses anında değişir · “Uygula” kaydeder
@@ -143,7 +141,6 @@ open_failed|dosya açılamadı
 file|Dosya
 level_db|seviye {0} dB
 level_silence|seviye: sessizlik
-headphones_other_win|Diğer kulaklıklar
 output_shared|Normal — herkes için
 output_exclusive|Doğrudan — odyofiller için
 device_default|Sistem varsayılanı
@@ -157,9 +154,6 @@ assoc_ok|İlişkili dosya türleri: {0}
 assoc_other|Oynatıcının başka bir kopyasıyla ilişkili: {0} — bununla açmak için yeniden açın
 failed|Olmadı: {0}
 settings_open_failed|Ayarlar açılamadı: {0}
-flatphase_nodata|veri yok (assets/data/flat_phase_*.fir)
-flatphase_only|FlatPhase yalnızca IER-NW500N / IER-NW510N ile çalışır — diğer kulaklıklar için kapalıdır.
-flatphase_coeffs|flat_phase_{0}.fir yazılım katsayıları: {1} katsayılı FIR, bant boyunca −6…+7 dB, 1,3 ms gecikme.
 no_data_suffix| (veri yok)
 hfx_nomodel|model yüklenmedi (assets/data/hfx_net.bin yok)
 hfx_model|stdres modelleri: {0}, highres: {1}; 12 evrişim, 24 bandın {2} tanesini tahmin eder
@@ -200,3 +194,12 @@ error_title|Hoditman Player — hata
 error_details|Ayrıntılar: {0}
 axis_20hz|20 Hz
 axis_20khz|20 kHz
+hp_title|Kulaklık düzeltmesi
+hp_desc|Modelinizin sesini dengeler
+hp_choose|Kulaklık seç
+hp_search|Marka veya model
+hp_by|Profili hazırlayan: {0}
+hp_via|Dağıtan: OPRA
+hp_quieter|Yükseltmeler sesi bozmasın diye genel seviye {0} dB daha düşük
+hp_about|OPRA, topluluğun yürüttüğü açık bir kulaklık ve ekolayzer eğrisi kataloğudur
+lyrics|Şarkı sözleri

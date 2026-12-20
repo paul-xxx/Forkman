@@ -99,14 +99,9 @@
     <string name="dc_desc" formatted="false">Фаза низів як в аналогового підсилювача</string>
     <string name="rxt_title" formatted="false">Оточення (RXT)</string>
     <string name="rxt_desc" formatted="false">Студія, клуб або концертна зала</string>
-    <string name="flatphase_desc" formatted="false">Рівна АЧХ і фаза для навушників IER-NW500N / NW510N</string>
-    <string name="headphones" formatted="false">Навушники</string>
-    <string name="headphones_other" formatted="false">Інші</string>
     <string name="normalizer_desc" formatted="false">Вирівнює гучність між треками</string>
     <string name="direct_desc" formatted="false">Звук без обробки: усі ефекти вимкнено</string>
     <string name="hfx_info" formatted="false">8 моделей stdres + 1 highres, 12 згорток, передбачає 8 смуг із 24</string>
-    <string name="flatphase_pick" formatted="false">Виберіть навушники — корекція працює лише для IER-NW500N / NW510N</string>
-    <string name="flatphase_info" formatted="false">Коефіцієнти прошивки .lps (256 відліків), добираються під частоту файлу</string>
     <string name="rxt_hint" formatted="false">Гортайте — звук змінюється одразу · «Застосувати» зберігає</string>
     <string name="cancel" formatted="false">Скасувати</string>
     <string name="apply" formatted="false">Застосувати</string>
@@ -159,4 +154,13 @@
         <item quantity="many" formatted="false">{0} треків</item>
         <item quantity="other" formatted="false">{0} трека</item>
     </plurals>
+    <string name="hp_title" formatted="false">Корекція навушників</string>
+    <string name="hp_desc" formatted="false">Вирівнює звук під вашу модель</string>
+    <string name="hp_choose" formatted="false">Вибрати навушники</string>
+    <string name="hp_search" formatted="false">Марка або модель</string>
+    <string name="hp_by" formatted="false">Автор профілю: {0}</string>
+    <string name="hp_via" formatted="false">Поширює OPRA</string>
+    <string name="hp_quieter" formatted="false">Загальний рівень нижчий на {0} дБ, щоб підйоми не перевантажували звук</string>
+    <string name="hp_about" formatted="false">OPRA — відкритий каталог навушників і кривих еквалайзера, який веде спільнота</string>
+    <string name="lyrics" formatted="false">Текст пісні</string>
 </resources>

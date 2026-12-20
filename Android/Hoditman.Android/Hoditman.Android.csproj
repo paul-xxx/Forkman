@@ -16,8 +16,8 @@
     <ApplicationId>org.hoditman.player</ApplicationId>
     <!-- в CI versionCode = номер сборки (растёт с каждым пушем — обновление ставится поверх) -->
     <ApplicationVersion>1</ApplicationVersion>
-    <ApplicationDisplayVersion>0.3.0</ApplicationDisplayVersion>
-    <Version>0.3.0</Version>
+    <ApplicationDisplayVersion>0.4.0</ApplicationDisplayVersion>
+    <Version>0.4.0</Version>
     <ApplicationLabel>HODITMAN</ApplicationLabel>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
 
@@ -41,6 +41,11 @@
     <DefineConstants>$(DefineConstants);TESTBUILD</DefineConstants>
     <AndroidManifestPlaceholders>appLabel=HODITMAN TEST</AndroidManifestPlaceholders>
   </PropertyGroup>
+
+  <!-- каталог наушников OPRA (CC BY-SA 4.0) вместе с лицензией и списком авторов: один на оба плеера -->
+  <ItemGroup>
+    <AndroidAsset Include="..\..\assets\opra\*" Link="Assets\opra\%(Filename)%(Extension)" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\Core\Hoditman.Core\Hoditman.Core.csproj" />

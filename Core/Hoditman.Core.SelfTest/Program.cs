@@ -423,77 +423,6 @@ else
     Console.WriteLine("  (vinyl_types.csv не найден — проверка Vinyl пропущена)");
 }
 
-// ── 6b. FlatPhase по настоящим .lps ────────────────────────────────────────
-Console.WriteLine("\n6b. FlatPhase: vendor/etc/flat_phase_*.fir");
-{
-    // vendor/etc ищем вверх от папки сборки (и от текущей) — запуск из любого места
-    string etc = "";
-    foreach (var start in new[] { AppContext.BaseDirectory, Directory.GetCurrentDirectory() })
-        for (var d = new DirectoryInfo(start); d is not null && etc.Length == 0; d = d.Parent)
-            if (File.Exists(Path.Combine(d.FullName, "vendor", "etc", "flat_phase_48000.fir")))
-                etc = Path.Combine(d.FullName, "vendor", "etc");
-    string f48 = Path.Combine(etc, "flat_phase_48000.fir");
-    if (File.Exists(f48))
-    {
-        foreach (int fs in FlatPhaseFilter.FileRates)
-        {
-            string path = Path.Combine(etc, $"flat_phase_{fs}.fir");
-            var lps = FlatPhaseLps.Parse(File.ReadAllBytes(path), fs);
-            Check($"FlatPhase {fs}: контрольная сумма, DC ≈ 1.0 (Q12)", lps.ChecksumOk && Math.Abs(lps.Body[0] - 4096) < 128,
-                  $"sum ok={lps.ChecksumOk}, int16[0]={lps.Body[0]}");
-        }
-        var cp = new FlatPhaseFilter();
-        foreach (int fs in FlatPhaseFilter.FileRates)
-            cp.AddFile(File.ReadAllBytes(Path.Combine(etc, $"flat_phase_{fs}.fir")), fs);
-        cp.Configure(48_000);
-        Check("FlatPhase 48 кГц: выбран файл 48000", cp.ActiveFileRate == 48_000, cp.ActiveFileRate.ToString());
-
-        // АЧХ обрезанного КИХ совпадает с полной партицией 0 (|H| из файла) — до 0,3 дБ
-        var full = FlatPhaseLps.Parse(File.ReadAllBytes(f48), 48_000);
-        double worst = 0, maxDb = -99, minDb = 99;
-        for (int k = 2; k < 480; k++)
-        {
-            double re = full.Body[2 * k + 1] / 4096.0, im = full.Body[2 * k] / 4096.0;
-            double fileDb = 10 * Math.Log10(re * re + im * im);
-            double firDb = cp.ResponseDbRaw(k * 48_000.0 / 1024);
-            worst = Math.Max(worst, Math.Abs(fileDb - firDb));
-            maxDb = Math.Max(maxDb, firDb); minDb = Math.Min(minDb, firDb);
-        }
-        Check("FlatPhase: КИХ 256 отводов повторяет АЧХ файла (±0,3 дБ)", worst < 0.3, $"макс. ошибка {worst:F2} дБ");
-        Check("FlatPhase: коррекция −6…+7 дБ (как в разборе)", maxDb is > 5.5 and < 7.5 && minDb is < -4 and > -7,
-              $"{minDb:F1}…{maxDb:F1} дБ");
-        Check("FlatPhase: 0 дБ на низах (100 Гц)", Math.Abs(cp.ResponseDbRaw(100)) < 0.5, $"{cp.ResponseDbRaw(100):F2} дБ");
-
-        // выключен — сигнал не меняется; включён — импульс даёт ИХ с задержкой 64
-        float l = 0.5f, r = -0.25f;
-        cp.Process(ref l, ref r);
-        Check("FlatPhase выключен — сигнал без изменений", l == 0.5f && r == -0.25f);
-        cp.SetEnabled(true);
-        var outL = new float[FlatPhaseFilter.Taps];
-        for (int i = 0; i < outL.Length; i++)
-        {
-            float a = i == 0 ? 1f : 0f, b = 0f;
-            cp.Process(ref a, ref b);
-            outL[i] = a;
-        }
-        int cpPeak = 0;
-        for (int i = 1; i < outL.Length; i++) if (Math.Abs(outL[i]) > Math.Abs(outL[cpPeak])) cpPeak = i;
-        Check("FlatPhase: пик ИХ на задержке 64 отсчёта", cpPeak == FlatPhaseFilter.Delay, $"пик на {cpPeak}");
-        var cpChain = new DspChain();
-        cpChain.Configure(48_000);
-        foreach (int fs in FlatPhaseFilter.FileRates)
-            cpChain.FlatPhase.AddFile(File.ReadAllBytes(Path.Combine(etc, $"flat_phase_{fs}.fir")), fs);
-        new SoundSettings { FlatPhaseEnabled = true, Headphones = HeadphoneType.IerNw510n }.ApplyTo(cpChain);
-        Check("FlatPhase в цепочке: включается настройкой и учитывается в запасе",
-              cpChain.FlatPhase.Enabled && cpChain.MaxBoostDb() > 5, $"запас {cpChain.MaxBoostDb():F1} дБ");
-        new SoundSettings { FlatPhaseEnabled = true, Headphones = HeadphoneType.IerNw510n, DirectSource = true }.ApplyTo(cpChain);
-        Check("FlatPhase: Direct Source выключает", !cpChain.FlatPhase.Enabled);
-        new SoundSettings { FlatPhaseEnabled = true, Headphones = HeadphoneType.Other }.ApplyTo(cpChain);
-        Check("FlatPhase: с «другими» наушниками не включается", !cpChain.FlatPhase.Enabled);
-    }
-    else Console.WriteLine("  (.lps не найдены — проверка FlatPhase пропущена)");
-}
-
 // ── 6c. RXT: сверка с кодом Sony (эталон из эмулятора) ──────────────────────
 Console.WriteLine("\n6c. RXT: _out/rxt/rxt_rooms.bin + эталон rxt_ref48.bin (код Sony в эмуляторе ARM64)");
 {
@@ -565,8 +494,8 @@ Console.WriteLine("\n6c. RXT: _out/rxt/rxt_rooms.bin + эталон rxt_ref48.bi
         Check("RXT в цепочке: режим из настроек", vChain.Rxt.Enabled && vChain.Rxt.Mode == RxtMode.Hall);
         new SoundSettings { RxtMode = RxtMode.Hall, DirectSource = true }.ApplyTo(vChain);
         Check("RXT: Direct Source выключает", !vChain.Rxt.Enabled);
-        var js = SoundSettings.FromJson(new SoundSettings { RxtMode = RxtMode.Club, Headphones = HeadphoneType.IerNw500n }.ToJson());
-        Check("RXT и наушники сохраняются в настройках", js.RxtMode == RxtMode.Club && js.Headphones == HeadphoneType.IerNw500n);
+        var js = SoundSettings.FromJson(new SoundSettings { RxtMode = RxtMode.Club }.ToJson());
+        Check("RXT сохраняется в настройках", js.RxtMode == RxtMode.Club);
     }
     else Console.WriteLine("  (rxt_rooms.bin / rxt_ref48.bin не найдены — проверка RXT пропущена)");
 }
@@ -1250,6 +1179,8 @@ Console.WriteLine("\n── аналог: треск, плёнка, лампа �
     Check("выключено — звук не тронут", Math.Abs(Level(plain, 1000) - 20 * Math.Log10(0.3)) < 0.02);
 }
 
+LyricsChecks.Run((what, ok, info) => Check(what, ok, info ?? ""));
+
 // ─── данные из комплекта: каждый файл загружается и меняет звук ─────────────
 // Не «если найдётся»: нет файла — провал. Иначе эффект тихо пропадает из плеера.
 {
@@ -1262,7 +1193,7 @@ Console.WriteLine("\n── аналог: треск, плёнка, лампа �
     {
         string phone = Path.Combine(root.FullName, "Android", "Hoditman.Android", "Assets", "data");
         var names = Directory.GetFiles(folder).Select(f => Path.GetFileName(f)!).OrderBy(n => n, StringComparer.Ordinal).ToArray();
-        Check("данные для Android — те же файлы", names.Length == 10 && names.SequenceEqual(Directory.GetFiles(phone).Select(f => Path.GetFileName(f)!).OrderBy(n => n, StringComparer.Ordinal))
+        Check("данные для Android — те же файлы", names.Length == 4 && names.SequenceEqual(Directory.GetFiles(phone).Select(f => Path.GetFileName(f)!).OrderBy(n => n, StringComparer.Ordinal))
             && names.All(n => File.ReadAllBytes(Path.Combine(folder, n)).AsSpan().SequenceEqual(File.ReadAllBytes(Path.Combine(phone, n)))), $"{names.Length} файлов");
         byte[] Data(string name) => File.ReadAllBytes(Path.Combine(folder, name));
         DspChain Full()
@@ -1270,7 +1201,6 @@ Console.WriteLine("\n── аналог: треск, плёнка, лампа �
             var c = new DspChain();
             using (var csv = new StringReader(System.Text.Encoding.UTF8.GetString(Data("vinyl_types.csv")))) c.Vinyl.LoadCsv(csv);
             c.Hfx.LoadModel(Data("hfx_net.bin"), Data("hfx_net.cfg"));
-            foreach (int fs in FlatPhaseFilter.FileRates) c.FlatPhase.AddFile(Data($"flat_phase_{fs}.fir"), fs);
             c.Rxt.Load(Data("rxt_rooms.bin"));
             return c;
         }
@@ -1290,7 +1220,7 @@ Console.WriteLine("\n── аналог: треск, плёнка, лампа �
         foreach (var (name, set) in new (string, Action<SoundSettings>)[]
                  {
                      ("RXT студия", s => s.RxtMode = RxtMode.Studio), ("RXT клуб", s => s.RxtMode = RxtMode.Club), ("RXT зал", s => s.RxtMode = RxtMode.Hall),
-                     ("FlatPhase", s => { s.FlatPhaseEnabled = true; s.Headphones = HeadphoneType.IerNw510n; }), ("Vinyl", s => s.VinylEnabled = true)
+                     ("Vinyl", s => s.VinylEnabled = true)
                  })
         {
             var wet = Play(set);
@@ -1298,6 +1228,81 @@ Console.WriteLine("\n── аналог: треск, плёнка, лампа �
             Check($"{name}: данные загрузились и эффект слышен", wet.All(float.IsFinite) && diff > 0.005, $"отличие {20 * Math.Log10(diff + 1e-9):F0} дБ");
         }
         Check("HFX: сеть загрузилась", Full().Hfx.Model is not null);
+
+        // ─── наушники: база OPRA и коррекция ────────────────────────────────
+        string opra = Path.Combine(root.FullName, "assets", "opra");
+        HeadphoneDatabase db;
+        using (var f = File.OpenRead(Path.Combine(opra, "headphones.bin"))) db = HeadphoneDatabase.Load(f);
+        Check("OPRA: рядом с базой лежат лицензия и авторы", File.Exists(Path.Combine(opra, "LICENSE.txt")) && File.Exists(Path.Combine(opra, "ATTRIBUTION.md")));
+        int profiles = db.Models.Sum(m => m.Profiles.Count);
+        Check("OPRA: база читается целиком", db.Models.Count == 6229 && profiles == 12594, $"{db.Models.Count} моделей, {profiles} профилей");
+        Check("OPRA: у каждого профиля есть автор и полосы", db.Models.All(m => m.Profiles.All(p => p.Author.Length > 0 && p.Bands.Length > 0)));
+        Check("OPRA: поиск не зависит от дефисов и порядка слов",
+            db.Search("wh1000 xm4 sony")[0].Name == "Sony WH-1000XM4" && db.Search("hd 650")[0].Product == "HD 650" && db.Search("щщщ").Count == 0 && db.Search(" ").Count == db.Models.Count,
+            $"{db.Search("wh1000 xm4 sony")[0].Name}; {db.Search("hd 650")[0].Name}");
+        var ier = db.Find("Sony IER-NW510N")!.Profiles[0];
+        Check("OPRA: профиль совпадает с исходным", ier.GainDb == -7 && ier.Bands.Length == 10 && ier.Bands[0] == new HeadphoneBand(HeadphoneBandType.LowShelf, 105, -5, 0.7) && ier.Author == "AutoEQ", ier.Source);
+
+        // каждый профиль на каждой частоте: устойчив, и после запаса ни одна частота не громче исходной
+        double worst = -99; int broken = 0;
+        var grid = Enumerable.Range(0, 60).Select(i => 20 * Math.Pow(1000, i / 59.0)).ToArray();
+        foreach (int fs in new[] { 44_100, 48_000, 192_000 })
+        {
+            var hpEq = new HeadphoneEq();
+            hpEq.Configure(fs);
+            foreach (var p in db.Models.SelectMany(m => m.Profiles))
+            {
+                hpEq.SetProfile(p);
+                foreach (double f in grid) { double v = hpEq.ResponseDb(f); if (!double.IsFinite(v)) broken++; else worst = Math.Max(worst, v); }
+            }
+        }
+        Check("наушники: ни один профиль не поднимает звук выше исходного", broken == 0 && worst < 0.1, $"наибольший уровень {worst:F2} дБ");
+
+        double Level(HeadphoneEq hpEq, double f, int fs)
+        {
+            hpEq.Reset();
+            double sum = 0; int n = fs, skip = fs / 2;
+            for (int i = 0; i < n; i++)
+            {
+                float l = (float)(0.5 * Math.Sin(2 * Math.PI * f * i / fs)), r = l;
+                hpEq.Process(ref l, ref r);
+                if (l != r) return double.NaN;
+                if (i >= skip) sum += (double)l * l;
+            }
+            return 10 * Math.Log10(sum / (n - skip) / 0.125);
+        }
+        double miss = 0;
+        foreach (int fs in new[] { 44_100, 192_000 })
+        {
+            var hpEq = new HeadphoneEq(); hpEq.Configure(fs); hpEq.SetProfile(ier);
+            foreach (double f in new[] { 30.0, 180, 1000, 5766, 12_000 }) miss = Math.Max(miss, Math.Abs(Level(hpEq, f, fs) - hpEq.ResponseDb(f)));
+        }
+        Check("наушники: звук меняется ровно по профилю", miss < 0.05, $"ошибка до {miss:F3} дБ");
+
+        // включение на ходу: соседние отсчёты синуса не должны прыгать
+        {
+            var hpEq = new HeadphoneEq(); hpEq.Configure(rate); hpEq.Reset();
+            float last = 0; double jump = 0;
+            for (int i = 0; i < rate; i++)
+            {
+                if (i == 9000) hpEq.SetProfile(ier);
+                if (i == 20_000) hpEq.SetProfile(db.Find("Sony WH-1000XM4")!.Profiles[0]);
+                if (i == 31_000) hpEq.SetProfile(null);
+                float l = (float)(0.5 * Math.Sin(2 * Math.PI * 100 * i / rate)), r = l;
+                hpEq.Process(ref l, ref r);
+                jump = Math.Max(jump, Math.Abs(l - last)); last = l;
+            }
+            Check("наушники: смена профиля без щелчка", jump < 0.5 * 2 * Math.PI * 100 / rate * 1.3, $"скачок {jump:F4}");
+        }
+
+        var chosen = new SoundSettings { HeadphoneProfile = ier, HeadphoneEqEnabled = true };
+        var hpBack = SoundSettings.FromJson(chosen.ToJson());
+        Check("наушники: профиль сохраняется в настройках целиком", hpBack.HeadphoneEqActive && hpBack.HeadphoneProfile!.Bands.SequenceEqual(ier.Bands) && hpBack.HeadphoneProfile.Source == ier.Source);
+        var c2 = new DspChain(); c2.Configure(rate); hpBack.ApplyTo(c2);
+        bool onNow = c2.HeadphoneEq.Enabled; hpBack.DirectSource = true; hpBack.ApplyTo(c2);
+        Check("наушники: Direct отключает коррекцию", onNow && !c2.HeadphoneEq.Enabled);
+        var corrected = Play(s => { s.HeadphoneProfile = ier; s.HeadphoneEqEnabled = true; });
+        Check("наушники: коррекция слышна в общей цепочке", corrected.All(float.IsFinite) && corrected.Zip(dry, (a, b) => Math.Abs(a - b)).Max() > 0.01);
     }
 }
 
@@ -1305,7 +1310,7 @@ Console.WriteLine("\n── аналог: треск, плёнка, лампа �
 {
     var old = SoundSettings.FromJson("""{ "VptMode": 2, "DseeEnabled": true, "DseeLevelDb": 4, "DseeStrength": 0.5, "ClearPhaseEnabled": true, "ClearBassLevel": 7, "DcPhaseEnabled": true, "DcPhaseType": 8, "VinylEnabled": true }""");
     Check("старые настройки читаются под новыми именами",
-        (int)old.RxtMode == 2 && old.HfxEnabled && old.HfxLevelDb == 4 && Math.Abs(old.HfxStrength - 0.5) < 1e-6 && old.FlatPhaseEnabled
+        (int)old.RxtMode == 2 && old.HfxEnabled && old.HfxLevelDb == 4 && Math.Abs(old.HfxStrength - 0.5) < 1e-6
         && old.DeepBassLevel == 7 && old.BassPhaseEnabled && (int)old.BassPhaseType == 8 && old.VinylEnabled);
     var again = SoundSettings.FromJson(old.ToJson());
     Check("новые настройки сохраняются и читаются", again.RxtMode == old.RxtMode && again.DeepBassLevel == 7 && again.HfxEnabled);

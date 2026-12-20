@@ -50,8 +50,6 @@ tube_heat|Heizung
 dc_desc|Bassphase wie bei einem analogen Verstärker
 rxt_title|Raumklang (RXT)
 rxt_desc|Studio, Club oder Konzertsaal
-flatphase_desc|Linearer Frequenzgang und Phase für Kopfhörer IER-NW500N / NW510N
-headphones|Kopfhörer
 normalizer_desc|Gleicht die Lautstärke zwischen Titeln an
 direct_desc|Klang ohne Bearbeitung: alle Effekte aus
 rxt_hint|Wischen – der Klang ändert sich sofort · „Übernehmen“ speichert
@@ -143,7 +141,6 @@ open_failed|die Datei konnte nicht geöffnet werden
 file|Datei
 level_db|Pegel {0} dB
 level_silence|Pegel: Stille
-headphones_other_win|Andere Kopfhörer
 output_shared|Standard — für alle
 output_exclusive|Direkt — für Audiophile
 device_default|Systemstandard
@@ -157,9 +154,6 @@ assoc_ok|Verknüpfte Dateitypen: {0}
 assoc_other|Mit einer anderen Kopie des Players verknüpft: {0} — erneut einschalten, um mit dieser zu öffnen
 failed|Fehlgeschlagen: {0}
 settings_open_failed|Einstellungen ließen sich nicht öffnen: {0}
-flatphase_nodata|keine Daten (assets/data/flat_phase_*.fir)
-flatphase_only|FlatPhase funktioniert nur mit IER-NW500N / IER-NW510N — für andere Kopfhörer ist es aus.
-flatphase_coeffs|Firmware-Koeffizienten flat_phase_{0}.fir: FIR mit {1} Taps, −6…+7 dB über das Band, 1,3 ms Verzögerung.
 no_data_suffix| (keine Daten)
 hfx_nomodel|Modell nicht geladen (assets/data/hfx_net.bin fehlt)
 hfx_model|stdres-Modelle: {0}, highres: {1}; 12 Faltungen, sagt {2} von 24 Bändern voraus
@@ -200,3 +194,12 @@ error_title|Hoditman Player — Fehler
 error_details|Details: {0}
 axis_20hz|20 Hz
 axis_20khz|20 kHz
+hp_title|Kopfhörerkorrektur
+hp_desc|Gleicht den Klang deines Modells aus
+hp_choose|Kopfhörer auswählen
+hp_search|Marke oder Modell
+hp_by|Profil von {0}
+hp_via|Bereitgestellt über OPRA
+hp_quieter|Der Gesamtpegel ist {0} dB niedriger, damit Anhebungen nicht übersteuern
+hp_about|OPRA ist ein offenes, von der Community gepflegtes Verzeichnis von Kopfhörern und EQ-Kurven
+lyrics|Songtext

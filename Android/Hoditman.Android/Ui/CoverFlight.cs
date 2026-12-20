@@ -46,8 +46,8 @@ public sealed class CoverFlight
         // в конце пути слой тает и открывает мини-плеер под собой
         layer.Alpha = 1f - Math.Clamp((p - 0.5f) / 0.45f, 0f, 1f);
         _moving = true;
-        // на кассете обложки нет — лететь нечему: кассета уезжает вместе со слоем
-        if (_player.CassetteScreen) { Land(); return; }
+        // на кассете и под текстом обложки нет — лететь нечему: они уезжают вместе со слоем
+        if (_player.CassetteScreen || _player.LyricsShown) { Land(); return; }
 
         var from = _player.CoverRect(_stage);
         var to = _library.MiniCoverRect(_stage);

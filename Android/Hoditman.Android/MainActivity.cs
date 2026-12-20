@@ -36,6 +36,9 @@ public class MainActivity : Activity
     private LibraryScreen _library = null!;
     private PlayerScreen _player = null!;
     private QueueSheet _queue = null!;
+#if TESTBUILD
+    internal static PlayerScreen? PlayerForTest { get; private set; }
+#endif
     private SoundScreen _sound = null!;
     private SettingsScreen _settings = null!;
     private FoldersScreen _folders = null!;
@@ -81,6 +84,9 @@ public class MainActivity : Activity
         _stage.AddView(_library.Root, Fill());
 
         _player = new PlayerScreen(this) ;
+#if TESTBUILD
+        PlayerForTest = _player;
+#endif
         _player.Root.Visibility = ViewStates.Gone;
         _player.CollapseRequested += () => ShowPlayer(false);
         _player.QueueRequested += () => _queue.Show();
@@ -539,6 +545,7 @@ public class MainActivity : Activity
         if (_queue.Visible) { _queue.Hide(); return; }
         if (_playerOpen)
         {
+            if (_player.LyricsShown) { _player.ShowLyrics(false); return; }
             if (_player.CassetteScreen) { _player.ShowCassette(false, animate: true); return; }
             ShowPlayer(false);
             return;

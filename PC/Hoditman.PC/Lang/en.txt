@@ -50,8 +50,6 @@ tube_heat|Heat
 dc_desc|Bass phase like an analog amplifier
 rxt_title|Surround (RXT)
 rxt_desc|Studio, club or concert hall
-flatphase_desc|Flat response and phase for IER-NW500N / NW510N headphones
-headphones|Headphones
 normalizer_desc|Evens out loudness between tracks
 direct_desc|Sound without processing: all effects off
 rxt_hint|Swipe — the sound changes instantly · “Apply” saves
@@ -143,7 +141,6 @@ open_failed|couldn’t open the file
 file|File
 level_db|level {0} dB
 level_silence|level: silence
-headphones_other_win|Other headphones
 output_shared|Standard — for everyone
 output_exclusive|Direct — for audiophiles
 device_default|System default
@@ -157,9 +154,6 @@ assoc_ok|Associated file types: {0}
 assoc_other|Associated with another copy of the player: {0} — turn it on again to open files with this one
 failed|Didn’t work: {0}
 settings_open_failed|Couldn’t open Settings: {0}
-flatphase_nodata|no data (assets/data/flat_phase_*.fir)
-flatphase_only|FlatPhase only works with IER-NW500N / IER-NW510N — it is off for other headphones.
-flatphase_coeffs|Firmware coefficients flat_phase_{0}.fir: {1}-tap FIR, −6…+7 dB across the band, 1.3 ms delay.
 no_data_suffix| (no data)
 hfx_nomodel|model not loaded (assets/data/hfx_net.bin is missing)
 hfx_model|stdres models: {0}, highres: {1}; 12 convolutions, predicts {2} of 24 bands
@@ -200,3 +194,12 @@ error_title|Hoditman Player — error
 error_details|Details: {0}
 axis_20hz|20 Hz
 axis_20khz|20 kHz
+hp_title|Headphone correction
+hp_desc|Evens out the sound of your headphones
+hp_choose|Choose headphones
+hp_search|Brand or model
+hp_by|Profile by {0}
+hp_via|Distributed by OPRA
+hp_quieter|Overall level is {0} dB lower, so the boosts do not clip
+hp_about|OPRA is an open, community-maintained directory of headphones and EQ curves
+lyrics|Lyrics

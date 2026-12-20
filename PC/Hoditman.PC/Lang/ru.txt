@@ -50,8 +50,6 @@ tube_heat|Накал
 dc_desc|Фаза низов как у аналогового усилителя
 rxt_title|Окружение (RXT)
 rxt_desc|Студия, клуб или концертный зал
-flatphase_desc|Ровная АЧХ и фаза для наушников IER-NW500N / NW510N
-headphones|Наушники
 normalizer_desc|Выравнивает громкость между треками
 direct_desc|Звук без обработки: все эффекты выключены
 rxt_hint|Листайте — звук меняется сразу · «Применить» сохраняет
@@ -147,7 +145,6 @@ open_failed|не удалось открыть файл
 file|Файл
 level_db|уровень {0} дБ
 level_silence|уровень: тишина
-headphones_other_win|Другие наушники
 output_shared|Обычный — для всех
 output_exclusive|Прямой — для аудиофилов
 device_default|Системное по умолчанию
@@ -161,9 +158,6 @@ assoc_ok|Связан с типами файлов: {0}
 assoc_other|Связан с другой копией плеера: {0} — включите ещё раз, чтобы открывать этой
 failed|Не получилось: {0}
 settings_open_failed|Не открылись параметры: {0}
-flatphase_nodata|нет данных (assets/data/flat_phase_*.fir)
-flatphase_only|FlatPhase работает только с IER-NW500N / IER-NW510N — для других наушников выключен.
-flatphase_coeffs|Коэффициенты прошивки flat_phase_{0}.fir: КИХ на {1} отводов, −6…+7 дБ по полосе, задержка 1,3 мс.
 no_data_suffix| (нет данных)
 hfx_nomodel|модель не загружена (нет assets/data/hfx_net.bin)
 hfx_model|моделей stdres: {0}, highres: {1}; 12 свёрток, предсказывает {2} полос из 24
@@ -204,3 +198,12 @@ error_title|Hoditman Player — ошибка
 error_details|Подробности: {0}
 axis_20hz|20 Гц
 axis_20khz|20 кГц
+hp_title|Коррекция наушников
+hp_desc|Выравнивает звук под вашу модель
+hp_choose|Выбрать наушники
+hp_search|Марка или модель
+hp_by|Автор профиля: {0}
+hp_via|Распространяет OPRA
+hp_quieter|Общий уровень ниже на {0} дБ, чтобы подъёмы не перегружали звук
+hp_about|OPRA — открытый каталог наушников и кривых эквалайзера, который ведёт сообщество
+lyrics|Текст песни

@@ -332,7 +332,7 @@ public abstract class PageScreen : Overlay
 /// <summary>
 /// «Sound adjustment» — перенос SoundWindow.xaml: эквалайзер (пресеты, кривая, 10 ползунков),
 /// Deep Bass, HFX · AI, Vinyl Processor, Bass Phase, Окружение (RXT),
-/// FlatPhase, Dynamic Normalizer, Direct Source. Всё применяется на лету.
+/// коррекция наушников (OPRA), Dynamic Normalizer, Direct Source. Всё применяется на лету.
 /// </summary>
 public sealed class SoundScreen : PageScreen
 {
@@ -344,14 +344,21 @@ public sealed class SoundScreen : PageScreen
     private readonly TextView[] _bandValues = new TextView[10];
     private readonly TrackSlider _bass;
     private readonly TextView _bassValue;
-    private readonly ToggleSwitch _hfx, _vinyl, _dc, _flatPhase, _normalizer, _direct;
+    private readonly ToggleSwitch _hfx, _vinyl, _dc, _normalizer, _direct;
     private readonly ToggleSwitch _tape, _tapeWow, _tapeHiss, _tapeDropouts, _tapeByCassette, _tapeRomantik, _tapeSideB, _trackWear, _tube;
     private readonly TrackSlider _hfxAmount, _vinylAmount, _vinylClicks, _tapeWear, _tubeHeat;
-    private readonly TextView _hfxValue, _vinylValue, _clicksValue, _tapeValue, _tubeValue, _wearState, _hfxInfo, _rxtMode, _flatPhaseInfo;
-    private readonly DarkCombo _vinylType, _dcType, _headphones;
-    private readonly LinearLayout _hfxBody, _vinylBody, _tapeBody, _wearBody, _tubeBody, _clearBody;
+    private readonly TextView _hfxValue, _vinylValue, _clicksValue, _tapeValue, _tubeValue, _wearState, _hfxInfo, _rxtMode;
+    private readonly DarkCombo _vinylType, _dcType;
+    private readonly LinearLayout _hfxBody, _vinylBody, _tapeBody, _wearBody, _tubeBody;
     private readonly RxtSceneView _rxtThumb;
     private readonly RxtPanel _rxtPanel;
+    private readonly ToggleSwitch _hp;
+    private readonly TextView _hpName, _hpAuthor, _hpLevel;
+    private readonly DarkCombo _hpProfile;
+    private readonly ResponseView _hpCurve;
+    private readonly LinearLayout _hpBody;
+    private readonly HeadphonePanel _hpPanel;
+    private HeadphoneModel? _hpModel;
     private readonly EqPreset[] _presets = Enum.GetValues<EqPreset>();
     private bool _syncing;
 
@@ -534,21 +541,45 @@ public sealed class SoundScreen : PageScreen
         rxt.Clickable = true;
         rxt.Click += (_, _) => _rxtPanel!.Show();
 
-        // ── FlatPhase ─────────────────────────────────────────────────────────
-        var clear = AddCard();
-        _flatPhase = new ToggleSwitch(host);
-        _flatPhase.Toggled += on => { S.FlatPhaseEnabled = on; Enable(_clearBody!, on); Hub.ApplySound(); UpdateClearInfo(); };
-        clear.AddView(TitleRow("FlatPhase", Tr.S(Resource.String.flatphase_desc), _flatPhase));
-        _clearBody = Skin.Column();
-        var hpRow = Skin.Row2();
-        hpRow.AddView(Skin.Label(Tr.S(Resource.String.headphones), 13, unchecked((int)0xCCFFFFFF)), Skin.Lp(0, -2, 1f));
-        _headphones = new DarkCombo(host);
-        _headphones.SelectionChanged += i => { S.Headphones = (HeadphoneType)i; Hub.ApplySound(); UpdateClearInfo(); };
-        hpRow.AddView(_headphones, Skin.Lp(Skin.Dp(170), Skin.Dp(36)));
-        _clearBody.AddView(hpRow);
-        _flatPhaseInfo = Skin.CardText("", 11, unchecked((int)0x61FFFFFF));
-        _clearBody.AddView(_flatPhaseInfo, Top(8));
-        clear.AddView(_clearBody, Top(12));
+        // ── коррекция под свои наушники: база OPRA ─────────────────────────────
+        var hp = AddCard();
+        _hp = new ToggleSwitch(host);
+        _hp.Toggled += on =>
+        {
+            if (on && S.HeadphoneProfile is null)      // сначала надо выбрать модель
+            {
+                _hp.Checked = false;
+                _hpPanel!.Show(null);
+                return;
+            }
+            S.HeadphoneEqEnabled = on;
+            Hub.ApplySound();
+            SyncHeadphones();
+        };
+        hp.AddView(TitleRow(Tr.S(Resource.String.hp_title), Tr.S(Resource.String.hp_desc), _hp));
+        _hpName = Skin.CardButton("", () => _hpPanel!.Show(S.HeadphoneProfile?.Headphones));
+        _hpName.SetSingleLine(true);
+        _hpName.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
+        hp.AddView(_hpName, Top(12));
+        _hpBody = Skin.Column();
+        _hpProfile = new DarkCombo(host);
+        _hpProfile.SelectionChanged += i => { if (_hpModel is not null) SetHeadphoneProfile(_hpModel.Profiles[i]); };
+        _hpBody.AddView(_hpProfile, Top(12, Skin.Dp(36)));
+        var hpBoard = new FrameLayout(host) { Background = Skin.Round(unchecked((int)0x0FFFFFFF), 10) };
+        hpBoard.SetPadding(Skin.Dp(10), Skin.Dp(8), Skin.Dp(10), Skin.Dp(8));
+        _hpCurve = new ResponseView(host);
+        hpBoard.AddView(_hpCurve, new FrameLayout.LayoutParams(-1, Skin.Dp(96)));
+        _hpBody.AddView(hpBoard, Top(12));
+        _hpAuthor = Skin.Label("", 14, Skin.Text);
+        _hpBody.AddView(_hpAuthor, Top(10));
+        var via = Skin.CardText(Tr.S(Resource.String.hp_via), 11, Skin.Accent);
+        via.SetPadding(0, Skin.Dp(2), 0, Skin.Dp(6));
+        via.Clickable = true;
+        via.Click += (_, _) => HeadphoneCatalog.OpenProject(host);
+        _hpBody.AddView(via);
+        _hpLevel = Skin.CardText("", 11, unchecked((int)0x61FFFFFF));
+        _hpBody.AddView(_hpLevel);
+        hp.AddView(_hpBody);
 
         // ── Dynamic Normalizer / Direct Source ─────────────────────────────────
         _normalizer = new ToggleSwitch(host);
@@ -560,10 +591,45 @@ public sealed class SoundScreen : PageScreen
 
         _rxtPanel = new RxtPanel(host, this);
         Root.AddView(_rxtPanel.Root, new FrameLayout.LayoutParams(-1, -1));
+        _hpPanel = new HeadphonePanel(host);
+        _hpPanel.Picked += model => { _hpModel = model; SetHeadphoneProfile(model.Profiles[0]); };
+        Root.AddView(_hpPanel.Root, new FrameLayout.LayoutParams(-1, -1));
+    }
+
+    private void SetHeadphoneProfile(HeadphoneProfile profile)
+    {
+        S.HeadphoneProfile = profile;
+        S.HeadphoneEqEnabled = true;
+        Hub.ApplySound();
+        SyncHeadphones();
+    }
+
+    /// <summary>Карточка наушников — из настроек; список профилей модели — из базы, когда она прочитается.</summary>
+    private async void SyncHeadphones()
+    {
+        var p = S.HeadphoneProfile;
+        _hp.Checked = S.HeadphoneEqActive;
+        _hpName.Text = p?.Headphones ?? Tr.S(Resource.String.hp_choose);
+        _hpBody.Visibility = p is null ? ViewStates.Gone : ViewStates.Visible;
+        if (p is null) return;
+        _hpCurve.Profile = p;
+        _hpCurve.Alpha = S.HeadphoneEqActive ? 1f : 0.4f;
+        _hpAuthor.Text = Tr.F(Resource.String.hp_by, p.Author);
+        _hpLevel.Text = Tr.F(Resource.String.hp_quieter, HeadphoneEq.Preamp(p).ToString("0.#"));
+        if (_hpModel?.Name != p.Headphones)
+        {
+            _hpProfile.SetItems(new[] { p.Source }, 0);
+            var model = (await HeadphoneCatalog.LoadAsync())?.Find(p.Headphones);
+            if (model is null || S.HeadphoneProfile != p) return;
+            _hpModel = model;
+        }
+        _hpProfile.SetItems(_hpModel!.Profiles.Select(x => x.Source).ToArray(),
+                            Math.Max(0, _hpModel.Profiles.ToList().FindIndex(x => x.Id == p.Id)));
     }
 
     public bool Back()
     {
+        if (_hpPanel.Visible) { _hpPanel.Hide(); return true; }
         if (_rxtPanel.Visible) { _rxtPanel.Cancel(); return true; }
         return false;
     }
@@ -572,6 +638,7 @@ public sealed class SoundScreen : PageScreen
     {
         base.ApplyInsets(top, bottom);
         _rxtPanel.ApplyInsets(bottom);
+        _hpPanel.ApplyInsets(top, bottom);
     }
 
     protected override void OnShowing() => Sync();
@@ -675,10 +742,7 @@ public sealed class SoundScreen : PageScreen
 
             UpdateRxt();
 
-            _flatPhase.Checked = S.FlatPhaseEnabled;
-            _headphones.SetItems(new[] { Tr.S(Resource.String.headphones_other), "IER-NW500N", "IER-NW510N" }, (int)S.Headphones);
-            Enable(_clearBody, S.FlatPhaseEnabled);
-            UpdateClearInfo();
+            SyncHeadphones();
 
             _normalizer.Checked = S.NormalizerEnabled;
             _direct.Checked = S.DirectSource;
@@ -745,13 +809,6 @@ public sealed class SoundScreen : PageScreen
     {
         _rxtMode.Text = RxtScene.Name(S.RxtMode);
         _rxtThumb.Mode = S.RxtMode;
-    }
-
-    private void UpdateClearInfo()
-    {
-        _flatPhaseInfo.Text = S.Headphones == HeadphoneType.Other
-            ? Tr.S(Resource.String.flatphase_pick)
-            : Tr.S(Resource.String.flatphase_info);
     }
 
     public static string VinylName(VinylType type) => type switch

@@ -99,14 +99,9 @@
     <string name="dc_desc" formatted="false">Fase dos graves como em um amplificador analógico</string>
     <string name="rxt_title" formatted="false">Ambiente (RXT)</string>
     <string name="rxt_desc" formatted="false">Estúdio, clube ou sala de concertos</string>
-    <string name="flatphase_desc" formatted="false">Resposta e fase planas para fones IER-NW500N / NW510N</string>
-    <string name="headphones" formatted="false">Fones de ouvido</string>
-    <string name="headphones_other" formatted="false">Outros</string>
     <string name="normalizer_desc" formatted="false">Equaliza o volume entre as faixas</string>
     <string name="direct_desc" formatted="false">Som sem processamento: todos os efeitos desligados</string>
     <string name="hfx_info" formatted="false">8 modelos stdres + 1 highres, 12 convoluções, prevê 8 de 24 bandas</string>
-    <string name="flatphase_pick" formatted="false">Escolha os fones — a correção só funciona com IER-NW500N / NW510N</string>
-    <string name="flatphase_info" formatted="false">Coeficientes .lps do firmware (256 amostras), conforme a frequência do arquivo</string>
     <string name="rxt_hint" formatted="false">Deslize — o som muda na hora · “Aplicar” salva</string>
     <string name="cancel" formatted="false">Cancelar</string>
     <string name="apply" formatted="false">Aplicar</string>
@@ -155,4 +150,13 @@
         <item quantity="one" formatted="false">{0} faixa</item>
         <item quantity="other" formatted="false">{0} faixas</item>
     </plurals>
+    <string name="hp_title" formatted="false">Correção de fones</string>
+    <string name="hp_desc" formatted="false">Equilibra o som do seu modelo</string>
+    <string name="hp_choose" formatted="false">Escolher fones</string>
+    <string name="hp_search" formatted="false">Marca ou modelo</string>
+    <string name="hp_by" formatted="false">Perfil de {0}</string>
+    <string name="hp_via" formatted="false">Distribuído por OPRA</string>
+    <string name="hp_quieter" formatted="false">O nível geral cai {0} dB para que os reforços não saturem</string>
+    <string name="hp_about" formatted="false">OPRA é um catálogo aberto de fones e curvas de equalização mantido pela comunidade</string>
+    <string name="lyrics" formatted="false">Letra</string>
 </resources>

@@ -101,7 +101,7 @@ public sealed class PlayerHub
         if (session is not null) RestoreFrom(session);
     }
 
-    /// <summary>Данные из прошивки: Vinyl CSV, модель HFX, FlatPhase под IER-NW510N, отклики RXT.</summary>
+    /// <summary>Данные из прошивки: Vinyl CSV, модель HFX, отклики RXT.</summary>
     private void LoadEffectData()
     {
         try
@@ -125,16 +125,6 @@ public sealed class PlayerHub
             }
         }
         catch (Exception ex) { Files.Log("hfx model: " + ex.Message); }
-
-        try
-        {
-            foreach (int fs in FlatPhaseFilter.FileRates)
-            {
-                var lps = Assets.ReadAll($"data/flat_phase_{fs}.fir");
-                if (lps is not null) Engine.Chain.FlatPhase.AddFile(lps, fs);
-            }
-        }
-        catch (Exception ex) { Files.Log("flatphase: " + ex.Message); }
 
         try
         {
@@ -814,7 +804,7 @@ public sealed class PlayerHub
         if (Sound.DeepBassLevel != 0) parts.Add($"CB {Sound.DeepBassLevel:+#;-#;0}");
         if (Sound.BassPhaseEnabled) parts.Add("DC");
         if (Sound.RxtMode != RxtMode.Off) parts.Add("RXT " + Sound.RxtMode);
-        if (Sound.FlatPhaseActive) parts.Add("FlatPhase");
+        if (Sound.HeadphoneEqActive) parts.Add(Sound.HeadphoneProfile!.Headphones);
         if (Sound.NormalizerEnabled) parts.Add("DN");
         if (Sound.DirectSource) parts.Add("Direct");
         parts.Add(Repeat == RepeatMode.Off ? "repeat off" : "repeat " + Repeat.ToString().ToLowerInvariant());

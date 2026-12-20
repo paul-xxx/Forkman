@@ -275,34 +275,36 @@
                         </Grid>
                     </Border>
 
-                    <!-- FlatPhase -->
-                    <Border Style="{StaticResource Card}">
+                    <!-- коррекция под свои наушники: база OPRA -->
+                    <Border x:Name="HpCard" Style="{StaticResource Card}">
                         <StackPanel>
                             <Grid>
                                 <StackPanel>
-                                    <TextBlock Text="FlatPhase" Style="{StaticResource CardTitle}" />
-                                    <TextBlock Text="{local:Tr flatphase_desc}"
-                                               Style="{StaticResource CardText}" Margin="0,3,60,0" />
+                                    <TextBlock Text="{local:Tr hp_title}" Style="{StaticResource CardTitle}" />
+                                    <TextBlock Text="{local:Tr hp_desc}" Style="{StaticResource CardText}" Margin="0,3,60,0" />
                                 </StackPanel>
-                                <CheckBox x:Name="FlatPhaseBox" Style="{StaticResource Switch}" HorizontalAlignment="Right"
-                                          Click="FlatPhase_Changed" />
+                                <CheckBox x:Name="HpBox" Style="{StaticResource Switch}" HorizontalAlignment="Right" Click="Hp_Changed" />
                             </Grid>
-                            <Grid Margin="0,12,0,0">
-                                <TextBlock Text="{local:Tr headphones}" Style="{StaticResource CardText}" VerticalAlignment="Center" />
-                                <ComboBox x:Name="HeadphoneBox" Style="{StaticResource DarkCombo}" Width="200"
-                                          HorizontalAlignment="Right" SelectionChanged="Headphone_Changed" />
-                            </Grid>
-                            <Border Background="#0FFFFFFF" CornerRadius="10" Padding="10,10,10,4" Margin="0,14,0,0">
-                                <StackPanel>
-                                    <Canvas x:Name="FlatPhaseCanvas" Height="96" ClipToBounds="True" />
-                                    <Grid Margin="0,4,0,0">
-                                        <TextBlock Text="{local:Tr axis_20hz}" Style="{StaticResource CardText}" FontSize="10" />
-                                        <TextBlock Text="{local:Tr axis_20khz}" Style="{StaticResource CardText}" FontSize="10" HorizontalAlignment="Right" />
-                                    </Grid>
-                                </StackPanel>
-                            </Border>
-                            <TextBlock x:Name="FlatPhaseInfo" Style="{StaticResource CardText}" Margin="2,8,0,0"
-                                       TextWrapping="Wrap" />
+                            <Button Style="{StaticResource CardButton}" Margin="0,12,0,0" HorizontalAlignment="Stretch" Click="HpPick_Click">
+                                <TextBlock x:Name="HpName" TextTrimming="CharacterEllipsis" />
+                            </Button>
+                            <StackPanel x:Name="HpBody" Margin="0,12,0,0">
+                                <ComboBox x:Name="HpProfileBox" Style="{StaticResource DarkCombo}" SelectionChanged="HpProfile_Changed" />
+                                <Border Background="#0FFFFFFF" CornerRadius="10" Padding="10,10,10,4" Margin="0,12,0,0">
+                                    <StackPanel>
+                                        <Canvas x:Name="HpCanvas" Height="96" ClipToBounds="True" />
+                                        <Grid Margin="0,4,0,0">
+                                            <TextBlock Text="{local:Tr axis_20hz}" Style="{StaticResource CardText}" FontSize="10" />
+                                            <TextBlock Text="{local:Tr axis_20khz}" Style="{StaticResource CardText}" FontSize="10" HorizontalAlignment="Right" />
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                                <TextBlock x:Name="HpAuthor" FontSize="14" Foreground="#FFFFFFFF" Margin="2,10,0,0" TextWrapping="Wrap" />
+                                <TextBlock Style="{StaticResource CardText}" FontSize="11" Margin="2,2,0,0">
+                                    <Hyperlink Foreground="{StaticResource Accent}" Click="HpLink_Click"><Run Text="{local:Tr hp_via}" /></Hyperlink>
+                                </TextBlock>
+                                <TextBlock x:Name="HpLevel" Style="{StaticResource CardText}" FontSize="11" Margin="2,6,0,0" TextWrapping="Wrap" />
+                            </StackPanel>
                         </StackPanel>
                     </Border>
 
@@ -341,6 +343,7 @@
             <!-- выбор окружения RXT: панель выезжает снизу поверх карточек, во всё окно -->
             <Border x:Name="RxtDim" Grid.RowSpan="2" Background="#CC000000" Opacity="0" Visibility="Collapsed" />
             <local:RxtSheet x:Name="RxtPanel" Grid.RowSpan="2" Visibility="Collapsed" />
+            <local:HeadphoneSheet x:Name="HpPanel" Grid.RowSpan="2" Visibility="Collapsed" />
         </Grid>
     </Border>
 </Window>

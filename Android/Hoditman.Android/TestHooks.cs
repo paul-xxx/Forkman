@@ -30,6 +30,20 @@ public static class TestHooks
         for (int i = 0; i < 300 && (hub.IsScanning || hub.SortedTracks.Count == 0); i++) await Task.Delay(100);
         Files.Log($"test {run}: {hub.SortedTracks.Count} tracks, {hub.SortedTracks.Count(t => t.Cover is null)} without cover");
         if (run == "decode") await Task.Run(Decode);
+        if (run == "lyrics")
+        {
+            var clock = Stopwatch.StartNew();
+            var found = await Task.Run(() => hub.SortedTracks.Select(t => (Track: t, Text: Ui.PlayerScreen.ReadLyrics(t))).ToArray());
+            Files.Log($"lyrics: {found.Length} tracks in {clock.ElapsedMilliseconds} ms: karaoke {found.Count(f => f.Text is { Synced: true })}, words {found.Count(f => f.Text?.Lines.Any(l => l.Words.Count > 1) == true)}, plain {found.Count(f => f.Text is { Synced: false })}");
+            var karaoke = found.FirstOrDefault(f => f.Text is { Synced: true, Lines.Count: > 8 });
+            if (karaoke.Track is not null) await LyricsScreen(hub, karaoke.Track, karaoke.Text!, found.FirstOrDefault(f => f.Text is null).Track, openPlayer);
+        }
+        if (run == "headphones")
+        {
+            var clock = Stopwatch.StartNew();
+            var db = await Ui.HeadphoneCatalog.LoadAsync();
+            Files.Log($"headphones: {db?.Models.Count} models in {clock.ElapsedMilliseconds} ms, licence {(Assets.Exists("opra/LICENSE.txt") ? "ok" : "MISSING")}");
+        }
         if (run == "stress")
         {
             WearFile();
@@ -43,6 +57,50 @@ public static class TestHooks
         }
         Files.Log($"test {run}: done");
     }
+
+    /// <summary>Экран текста на настоящем треке: нажатие на строку, подсветка, середина, трек без текста.</summary>
+    private static async Task LyricsScreen(PlayerHub hub, LibraryTrack track, Hoditman.Core.Library.Lyrics text, LibraryTrack? silent, Action openPlayer)
+    {
+        async Task<bool> Until(Func<bool> done, int ms = 5000)
+        {
+            for (int i = 0; i < ms / 25 && !done(); i++) await Task.Delay(25);
+            return done();
+        }
+        void Check(bool ok, string what) => Files.Log("lyrics " + (ok ? "ok: " : "BAD: ") + what);
+        var player = MainActivity.PlayerForTest!;
+        player.ShowLyrics(false);
+        await hub.PlayFromListAsync(hub.SortedTracks, hub.SortedTracks.IndexOf(track));
+        openPlayer();
+        Check(await Until(() => player.HasLyricsForTest), "icon appears");
+        player.ShowLyrics(true);
+        Check(await Until(() => player.LyricsShown && player.LyricsForTest.Alpha > 0.99f), "screen opens");
+        int line = text.Lines.Count / 2;
+        while (line + 1 < text.Lines.Count && text.Lines[line + 1].Start - text.Lines[line].Start < 1.5) line++;
+        player.LyricsForTest.ClickLine(line);
+        int below = Math.Min(line + 3, text.Lines.Count - 1);
+        bool pulled = await Until(() => player.LyricsForTest.Lag(below) > player.LyricsForTest.Lag(line) + 15, 600);
+        Check(pulled, FormattableString.Invariant($"lower lines are pulled up: +3 lags by {player.LyricsForTest.Lag(below) - player.LyricsForTest.Lag(line):F0} dp"));
+        var labels = hub.SortedTracks.Count(t => PlayerLabels(Ui.PlayerScreen.ReadLyrics(t)));
+        Check(labels == 0, $"tracks with leftover voice labels: {labels}");
+        Check(Math.Abs(hub.Position - text.Lines[line].Start) < 0.6, FormattableString.Invariant($"tap line {line}: position {hub.Position:F2}, line at {text.Lines[line].Start:F2}"));
+        Check(await Until(() => player.LyricsForTest.ActiveLine >= line && player.LyricsForTest.OffCenter < 3), FormattableString.Invariant($"line {player.LyricsForTest.ActiveLine} is centred ({player.LyricsForTest.OffCenter:F1} dp)"));
+        player.LyricsForTest.DragForTest(0);
+        await Task.Delay(700);
+        Check(player.LyricsForTest.ScrollOffset == 0, "does not fight the finger");
+        Check(await Until(() => player.LyricsForTest.OffCenter < 3, 8000), "comes back to the line");
+        if (silent is not null)
+        {
+            await hub.PlayFromListAsync(hub.SortedTracks, hub.SortedTracks.IndexOf(silent));
+            Check(await Until(() => !player.LyricsShown && !player.HasLyricsForTest), "track without lyrics shows the cover");
+            await hub.PlayFromListAsync(hub.SortedTracks, hub.SortedTracks.IndexOf(track));
+            Check(await Until(() => player.LyricsShown), "next track with lyrics shows them again");
+            player.LyricsForTest.ClickLine(line);
+            await Until(() => player.LyricsForTest.ActiveLine >= line && player.LyricsForTest.OffCenter < 3);
+        }
+    }
+
+    private static bool PlayerLabels(Hoditman.Core.Library.Lyrics? text)
+        => text?.Lines.Any(l => System.Text.RegularExpressions.Regex.IsMatch(l.Text, @"(^|\n)\s*(v\d+|bg)\s*:|\[bg:|<\d+:\d")) == true;
 
     private static void WearFile()
     {
@@ -102,6 +160,8 @@ public static class TestHooks
             {
                 s.EqualizerEnabled = true; s.EqPreset = EqPreset.Bright; s.DeepBassLevel = 3; s.BassPhaseEnabled = true;
                 s.RxtMode = RxtMode.Hall; s.VinylEnabled = true; s.HfxEnabled = true; s.TapeEnabled = true; s.TapeRomantik = true; s.TrackWear = true; s.TubeEnabled = true;
+                s.HeadphoneProfile = Ui.HeadphoneCatalog.LoadAsync().Result!.Find("Sony IER-NW510N")!.Profiles[0];
+                s.HeadphoneEqEnabled = true;
             })
         };
         var rnd = new Random(1);

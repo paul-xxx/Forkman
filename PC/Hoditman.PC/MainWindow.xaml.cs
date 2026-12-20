@@ -479,16 +479,6 @@ public partial class MainWindow : Window
 
         try
         {
-            foreach (int fs in Hoditman.Core.Sound.FlatPhaseFilter.FileRates)
-            {
-                var lps = AppAssets.ReadAll($"assets/data/flat_phase_{fs}.fir");
-                if (lps is not null) _engine.Chain.FlatPhase.AddFile(lps, fs);
-            }
-        }
-        catch (Exception ex) { StatusLine.Text = "flatphase: " + ex.Message; }
-
-        try
-        {
             var rxt = AppAssets.ReadAll("assets/data/rxt_rooms.bin");
             if (rxt is not null) _engine.Chain.Rxt.Load(rxt);
         }
@@ -1320,6 +1310,7 @@ public partial class MainWindow : Window
     /// </summary>
     private void PreviewTrack(LibraryTrack item)
     {
+        LoadLyrics(item.Path);
         TrackTitle.Text = item.Title;
         TrackArtist.Text = item.Artist.Length > 0 ? item.Artist : item.FolderName;
         AlbumLine.Text = item.Album;
@@ -1476,6 +1467,7 @@ public partial class MainWindow : Window
             case Key.Escape:
                 if (SearchBar.Visibility == Visibility.Visible && !_playerOpen) CloseSearch();
                 else if (_queueOpen) ShowQueue(false);
+                else if (_lyricsShown) ShowLyrics(false);
                 else if (_cassetteScreen) ShowCassetteScreen(false);
                 else if (_playerOpen && _currentIndex >= 0) ShowPlayer(false);
                 e.Handled = true;
@@ -1783,7 +1775,15 @@ public partial class MainWindow : Window
 
     private void MenuSound_Click(object sender, RoutedEventArgs e) => OpenSoundWindow();
 
-    private void MenuVisualizer_Click(object sender, RoutedEventArgs e) => ShowCassetteScreen(!_cassetteScreen);
+    private void MenuVisualizer_Click(object sender, RoutedEventArgs e) 
+    {
+        if (_lyricsShown)
+        {
+            ShowLyrics(false);              // из текста — сразу на кассету
+            if (_cassetteScreen) return;
+        }
+        ShowCassetteScreen(!_cassetteScreen);
+    }
 
     private void QueueClose_Click(object sender, RoutedEventArgs e) => ShowQueue(false);
 
@@ -1969,7 +1969,7 @@ public partial class MainWindow : Window
         if (s.DeepBassLevel != 0) parts.Add($"CB {s.DeepBassLevel:+#;-#;0}");
         if (s.BassPhaseEnabled) parts.Add("DC");
         if (s.RxtMode != Hoditman.Core.Sound.RxtMode.Off) parts.Add("RXT " + s.RxtMode);
-        if (s.FlatPhaseActive) parts.Add("FlatPhase");
+        if (s.HeadphoneEqActive) parts.Add(s.HeadphoneProfile!.Headphones);
         if (s.NormalizerEnabled) parts.Add("DN");
         parts.Add(_repeat == RepeatMode.Off ? "repeat off" : "repeat " + _repeat.ToString().ToLowerInvariant());
         if (_shuffle) parts.Add("shuffle");
@@ -2216,7 +2216,7 @@ public partial class MainWindow : Window
         _soundWindow?.SkipIntroForTest();
         _soundWindow?.UpdateLayout();
         if (Environment.GetCommandLineArgs().Any(a => a.Equals("--soundend", StringComparison.OrdinalIgnoreCase)))
-            _soundWindow?.ScrollToFlatPhaseForTest();
+            _soundWindow?.ScrollToEndForTest();
         if (_soundWindow?.Content is FrameworkElement content) SnapshotElement(content, path);
     }
 
@@ -2227,6 +2227,17 @@ public partial class MainWindow : Window
         _soundWindow?.SkipIntroForTest();
         _soundWindow?.ShowRxtForTest(page);
         if (_soundWindow?.Content is FrameworkElement content) SnapshotElement(content, path);
+    }
+
+    /// <summary>Автотест: карточка коррекции наушников или каталог с запросом, без звука.</summary>
+    public async Task SnapshotHeadphonesAsync(string path, string query, bool catalog)
+    {
+        OpenSoundWindow();
+        _soundWindow!.SkipIntroForTest();
+        string report = await _soundWindow.ShowHeadphonesForTest(query, catalog);
+        await Task.Delay(500);          // переключатели доезжают до места
+        if (_soundWindow.Content is FrameworkElement content) SnapshotElement(content, path);
+        if (report.Length > 0) File.WriteAllText(path + ".txt", report);
     }
 
     /// <summary>Автотест: показать подсказку перетаскивания (для снимка экрана).</summary>

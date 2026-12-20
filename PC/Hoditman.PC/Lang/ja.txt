@@ -50,8 +50,6 @@ tube_heat|ヒート
 dc_desc|アナログアンプのような低音の位相
 rxt_title|サラウンド (RXT)
 rxt_desc|スタジオ、クラブ、コンサートホール
-flatphase_desc|IER-NW500N / NW510N ヘッドホン向けのフラットな周波数特性と位相
-headphones|ヘッドホン
 normalizer_desc|曲ごとの音量差をそろえます
 direct_desc|処理なしの音: すべてのエフェクトをオフ
 rxt_hint|スワイプで音がすぐ変わります ·「適用」で保存
@@ -141,7 +139,6 @@ open_failed|ファイルを開けませんでした
 file|ファイル
 level_db|レベル {0} dB
 level_silence|レベル：無音
-headphones_other_win|その他のヘッドホン
 output_shared|標準 — すべての人向け
 output_exclusive|ダイレクト — オーディオファン向け
 device_default|システムの既定
@@ -155,9 +152,6 @@ assoc_ok|関連付けたファイルの種類：{0}
 assoc_other|プレーヤーの別のコピーに関連付けられています：{0} — このコピーで開くにはもう一度オンにしてください
 failed|失敗しました：{0}
 settings_open_failed|設定を開けませんでした：{0}
-flatphase_nodata|データなし (assets/data/flat_phase_*.fir)
-flatphase_only|FlatPhase は IER-NW500N / IER-NW510N でのみ動作します — 他のヘッドホンではオフです。
-flatphase_coeffs|ファームウェア係数 flat_phase_{0}.fir：{1} タップの FIR、帯域で −6…+7 dB、遅延 1.3 ms。
 no_data_suffix|（データなし）
 hfx_nomodel|モデル未読み込み（assets/data/hfx_net.bin がありません）
 hfx_model|stdres モデル：{0}、highres：{1}；12 畳み込み、24 帯域のうち {2} を予測
@@ -198,3 +192,12 @@ error_title|Hoditman Player — エラー
 error_details|詳細：{0}
 axis_20hz|20 Hz
 axis_20khz|20 kHz
+hp_title|ヘッドホン補正
+hp_desc|お使いのモデルの音を整えます
+hp_choose|ヘッドホンを選ぶ
+hp_search|メーカーまたは型番
+hp_by|プロファイル作成者：{0}
+hp_via|配布元：OPRA
+hp_quieter|ブーストで音が割れないよう、全体の音量を {0} dB 下げます
+hp_about|OPRA はコミュニティが管理する、ヘッドホンと EQ カーブのオープンなカタログです
+lyrics|歌詞

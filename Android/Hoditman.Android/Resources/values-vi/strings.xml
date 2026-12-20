@@ -99,14 +99,9 @@
     <string name="dc_desc" formatted="false">Pha âm trầm như bộ khuếch đại analog</string>
     <string name="rxt_title" formatted="false">Không gian (RXT)</string>
     <string name="rxt_desc" formatted="false">Phòng thu, câu lạc bộ hoặc phòng hòa nhạc</string>
-    <string name="flatphase_desc" formatted="false">Đáp tuyến và pha phẳng cho tai nghe IER-NW500N / NW510N</string>
-    <string name="headphones" formatted="false">Tai nghe</string>
-    <string name="headphones_other" formatted="false">Khác</string>
     <string name="normalizer_desc" formatted="false">Cân bằng âm lượng giữa các bài hát</string>
     <string name="direct_desc" formatted="false">Âm thanh không xử lý: tắt mọi hiệu ứng</string>
     <string name="hfx_info" formatted="false">8 mô hình stdres + 1 highres, 12 lớp tích chập, dự đoán 8 trong 24 dải</string>
-    <string name="flatphase_pick" formatted="false">Chọn tai nghe — chỉnh sửa chỉ hoạt động với IER-NW500N / NW510N</string>
-    <string name="flatphase_info" formatted="false">Hệ số .lps của firmware (256 điểm), chọn theo tần số lấy mẫu của tệp</string>
     <string name="rxt_hint" formatted="false">Vuốt — âm thanh đổi ngay · “Áp dụng” để lưu</string>
     <string name="cancel" formatted="false">Hủy</string>
     <string name="apply" formatted="false">Áp dụng</string>
@@ -153,4 +148,13 @@
     <plurals name="tracks">
         <item quantity="other" formatted="false">{0} bài hát</item>
     </plurals>
+    <string name="hp_title" formatted="false">Hiệu chỉnh tai nghe</string>
+    <string name="hp_desc" formatted="false">Cân bằng âm thanh cho mẫu tai nghe của bạn</string>
+    <string name="hp_choose" formatted="false">Chọn tai nghe</string>
+    <string name="hp_search" formatted="false">Hãng hoặc mẫu</string>
+    <string name="hp_by" formatted="false">Hồ sơ của {0}</string>
+    <string name="hp_via" formatted="false">Phân phối bởi OPRA</string>
+    <string name="hp_quieter" formatted="false">Mức chung giảm {0} dB để phần tăng không làm vỡ tiếng</string>
+    <string name="hp_about" formatted="false">OPRA là danh mục mở về tai nghe và đường cong EQ do cộng đồng duy trì</string>
+    <string name="lyrics" formatted="false">Lời bài hát</string>
 </resources>

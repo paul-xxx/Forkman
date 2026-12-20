@@ -99,14 +99,9 @@
     <string name="dc_desc" formatted="false">Analog amfideki gibi bas fazı</string>
     <string name="rxt_title" formatted="false">Ortam (RXT)</string>
     <string name="rxt_desc" formatted="false">Stüdyo, kulüp veya konser salonu</string>
-    <string name="flatphase_desc" formatted="false">IER-NW500N / NW510N kulaklıklar için düz frekans yanıtı ve faz</string>
-    <string name="headphones" formatted="false">Kulaklık</string>
-    <string name="headphones_other" formatted="false">Diğer</string>
     <string name="normalizer_desc" formatted="false">Parçalar arasındaki ses seviyesini eşitler</string>
     <string name="direct_desc" formatted="false">İşlenmemiş ses: tüm efektler kapalı</string>
     <string name="hfx_info" formatted="false">8 stdres modeli + 1 highres, 12 evrişim, 24 banttan 8’ini tahmin eder</string>
-    <string name="flatphase_pick" formatted="false">Kulaklığı seçin — düzeltme yalnızca IER-NW500N / NW510N ile çalışır</string>
-    <string name="flatphase_info" formatted="false">Yazılımın .lps katsayıları (256 örnek), dosyanın frekansına göre seçilir</string>
     <string name="rxt_hint" formatted="false">Kaydırın — ses anında değişir · “Uygula” kaydeder</string>
     <string name="cancel" formatted="false">İptal</string>
     <string name="apply" formatted="false">Uygula</string>
@@ -155,4 +150,13 @@
         <item quantity="one" formatted="false">{0} parça</item>
         <item quantity="other" formatted="false">{0} parça</item>
     </plurals>
+    <string name="hp_title" formatted="false">Kulaklık düzeltmesi</string>
+    <string name="hp_desc" formatted="false">Modelinizin sesini dengeler</string>
+    <string name="hp_choose" formatted="false">Kulaklık seç</string>
+    <string name="hp_search" formatted="false">Marka veya model</string>
+    <string name="hp_by" formatted="false">Profili hazırlayan: {0}</string>
+    <string name="hp_via" formatted="false">Dağıtan: OPRA</string>
+    <string name="hp_quieter" formatted="false">Yükseltmeler sesi bozmasın diye genel seviye {0} dB daha düşük</string>
+    <string name="hp_about" formatted="false">OPRA, topluluğun yürüttüğü açık bir kulaklık ve ekolayzer eğrisi kataloğudur</string>
+    <string name="lyrics" formatted="false">Şarkı sözleri</string>
 </resources>

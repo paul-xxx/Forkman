@@ -99,14 +99,9 @@
     <string name="dc_desc" formatted="false">Bassphase wie bei einem analogen Verstärker</string>
     <string name="rxt_title" formatted="false">Raumklang (RXT)</string>
     <string name="rxt_desc" formatted="false">Studio, Club oder Konzertsaal</string>
-    <string name="flatphase_desc" formatted="false">Linearer Frequenzgang und Phase für Kopfhörer IER-NW500N / NW510N</string>
-    <string name="headphones" formatted="false">Kopfhörer</string>
-    <string name="headphones_other" formatted="false">Andere</string>
     <string name="normalizer_desc" formatted="false">Gleicht die Lautstärke zwischen Titeln an</string>
     <string name="direct_desc" formatted="false">Klang ohne Bearbeitung: alle Effekte aus</string>
     <string name="hfx_info" formatted="false">8 stdres-Modelle + 1 highres, 12 Faltungen, sagt 8 von 24 Bändern voraus</string>
-    <string name="flatphase_pick" formatted="false">Wähle die Kopfhörer – die Korrektur funktioniert nur mit IER-NW500N / NW510N</string>
-    <string name="flatphase_info" formatted="false">.lps-Koeffizienten der Firmware (256 Taps), passend zur Abtastrate der Datei</string>
     <string name="rxt_hint" formatted="false">Wischen – der Klang ändert sich sofort · „Übernehmen“ speichert</string>
     <string name="cancel" formatted="false">Abbrechen</string>
     <string name="apply" formatted="false">Übernehmen</string>
@@ -155,4 +150,13 @@
         <item quantity="one" formatted="false">{0} Titel</item>
         <item quantity="other" formatted="false">{0} Titel</item>
     </plurals>
+    <string name="hp_title" formatted="false">Kopfhörerkorrektur</string>
+    <string name="hp_desc" formatted="false">Gleicht den Klang deines Modells aus</string>
+    <string name="hp_choose" formatted="false">Kopfhörer auswählen</string>
+    <string name="hp_search" formatted="false">Marke oder Modell</string>
+    <string name="hp_by" formatted="false">Profil von {0}</string>
+    <string name="hp_via" formatted="false">Bereitgestellt über OPRA</string>
+    <string name="hp_quieter" formatted="false">Der Gesamtpegel ist {0} dB niedriger, damit Anhebungen nicht übersteuern</string>
+    <string name="hp_about" formatted="false">OPRA ist ein offenes, von der Community gepflegtes Verzeichnis von Kopfhörern und EQ-Kurven</string>
+    <string name="lyrics" formatted="false">Songtext</string>
 </resources>

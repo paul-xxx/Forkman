@@ -50,8 +50,6 @@ tube_heat|Calore
 dc_desc|Fase dei bassi come un amplificatore analogico
 rxt_title|Ambiente (RXT)
 rxt_desc|Studio, club o sala da concerto
-flatphase_desc|Risposta e fase lineari per auricolari IER-NW500N / NW510N
-headphones|Cuffie
 normalizer_desc|Uniforma il volume tra i brani
 direct_desc|Suono senza elaborazione: tutti gli effetti disattivati
 rxt_hint|Scorri — il suono cambia subito · «Applica» salva
@@ -143,7 +141,6 @@ open_failed|impossibile aprire il file
 file|File
 level_db|livello {0} dB
 level_silence|livello: silenzio
-headphones_other_win|Altre cuffie
 output_shared|Normale — per tutti
 output_exclusive|Diretto — per audiofili
 device_default|Predefinito di sistema
@@ -157,9 +154,6 @@ assoc_ok|Tipi di file associati: {0}
 assoc_other|Associato a un’altra copia del lettore: {0} — riattiva per aprire con questa
 failed|Non riuscito: {0}
 settings_open_failed|Impossibile aprire le Impostazioni: {0}
-flatphase_nodata|nessun dato (assets/data/flat_phase_*.fir)
-flatphase_only|FlatPhase funziona solo con IER-NW500N / IER-NW510N — è disattivato per le altre cuffie.
-flatphase_coeffs|Coefficienti del firmware flat_phase_{0}.fir: FIR a {1} coefficienti, −6…+7 dB sulla banda, ritardo di 1,3 ms.
 no_data_suffix| (nessun dato)
 hfx_nomodel|modello non caricato (manca assets/data/hfx_net.bin)
 hfx_model|modelli stdres: {0}, highres: {1}; 12 convoluzioni, prevede {2} bande su 24
@@ -200,3 +194,12 @@ error_title|Hoditman Player — errore
 error_details|Dettagli: {0}
 axis_20hz|20 Hz
 axis_20khz|20 kHz
+hp_title|Correzione cuffie
+hp_desc|Bilancia il suono del tuo modello
+hp_choose|Scegli le cuffie
+hp_search|Marca o modello
+hp_by|Profilo di {0}
+hp_via|Distribuito da OPRA
+hp_quieter|Il livello generale scende di {0} dB per evitare la saturazione
+hp_about|OPRA è un catalogo aperto di cuffie e curve di equalizzazione curato dalla comunità
+lyrics|Testo

@@ -99,14 +99,9 @@
     <string name="dc_desc" formatted="false">Fase dei bassi come un amplificatore analogico</string>
     <string name="rxt_title" formatted="false">Ambiente (RXT)</string>
     <string name="rxt_desc" formatted="false">Studio, club o sala da concerto</string>
-    <string name="flatphase_desc" formatted="false">Risposta e fase lineari per auricolari IER-NW500N / NW510N</string>
-    <string name="headphones" formatted="false">Cuffie</string>
-    <string name="headphones_other" formatted="false">Altre</string>
     <string name="normalizer_desc" formatted="false">Uniforma il volume tra i brani</string>
     <string name="direct_desc" formatted="false">Suono senza elaborazione: tutti gli effetti disattivati</string>
     <string name="hfx_info" formatted="false">8 modelli stdres + 1 highres, 12 convoluzioni, prevede 8 bande su 24</string>
-    <string name="flatphase_pick" formatted="false">Scegli le cuffie — la correzione funziona solo con IER-NW500N / NW510N</string>
-    <string name="flatphase_info" formatted="false">Coefficienti .lps del firmware (256 campioni), in base alla frequenza del file</string>
     <string name="rxt_hint" formatted="false">Scorri — il suono cambia subito · «Applica» salva</string>
     <string name="cancel" formatted="false">Annulla</string>
     <string name="apply" formatted="false">Applica</string>
@@ -155,4 +150,13 @@
         <item quantity="one" formatted="false">{0} brano</item>
         <item quantity="other" formatted="false">{0} brani</item>
     </plurals>
+    <string name="hp_title" formatted="false">Correzione cuffie</string>
+    <string name="hp_desc" formatted="false">Bilancia il suono del tuo modello</string>
+    <string name="hp_choose" formatted="false">Scegli le cuffie</string>
+    <string name="hp_search" formatted="false">Marca o modello</string>
+    <string name="hp_by" formatted="false">Profilo di {0}</string>
+    <string name="hp_via" formatted="false">Distribuito da OPRA</string>
+    <string name="hp_quieter" formatted="false">Il livello generale scende di {0} dB per evitare la saturazione</string>
+    <string name="hp_about" formatted="false">OPRA è un catalogo aperto di cuffie e curve di equalizzazione curato dalla comunità</string>
+    <string name="lyrics" formatted="false">Testo</string>
 </resources>

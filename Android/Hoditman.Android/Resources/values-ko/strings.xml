@@ -99,14 +99,9 @@
     <string name="dc_desc" formatted="false">아날로그 앰프 같은 저음 위상</string>
     <string name="rxt_title" formatted="false">서라운드 (RXT)</string>
     <string name="rxt_desc" formatted="false">스튜디오, 클럽 또는 콘서트홀</string>
-    <string name="flatphase_desc" formatted="false">IER-NW500N / NW510N 이어폰을 위한 평탄한 주파수 응답과 위상</string>
-    <string name="headphones" formatted="false">헤드폰</string>
-    <string name="headphones_other" formatted="false">기타</string>
     <string name="normalizer_desc" formatted="false">곡 사이의 음량 차이를 맞춥니다</string>
     <string name="direct_desc" formatted="false">처리하지 않은 소리: 모든 효과 끔</string>
     <string name="hfx_info" formatted="false">stdres 모델 8개 + highres 1개, 합성곱 12개, 24개 밴드 중 8개 예측</string>
-    <string name="flatphase_pick" formatted="false">헤드폰을 선택하세요 — 보정은 IER-NW500N / NW510N에서만 작동합니다</string>
-    <string name="flatphase_info" formatted="false">펌웨어 .lps 계수(256탭), 파일의 샘플레이트에 맞춰 선택</string>
     <string name="rxt_hint" formatted="false">넘기면 소리가 바로 바뀝니다 · “적용”을 누르면 저장됩니다</string>
     <string name="cancel" formatted="false">취소</string>
     <string name="apply" formatted="false">적용</string>
@@ -153,4 +148,13 @@
     <plurals name="tracks">
         <item quantity="other" formatted="false">{0}곡</item>
     </plurals>
+    <string name="hp_title" formatted="false">헤드폰 보정</string>
+    <string name="hp_desc" formatted="false">사용 중인 모델의 소리를 고르게 맞춥니다</string>
+    <string name="hp_choose" formatted="false">헤드폰 선택</string>
+    <string name="hp_search" formatted="false">브랜드 또는 모델</string>
+    <string name="hp_by" formatted="false">프로필 제작: {0}</string>
+    <string name="hp_via" formatted="false">배포: OPRA</string>
+    <string name="hp_quieter" formatted="false">부스트로 소리가 찌그러지지 않도록 전체 음량을 {0} dB 낮춥니다</string>
+    <string name="hp_about" formatted="false">OPRA는 커뮤니티가 관리하는 헤드폰과 EQ 곡선의 공개 목록입니다</string>
+    <string name="lyrics" formatted="false">가사</string>
 </resources>

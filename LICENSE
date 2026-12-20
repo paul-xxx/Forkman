@@ -24,5 +24,6 @@ SOFTWARE.
 
 This licence covers the source code in Core/, PC/ and Android/ and the scripts in tools/.
 
-It does NOT cover the data files in assets/data/ or the artwork in
+It does NOT cover the headphone profiles in assets/opra/ (CC BY-SA 4.0, see
+assets/opra/LICENSE.txt), the data files in assets/data/ or the artwork in
 assets/cassette/ and assets/ui/ - see NOTICE.md.

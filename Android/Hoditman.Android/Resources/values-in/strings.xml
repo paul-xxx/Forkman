@@ -99,14 +99,9 @@
     <string name="dc_desc" formatted="false">Fase bass seperti amplifier analog</string>
     <string name="rxt_title" formatted="false">Ruang (RXT)</string>
     <string name="rxt_desc" formatted="false">Studio, klub, atau gedung konser</string>
-    <string name="flatphase_desc" formatted="false">Respons dan fase datar untuk earphone IER-NW500N / NW510N</string>
-    <string name="headphones" formatted="false">Headphone</string>
-    <string name="headphones_other" formatted="false">Lainnya</string>
     <string name="normalizer_desc" formatted="false">Menyamakan volume antarlagu</string>
     <string name="direct_desc" formatted="false">Suara tanpa pemrosesan: semua efek mati</string>
     <string name="hfx_info" formatted="false">8 model stdres + 1 highres, 12 konvolusi, memprediksi 8 dari 24 band</string>
-    <string name="flatphase_pick" formatted="false">Pilih headphone — koreksi hanya berfungsi untuk IER-NW500N / NW510N</string>
-    <string name="flatphase_info" formatted="false">Koefisien .lps dari firmware (256 tap), disesuaikan dengan sample rate file</string>
     <string name="rxt_hint" formatted="false">Geser — suara langsung berubah · “Terapkan” menyimpan</string>
     <string name="cancel" formatted="false">Batal</string>
     <string name="apply" formatted="false">Terapkan</string>
@@ -153,4 +148,13 @@
     <plurals name="tracks">
         <item quantity="other" formatted="false">{0} lagu</item>
     </plurals>
+    <string name="hp_title" formatted="false">Koreksi headphone</string>
+    <string name="hp_desc" formatted="false">Meratakan suara model Anda</string>
+    <string name="hp_choose" formatted="false">Pilih headphone</string>
+    <string name="hp_search" formatted="false">Merek atau model</string>
+    <string name="hp_by" formatted="false">Profil oleh {0}</string>
+    <string name="hp_via" formatted="false">Didistribusikan oleh OPRA</string>
+    <string name="hp_quieter" formatted="false">Level keseluruhan turun {0} dB agar penguatan tidak membuat suara pecah</string>
+    <string name="hp_about" formatted="false">OPRA adalah katalog terbuka headphone dan kurva EQ yang dikelola komunitas</string>
+    <string name="lyrics" formatted="false">Lirik</string>
 </resources>

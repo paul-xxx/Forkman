@@ -15,19 +15,15 @@ public sealed class SoundSettings
     public int DeepBassLevel { get; set; }
     public bool BassPhaseEnabled { get; set; }
     public BassPhaseType BassPhaseType { get; set; } = BassPhaseType.TypeAStandard;
-    /// <summary>FlatPhase — коррекция под наушники IER-NW500N/NW510N (`.lps` из прошивки).</summary>
-    public bool FlatPhaseEnabled { get; set; }
-    /// <summary>
-    /// Наушники. В прошивке A100 — тип для шумоподавления (`NcHeadphoneType`: NW510N / Other);
-    /// здесь от него зависит FlatPhase: коэффициенты сняты для IER-NW500N/NW510N (файлы одинаковые).
-    /// </summary>
-    public HeadphoneType Headphones { get; set; } = HeadphoneType.Other;
+    /// <summary>Коррекция под свои наушники по открытой базе OPRA.</summary>
+    public bool HeadphoneEqEnabled { get; set; }
+    public HeadphoneProfile? HeadphoneProfile { get; set; }
+    [JsonIgnore]
+    public bool HeadphoneEqActive => HeadphoneEqEnabled && HeadphoneProfile is not null;
+
     /// <summary>Окружение RXT: выкл / студия / клуб / концертный зал.</summary>
     public RxtMode RxtMode { get; set; } = RxtMode.Off;
 
-    /// <summary>FlatPhase реально включён: переключатель и подходящие наушники.</summary>
-    [JsonIgnore]
-    public bool FlatPhaseActive => FlatPhaseEnabled && Headphones != HeadphoneType.Other;
     public bool VinylEnabled { get; set; }
     public VinylType VinylType { get; set; } = VinylType.Standard;
     /// <summary>Выраженность Vinyl, 0…100 % (регулятор порта).</summary>
@@ -76,10 +72,10 @@ public sealed class SoundSettings
     /// имена полей, поэтому функция годится и для всего файла сессии.
     /// </summary>
     public static string Upgrade(string json) => System.Text.RegularExpressions.Regex.Replace(json,
-        "\"(Vpt|Dsee|ClearPhase|ClearBass|DcPhase)(Mode|Enabled|Ai|LevelDb|Strength|Level|Type)\"(?=\\s*:)",
+        "\"(Vpt|Dsee|ClearBass|DcPhase)(Mode|Enabled|Ai|LevelDb|Strength|Level|Type)\"(?=\\s*:)",
         m => "\"" + m.Groups[1].Value switch
         {
-            "Vpt" => "Rxt", "Dsee" => "Hfx", "ClearPhase" => "FlatPhase", "ClearBass" => "DeepBass", _ => "BassPhase"
+            "Vpt" => "Rxt", "Dsee" => "Hfx", "ClearBass" => "DeepBass", _ => "BassPhase"
         } + m.Groups[2].Value + "\"");
 
     public static SoundSettings FromJson(string json)
@@ -96,12 +92,12 @@ public sealed class SoundSettings
             chain.Equalizer.SetEnabled(false);
             chain.DeepBass.SetLevel(0);
             chain.BassPhase.SetEnabled(false);
-            chain.FlatPhase.SetEnabled(false);
             chain.Rxt.SetMode(RxtMode.Off);
             chain.Tape.SetEnabled(false);
             chain.Tape.TrackWearEnabled = false;
             chain.Vinyl.SetEnabled(false);
             chain.Tube.SetEnabled(false);
+            chain.HeadphoneEq.SetProfile(null);
             chain.Hfx.SetMode(HfxProcessor.Mode.Off);
             chain.Normalizer.SetEnabled(false);
             return;
@@ -122,7 +118,6 @@ public sealed class SoundSettings
         chain.DeepBass.SetLevel(DeepBassLevel);
         chain.BassPhase.SetEnabled(BassPhaseEnabled);
         chain.BassPhase.SetType(BassPhaseType);
-        chain.FlatPhase.SetEnabled(FlatPhaseActive);
         chain.Rxt.SetMode(RxtMode);
         chain.Vinyl.SetEnabled(VinylEnabled);
         chain.Vinyl.SetType(VinylType);
@@ -139,6 +134,7 @@ public sealed class SoundSettings
         chain.Tape.SetEnabled(TapeEnabled);
         chain.Tube.SetAmount(TubeHeat / 100.0);
         chain.Tube.SetEnabled(TubeEnabled);
+        chain.HeadphoneEq.SetProfile(HeadphoneEqActive ? HeadphoneProfile : null);
         // если модель из прошивки загружена — работаем ею; эмуляция только как запасной путь
         chain.Hfx.OutputTrimDb = HfxLevelDb;
         chain.Hfx.Strength = HfxStrength;
@@ -154,12 +150,4 @@ public sealed class SoundSettings
         EqPreset = eq.Preset;
         for (int i = 0; i < 10; i++) EqGains[i] = eq.Gains[i];
     }
-}
-
-/// <summary>Наушники для FlatPhase (в прошивке — тип наушников шумоподавления).</summary>
-public enum HeadphoneType
-{
-    Other,
-    IerNw500n,
-    IerNw510n
 }

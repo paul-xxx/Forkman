@@ -99,14 +99,9 @@
     <string name="dc_desc" formatted="false">Аналогтық күшейткіштегідей төменгі жиіліктер фазасы</string>
     <string name="rxt_title" formatted="false">Орта (RXT)</string>
     <string name="rxt_desc" formatted="false">Студия, клуб немесе концерт залы</string>
-    <string name="flatphase_desc" formatted="false">IER-NW500N / NW510N құлаққаптары үшін тегіс АЖС және фаза</string>
-    <string name="headphones" formatted="false">Құлаққаптар</string>
-    <string name="headphones_other" formatted="false">Басқалары</string>
     <string name="normalizer_desc" formatted="false">Тректер арасындағы дыбыс қаттылығын теңестіреді</string>
     <string name="direct_desc" formatted="false">Өңдеусіз дыбыс: барлық эффектілер өшірулі</string>
     <string name="hfx_info" formatted="false">8 stdres моделі + 1 highres, 12 үйірткі, 24 жолақтың 8-ін болжайды</string>
-    <string name="flatphase_pick" formatted="false">Құлаққапты таңдаңыз — түзету тек IER-NW500N / NW510N үшін жұмыс істейді</string>
-    <string name="flatphase_info" formatted="false">Микробағдарламаның .lps коэффициенттері (256 есеп), файл жиілігіне сай таңдалады</string>
     <string name="rxt_hint" formatted="false">Парақтаңыз — дыбыс бірден өзгереді · «Қолдану» сақтайды</string>
     <string name="cancel" formatted="false">Бас тарту</string>
     <string name="apply" formatted="false">Қолдану</string>
@@ -155,4 +150,13 @@
         <item quantity="one" formatted="false">{0} трек</item>
         <item quantity="other" formatted="false">{0} трек</item>
     </plurals>
+    <string name="hp_title" formatted="false">Құлаққап түзетуі</string>
+    <string name="hp_desc" formatted="false">Дыбысты сіздің модельге сай теңестіреді</string>
+    <string name="hp_choose" formatted="false">Құлаққапты таңдау</string>
+    <string name="hp_search" formatted="false">Бренд немесе модель</string>
+    <string name="hp_by" formatted="false">Профиль авторы: {0}</string>
+    <string name="hp_via" formatted="false">Таратушы: OPRA</string>
+    <string name="hp_quieter" formatted="false">Көтерулер дыбысты бұрмаламауы үшін жалпы деңгей {0} дБ төмен</string>
+    <string name="hp_about" formatted="false">OPRA — қауымдастық жүргізетін құлаққаптар мен эквалайзер қисықтарының ашық каталогы</string>
+    <string name="lyrics" formatted="false">Ән мәтіні</string>
 </resources>

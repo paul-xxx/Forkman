@@ -99,14 +99,9 @@
     <string name="dc_desc" formatted="false">Bass phase like an analog amplifier</string>
     <string name="rxt_title" formatted="false">Surround (RXT)</string>
     <string name="rxt_desc" formatted="false">Studio, club or concert hall</string>
-    <string name="flatphase_desc" formatted="false">Flat response and phase for IER-NW500N / NW510N headphones</string>
-    <string name="headphones" formatted="false">Headphones</string>
-    <string name="headphones_other" formatted="false">Other</string>
     <string name="normalizer_desc" formatted="false">Evens out loudness between tracks</string>
     <string name="direct_desc" formatted="false">Sound without processing: all effects off</string>
     <string name="hfx_info" formatted="false">8 stdres models + 1 highres, 12 convolutions, predicts 8 of 24 bands</string>
-    <string name="flatphase_pick" formatted="false">Choose headphones — correction works only for IER-NW500N / NW510N</string>
-    <string name="flatphase_info" formatted="false">Firmware .lps coefficients (256 taps), matched to the file’s sample rate</string>
     <string name="rxt_hint" formatted="false">Swipe — the sound changes instantly · “Apply” saves</string>
     <string name="cancel" formatted="false">Cancel</string>
     <string name="apply" formatted="false">Apply</string>
@@ -155,4 +150,13 @@
         <item quantity="one" formatted="false">{0} track</item>
         <item quantity="other" formatted="false">{0} tracks</item>
     </plurals>
+    <string name="hp_title" formatted="false">Headphone correction</string>
+    <string name="hp_desc" formatted="false">Evens out the sound of your headphones</string>
+    <string name="hp_choose" formatted="false">Choose headphones</string>
+    <string name="hp_search" formatted="false">Brand or model</string>
+    <string name="hp_by" formatted="false">Profile by {0}</string>
+    <string name="hp_via" formatted="false">Distributed by OPRA</string>
+    <string name="hp_quieter" formatted="false">Overall level is {0} dB lower, so the boosts do not clip</string>
+    <string name="hp_about" formatted="false">OPRA is an open, community-maintained directory of headphones and EQ curves</string>
+    <string name="lyrics" formatted="false">Lyrics</string>
 </resources>

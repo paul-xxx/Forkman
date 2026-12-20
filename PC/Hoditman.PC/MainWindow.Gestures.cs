@@ -51,6 +51,7 @@ public partial class MainWindow
         PlayerLayer.Children.Add(_sideControls);
         Panel.SetZIndex(TopBar, 2);           // «свернуть», очередь и меню — поверх кассеты
 
+        InitLyrics();
         ArtArea.Background = Brushes.Transparent;             // ловит мышь и мимо обложки
         PlayerLayer.PreviewMouseLeftButtonDown += Gesture_Down;
         PlayerLayer.PreviewMouseMove += Gesture_Move;
@@ -96,7 +97,7 @@ public partial class MainWindow
         if (_drag == Drag.Pressed)
         {
             if (Math.Abs(dx) > 8 && Math.Abs(dx) > Math.Abs(dy) * 1.3) _drag = Drag.Side;
-            else if (dy > 8 && dy > Math.Abs(dx) * 1.3) _drag = Drag.Down;
+            else if (!_lyricsShown && dy > 8 && dy > Math.Abs(dx) * 1.3) _drag = Drag.Down;     // по тексту вниз — не сворачивать
             else return;
             PlayerLayer.CaptureMouse();
         }
@@ -134,7 +135,7 @@ public partial class MainWindow
     private void Tap(MouseButtonEventArgs e)
     {
         if (_fullCassette) { _sideControls.Toggle(); return; }
-        if (_cassetteScreen) return;
+        if (_cassetteScreen || _lyricsShown) return;
         var at = e.GetPosition(CoverFrame);
         if (at.X >= 0 && at.Y >= 0 && at.X <= CoverFrame.ActualWidth && at.Y <= CoverFrame.ActualHeight) ShowCassetteScreen(true);
     }
@@ -143,7 +144,7 @@ public partial class MainWindow
     // До порога обложка натягивается и, отпущенная, пружинит обратно. На пороге «срывается» и
     // идёт за мышью: отпустить — значит переключить. Резкий рывок листает и без порога.
     private double Threshold => Math.Min(ArtArea.ActualWidth * 0.30, 150);
-    private TranslateTransform SideShift => _cassetteScreen ? _cassetteShift : _metaShift;
+    private TranslateTransform SideShift => _lyricsShown ? _lyricsShift : _cassetteScreen ? _cassetteShift : _metaShift;
 
     private bool CanStep(int direction)
     {
@@ -167,6 +168,7 @@ public partial class MainWindow
 
     private void FadeSide(double cover, double text)
     {
+        if (_lyricsShown) { Set(_lyricsView, cover); return; }
         if (_cassetteScreen) { Set(CassetteHost, cover); return; }
         foreach (var part in MetaParts) Set(part, part == CoverFrame ? cover : text);
 
@@ -246,7 +248,8 @@ public partial class MainWindow
     private void AnimateSideOpacity(double to, int ms)
     {
         var fade = new DoubleAnimation(to, TimeSpan.FromMilliseconds(ms));
-        if (_cassetteScreen) CassetteHost.BeginAnimation(OpacityProperty, fade);
+        if (_lyricsShown) _lyricsView.BeginAnimation(OpacityProperty, fade);
+        else if (_cassetteScreen) CassetteHost.BeginAnimation(OpacityProperty, fade);
         else foreach (var part in MetaParts) part.BeginAnimation(OpacityProperty, fade);
     }
 
@@ -318,8 +321,8 @@ public partial class MainWindow
         }
         // в конце пути слой тает и открывает мини-плеер под собой
         PlayerLayer.Opacity = 1 - Math.Clamp((p - 0.5) / 0.45, 0, 1);
-        // на кассете обложки нет — лететь нечему
-        if (_cassetteScreen || MiniPlayer.Visibility != Visibility.Visible || CoverFrame.ActualWidth < 1 || MiniCover.ActualWidth < 1)
+        // на кассете и под текстом обложки нет — лететь нечему
+        if (_cassetteScreen || _lyricsShown || MiniPlayer.Visibility != Visibility.Visible || CoverFrame.ActualWidth < 1 || MiniCover.ActualWidth < 1)
         {
             Land();
             return;
@@ -357,7 +360,7 @@ public partial class MainWindow
     // ─── кассета на всё окно ───────────────────────────────────────────────
     private void UpdateFullCassette()
     {
-        bool full = _cassetteScreen && Root.ActualWidth > Root.ActualHeight * 1.05;
+        bool full = _cassetteScreen && !_lyricsShown && Root.ActualWidth > Root.ActualHeight * 1.05;
         if (full == _fullCassette) return;
         _fullCassette = full;
         TransportPanel.Visibility = full ? Visibility.Collapsed : Visibility.Visible;

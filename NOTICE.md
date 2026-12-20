@@ -41,7 +41,6 @@ are the manufacturer's, and the table says where each one comes from.
 | `hfx_net.bin`, `.cfg` | int8 convolution weights and configuration of a 12-layer top-end restoration network (HFX) | `DseeAi_ICX1293.bin`, `.dcfg` |
 | `vinyl_types.csv` | IIR coefficients for 20 vinyl-simulation variants | `vinylcoeff.csv` |
 | `rxt_rooms.bin` | impulse responses of the RXT room modes | measured from the VPT effect |
-| `flat_phase_*.fir` | FIR correction curves for one in-ear model, six sample rates | `ClearPhase_HP_NW510N_*.lps` |
 
 They were read out of a device **owned by the author of this project**, so that the player can
 interoperate with it and so that the reimplementation can be compared against a reference.
@@ -58,6 +57,21 @@ Being honest about their status:
   maintainer another way). The file will be deleted as fast as humanly possible — the same
   day, no argument. The build degrades gracefully when a data file is missing: the matching
   effect reports "no data" and stays out of the chain.
+
+### Headphone profiles: `assets/opra/`
+
+These are open data, not the manufacturer's. `headphones.bin` is the
+[OPRA](https://github.com/opra-project/OPRA) database (6229 headphone models, 12594 profiles),
+converted to a compact format. Manufacturer, product and EQ data of OPRA are licensed under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), and so is the converted file.
+The MIT licence of this project does not apply to that folder.
+
+* [`assets/opra/LICENSE.txt`](assets/opra/LICENSE.txt): full text of CC BY-SA 4.0.
+* [`assets/opra/ATTRIBUTION.md`](assets/opra/ATTRIBUTION.md): source, version, list of changes,
+  profile authors (oratory1990, AutoEq) and the AutoEq licence.
+
+Both files are also packed into the released EXE and APK. The player shows the OPRA logo, a
+description and a link in the catalog, and the author next to the chosen profile.
 
 ## 4. Artwork
 

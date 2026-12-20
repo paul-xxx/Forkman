@@ -99,14 +99,9 @@
     <string name="dc_desc" formatted="false">एनालॉग एम्पलीफ़ायर जैसा बास फ़ेज़</string>
     <string name="rxt_title" formatted="false">परिवेश (RXT)</string>
     <string name="rxt_desc" formatted="false">स्टूडियो, क्लब या कॉन्सर्ट हॉल</string>
-    <string name="flatphase_desc" formatted="false">IER-NW500N / NW510N हेडफ़ोन के लिए समतल रिस्पॉन्स और फ़ेज़</string>
-    <string name="headphones" formatted="false">हेडफ़ोन</string>
-    <string name="headphones_other" formatted="false">अन्य</string>
     <string name="normalizer_desc" formatted="false">ट्रैकों के बीच आवाज़ बराबर करता है</string>
     <string name="direct_desc" formatted="false">बिना प्रोसेसिंग की आवाज़: सभी इफ़ेक्ट बंद</string>
     <string name="hfx_info" formatted="false">8 stdres मॉडल + 1 highres, 12 कन्वोल्यूशन, 24 में से 8 बैंड का अनुमान</string>
-    <string name="flatphase_pick" formatted="false">हेडफ़ोन चुनें — सुधार केवल IER-NW500N / NW510N के लिए काम करता है</string>
-    <string name="flatphase_info" formatted="false">फ़र्मवेयर के .lps गुणांक (256 टैप), फ़ाइल की सैंपल रेट के अनुसार</string>
     <string name="rxt_hint" formatted="false">स्वाइप करें — आवाज़ तुरंत बदलती है · “लागू करें” सहेजता है</string>
     <string name="cancel" formatted="false">रद्द करें</string>
     <string name="apply" formatted="false">लागू करें</string>
@@ -155,4 +150,13 @@
         <item quantity="one" formatted="false">{0} ट्रैक</item>
         <item quantity="other" formatted="false">{0} ट्रैक</item>
     </plurals>
+    <string name="hp_title" formatted="false">हेडफ़ोन सुधार</string>
+    <string name="hp_desc" formatted="false">आपके मॉडल की ध्वनि को संतुलित करता है</string>
+    <string name="hp_choose" formatted="false">हेडफ़ोन चुनें</string>
+    <string name="hp_search" formatted="false">ब्रांड या मॉडल</string>
+    <string name="hp_by" formatted="false">प्रोफ़ाइल निर्माता: {0}</string>
+    <string name="hp_via" formatted="false">वितरण: OPRA</string>
+    <string name="hp_quieter" formatted="false">कुल स्तर {0} dB कम रहता है, ताकि बूस्ट से आवाज़ न फटे</string>
+    <string name="hp_about" formatted="false">OPRA हेडफ़ोन और EQ कर्व की खुली सूची है, जिसे समुदाय संभालता है</string>
+    <string name="lyrics" formatted="false">गीत के बोल</string>
 </resources>

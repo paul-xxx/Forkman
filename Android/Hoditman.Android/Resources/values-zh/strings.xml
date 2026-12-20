@@ -99,14 +99,9 @@
     <string name="dc_desc" formatted="false">像模拟放大器一样的低频相位</string>
     <string name="rxt_title" formatted="false">环绕声场 (RXT)</string>
     <string name="rxt_desc" formatted="false">录音室、俱乐部或音乐厅</string>
-    <string name="flatphase_desc" formatted="false">为 IER-NW500N / NW510N 耳机提供平直的频响与相位</string>
-    <string name="headphones" formatted="false">耳机</string>
-    <string name="headphones_other" formatted="false">其他</string>
     <string name="normalizer_desc" formatted="false">均衡不同歌曲之间的音量</string>
     <string name="direct_desc" formatted="false">无处理的声音：关闭所有音效</string>
     <string name="hfx_info" formatted="false">8 个 stdres 模型 + 1 个 highres，12 个卷积，预测 24 个频段中的 8 个</string>
-    <string name="flatphase_pick" formatted="false">请选择耳机——校正仅适用于 IER-NW500N / NW510N</string>
-    <string name="flatphase_info" formatted="false">固件 .lps 系数（256 个采样点），按文件采样率选择</string>
     <string name="rxt_hint" formatted="false">左右滑动——声音立即变化 · “应用”即保存</string>
     <string name="cancel" formatted="false">取消</string>
     <string name="apply" formatted="false">应用</string>
@@ -153,4 +148,13 @@
     <plurals name="tracks">
         <item quantity="other" formatted="false">{0} 首歌曲</item>
     </plurals>
+    <string name="hp_title" formatted="false">耳机校正</string>
+    <string name="hp_desc" formatted="false">按您的耳机型号调平声音</string>
+    <string name="hp_choose" formatted="false">选择耳机</string>
+    <string name="hp_search" formatted="false">品牌或型号</string>
+    <string name="hp_by" formatted="false">配置作者：{0}</string>
+    <string name="hp_via" formatted="false">由 OPRA 分发</string>
+    <string name="hp_quieter" formatted="false">整体音量降低 {0} dB，避免提升时失真</string>
+    <string name="hp_about" formatted="false">OPRA 是由社区维护的开放耳机与均衡曲线目录</string>
+    <string name="lyrics" formatted="false">歌词</string>
 </resources>

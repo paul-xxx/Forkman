@@ -31,7 +31,7 @@ public sealed class CassetteControls : FrameLayout
     private readonly FrameLayout _panel;
     private readonly TrackSlider _seek;
     private readonly TextView _now, _total;
-    private readonly IconButton _play, _prev, _next, _repeat, _shuffle, _collapse, _queue, _menu;
+    private readonly IconButton _play, _prev, _next, _repeat, _shuffle, _collapse, _lyrics, _queue, _menu;
     private RectF _cassette = new();
     private float _scale = 1;
     private bool _shown = true;
@@ -39,6 +39,10 @@ public sealed class CassetteControls : FrameLayout
 
     public event Action? CollapseRequested;
     public event Action? QueueRequested;
+    public event Action? LyricsRequested;
+
+    /// <summary>Значок текста виден, только когда у трека есть текст.</summary>
+    public bool HasLyrics { set => _lyrics.Visibility = value ? ViewStates.Visible : ViewStates.Gone; }
     public event Action<View>? MenuRequested;
 
     public CassetteControls(Context context) : base(context)
@@ -71,6 +75,8 @@ public sealed class CassetteControls : FrameLayout
 
         _collapse = new IconButton(context, Icon.Collapse);
         _collapse.Clicked += () => CollapseRequested?.Invoke();
+        _lyrics = new IconButton(context, Icon.Lyrics) { Visibility = ViewStates.Gone, ContentDescription = Tr.S(Resource.String.lyrics) };
+        _lyrics.Clicked += () => LyricsRequested?.Invoke();
         _queue = new IconButton(context, Icon.Queue);
         _queue.Clicked += () => QueueRequested?.Invoke();
         _menu = new IconButton(context, Icon.Menu);
@@ -85,6 +91,7 @@ public sealed class CassetteControls : FrameLayout
         Add(_repeat, 46, 46);
         Add(_shuffle, 46, 46);
         Add(_collapse, 40, 40);
+        Add(_lyrics, 40, 40);
         Add(_queue, 40, 40);
         Add(_menu, 40, 40);
 
@@ -189,6 +196,7 @@ public sealed class CassetteControls : FrameLayout
             Put(_o._collapse, edge, edge, 1);
             Put(_o._menu, right - left - edge, edge, 1);
             Put(_o._queue, right - left - edge - step, edge, 1);
+            Put(_o._lyrics, right - left - edge - 2 * step, edge, 1);
         }
 
         private static void Put(View v, float cx, float cy, float scale)

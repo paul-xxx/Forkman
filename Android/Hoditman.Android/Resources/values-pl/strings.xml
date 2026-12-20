@@ -99,14 +99,9 @@
     <string name="dc_desc" formatted="false">Faza basu jak we wzmacniaczu analogowym</string>
     <string name="rxt_title" formatted="false">Otoczenie (RXT)</string>
     <string name="rxt_desc" formatted="false">Studio, klub lub sala koncertowa</string>
-    <string name="flatphase_desc" formatted="false">Płaska charakterystyka i faza dla słuchawek IER-NW500N / NW510N</string>
-    <string name="headphones" formatted="false">Słuchawki</string>
-    <string name="headphones_other" formatted="false">Inne</string>
     <string name="normalizer_desc" formatted="false">Wyrównuje głośność między utworami</string>
     <string name="direct_desc" formatted="false">Dźwięk bez przetwarzania: wszystkie efekty wyłączone</string>
     <string name="hfx_info" formatted="false">8 modeli stdres + 1 highres, 12 splotów, przewiduje 8 z 24 pasm</string>
-    <string name="flatphase_pick" formatted="false">Wybierz słuchawki — korekcja działa tylko z IER-NW500N / NW510N</string>
-    <string name="flatphase_info" formatted="false">Współczynniki .lps z oprogramowania (256 próbek), dobierane do częstotliwości pliku</string>
     <string name="rxt_hint" formatted="false">Przesuwaj — dźwięk zmienia się od razu · „Zastosuj” zapisuje</string>
     <string name="cancel" formatted="false">Anuluj</string>
     <string name="apply" formatted="false">Zastosuj</string>
@@ -159,4 +154,13 @@
         <item quantity="many" formatted="false">{0} utworów</item>
         <item quantity="other" formatted="false">{0} utworu</item>
     </plurals>
+    <string name="hp_title" formatted="false">Korekcja słuchawek</string>
+    <string name="hp_desc" formatted="false">Wyrównuje brzmienie twojego modelu</string>
+    <string name="hp_choose" formatted="false">Wybierz słuchawki</string>
+    <string name="hp_search" formatted="false">Marka lub model</string>
+    <string name="hp_by" formatted="false">Autor profilu: {0}</string>
+    <string name="hp_via" formatted="false">Rozpowszechnia OPRA</string>
+    <string name="hp_quieter" formatted="false">Ogólny poziom jest niższy o {0} dB, aby podbicia nie przesterowały dźwięku</string>
+    <string name="hp_about" formatted="false">OPRA to otwarty katalog słuchawek i krzywych korekcji prowadzony przez społeczność</string>
+    <string name="lyrics" formatted="false">Tekst utworu</string>
 </resources>
