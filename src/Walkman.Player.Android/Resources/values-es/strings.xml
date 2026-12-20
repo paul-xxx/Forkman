@@ -74,6 +74,28 @@
     <string name="vinyl_desc" formatted="false">Sonido cálido de tocadiscos: resonancia del brazo, ruido de superficie</string>
     <string name="amount" formatted="false">Intensidad</string>
     <string name="vinyl_hint" formatted="false">0 %: exactamente como en el firmware (muy sutil). Más: agudos más brillantes, más coloración, ruido y chasquidos</string>
+    <string name="vinyl_clicks" formatted="false">Chasquidos</string>
+    <string name="vinyl_clicks_hint" formatted="false">0 % — disco nuevo, 100 % — muy gastado</string>
+    <string name="tape_title" formatted="false">Cinta gastada</string>
+    <string name="tape_desc" formatted="false">Casete cansada: los agudos fuertes se saturan y se suavizan</string>
+    <string name="tape_wear" formatted="false">Desgaste</string>
+    <string name="tape_wow" formatted="false">Fluctuación de velocidad</string>
+    <string name="tape_hiss" formatted="false">Siseo</string>
+    <string name="tape_dropouts" formatted="false">Caídas de sonido</string>
+    <string name="tape_by_cassette" formatted="false">Según la casete</string>
+    <string name="tape_by_cassette_hint" formatted="false">CHF más sucia, UCX más limpia, Metal casi transparente</string>
+    <string name="tape_romantik" formatted="false">Grabado en un «Romantik»</string>
+    <string name="tape_romantik_hint" formatted="false">Portátil soviético: mono, mastica la cinta, zumbido del motor</string>
+    <string name="tape_side_b" formatted="false">Esta cinta ya fue masticada</string>
+    <string name="tape_side_b_hint" formatted="false">Quien no lo apague entenderá la broma</string>
+    <string name="track_wear" formatted="false">Desgaste de la pista</string>
+    <string name="track_wear_desc" formatted="false">Cuanto más escucha, más se desgasta</string>
+    <string name="track_wear_state" formatted="false">Escuchas: {0} · desgaste: {1} %</string>
+    <string name="track_wear_hint" formatted="false">Cada canción tiene su casete: los daños quedan siempre en los mismos lugares. Cuenta desde la mitad de la pista. Funciona también sin «Cinta gastada»</string>
+    <string name="track_wear_renew" formatted="false">Casete nueva para esta pista</string>
+    <string name="tube_title" formatted="false">Amplificador de válvulas</string>
+    <string name="tube_desc" formatted="false">Triodo cálido: los armónicos dibujan los graves, agudos más suaves</string>
+    <string name="tube_heat" formatted="false">Calor</string>
     <string name="dc_desc" formatted="false">Fase de graves como en un amplificador analógico</string>
     <string name="vpt_title" formatted="false">Envolvente (VPT)</string>
     <string name="vpt_desc" formatted="false">Estudio, club o sala de conciertos</string>

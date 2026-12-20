@@ -74,6 +74,28 @@
     <string name="vinyl_desc" formatted="false">Цёплы гук прайгравальніка: рэзананс танарма, шум паверхні</string>
     <string name="amount" formatted="false">Выразнасць</string>
     <string name="vinyl_hint" formatted="false">0 % — дакладна як у прашыўцы (вельмі тонка). Больш — ярчэйшыя верхі, мацнейшая афарбоўка, шум і пстрычкі</string>
+    <string name="vinyl_clicks" formatted="false">Пстрычкі</string>
+    <string name="vinyl_clicks_hint" formatted="false">0 % — новая пласцінка, 100 % — заезджаная</string>
+    <string name="tape_title" formatted="false">Плёнка</string>
+    <string name="tape_desc" formatted="false">Стомленая касета: гучныя верхі насычаюцца і мякчэюць</string>
+    <string name="tape_wear" formatted="false">Знос</string>
+    <string name="tape_wow" formatted="false">Плаванне хуткасці</string>
+    <string name="tape_hiss" formatted="false">Шыпенне</string>
+    <string name="tape_dropouts" formatted="false">Правалы гуку</string>
+    <string name="tape_by_cassette" formatted="false">Па тыпе касеты</string>
+    <string name="tape_by_cassette_hint" formatted="false">CHF брудней, UCX чысцей, Metal амаль празрыстая</string>
+    <string name="tape_romantik" formatted="false">Запісана на «Рамантыку»</string>
+    <string name="tape_romantik_hint" formatted="false">Мона, жуе плёнку, крыху гудзе матор</string>
+    <string name="tape_side_b" formatted="false">Раней плёнку жавала</string>
+    <string name="tape_side_b_hint" formatted="false">Хто не адключыць — зразумее, у чым прыкол</string>
+    <string name="track_wear" formatted="false">Знос трэка</string>
+    <string name="track_wear_desc" formatted="false">Чым часцей слухаеце, тым большы знос</string>
+    <string name="track_wear_state" formatted="false">Праслухана разоў: {0} · знос: {1} %</string>
+    <string name="track_wear_hint" formatted="false">У кожнай песні свая касета: замяцці застаюцца на тых жа месцах. Праслухоўванне залічваецца з паловы трэка. Працуе і без «Плёнкі»</string>
+    <string name="track_wear_renew" formatted="false">Новая касета для гэтага трэка</string>
+    <string name="tube_title" formatted="false">Лямпавы ўзмацняльнік</string>
+    <string name="tube_desc" formatted="false">Цёплы трыёд: бас малююць гармонікі, верхі мякчэйшыя</string>
+    <string name="tube_heat" formatted="false">Напал</string>
     <string name="dc_desc" formatted="false">Фаза нізоў як у аналагавага ўзмацняльніка</string>
     <string name="vpt_title" formatted="false">Асяроддзе (VPT)</string>
     <string name="vpt_desc" formatted="false">Студыя, клуб або канцэртная зала</string>

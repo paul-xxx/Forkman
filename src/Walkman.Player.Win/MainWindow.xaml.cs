@@ -106,8 +106,10 @@ public partial class MainWindow : Window
 
         // обложка и строки метаданных уезжают/приезжают вместе при смене трека
         foreach (var part in MetaParts) part.RenderTransform = _metaShift;
+        InitGestures();
 
         TagCache.Load(Path.Combine(Path.GetDirectoryName(SessionPath) ?? AppContext.BaseDirectory, "tags.json"));
+        _engine.Wear.Load(Path.Combine(Path.GetDirectoryName(SessionPath) ?? AppContext.BaseDirectory, "wear.json"));
         StartupTrace.Mark("InitializeComponent");
         if (early?.Sound is { } sound) _engine.Settings = sound;
         _engine.SetOutput(Settings.OutputMode, Settings.OutputDevice);
@@ -1168,6 +1170,7 @@ public partial class MainWindow : Window
         double height = Math.Max(Root.ActualHeight, 700);
         if (open) PlayerLayer.Visibility = Visibility.Visible;
         UpdateMiniPlayer();
+        if (animate) TrackFlight();
 
         if (!animate)
         {
@@ -1179,6 +1182,7 @@ public partial class MainWindow : Window
             LibraryScale.ScaleX = LibraryScale.ScaleY = open ? 0.94 : 1;
             LibraryLayer.Opacity = open ? 0.4 : 1;
             if (!open) PlayerLayer.Visibility = Visibility.Collapsed;
+            UpdateFlight();
             return;
         }
 
@@ -1190,6 +1194,7 @@ public partial class MainWindow : Window
         slide.Completed += (_, _) =>
         {
             if (!_playerOpen) PlayerLayer.Visibility = Visibility.Collapsed;
+            UpdateFlight();
         };
         PlayerSlide.BeginAnimation(TranslateTransform.YProperty, slide);
 
@@ -1227,6 +1232,7 @@ public partial class MainWindow : Window
             // предыдущий ещё грузится: экран сразу показывает выбранный, загрузка — следом
             _pendingLoad = (Library.SelectedIndex, play, direction);
             PreviewTrack(item);
+            if (_swiped != 0) SlideIn(_swiped);
             return false;
         }
 
@@ -1240,9 +1246,11 @@ public partial class MainWindow : Window
         {
             // файл декодируется в фоне, а экран тем временем уже переключается на новый трек
             var load = Task.Run(() => _engine.Load(item.Path));
-            if (animate) await AnimateTrackOutAsync(direction);
+            int swiped = _swiped;             // обложку уже увёл свайп — она просто въезжает новой
+            if (animate && swiped == 0) await AnimateTrackOutAsync(direction);
             PreviewTrack(item);
-            if (animate) AnimateTrackIn(direction);
+            if (swiped != 0) SlideIn(swiped);
+            else if (animate) AnimateTrackIn(direction);
             loaded = await load;
         }
         finally
@@ -1826,6 +1834,7 @@ public partial class MainWindow : Window
 
         from.Visibility = Visibility.Collapsed;
         to.Visibility = Visibility.Visible;
+        UpdateFullCassette();
         toFlip.BeginAnimation(ScaleTransform.ScaleXProperty,
             new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(300)) { EasingFunction = new BackEase { Amplitude = 0.35, EasingMode = EasingMode.EaseOut } });
         toFlip.BeginAnimation(ScaleTransform.ScaleYProperty,
@@ -1847,6 +1856,7 @@ public partial class MainWindow : Window
         }
         ArtGroup.Visibility = cassette ? Visibility.Collapsed : Visibility.Visible;
         CassetteHost.Visibility = cassette ? Visibility.Visible : Visibility.Collapsed;
+        UpdateFullCassette();
     }
 
     /// <summary>
@@ -1857,7 +1867,7 @@ public partial class MainWindow : Window
     {
         double w = ArtArea.ActualWidth - 20, h = ArtArea.ActualHeight - 4;
         if (w < 10 || h < 10) return;
-        bool landscape = w > h * 1.05;
+        bool landscape = _fullCassette || w > h * 1.05;
         if (landscape == _cassetteLandscape) return;
         _cassetteLandscape = landscape;
         CassetteTurn.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation
@@ -1957,6 +1967,7 @@ public partial class MainWindow : Window
             MiniProgress.ScaleX = Math.Clamp(_engine.PositionSeconds / _engine.Duration, 0, 1);
         }
 
+        if (_fullCassette) _sideControls.Sync();
         UpdateDiscord();
 
         double peak = _engine.LastBlockPeak;
@@ -2296,6 +2307,7 @@ public partial class MainWindow : Window
         TagCache.Save();
         _timer.Stop();
         _engine.Dispose();
+        _engine.Wear.Flush();
         base.OnClosed(e);
     }
 }

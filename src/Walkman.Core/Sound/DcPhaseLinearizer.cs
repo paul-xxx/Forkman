@@ -51,6 +51,14 @@ public sealed class DcPhaseLinearizer
         Rebuild();
     }
 
+    /// <summary>Забыть прошлый звук (новый трек, перемотка).</summary>
+    public void Reset()
+    {
+        for (int i = 0; i < _allPass.Length; i++) { _allPass[i].Reset(); _allPassR[i].Reset(); }
+        _shelf.Reset();
+        _shelfR.Reset();
+    }
+
     private void Rebuild()
     {
         if (!Enabled)

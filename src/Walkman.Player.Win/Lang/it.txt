@@ -25,6 +25,28 @@ strength|Intensità
 vinyl_desc|Suono caldo del giradischi: risonanza del braccio, rumore di superficie
 amount|Intensità
 vinyl_hint|0 % — esattamente come nel firmware (molto sottile). Di più — alti più brillanti, colorazione più forte, fruscio e crepitii
+vinyl_clicks|Scricchiolii
+vinyl_clicks_hint|0 % — disco nuovo, 100 % — consumato
+tape_title|Nastro usurato
+tape_desc|Cassetta stanca: gli alti forti saturano e si ammorbidiscono
+tape_wear|Usura
+tape_wow|Oscillazione di velocità
+tape_hiss|Fruscio
+tape_dropouts|Vuoti di suono
+tape_by_cassette|In base alla cassetta
+tape_by_cassette_hint|CHF più sporca, UCX più pulita, Metal quasi trasparente
+tape_romantik|Registrato su un “Romantik”
+tape_romantik_hint|Portatile sovietico: mono, mastica il nastro, ronzio del motore
+tape_side_b|Questo nastro è già stato masticato
+tape_side_b_hint|Chi non lo spegne capirà lo scherzo
+track_wear|Usura del brano
+track_wear_desc|Più lo ascolti, più si consuma
+track_wear_state|Ascolti: {0} · usura: {1} %
+track_wear_hint|Ogni canzone ha la sua cassetta: i danni restano sempre negli stessi punti. Conta da metà brano. Funziona anche senza “Nastro usurato”
+track_wear_renew|Cassetta nuova per questo brano
+tube_title|Amplificatore a valvole
+tube_desc|Triodo caldo: le armoniche disegnano i bassi, alti più morbidi
+tube_heat|Calore
 dc_desc|Fase dei bassi come un amplificatore analogico
 vpt_title|Ambiente (VPT)
 vpt_desc|Studio, club o sala da concerto

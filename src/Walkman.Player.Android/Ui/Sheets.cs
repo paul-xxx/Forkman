@@ -345,10 +345,11 @@ public sealed class SoundScreen : PageScreen
     private readonly TrackSlider _bass;
     private readonly TextView _bassValue;
     private readonly ToggleSwitch _dsee, _vinyl, _dc, _clearPhase, _normalizer, _direct;
-    private readonly TrackSlider _dseeAmount, _vinylAmount;
-    private readonly TextView _dseeValue, _vinylValue, _dseeInfo, _vptMode, _clearPhaseInfo;
+    private readonly ToggleSwitch _tape, _tapeWow, _tapeHiss, _tapeDropouts, _tapeByCassette, _tapeRomantik, _tapeSideB, _trackWear, _tube;
+    private readonly TrackSlider _dseeAmount, _vinylAmount, _vinylClicks, _tapeWear, _tubeHeat;
+    private readonly TextView _dseeValue, _vinylValue, _clicksValue, _tapeValue, _tubeValue, _wearState, _dseeInfo, _vptMode, _clearPhaseInfo;
     private readonly DarkCombo _vinylType, _dcType, _headphones;
-    private readonly LinearLayout _dseeBody, _vinylBody, _clearBody;
+    private readonly LinearLayout _dseeBody, _vinylBody, _tapeBody, _wearBody, _tubeBody, _clearBody;
     private readonly VptSceneView _vptThumb;
     private readonly VptPanel _vptPanel;
     private readonly EqPreset[] _presets = Enum.GetValues<EqPreset>();
@@ -457,7 +458,48 @@ public sealed class SoundScreen : PageScreen
         _vinylBody.AddView(_vinylAmount, Top(4));
         _vinylBody.AddView(Skin.CardText(Tr.S(Resource.String.vinyl_hint),
                                          11, unchecked((int)0x61FFFFFF)));
+        _vinylClicks = Percent(_vinylBody, Resource.String.vinyl_clicks, Resource.String.vinyl_clicks_hint, out _clicksValue,
+                               v => S.VinylClicks = v, 12);
         vinyl.AddView(_vinylBody, Top(12));
+
+        // ── плёнка ─────────────────────────────────────────────────────────────
+        var tape = AddCard();
+        _tape = new ToggleSwitch(host);
+        _tape.Toggled += on => { S.TapeEnabled = on; Enable(_tapeBody!, on); Hub.ApplySound(); };
+        tape.AddView(TitleRow(Tr.S(Resource.String.tape_title), Tr.S(Resource.String.tape_desc), _tape));
+        _tapeBody = Skin.Column();
+        _tapeWear = Percent(_tapeBody, Resource.String.tape_wear, 0, out _tapeValue, v => S.TapeWear = v, 0);
+        _tapeWow = Option(_tapeBody, Resource.String.tape_wow, 0, on => S.TapeWow = on);
+        _tapeHiss = Option(_tapeBody, Resource.String.tape_hiss, 0, on => S.TapeHiss = on);
+        _tapeDropouts = Option(_tapeBody, Resource.String.tape_dropouts, 0, on => S.TapeDropouts = on);
+        _tapeByCassette = Option(_tapeBody, Resource.String.tape_by_cassette, Resource.String.tape_by_cassette_hint, on => S.TapeByCassette = on);
+        _tapeRomantik = Option(_tapeBody, Resource.String.tape_romantik, Resource.String.tape_romantik_hint, on => S.TapeRomantik = on);
+        _tapeSideB = Option(_tapeBody, Resource.String.tape_side_b, Resource.String.tape_side_b_hint, on => S.TapeSideB = on);
+        tape.AddView(_tapeBody, Top(12));
+
+        // ── износ трека ────────────────────────────────────────────────────────
+        var worn = AddCard();
+        _trackWear = new ToggleSwitch(host);
+        _trackWear.Toggled += on => { S.TrackWear = on; Enable(_wearBody!, on); Hub.ApplySound(); ShowWear(); };
+        worn.AddView(TitleRow(Tr.S(Resource.String.track_wear), Tr.S(Resource.String.track_wear_desc), _trackWear));
+        _wearBody = Skin.Column();
+        _wearState = Skin.Label("", 13, Skin.Accent);
+        _wearBody.AddView(_wearState);
+        _wearBody.AddView(Skin.CardText(Tr.S(Resource.String.track_wear_hint), 11, unchecked((int)0x61FFFFFF)), Top(4));
+        var renew = Skin.Pill(Tr.S(Resource.String.track_wear_renew), () => { Hub.Engine.Wear.Renew(); Hub.ApplySound(); ShowWear(); });
+        var renewLp = Skin.Lp(-2, -2);
+        renewLp.TopMargin = Skin.Dp(12);
+        _wearBody.AddView(renew, renewLp);
+        worn.AddView(_wearBody, Top(12));
+
+        // ── ламповый усилитель ─────────────────────────────────────────────────
+        var tube = AddCard();
+        _tube = new ToggleSwitch(host);
+        _tube.Toggled += on => { S.TubeEnabled = on; Enable(_tubeBody!, on); Hub.ApplySound(); };
+        tube.AddView(TitleRow(Tr.S(Resource.String.tube_title), Tr.S(Resource.String.tube_desc), _tube));
+        _tubeBody = Skin.Column();
+        _tubeHeat = Percent(_tubeBody, Resource.String.tube_heat, 0, out _tubeValue, v => S.TubeHeat = v, 0);
+        tube.AddView(_tubeBody, Top(12));
 
         // ── DC Phase Linearizer ────────────────────────────────────────────────
         var dc = AddCard();
@@ -534,6 +576,49 @@ public sealed class SoundScreen : PageScreen
 
     protected override void OnShowing() => Sync();
 
+    /// <summary>Подпись, проценты и ползунок 0…100 (подсказка — по желанию).</summary>
+    private TrackSlider Percent(LinearLayout body, int caption, int hint, out TextView value, Action<int> set, int top)
+    {
+        body.AddView(ValueRow(Tr.S(caption), out var label), Top(top));
+        value = label;
+        var slider = new TrackSlider(Host, 0, 100) { Step = 5 };
+        slider.Changing += v =>
+        {
+            if (_syncing) return;
+            int percent = (int)Math.Round(v);
+            set(percent);
+            label.Text = percent + " %";
+            Hub.ApplySound();
+        };
+        body.AddView(slider, Top(4));
+        if (hint != 0) body.AddView(Skin.CardText(Tr.S(hint), 11, unchecked((int)0x61FFFFFF)));
+        return slider;
+    }
+
+    /// <summary>«Прослушано раз: 12 · износ: 26 %» — про трек, который играет.</summary>
+    private void ShowWear()
+    {
+        int plays = Hub.Engine.Wear.Plays;
+        _wearState.Text = Tr.F(Resource.String.track_wear_state, plays, (int)Math.Round(TapeEmulator.Worn(plays) * 100));
+    }
+
+    /// <summary>Переключатель внутри карточки.</summary>
+    private ToggleSwitch Option(LinearLayout body, int caption, int hint, Action<bool> set)
+    {
+        var toggle = new ToggleSwitch(Host);
+        toggle.Toggled += on => { set(on); Hub.ApplySound(); };
+        var row = new FrameLayout(Host);
+        var text = Skin.Column();
+        text.AddView(Skin.Label(Tr.S(caption), 13, unchecked((int)0xCCFFFFFF)));
+        if (hint != 0) text.AddView(Skin.CardText(Tr.S(hint), 11, unchecked((int)0x61FFFFFF)));
+        var lp = new FrameLayout.LayoutParams(-1, -2, GravityFlags.Left | GravityFlags.CenterVertical);
+        lp.RightMargin = Skin.Dp(60);
+        row.AddView(text, lp);
+        row.AddView(toggle, new FrameLayout.LayoutParams(-2, -2, GravityFlags.Right | GravityFlags.CenterVertical));
+        body.AddView(row, Top(12));
+        return toggle;
+    }
+
     /// <summary>Все элементы — из текущих настроек (окно открывается с верными значениями).</summary>
     private void Sync()
     {
@@ -561,7 +646,27 @@ public sealed class SoundScreen : PageScreen
             _vinylAmount.Value = S.VinylAmount;
             _vinylValue.Text = S.VinylAmount + " %";
             Enable(_vinylType, S.VinylEnabled);
+            _vinylClicks.Value = S.VinylClicks;
+            _clicksValue.Text = S.VinylClicks + " %";
             Enable(_vinylBody, S.VinylEnabled);
+
+            _tape.Checked = S.TapeEnabled;
+            _tapeWear.Value = S.TapeWear;
+            _tapeValue.Text = S.TapeWear + " %";
+            _tapeWow.Checked = S.TapeWow;
+            _tapeHiss.Checked = S.TapeHiss;
+            _tapeDropouts.Checked = S.TapeDropouts;
+            _tapeByCassette.Checked = S.TapeByCassette;
+            _tapeRomantik.Checked = S.TapeRomantik;
+            _tapeSideB.Checked = S.TapeSideB;
+            Enable(_tapeBody, S.TapeEnabled);
+            _trackWear.Checked = S.TrackWear;
+            Enable(_wearBody, S.TrackWear);
+            ShowWear();
+            _tube.Checked = S.TubeEnabled;
+            _tubeHeat.Value = S.TubeHeat;
+            _tubeValue.Text = S.TubeHeat + " %";
+            Enable(_tubeBody, S.TubeEnabled);
 
             _dc.Checked = S.DcPhaseEnabled;
             var dcTypes = Enum.GetValues<DcPhaseType>();

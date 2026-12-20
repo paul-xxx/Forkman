@@ -25,6 +25,28 @@ strength|Kekuatan
 vinyl_desc|Suara hangat piringan hitam: resonansi lengan, derau permukaan
 amount|Intensitas
 vinyl_hint|0 % — persis seperti di firmware (sangat halus). Lebih tinggi — nada tinggi lebih cerah, warna lebih kuat, derau dan bunyi klik
+vinyl_clicks|Gemeretak
+vinyl_clicks_hint|0 % — piringan baru, 100 % — sudah aus
+tape_title|Pita usang
+tape_desc|Kaset lelah: nada tinggi yang keras jenuh dan melembut
+tape_wear|Keausan
+tape_wow|Goyangan kecepatan
+tape_hiss|Desis
+tape_dropouts|Suara hilang
+tape_by_cassette|Menurut jenis kaset
+tape_by_cassette_hint|CHF lebih kotor, UCX lebih bersih, Metal hampir transparan
+tape_romantik|Direkam dengan “Romantik”
+tape_romantik_hint|Perekam Soviet: mono, mengunyah pita, dengung motor
+tape_side_b|Pita ini pernah terkunyah
+tape_side_b_hint|Yang tidak mematikannya akan paham leluconnya
+track_wear|Keausan lagu
+track_wear_desc|Makin sering didengar, makin aus
+track_wear_state|Diputar: {0} · aus: {1} %
+track_wear_hint|Setiap lagu punya kasetnya sendiri: kerusakan selalu di tempat yang sama. Dihitung setelah setengah lagu. Berfungsi juga tanpa “Pita usang”
+track_wear_renew|Kaset baru untuk lagu ini
+tube_title|Amplifier tabung
+tube_desc|Trioda hangat: harmonik melukis bass, nada tinggi lebih lembut
+tube_heat|Panas
 dc_desc|Fase bass seperti amplifier analog
 vpt_title|Ruang (VPT)
 vpt_desc|Studio, klub, atau gedung konser

@@ -74,6 +74,28 @@
     <string name="vinyl_desc" formatted="false">Ciepły dźwięk gramofonu: rezonans ramienia, szum powierzchni</string>
     <string name="amount" formatted="false">Intensywność</string>
     <string name="vinyl_hint" formatted="false">0 % — dokładnie jak w oprogramowaniu (bardzo subtelnie). Więcej — jaśniejsze wysokie tony, mocniejsze zabarwienie, szum i trzaski</string>
+    <string name="vinyl_clicks" formatted="false">Trzaski</string>
+    <string name="vinyl_clicks_hint" formatted="false">0 % — nowa płyta, 100 % — zdarta</string>
+    <string name="tape_title" formatted="false">Zużyta taśma</string>
+    <string name="tape_desc" formatted="false">Zmęczona kaseta: głośne wysokie tony nasycają się i miękną</string>
+    <string name="tape_wear" formatted="false">Zużycie</string>
+    <string name="tape_wow" formatted="false">Pływanie prędkości</string>
+    <string name="tape_hiss" formatted="false">Szum</string>
+    <string name="tape_dropouts" formatted="false">Zaniki dźwięku</string>
+    <string name="tape_by_cassette" formatted="false">Według typu kasety</string>
+    <string name="tape_by_cassette_hint" formatted="false">CHF brudniejsza, UCX czystsza, Metal prawie przezroczysta</string>
+    <string name="tape_romantik" formatted="false">Nagrane na „Romantiku”</string>
+    <string name="tape_romantik_hint" formatted="false">Radziecki kaseciak: mono, wciąga taśmę, buczenie silnika</string>
+    <string name="tape_side_b" formatted="false">Tę taśmę już kiedyś wciągnęło</string>
+    <string name="tape_side_b_hint" formatted="false">Kto nie wyłączy, ten zrozumie żart</string>
+    <string name="track_wear" formatted="false">Zużycie utworu</string>
+    <string name="track_wear_desc" formatted="false">Im częściej słuchasz, tym większe zużycie</string>
+    <string name="track_wear_state" formatted="false">Odtworzenia: {0} · zużycie: {1} %</string>
+    <string name="track_wear_hint" formatted="false">Każda piosenka ma swoją kasetę: uszkodzenia zostają zawsze w tych samych miejscach. Liczy się od połowy utworu. Działa też bez „Zużytej taśmy”</string>
+    <string name="track_wear_renew" formatted="false">Nowa kaseta dla tego utworu</string>
+    <string name="tube_title" formatted="false">Wzmacniacz lampowy</string>
+    <string name="tube_desc" formatted="false">Ciepła trioda: bas rysują harmoniczne, wysokie tony są łagodniejsze</string>
+    <string name="tube_heat" formatted="false">Żarzenie</string>
     <string name="dc_desc" formatted="false">Faza basu jak we wzmacniaczu analogowym</string>
     <string name="vpt_title" formatted="false">Otoczenie (VPT)</string>
     <string name="vpt_desc" formatted="false">Studio, klub lub sala koncertowa</string>

@@ -74,6 +74,28 @@
     <string name="vinyl_desc" formatted="false">Son chaleureux de platine : résonance du bras, bruit de surface</string>
     <string name="amount" formatted="false">Intensité</string>
     <string name="vinyl_hint" formatted="false">0 % — exactement comme dans le firmware (très subtil). Plus — aigus plus brillants, coloration plus forte, souffle et craquements</string>
+    <string name="vinyl_clicks" formatted="false">Craquements</string>
+    <string name="vinyl_clicks_hint" formatted="false">0 % — disque neuf, 100 % — disque usé</string>
+    <string name="tape_title" formatted="false">Bande usée</string>
+    <string name="tape_desc" formatted="false">Cassette fatiguée : les aigus forts saturent et s’adoucissent</string>
+    <string name="tape_wear" formatted="false">Usure</string>
+    <string name="tape_wow" formatted="false">Pleurage</string>
+    <string name="tape_hiss" formatted="false">Souffle</string>
+    <string name="tape_dropouts" formatted="false">Pertes de son</string>
+    <string name="tape_by_cassette" formatted="false">Selon la cassette</string>
+    <string name="tape_by_cassette_hint" formatted="false">CHF plus sale, UCX plus propre, Metal presque transparente</string>
+    <string name="tape_romantik" formatted="false">Enregistré sur un « Romantik »</string>
+    <string name="tape_romantik_hint" formatted="false">Portable soviétique : mono, mâche la bande, ronflement du moteur</string>
+    <string name="tape_side_b" formatted="false">Cette bande a déjà été mâchée</string>
+    <string name="tape_side_b_hint" formatted="false">Laissez activé et vous comprendrez la blague</string>
+    <string name="track_wear" formatted="false">Usure du titre</string>
+    <string name="track_wear_desc" formatted="false">Plus vous écoutez, plus il s’use</string>
+    <string name="track_wear_state" formatted="false">Écoutes : {0} · usure : {1} %</string>
+    <string name="track_wear_hint" formatted="false">Chaque chanson a sa cassette : les défauts restent toujours aux mêmes endroits. Compte après la moitié du titre. Fonctionne aussi sans « Bande usée »</string>
+    <string name="track_wear_renew" formatted="false">Nouvelle cassette pour ce titre</string>
+    <string name="tube_title" formatted="false">Ampli à lampes</string>
+    <string name="tube_desc" formatted="false">Triode chaude : les harmoniques dessinent les graves, aigus plus doux</string>
+    <string name="tube_heat" formatted="false">Chauffe</string>
     <string name="dc_desc" formatted="false">Phase des basses comme un amplificateur analogique</string>
     <string name="vpt_title" formatted="false">Ambiance (VPT)</string>
     <string name="vpt_desc" formatted="false">Studio, club ou salle de concert</string>

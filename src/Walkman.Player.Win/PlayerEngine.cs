@@ -90,6 +90,8 @@ public sealed class PlayerEngine : IDisposable
     private int _pendingPos;
 
     public DspChain Chain => _chain;
+    /// <summary>Счёт прослушиваний для «Износа трека».</summary>
+    public TrackWear Wear { get; } = new();
     /// <summary>Настройки эффектов (восстанавливаются из сессии при запуске).</summary>
     public SoundSettings Settings { get; set; } = new();
     public double Volume { get; set; } = 0.9;
@@ -196,10 +198,17 @@ public sealed class PlayerEngine : IDisposable
             TagArtist = tags.Artist;
             TagAlbum = tags.Album;
 
+            // плёнка «по типу кассеты» звучит как та кассета, что нарисована для этого трека
+            _chain.Tape.Cassette = Track.Decision.Kind;
             _chain.Configure(SampleRate);
             // DSEE: полоса среза и модель сети — по кодеку и битрейту, как в прошивке
             _chain.Dsee.SetSourceCodec(Format.CodecName, Format.BitRate, Format.SampleRate);
+            string wearKey = TrackWear.KeyOf(TagArtist, TagTitle, path);
+            Wear.Enabled = Settings.TrackWear;
+            Wear.Begin(wearKey, Duration);
+            _chain.Tape.SetTrack(wearKey, Duration, Wear.Plays);
             Settings.ApplyTo(_chain);
+            _chain.Reset();            // новый трек: эффекты сразу на местах, без памяти о прошлом
             Interlocked.Exchange(ref _framesFed, 0);
             _frozenPosition = 0;
             _endedSignalled = false;
@@ -330,6 +339,8 @@ public sealed class PlayerEngine : IDisposable
     {
         lock (_lock)
         {
+            Wear.Enabled = Settings.TrackWear;
+            _chain.Tape.Plays = Wear.Plays;
             Settings.ApplyTo(_chain);
         }
     }
@@ -398,7 +409,7 @@ public sealed class PlayerEngine : IDisposable
             _cts = null;
         }
         _out.Silence();
-        lock (_lock) { _chain.Dsee.ResetState(); }
+        lock (_lock) { _chain.Reset(); }
         _feedFrame = 0;
         lock (_lock) { _pendingFrames = 0; _pendingPos = 0; }
     }
@@ -475,7 +486,9 @@ public sealed class PlayerEngine : IDisposable
 
         lock (_lock)
         {
+            _chain.Tape.Position = _feedFrame / (double)SampleRate;
             _chain.ProcessInterleaved(_pending.AsSpan(0, n * Channels));
+            if (Wear.Advance(n / (double)SampleRate)) _chain.Tape.Plays = Wear.Plays;
             // уровни для полосок — до регулятора громкости: индикатор показывает музыку,
             // а не положение ползунка (тихо или без звука полоски всё равно живые)
             MeasureBands(n);

@@ -251,32 +251,23 @@ public static class CoverLoader
         try
         {
             var uri = Android.Net.Uri.Parse(track.Uri)!;
-            string target = Path.Combine(Files.CoverDir, Hash(track.Uri) + ".img");
+            string target = Path.Combine(Files.CoverDir, Hash("v2|" + track.Uri) + ".img");
             if (File.Exists(target) && new FileInfo(target).Length > 512) return target;
 
-            // 1) MediaStore умеет отдать эскиз альбома сам
+            // 1) встроенная обложка файла
+            string? extracted = AudioProbe.ExtractCover(AudioSource.FromUri(uri), Files.CoverDir);
+            if (extracted is not null) return extracted;
+
+            // 2) эскиз этого трека из MediaStore (раньше номер трека подставлялся вместо номера
+            //    альбома — могла прийти чужая обложка)
             if (track.Uri.StartsWith("content://media", StringComparison.Ordinal))
             {
                 try
                 {
-                    using var original = Android.Net.Uri.Parse($"content://media/external/audio/albumart/{AlbumId(track.Uri)}")!;
-                    using var input = Boot.Ctx.ContentResolver!.OpenInputStream(original);
-                    if (input is not null)
-                    {
-                        using var bmp = BitmapFactory.DecodeStream(input);
-                        if (bmp is not null) return Save(bmp, target);
-                    }
+                    using var bmp = Boot.Ctx.ContentResolver!.LoadThumbnail(uri, new Android.Util.Size(size, size), null);
+                    if (bmp is not null) return Save(bmp, target);
                 }
-                catch (Exception) { }
-            }
-
-            // 2) встроенная обложка файла
-            var source = AudioSource.FromUri(uri);
-            string? extracted = AudioProbe.ExtractCover(source, Files.CoverDir);
-            if (extracted is not null)
-            {
-                if (extracted.EndsWith(".img", StringComparison.Ordinal)) return extracted;
-                return extracted;
+                catch (Exception) { }          // картинки нет — это не ошибка
             }
             return null;
         }
@@ -287,21 +278,14 @@ public static class CoverLoader
         }
     }
 
-    private static string AlbumId(string trackUri)
-    {
-        // content://media/external/audio/media/<id> → альбом достаётся запросом, но чаще
-        // достаточно самого id трека как ключа эскиза
-        int slash = trackUri.LastIndexOf('/');
-        return slash >= 0 ? trackUri[(slash + 1)..] : "0";
-    }
-
     private static string? Save(Bitmap bmp, string target)
     {
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-            using var stream = File.Create(target);
-            bmp.Compress(Bitmap.CompressFormat.Jpeg!, 92, stream);
+            string temp = target + "." + Guid.NewGuid().ToString("N");
+            using (var stream = File.Create(temp)) bmp.Compress(Bitmap.CompressFormat.Jpeg!, 92, stream);
+            File.Move(temp, target, overwrite: true);
             return target;
         }
         catch (Exception)

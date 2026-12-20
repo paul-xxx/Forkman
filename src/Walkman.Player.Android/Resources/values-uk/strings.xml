@@ -74,6 +74,28 @@
     <string name="vinyl_desc" formatted="false">Теплий звук програвача: резонанс тонарма, шум поверхні</string>
     <string name="amount" formatted="false">Виразність</string>
     <string name="vinyl_hint" formatted="false">0 % — точно як у прошивці (дуже тонко). Більше — яскравіші верхи, сильніше забарвлення, шум і клацання</string>
+    <string name="vinyl_clicks" formatted="false">Клацання</string>
+    <string name="vinyl_clicks_hint" formatted="false">0 % — нова платівка, 100 % — заїжджена</string>
+    <string name="tape_title" formatted="false">Плівка</string>
+    <string name="tape_desc" formatted="false">Втомлена касета: гучні верхи насичуються й м’якшають</string>
+    <string name="tape_wear" formatted="false">Зношеність</string>
+    <string name="tape_wow" formatted="false">Плавання швидкості</string>
+    <string name="tape_hiss" formatted="false">Шипіння</string>
+    <string name="tape_dropouts" formatted="false">Провали звуку</string>
+    <string name="tape_by_cassette" formatted="false">За типом касети</string>
+    <string name="tape_by_cassette_hint" formatted="false">CHF брудніша, UCX чистіша, Metal майже прозора</string>
+    <string name="tape_romantik" formatted="false">Записано на «Романтику»</string>
+    <string name="tape_romantik_hint" formatted="false">Моно, жує плівку, трохи гуде мотор</string>
+    <string name="tape_side_b" formatted="false">Раніше плівку жувало</string>
+    <string name="tape_side_b_hint" formatted="false">Хто не вимкне — зрозуміє, в чому прикол</string>
+    <string name="track_wear" formatted="false">Знос треку</string>
+    <string name="track_wear_desc" formatted="false">Що частіше слухаєте, то більший знос</string>
+    <string name="track_wear_state" formatted="false">Прослухано разів: {0} · знос: {1} %</string>
+    <string name="track_wear_hint" formatted="false">У кожної пісні своя касета: зминання лишаються на тих самих місцях. Прослуховування зараховується з половини треку. Працює й без «Плівки»</string>
+    <string name="track_wear_renew" formatted="false">Нова касета для цього треку</string>
+    <string name="tube_title" formatted="false">Ламповий підсилювач</string>
+    <string name="tube_desc" formatted="false">Теплий тріод: бас малюють гармоніки, верхи м’якші</string>
+    <string name="tube_heat" formatted="false">Розжарення</string>
     <string name="dc_desc" formatted="false">Фаза низів як в аналогового підсилювача</string>
     <string name="vpt_title" formatted="false">Оточення (VPT)</string>
     <string name="vpt_desc" formatted="false">Студія, клуб або концертна зала</string>

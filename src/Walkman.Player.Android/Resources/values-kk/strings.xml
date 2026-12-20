@@ -74,6 +74,28 @@
     <string name="vinyl_desc" formatted="false">Ойнатқыштың жылы дыбысы: тонарм резонансы, бет шуы</string>
     <string name="amount" formatted="false">Айқындылығы</string>
     <string name="vinyl_hint" formatted="false">0 % — дәл микробағдарламадағыдай (өте нәзік). Көбірек — жоғарғы жиіліктер жарқынырақ, бояуы күштірек, шу мен шықыл</string>
+    <string name="vinyl_clicks" formatted="false">Сытырлар</string>
+    <string name="vinyl_clicks_hint" formatted="false">0 % — жаңа күйтабақ, 100 % — әбден тозған</string>
+    <string name="tape_title" formatted="false">Таспа</string>
+    <string name="tape_desc" formatted="false">Тозған кассета: қатты жоғары жиіліктер қанығып, жұмсарады</string>
+    <string name="tape_wear" formatted="false">Тозу</string>
+    <string name="tape_wow" formatted="false">Жылдамдық ауытқуы</string>
+    <string name="tape_hiss" formatted="false">Ысыл</string>
+    <string name="tape_dropouts" formatted="false">Дыбыс үзілуі</string>
+    <string name="tape_by_cassette" formatted="false">Кассета түрі бойынша</string>
+    <string name="tape_by_cassette_hint" formatted="false">CHF лас, UCX таза, Metal мөлдір дерлік</string>
+    <string name="tape_romantik" formatted="false">«Романтикке» жазылған</string>
+    <string name="tape_romantik_hint" formatted="false">Моно, таспаны шайнайды, мотор сәл гуілдейді</string>
+    <string name="tape_side_b" formatted="false">Бұрын таспаны шайнаған</string>
+    <string name="tape_side_b_hint" formatted="false">Өшірмеген адам әзілін түсінеді</string>
+    <string name="track_wear" formatted="false">Трек тозуы</string>
+    <string name="track_wear_desc" formatted="false">Неғұрлым жиі тыңдасаңыз, соғұрлым көп тозады</string>
+    <string name="track_wear_state" formatted="false">Тыңдалды: {0} · тозу: {1} %</string>
+    <string name="track_wear_hint" formatted="false">Әр әннің өз кассетасы бар: зақымдар әрқашан бір жерде қалады. Тректің жартысынан кейін есептеледі. «Таспасыз» да жұмыс істейді</string>
+    <string name="track_wear_renew" formatted="false">Бұл трекке жаңа кассета</string>
+    <string name="tube_title" formatted="false">Шамды күшейткіш</string>
+    <string name="tube_desc" formatted="false">Жылы триод: басты гармоникалар салады, жоғарғысы жұмсақ</string>
+    <string name="tube_heat" formatted="false">Қызу</string>
     <string name="dc_desc" formatted="false">Аналогтық күшейткіштегідей төменгі жиіліктер фазасы</string>
     <string name="vpt_title" formatted="false">Орта (VPT)</string>
     <string name="vpt_desc" formatted="false">Студия, клуб немесе концерт залы</string>

@@ -25,6 +25,28 @@ strength|Stärke
 vinyl_desc|Warmer Plattenspielerklang: Tonarmresonanz, Oberflächenrauschen
 amount|Ausprägung
 vinyl_hint|0 % – genau wie in der Firmware (sehr dezent). Mehr – hellere Höhen, stärkere Färbung, Rauschen und Knistern
+vinyl_clicks|Knistern
+vinyl_clicks_hint|0 % — neue Platte, 100 % — abgenutzt
+tape_title|Altes Band
+tape_desc|Müde Kassette: laute Höhen sättigen und werden weicher
+tape_wear|Abnutzung
+tape_wow|Gleichlaufschwankung
+tape_hiss|Rauschen
+tape_dropouts|Aussetzer
+tape_by_cassette|Nach Kassettentyp
+tape_by_cassette_hint|CHF klingt schmutziger, UCX sauberer, Metal fast transparent
+tape_romantik|Auf einem „Romantik“ aufgenommen
+tape_romantik_hint|Sowjetischer Kofferrekorder: mono, Bandsalat, Motorbrummen
+tape_side_b|Das Band wurde schon mal gefressen
+tape_side_b_hint|Wer es anlässt, versteht den Witz
+track_wear|Titel-Abnutzung
+track_wear_desc|Je öfter Sie hören, desto stärker die Abnutzung
+track_wear_state|Gehört: {0} · Abnutzung: {1} %
+track_wear_hint|Jedes Lied hat seine eigene Kassette: Schäden bleiben immer an denselben Stellen. Zählt ab der Hälfte des Titels. Funktioniert auch ohne „Altes Band“
+track_wear_renew|Neue Kassette für diesen Titel
+tube_title|Röhrenverstärker
+tube_desc|Warme Triode: Obertöne zeichnen den Bass, Höhen sind weicher
+tube_heat|Heizung
 dc_desc|Bassphase wie bei einem analogen Verstärker
 vpt_title|Raumklang (VPT)
 vpt_desc|Studio, Club oder Konzertsaal

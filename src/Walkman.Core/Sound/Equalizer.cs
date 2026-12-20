@@ -131,6 +131,13 @@ public sealed class Equalizer10
         _moving = false;
     }
 
+    /// <summary>Забыть прошлый звук (новый трек, перемотка): память фильтров — в ноль.</summary>
+    public void Reset()
+    {
+        for (int i = 0; i < Bands; i++) { _filters[i].Reset(); _filtersR[i].Reset(); }
+        SnapToTarget();
+    }
+
     /// <summary>Хотя бы одна полоса ещё не нулевая (выключенный EQ дозвучивает спад).</summary>
     private bool Active
     {
@@ -241,6 +248,14 @@ public sealed class ClearBass
     private void Rebuild()
     {
         if (_sampleRate <= 0) return;
+    }
+
+    /// <summary>Забыть прошлый звук (новый трек, перемотка).</summary>
+    public void Reset()
+    {
+        _filter.Reset();
+        _filterR.Reset();
+        SnapToTarget();
     }
 
     private void Design(double level)

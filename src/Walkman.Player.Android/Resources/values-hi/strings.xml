@@ -74,6 +74,28 @@
     <string name="vinyl_desc" formatted="false">टर्नटेबल की गर्म आवाज़: टोनआर्म अनुनाद, सतह का शोर</string>
     <string name="amount" formatted="false">मात्रा</string>
     <string name="vinyl_hint" formatted="false">0 % — बिल्कुल फ़र्मवेयर जैसा (बहुत हल्का)। ज़्यादा — तेज़ ऊँची आवृत्तियाँ, गहरा रंग, शोर और चटचटाहट</string>
+    <string name="vinyl_clicks" formatted="false">चटक</string>
+    <string name="vinyl_clicks_hint" formatted="false">0 % — नया रिकॉर्ड, 100 % — घिसा हुआ</string>
+    <string name="tape_title" formatted="false">पुराना टेप</string>
+    <string name="tape_desc" formatted="false">थकी हुई कैसेट: तेज़ ऊँचे सुर संतृप्त होकर नरम हो जाते हैं</string>
+    <string name="tape_wear" formatted="false">घिसावट</string>
+    <string name="tape_wow" formatted="false">गति का डगमगाना</string>
+    <string name="tape_hiss" formatted="false">सरसराहट</string>
+    <string name="tape_dropouts" formatted="false">ध्वनि का टूटना</string>
+    <string name="tape_by_cassette" formatted="false">कैसेट के प्रकार के अनुसार</string>
+    <string name="tape_by_cassette_hint" formatted="false">CHF ज़्यादा मैली, UCX साफ़, Metal लगभग पारदर्शी</string>
+    <string name="tape_romantik" formatted="false">“Romantik” पर रिकॉर्ड</string>
+    <string name="tape_romantik_hint" formatted="false">सोवियत पोर्टेबल: मोनो, टेप चबाता है, मोटर की गूँज</string>
+    <string name="tape_side_b" formatted="false">यह टेप पहले चबाया जा चुका है</string>
+    <string name="tape_side_b_hint" formatted="false">जो बंद नहीं करेगा, वह मज़ाक समझ जाएगा</string>
+    <string name="track_wear" formatted="false">ट्रैक की घिसावट</string>
+    <string name="track_wear_desc" formatted="false">जितना ज़्यादा सुनेंगे, उतनी ज़्यादा घिसावट</string>
+    <string name="track_wear_state" formatted="false">सुना गया: {0} · घिसावट: {1} %</string>
+    <string name="track_wear_hint" formatted="false">हर गाने की अपनी कैसेट है: नुकसान हमेशा उन्हीं जगहों पर रहता है। आधा ट्रैक सुनने पर गिना जाता है। “पुराना टेप” के बिना भी चलता है</string>
+    <string name="track_wear_renew" formatted="false">इस ट्रैक के लिए नई कैसेट</string>
+    <string name="tube_title" formatted="false">ट्यूब एम्पलीफ़ायर</string>
+    <string name="tube_desc" formatted="false">गर्म ट्रायोड: हार्मोनिक्स बेस बनाते हैं, ऊँचे सुर नरम</string>
+    <string name="tube_heat" formatted="false">ताप</string>
     <string name="dc_desc" formatted="false">एनालॉग एम्पलीफ़ायर जैसा बास फ़ेज़</string>
     <string name="vpt_title" formatted="false">परिवेश (VPT)</string>
     <string name="vpt_desc" formatted="false">स्टूडियो, क्लब या कॉन्सर्ट हॉल</string>

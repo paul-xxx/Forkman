@@ -32,6 +32,25 @@ public sealed class SoundSettings
     public VinylType VinylType { get; set; } = VinylType.Standard;
     /// <summary>Выраженность Vinyl, 0…100 % (регулятор порта).</summary>
     public int VinylAmount { get; set; } = 50;
+    /// <summary>Живой треск, 0…100 %: 0 — новая пластинка, 100 — заезженная.</summary>
+    public int VinylClicks { get; set; } = 45;
+    /// <summary>Уставшая плёнка: износ 0…100 % и что она делает со звуком.</summary>
+    public bool TapeEnabled { get; set; }
+    public int TapeWear { get; set; } = 60;
+    public bool TapeWow { get; set; } = true;
+    public bool TapeHiss { get; set; } = true;
+    public bool TapeDropouts { get; set; } = true;
+    /// <summary>Износ зависит от нарисованной кассеты (CHF — грязнее, Metal — почти прозрачная).</summary>
+    public bool TapeByCassette { get; set; } = true;
+    /// <summary>«Записано на «Романтике»»: моно, узкая полоса, АРУЗ, гул мотора.</summary>
+    public bool TapeRomantik { get; set; }
+    /// <summary>Пасхалка «раньше плёнку жевало»: раз в полчаса проступает вторая сторона.</summary>
+    public bool TapeSideB { get; set; } = true;
+    /// <summary>«Износ трека»: чем чаще слушают, тем хуже его кассета (<see cref="Sound.TrackWear"/>).</summary>
+    public bool TrackWear { get; set; }
+    /// <summary>Ламповый усилитель (тёплый триод): накал 0…100 %.</summary>
+    public bool TubeEnabled { get; set; }
+    public int TubeHeat { get; set; } = 50;
     public bool DseeEnabled { get; set; }
     public bool DseeAi { get; set; } = true;
     /// <summary>
@@ -67,7 +86,10 @@ public sealed class SoundSettings
             chain.DcPhase.SetEnabled(false);
             chain.ClearPhase.SetEnabled(false);
             chain.Vpt.SetMode(VptMode.Off);
+            chain.Tape.SetEnabled(false);
+            chain.Tape.TrackWearEnabled = false;
             chain.Vinyl.SetEnabled(false);
+            chain.Tube.SetEnabled(false);
             chain.Dsee.SetMode(DseeProcessor.Mode.Off);
             chain.Normalizer.SetEnabled(false);
             return;
@@ -93,6 +115,18 @@ public sealed class SoundSettings
         chain.Vinyl.SetEnabled(VinylEnabled);
         chain.Vinyl.SetType(VinylType);
         chain.Vinyl.SetAmount(VinylAmount / 100.0);
+        chain.Crackle.SetAmount(VinylClicks / 100.0);
+        chain.Tape.SetAmount(TapeWear / 100.0);
+        chain.Tape.Wow = TapeWow;
+        chain.Tape.Hiss = TapeHiss;
+        chain.Tape.Dropouts = TapeDropouts;
+        chain.Tape.ByCassette = TapeByCassette;
+        chain.Tape.Romantik = TapeRomantik;
+        chain.Tape.SideB = TapeSideB;
+        chain.Tape.TrackWearEnabled = TrackWear;
+        chain.Tape.SetEnabled(TapeEnabled);
+        chain.Tube.SetAmount(TubeHeat / 100.0);
+        chain.Tube.SetEnabled(TubeEnabled);
         // если модель из прошивки загружена — работаем ею; эмуляция только как запасной путь
         chain.Dsee.OutputTrimDb = DseeLevelDb;
         chain.Dsee.Strength = DseeStrength;

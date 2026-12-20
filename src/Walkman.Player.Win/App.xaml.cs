@@ -226,6 +226,20 @@ public partial class App : Application
             menuTimer.Start();
         }
 
+        // жесты, полёт обложки и кассета на всё окно — без мыши и звука, кадры в папку
+        int gestureIndex = Array.FindIndex(e.Args, a => a.Equals("--gesturetest", StringComparison.OrdinalIgnoreCase));
+        if (gestureIndex >= 0 && gestureIndex + 1 < e.Args.Length)
+        {
+            string folder = e.Args[gestureIndex + 1];
+            window.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, async () =>
+            {
+                int code = 1;
+                try { code = await window.GestureTestAsync(folder); }
+                catch (Exception ex) { System.IO.File.WriteAllText(System.IO.Path.Combine(folder, "gestures.txt"), "[ОШИБКА] " + ex); }
+                Shutdown(code);
+            });
+        }
+
         // снимок окна для визуальной проверки: --shot <файл.png> [--cassette] [--queue]
         int shotIndex = Array.FindIndex(e.Args, a => a.Equals("--shot", StringComparison.OrdinalIgnoreCase));
         if (shotIndex >= 0 && shotIndex + 1 < e.Args.Length)

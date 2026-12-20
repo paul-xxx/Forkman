@@ -25,6 +25,28 @@ strength|Intensité
 vinyl_desc|Son chaleureux de platine : résonance du bras, bruit de surface
 amount|Intensité
 vinyl_hint|0 % — exactement comme dans le firmware (très subtil). Plus — aigus plus brillants, coloration plus forte, souffle et craquements
+vinyl_clicks|Craquements
+vinyl_clicks_hint|0 % — disque neuf, 100 % — disque usé
+tape_title|Bande usée
+tape_desc|Cassette fatiguée : les aigus forts saturent et s’adoucissent
+tape_wear|Usure
+tape_wow|Pleurage
+tape_hiss|Souffle
+tape_dropouts|Pertes de son
+tape_by_cassette|Selon la cassette
+tape_by_cassette_hint|CHF plus sale, UCX plus propre, Metal presque transparente
+tape_romantik|Enregistré sur un « Romantik »
+tape_romantik_hint|Portable soviétique : mono, mâche la bande, ronflement du moteur
+tape_side_b|Cette bande a déjà été mâchée
+tape_side_b_hint|Laissez activé et vous comprendrez la blague
+track_wear|Usure du titre
+track_wear_desc|Plus vous écoutez, plus il s’use
+track_wear_state|Écoutes : {0} · usure : {1} %
+track_wear_hint|Chaque chanson a sa cassette : les défauts restent toujours aux mêmes endroits. Compte après la moitié du titre. Fonctionne aussi sans « Bande usée »
+track_wear_renew|Nouvelle cassette pour ce titre
+tube_title|Ampli à lampes
+tube_desc|Triode chaude : les harmoniques dessinent les graves, aigus plus doux
+tube_heat|Chauffe
 dc_desc|Phase des basses comme un amplificateur analogique
 vpt_title|Ambiance (VPT)
 vpt_desc|Studio, club ou salle de concert

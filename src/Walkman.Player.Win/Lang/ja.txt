@@ -25,6 +25,28 @@ strength|強さ
 vinyl_desc|レコードプレーヤーの温かい音: トーンアームの共振、盤面ノイズ
 amount|かかり具合
 vinyl_hint|0 % — ファームウェアそのまま（ごく控えめ）。上げると高音が明るくなり、色付け・ノイズ・プチノイズが強まります
+vinyl_clicks|プチノイズ
+vinyl_clicks_hint|0 % — 新品のレコード、100 % — すり減った盤
+tape_title|劣化テープ
+tape_desc|くたびれたカセット：大きな高音が飽和して柔らかくなる
+tape_wear|劣化
+tape_wow|回転ムラ
+tape_hiss|ヒスノイズ
+tape_dropouts|音切れ
+tape_by_cassette|カセットの種類に合わせる
+tape_by_cassette_hint|CHF は粗く、UCX は澄み、Metal はほぼ透明
+tape_romantik|「Romantik」で録音
+tape_romantik_hint|ソ連製ラジカセ：モノラル、テープを噛む、モーターのうなり
+tape_side_b|このテープは昔噛まれたことがある
+tape_side_b_hint|オフにしなければ、そのうち分かる
+track_wear|曲の劣化
+track_wear_desc|聴くほどに劣化が進む
+track_wear_state|再生回数：{0} · 劣化：{1} %
+track_wear_hint|曲ごとに専用のカセット：傷はいつも同じ場所に残ります。曲の半分を過ぎると1回と数えます。「劣化テープ」なしでも動作
+track_wear_renew|この曲を新しいカセットに
+tube_title|真空管アンプ
+tube_desc|温かい三極管：倍音が低音を描き、高音は柔らかい
+tube_heat|ヒート
 dc_desc|アナログアンプのような低音の位相
 vpt_title|サラウンド (VPT)
 vpt_desc|スタジオ、クラブ、コンサートホール

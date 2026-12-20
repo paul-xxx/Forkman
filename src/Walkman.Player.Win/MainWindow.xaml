@@ -490,7 +490,7 @@
                 </Grid>
 
                 <!-- верхняя панель: ⌄ свернуть в библиотеку, очередь, меню -->
-                <Grid Grid.Row="0" Margin="8,0,136,0">
+                <Grid x:Name="TopBar" Grid.Row="0" Margin="8,0,136,0">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <Button x:Name="CollapseButton" Style="{StaticResource IconButton}" Width="40" Height="40"
                                 Click="Collapse_Click" ToolTip="{local:Tr collapse_to_library}">
@@ -651,7 +651,7 @@
                         </Grid>
                     </Grid>
 
-                    <StackPanel Grid.Row="1">
+                    <StackPanel x:Name="TransportPanel" Grid.Row="1">
                         <!-- клик по полосе сразу перематывает, перетаскивание работает как раньше -->
                         <Slider x:Name="Seek" Minimum="0" Maximum="100" Value="0" IsMoveToPointEnabled="True"
                                 Style="{StaticResource TrackSlider}" Margin="14,10,14,0"

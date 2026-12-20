@@ -74,6 +74,28 @@
     <string name="vinyl_desc" formatted="false">Suono caldo del giradischi: risonanza del braccio, rumore di superficie</string>
     <string name="amount" formatted="false">Intensità</string>
     <string name="vinyl_hint" formatted="false">0 % — esattamente come nel firmware (molto sottile). Di più — alti più brillanti, colorazione più forte, fruscio e crepitii</string>
+    <string name="vinyl_clicks" formatted="false">Scricchiolii</string>
+    <string name="vinyl_clicks_hint" formatted="false">0 % — disco nuovo, 100 % — consumato</string>
+    <string name="tape_title" formatted="false">Nastro usurato</string>
+    <string name="tape_desc" formatted="false">Cassetta stanca: gli alti forti saturano e si ammorbidiscono</string>
+    <string name="tape_wear" formatted="false">Usura</string>
+    <string name="tape_wow" formatted="false">Oscillazione di velocità</string>
+    <string name="tape_hiss" formatted="false">Fruscio</string>
+    <string name="tape_dropouts" formatted="false">Vuoti di suono</string>
+    <string name="tape_by_cassette" formatted="false">In base alla cassetta</string>
+    <string name="tape_by_cassette_hint" formatted="false">CHF più sporca, UCX più pulita, Metal quasi trasparente</string>
+    <string name="tape_romantik" formatted="false">Registrato su un “Romantik”</string>
+    <string name="tape_romantik_hint" formatted="false">Portatile sovietico: mono, mastica il nastro, ronzio del motore</string>
+    <string name="tape_side_b" formatted="false">Questo nastro è già stato masticato</string>
+    <string name="tape_side_b_hint" formatted="false">Chi non lo spegne capirà lo scherzo</string>
+    <string name="track_wear" formatted="false">Usura del brano</string>
+    <string name="track_wear_desc" formatted="false">Più lo ascolti, più si consuma</string>
+    <string name="track_wear_state" formatted="false">Ascolti: {0} · usura: {1} %</string>
+    <string name="track_wear_hint" formatted="false">Ogni canzone ha la sua cassetta: i danni restano sempre negli stessi punti. Conta da metà brano. Funziona anche senza “Nastro usurato”</string>
+    <string name="track_wear_renew" formatted="false">Cassetta nuova per questo brano</string>
+    <string name="tube_title" formatted="false">Amplificatore a valvole</string>
+    <string name="tube_desc" formatted="false">Triodo caldo: le armoniche disegnano i bassi, alti più morbidi</string>
+    <string name="tube_heat" formatted="false">Calore</string>
     <string name="dc_desc" formatted="false">Fase dei bassi come un amplificatore analogico</string>
     <string name="vpt_title" formatted="false">Ambiente (VPT)</string>
     <string name="vpt_desc" formatted="false">Studio, club o sala da concerto</string>

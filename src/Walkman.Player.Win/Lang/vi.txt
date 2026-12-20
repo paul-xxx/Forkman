@@ -25,6 +25,28 @@ strength|Cường độ
 vinyl_desc|Âm thanh ấm của máy hát đĩa than: cộng hưởng cần đọc, tiếng ồn mặt đĩa
 amount|Mức độ
 vinyl_hint|0 % — đúng như firmware (rất nhẹ). Cao hơn — âm cao sáng hơn, màu âm đậm hơn, tiếng ồn và tiếng lách tách
+vinyl_clicks|Tiếng lách tách
+vinyl_clicks_hint|0 % — đĩa mới, 100 % — đĩa mòn
+tape_title|Băng cũ
+tape_desc|Băng đã mệt: âm cao lớn bị bão hòa và dịu lại
+tape_wear|Độ mòn
+tape_wow|Trôi tốc độ
+tape_hiss|Tiếng xì
+tape_dropouts|Mất tiếng
+tape_by_cassette|Theo loại băng
+tape_by_cassette_hint|CHF bẩn hơn, UCX sạch hơn, Metal gần như trong suốt
+tape_romantik|Thu bằng “Romantik”
+tape_romantik_hint|Máy xách tay Liên Xô: mono, nhai băng, tiếng ù mô-tơ
+tape_side_b|Cuộn băng này từng bị nhai
+tape_side_b_hint|Ai không tắt sẽ hiểu trò đùa
+track_wear|Độ mòn bài hát
+track_wear_desc|Nghe càng nhiều, càng mòn
+track_wear_state|Số lần nghe: {0} · mòn: {1} %
+track_wear_hint|Mỗi bài có cuộn băng riêng: chỗ hỏng luôn ở cùng một vị trí. Tính sau nửa bài. Hoạt động cả khi tắt “Băng cũ”
+track_wear_renew|Băng mới cho bài này
+tube_title|Ampli đèn
+tube_desc|Triode ấm: hài âm vẽ nên âm trầm, âm cao dịu hơn
+tube_heat|Độ nóng
 dc_desc|Pha âm trầm như bộ khuếch đại analog
 vpt_title|Không gian (VPT)
 vpt_desc|Phòng thu, câu lạc bộ hoặc phòng hòa nhạc

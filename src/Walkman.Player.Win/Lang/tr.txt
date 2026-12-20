@@ -25,6 +25,28 @@ strength|Güç
 vinyl_desc|Pikabın sıcak sesi: kol rezonansı, yüzey gürültüsü
 amount|Yoğunluk
 vinyl_hint|%0 — tam yazılımdaki gibi (çok ince). Daha fazlası — daha parlak tizler, daha güçlü renk, cızırtı ve tıkırtılar
+vinyl_clicks|Çıtırtı
+vinyl_clicks_hint|%0 — yeni plak, %100 — yıpranmış
+tape_title|Yıpranmış bant
+tape_desc|Yorgun kaset: yüksek sesli tizler doyar ve yumuşar
+tape_wear|Yıpranma
+tape_wow|Hız dalgalanması
+tape_hiss|Tıslama
+tape_dropouts|Ses düşmeleri
+tape_by_cassette|Kaset türüne göre
+tape_by_cassette_hint|CHF daha kirli, UCX daha temiz, Metal neredeyse saydam
+tape_romantik|“Romantik” ile kaydedilmiş
+tape_romantik_hint|Sovyet taşınabilir teyp: mono, bandı çiğner, motor uğultusu
+tape_side_b|Bu bant daha önce çiğnenmiş
+tape_side_b_hint|Kapatmayan şakayı anlar
+track_wear|Parça yıpranması
+track_wear_desc|Ne kadar çok dinlerseniz o kadar yıpranır
+track_wear_state|Dinleme: {0} · yıpranma: %{1}
+track_wear_hint|Her şarkının kendi kaseti var: hasarlar hep aynı yerde kalır. Parçanın yarısından sonra sayılır. “Yıpranmış bant” olmadan da çalışır
+track_wear_renew|Bu parça için yeni kaset
+tube_title|Lambalı amplifikatör
+tube_desc|Sıcak triyot: bası harmonikler çizer, tizler daha yumuşak
+tube_heat|Isı
 dc_desc|Analog amfideki gibi bas fazı
 vpt_title|Ortam (VPT)
 vpt_desc|Stüdyo, kulüp veya konser salonu

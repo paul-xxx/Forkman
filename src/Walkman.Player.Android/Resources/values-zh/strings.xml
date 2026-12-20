@@ -74,6 +74,28 @@
     <string name="vinyl_desc" formatted="false">黑胶唱机的温暖声音：唱臂共振、表面噪声</string>
     <string name="amount" formatted="false">强度</string>
     <string name="vinyl_hint" formatted="false">0 %——与固件完全一致（非常细微）。更高——高频更亮、染色更强、更多噪声与爆裂声</string>
+    <string name="vinyl_clicks" formatted="false">爆豆声</string>
+    <string name="vinyl_clicks_hint" formatted="false">0 % — 全新唱片，100 % — 严重磨损</string>
+    <string name="tape_title" formatted="false">旧磁带</string>
+    <string name="tape_desc" formatted="false">疲惫的磁带：响亮的高音饱和并变得柔和</string>
+    <string name="tape_wear" formatted="false">磨损</string>
+    <string name="tape_wow" formatted="false">转速漂移</string>
+    <string name="tape_hiss" formatted="false">嘶声</string>
+    <string name="tape_dropouts" formatted="false">信号跌落</string>
+    <string name="tape_by_cassette" formatted="false">按磁带类型</string>
+    <string name="tape_by_cassette_hint" formatted="false">CHF 更脏，UCX 更干净，Metal 近乎透明</string>
+    <string name="tape_romantik" formatted="false">用“Romantik”录制</string>
+    <string name="tape_romantik_hint" formatted="false">苏联便携录音机：单声道，会绞带，电机嗡鸣</string>
+    <string name="tape_side_b" formatted="false">这盘磁带以前被绞过</string>
+    <string name="tape_side_b_hint" formatted="false">不关掉的人会懂这个梗</string>
+    <string name="track_wear" formatted="false">曲目磨损</string>
+    <string name="track_wear_desc" formatted="false">听得越多，磨损越大</string>
+    <string name="track_wear_state" formatted="false">播放次数：{0} · 磨损：{1} %</string>
+    <string name="track_wear_hint" formatted="false">每首歌都有自己的磁带：损伤总在同样的位置。播放过半即计数。不开“旧磁带”也有效</string>
+    <string name="track_wear_renew" formatted="false">为此曲目换新磁带</string>
+    <string name="tube_title" formatted="false">电子管放大器</string>
+    <string name="tube_desc" formatted="false">温暖的三极管：谐波勾勒低音，高音更柔和</string>
+    <string name="tube_heat" formatted="false">热度</string>
     <string name="dc_desc" formatted="false">像模拟放大器一样的低频相位</string>
     <string name="vpt_title" formatted="false">环绕声场 (VPT)</string>
     <string name="vpt_desc" formatted="false">录音室、俱乐部或音乐厅</string>

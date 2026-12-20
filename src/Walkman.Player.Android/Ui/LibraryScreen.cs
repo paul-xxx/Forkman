@@ -296,6 +296,13 @@ public sealed class LibraryScreen
 
     private FrameLayout MiniFrame { get; }
 
+    /// <summary>Место маленькой обложки (null — мини-плеера нет).</summary>
+    public Android.Graphics.RectF? MiniCoverRect(View ancestor)
+        => MiniFrame.Visibility == ViewStates.Visible ? CoverFlight.RectIn((View)_miniCover.Parent!, ancestor) : null;
+
+    /// <summary>Обложка сейчас в полёте: её место в мини-плеере пустует.</summary>
+    public void SetMiniCoverAway(bool away) => _miniCover.Visibility = away ? ViewStates.Invisible : ViewStates.Visible;
+
     /// <summary>Отступы под строку состояния (шапка) и панель навигации (мини-плеер).</summary>
     public void ApplyInsets(int top, int bottom)
     {

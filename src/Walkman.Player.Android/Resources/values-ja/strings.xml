@@ -74,6 +74,28 @@
     <string name="vinyl_desc" formatted="false">レコードプレーヤーの温かい音: トーンアームの共振、盤面ノイズ</string>
     <string name="amount" formatted="false">かかり具合</string>
     <string name="vinyl_hint" formatted="false">0 % — ファームウェアそのまま（ごく控えめ）。上げると高音が明るくなり、色付け・ノイズ・プチノイズが強まります</string>
+    <string name="vinyl_clicks" formatted="false">プチノイズ</string>
+    <string name="vinyl_clicks_hint" formatted="false">0 % — 新品のレコード、100 % — すり減った盤</string>
+    <string name="tape_title" formatted="false">劣化テープ</string>
+    <string name="tape_desc" formatted="false">くたびれたカセット：大きな高音が飽和して柔らかくなる</string>
+    <string name="tape_wear" formatted="false">劣化</string>
+    <string name="tape_wow" formatted="false">回転ムラ</string>
+    <string name="tape_hiss" formatted="false">ヒスノイズ</string>
+    <string name="tape_dropouts" formatted="false">音切れ</string>
+    <string name="tape_by_cassette" formatted="false">カセットの種類に合わせる</string>
+    <string name="tape_by_cassette_hint" formatted="false">CHF は粗く、UCX は澄み、Metal はほぼ透明</string>
+    <string name="tape_romantik" formatted="false">「Romantik」で録音</string>
+    <string name="tape_romantik_hint" formatted="false">ソ連製ラジカセ：モノラル、テープを噛む、モーターのうなり</string>
+    <string name="tape_side_b" formatted="false">このテープは昔噛まれたことがある</string>
+    <string name="tape_side_b_hint" formatted="false">オフにしなければ、そのうち分かる</string>
+    <string name="track_wear" formatted="false">曲の劣化</string>
+    <string name="track_wear_desc" formatted="false">聴くほどに劣化が進む</string>
+    <string name="track_wear_state" formatted="false">再生回数：{0} · 劣化：{1} %</string>
+    <string name="track_wear_hint" formatted="false">曲ごとに専用のカセット：傷はいつも同じ場所に残ります。曲の半分を過ぎると1回と数えます。「劣化テープ」なしでも動作</string>
+    <string name="track_wear_renew" formatted="false">この曲を新しいカセットに</string>
+    <string name="tube_title" formatted="false">真空管アンプ</string>
+    <string name="tube_desc" formatted="false">温かい三極管：倍音が低音を描き、高音は柔らかい</string>
+    <string name="tube_heat" formatted="false">ヒート</string>
     <string name="dc_desc" formatted="false">アナログアンプのような低音の位相</string>
     <string name="vpt_title" formatted="false">サラウンド (VPT)</string>
     <string name="vpt_desc" formatted="false">スタジオ、クラブ、コンサートホール</string>

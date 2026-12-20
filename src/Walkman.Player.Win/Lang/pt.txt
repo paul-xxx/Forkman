@@ -25,6 +25,28 @@ strength|Intensidade
 vinyl_desc|Som quente de toca-discos: ressonância do braço, ruído de superfície
 amount|Intensidade
 vinyl_hint|0 % — exatamente como no firmware (bem sutil). Mais — agudos mais brilhantes, mais coloração, ruído e estalos
+vinyl_clicks|Estalidos
+vinyl_clicks_hint|0 % — disco novo, 100 % — muito gasto
+tape_title|Fita gasta
+tape_desc|Cassete cansada: agudos altos saturam e ficam mais suaves
+tape_wear|Desgaste
+tape_wow|Flutuação de velocidade
+tape_hiss|Chiado
+tape_dropouts|Falhas de som
+tape_by_cassette|Pelo tipo de cassete
+tape_by_cassette_hint|CHF mais suja, UCX mais limpa, Metal quase transparente
+tape_romantik|Gravado num “Romantik”
+tape_romantik_hint|Portátil soviético: mono, mastiga a fita, zumbido do motor
+tape_side_b|Esta fita já foi mastigada
+tape_side_b_hint|Quem não desligar vai entender a piada
+track_wear|Desgaste da faixa
+track_wear_desc|Quanto mais ouve, maior o desgaste
+track_wear_state|Reproduções: {0} · desgaste: {1} %
+track_wear_hint|Cada música tem a sua cassete: os danos ficam sempre nos mesmos lugares. Conta a partir da metade da faixa. Funciona também sem “Fita gasta”
+track_wear_renew|Cassete nova para esta faixa
+tube_title|Amplificador valvulado
+tube_desc|Triodo quente: os harmônicos desenham os graves, agudos mais suaves
+tube_heat|Aquecimento
 dc_desc|Fase dos graves como em um amplificador analógico
 vpt_title|Ambiente (VPT)
 vpt_desc|Estúdio, clube ou sala de concertos

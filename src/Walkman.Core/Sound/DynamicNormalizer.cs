@@ -26,6 +26,13 @@ public sealed class DynamicNormalizer
 
     public void Configure(double sampleRate) => _sampleRate = sampleRate;
 
+    /// <summary>Забыть прошлый звук: усиление снова подбирается с нуля.</summary>
+    public void Reset()
+    {
+        _envelopeDb = TargetDb;
+        _gainDb = 0;
+    }
+
     public void SetEnabled(bool enabled)
     {
         Enabled = enabled;

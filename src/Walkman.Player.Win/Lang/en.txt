@@ -25,6 +25,28 @@ strength|Strength
 vinyl_desc|Warm turntable sound: tonearm resonance, surface noise
 amount|Intensity
 vinyl_hint|0 % — exactly as in the firmware (very subtle). More — brighter highs, stronger coloration, noise and clicks
+vinyl_clicks|Crackle
+vinyl_clicks_hint|0 % — a new record, 100 % — worn out
+tape_title|Worn tape
+tape_desc|Tired cassette: loud highs saturate and soften
+tape_wear|Wear
+tape_wow|Speed drift
+tape_hiss|Hiss
+tape_dropouts|Dropouts
+tape_by_cassette|By cassette type
+tape_by_cassette_hint|CHF is dirtier, UCX is cleaner, Metal is almost transparent
+tape_romantik|Recorded on a “Romantik”
+tape_romantik_hint|Soviet portable: mono, chews the tape, motor hum
+tape_side_b|This tape has been chewed before
+tape_side_b_hint|Leave it on and you will get the joke
+track_wear|Track wear
+track_wear_desc|The more you listen, the more it wears
+track_wear_state|Plays: {0} · wear: {1} %
+track_wear_hint|Each song has its own tape: the damage always stays in the same places. A play counts after half the track. Works without “Worn tape” too
+track_wear_renew|New tape for this track
+tube_title|Tube amplifier
+tube_desc|Warm triode: harmonics draw the bass, highs are softer
+tube_heat|Heat
 dc_desc|Bass phase like an analog amplifier
 vpt_title|Surround (VPT)
 vpt_desc|Studio, club or concert hall

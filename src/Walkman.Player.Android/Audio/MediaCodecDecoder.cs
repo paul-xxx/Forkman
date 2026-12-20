@@ -1,5 +1,6 @@
 using System;
 using Android.Media;
+using Walkman.Core.Audio;
 
 namespace Walkman.Player.Droid.Audio;
 
@@ -20,6 +21,7 @@ public sealed class MediaCodecDecoder : IAudioDecoder
     private bool _eof;
     private Sample _sample = Sample.Pcm16;   // во что кодек кладёт PCM (из его выходного формата)
     private int _outChannels;                // каналов на выходе кодека (может отличаться от дорожки)
+    private Sample _declared = Sample.Pcm16; // что обещал сам кодек
     private bool _verified;                  // формат сверен по первым настоящим данным
     private int _sanityBuffers;
     private long _prevPts = -1;
@@ -78,9 +80,14 @@ public sealed class MediaCodecDecoder : IAudioDecoder
         else Seekable = true;
 
         _codec = MediaCodec.CreateDecoderByType(Mime)!;
-        // просим float на выходе: так 24-битный FLAC не усечётся до 16 бит
-        try { format.SetInteger(MediaFormat.KeyPcmEncoding, (int)Encoding.PcmFloat); }
-        catch (Exception) { }
+        // float просим только там, где он нужен (больше 16 бит; FLAC с неизвестной разрядностью).
+        // На 16-битных файлах декодер Samsung соглашается на float, но отдаёт 16 бит.
+        bool wantFloat = BitDepth > 16 || (BitDepth == 0 && CodecName == "flac");
+        if (wantFloat)
+        {
+            try { format.SetInteger(MediaFormat.KeyPcmEncoding, (int)Encoding.PcmFloat); }
+            catch (Exception) { }
+        }
         _codec.Configure(format, null, null, MediaCodecConfigFlags.None);
         _codec.Start();
 
@@ -104,6 +111,8 @@ public sealed class MediaCodecDecoder : IAudioDecoder
             EncPcm32 => Sample.Pcm32,
             _ => Sample.Pcm16,
         };
+        _declared = _sample;
+        _verified = false;
         if (f.ContainsKey(MediaFormat.KeyChannelCount))
         {
             int ch = f.GetInteger(MediaFormat.KeyChannelCount);
@@ -283,7 +292,7 @@ public sealed class MediaCodecDecoder : IAudioDecoder
             _ => _sample == Sample.Float ? Sample.Float : Sample.Pcm32,
         };
         Files.Log($"decoder: buffers carry {rounded} bytes per sample, not {current} — reading as {fixedSample}");
-        _sample = fixedSample;
+        _sample = _declared = fixedSample;
         _widthChecks = 3;
     }
 
@@ -305,43 +314,30 @@ public sealed class MediaCodecDecoder : IAudioDecoder
     }
 
     /// <summary>
-    /// Страховка от кодеков, которые пишут в формат одно, а отдают другое: по первым буферам
-    /// с настоящим сигналом проверяем, похожи ли данные на float. У float-звука почти каждое
-    /// 32-битное слово — конечное число по модулю ≤ 2 (или ровно 0); у 16-битного PCM,
-    /// прочитанного как float, так выглядит лишь малая доля слов. Ошибка здесь — это шипение
-    /// во весь уровень вместо музыки, поэтому лучше проверить.
+    /// Страховка от кодеков, которые пишут в формат одно, а отдают другое. Проверяется КАЖДЫЙ
+    /// буфер, пока не наберётся достаточно сигнала. Раньше тихое начало трека до решения
+    /// читалось «как обещано»: −1 в 16 битах, прочитанное как float, — это NaN, он навсегда
+    /// оседал в фильтрах и давал гул вместо музыки.
     /// </summary>
     private void Verify(int bytes)
     {
-        if (_sample is Sample.Pcm24 or Sample.Pcm32 or Sample.Pcm8) { _verified = true; return; }
-        int words = bytes / 4, nonZero = 0, floatLike = 0;
-        for (int i = 0; i < words; i++)
+        if (_declared is Sample.Pcm24 or Sample.Pcm32 or Sample.Pcm8) { _verified = true; return; }
+        var guess = PcmSniffer.Inspect(_scratch.AsSpan(0, bytes), out int nonZero, out int floatLike);
+        _sample = guess switch
         {
-            int bits = _scratch[i * 4] | _scratch[i * 4 + 1] << 8 | _scratch[i * 4 + 2] << 16 | _scratch[i * 4 + 3] << 24;
-            if (bits == 0) continue;
-            nonZero++;
-            float v = BitConverter.Int32BitsToSingle(bits);
-            float a = Math.Abs(v);
-            if (float.IsFinite(v) && a <= 2f && a >= 1e-10f) floatLike++;
-        }
-        if (nonZero < 512)
+            PcmSniffer.Guess.Float => Sample.Float,
+            PcmSniffer.Guess.Pcm16 => Sample.Pcm16,
+            _ => _declared,
+        };
+        if (nonZero < PcmSniffer.EnoughWords)
         {
-            // тишина в начале трека: решим по следующим буферам (но не бесконечно)
+            // тишина в начале трека: окончательно решим по следующим буферам (но не бесконечно)
             if (++_sanityBuffers > 200) _verified = true;
             return;
         }
         _verified = true;
-        bool looksFloat = floatLike >= nonZero * 0.98;
-        if (looksFloat && _sample != Sample.Float)
-        {
-            Files.Log($"decoder: data is float although format says {_sample} ({floatLike}/{nonZero}) — reading as float");
-            _sample = Sample.Float;
-        }
-        else if (floatLike < nonZero / 2 && _sample == Sample.Float)
-        {
-            Files.Log($"decoder: data is not float although format says so ({floatLike}/{nonZero}) — reading as 16 bit");
-            _sample = Sample.Pcm16;
-        }
+        if (_sample != _declared)
+            Files.Log($"decoder: format says {_declared}, data is {_sample} ({floatLike}/{nonZero} float-like)");
     }
 
     public bool Seek(double seconds)

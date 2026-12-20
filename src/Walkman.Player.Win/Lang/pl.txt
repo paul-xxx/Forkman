@@ -25,6 +25,28 @@ strength|Siła
 vinyl_desc|Ciepły dźwięk gramofonu: rezonans ramienia, szum powierzchni
 amount|Intensywność
 vinyl_hint|0 % — dokładnie jak w oprogramowaniu (bardzo subtelnie). Więcej — jaśniejsze wysokie tony, mocniejsze zabarwienie, szum i trzaski
+vinyl_clicks|Trzaski
+vinyl_clicks_hint|0 % — nowa płyta, 100 % — zdarta
+tape_title|Zużyta taśma
+tape_desc|Zmęczona kaseta: głośne wysokie tony nasycają się i miękną
+tape_wear|Zużycie
+tape_wow|Pływanie prędkości
+tape_hiss|Szum
+tape_dropouts|Zaniki dźwięku
+tape_by_cassette|Według typu kasety
+tape_by_cassette_hint|CHF brudniejsza, UCX czystsza, Metal prawie przezroczysta
+tape_romantik|Nagrane na „Romantiku”
+tape_romantik_hint|Radziecki kaseciak: mono, wciąga taśmę, buczenie silnika
+tape_side_b|Tę taśmę już kiedyś wciągnęło
+tape_side_b_hint|Kto nie wyłączy, ten zrozumie żart
+track_wear|Zużycie utworu
+track_wear_desc|Im częściej słuchasz, tym większe zużycie
+track_wear_state|Odtworzenia: {0} · zużycie: {1} %
+track_wear_hint|Każda piosenka ma swoją kasetę: uszkodzenia zostają zawsze w tych samych miejscach. Liczy się od połowy utworu. Działa też bez „Zużytej taśmy”
+track_wear_renew|Nowa kaseta dla tego utworu
+tube_title|Wzmacniacz lampowy
+tube_desc|Ciepła trioda: bas rysują harmoniczne, wysokie tony są łagodniejsze
+tube_heat|Żarzenie
 dc_desc|Faza basu jak we wzmacniaczu analogowym
 vpt_title|Otoczenie (VPT)
 vpt_desc|Studio, klub lub sala koncertowa

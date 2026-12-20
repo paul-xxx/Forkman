@@ -264,6 +264,20 @@ public partial class SoundWindow : Window
         VinylTypeBox.SelectedIndex = (int)s.VinylType - 1;
         VinylAmount.Value = s.VinylAmount;
         VinylAmountLabel.Text = s.VinylAmount + " %";
+        VinylClicks.Value = s.VinylClicks;
+        TapeBox.IsChecked = s.TapeEnabled;
+        TapeWear.Value = s.TapeWear;
+        TapeWow.IsChecked = s.TapeWow;
+        TapeHiss.IsChecked = s.TapeHiss;
+        TapeDropouts.IsChecked = s.TapeDropouts;
+        TapeByCassette.IsChecked = s.TapeByCassette;
+        TapeRomantik.IsChecked = s.TapeRomantik;
+        TapeSideB.IsChecked = s.TapeSideB;
+        WearBox.IsChecked = s.TrackWear;
+        ShowWear();
+        TubeBox.IsChecked = s.TubeEnabled;
+        TubeHeat.Value = s.TubeHeat;
+        ShowAnalogLabels();
         DcBox.IsChecked = s.DcPhaseEnabled;
         DcTypeBox.SelectedIndex = (int)s.DcPhaseType;
         HeadphoneBox.SelectedIndex = (int)s.Headphones;
@@ -366,6 +380,67 @@ public partial class SoundWindow : Window
         if (VinylAmountLabel is not null) VinylAmountLabel.Text = e.NewValue.ToString("0") + " %";
         if (_loading || _engine is null) return;
         _engine.Settings.VinylAmount = (int)Math.Round(e.NewValue);
+        Apply();
+    }
+
+    // ─── треск, плёнка и лампа: одна пара обработчиков на все элементы ─────────
+    private void Analog_Slider(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (_loading || _engine is null) return;      // ползунки шлют событие ещё при создании окна
+        ShowAnalogLabels();
+        ApplyAnalog();
+    }
+
+    /// <summary>Автотест: прокрутить к карточкам «Плёнка» и «Ламповый усилитель» (для снимка).</summary>
+    public void ShowAnalogForTest()
+    {
+        UpdateLayout();
+        WearBox.BringIntoView(new Rect(0, -330, 10, 640));
+        UpdateLayout();
+    }
+
+    private void Analog_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_loading) ApplyAnalog();
+    }
+
+    /// <summary>«Прослушано раз: 12 · износ: 26 %» — про трек, который играет.</summary>
+    private void ShowWear()
+    {
+        int plays = _engine.Wear.Plays;
+        string text = Loc.F("track_wear_state", plays, Math.Round(TapeEmulator.Worn(plays) * 100));
+        if (WearState.Text != text) WearState.Text = text;
+    }
+
+    private void WearRenew_Click(object sender, RoutedEventArgs e)
+    {
+        _engine.Wear.Renew();
+        Apply();
+        ShowWear();
+    }
+
+    private void ShowAnalogLabels()
+    {
+        VinylClicksLabel.Text = VinylClicks.Value.ToString("0") + " %";
+        TapeWearLabel.Text = TapeWear.Value.ToString("0") + " %";
+        TubeHeatLabel.Text = TubeHeat.Value.ToString("0") + " %";
+    }
+
+    private void ApplyAnalog()
+    {
+        var s = _engine.Settings;
+        s.VinylClicks = (int)Math.Round(VinylClicks.Value);
+        s.TapeEnabled = TapeBox.IsChecked == true;
+        s.TapeWear = (int)Math.Round(TapeWear.Value);
+        s.TapeWow = TapeWow.IsChecked == true;
+        s.TapeHiss = TapeHiss.IsChecked == true;
+        s.TapeDropouts = TapeDropouts.IsChecked == true;
+        s.TapeByCassette = TapeByCassette.IsChecked == true;
+        s.TapeRomantik = TapeRomantik.IsChecked == true;
+        s.TapeSideB = TapeSideB.IsChecked == true;
+        s.TrackWear = WearBox.IsChecked == true;
+        s.TubeEnabled = TubeBox.IsChecked == true;
+        s.TubeHeat = (int)Math.Round(TubeHeat.Value);
         Apply();
     }
 

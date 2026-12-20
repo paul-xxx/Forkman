@@ -300,7 +300,10 @@ public static class AudioProbe
             }
             if (picture is null || picture.Length < 512) return null;
             Directory.CreateDirectory(cacheDir);
-            File.WriteAllBytes(target, picture);
+            // целиком во временный файл: другой поток не должен увидеть половину картинки
+            string temp = target + "." + Guid.NewGuid().ToString("N");
+            File.WriteAllBytes(temp, picture);
+            File.Move(temp, target, overwrite: true);
             return target;
         }
         catch (Exception ex)

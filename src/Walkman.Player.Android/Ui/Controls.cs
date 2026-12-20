@@ -472,10 +472,16 @@ public sealed class SwipeLayout : FrameLayout
     private readonly int _direction;
     private readonly int _slop;
     private float _x0, _y0;
-    private bool _tracking, _dragging;
+    private bool _tracking, _dragging, _horizontal;
     private VelocityTracker? _velocity;
 
     public Func<bool>? CanStart { get; set; }
+    /// <summary>Можно ли начать горизонтальный свайп в этой точке экрана (null — нельзя нигде).</summary>
+    public Func<float, float, bool>? CanStartSideways { get; set; }
+    /// <summary>Палец едет вбок: смещение со знаком (px).</summary>
+    public event Action<float>? SideDragging;
+    /// <summary>Горизонтальный свайп отпущен: смещение и скорость со знаком.</summary>
+    public event Action<float, float>? SideReleased;
     /// <summary>Смещение пальца в сторону свайпа (px, ≥ 0).</summary>
     public event Action<float>? Dragging;
     /// <summary>Отпустили: смещение (px) и скорость в сторону свайпа (px/с).</summary>
@@ -507,6 +513,14 @@ public sealed class SwipeLayout : FrameLayout
                 if (!_dragging && d > _slop * 1.5f && d > Math.Abs(dx) * 1.3f && (CanStart?.Invoke() ?? true))
                 {
                     _dragging = true;
+                    _horizontal = false;
+                    Parent?.RequestDisallowInterceptTouchEvent(true);
+                }
+                else if (!_dragging && Math.Abs(dx) > _slop * 1.5f && Math.Abs(dx) > Math.Abs(d) * 1.3f
+                         && (CanStart?.Invoke() ?? true) && CanStartSideways?.Invoke(_x0, _y0) == true)
+                {
+                    _dragging = true;
+                    _horizontal = true;
                     Parent?.RequestDisallowInterceptTouchEvent(true);
                 }
                 break;
@@ -536,20 +550,26 @@ public sealed class SwipeLayout : FrameLayout
         }
         _velocity?.AddMovement(e);
         float delta = Math.Max(0, (e.RawY - _y0) * _direction - _slop);
+        float side = e.RawX - _x0;
+        side -= Math.Sign(side) * Math.Min(_slop, Math.Abs(side));
         switch (e.ActionMasked)
         {
             case MotionEventActions.Move:
-                Dragging?.Invoke(delta);
+                if (_horizontal) SideDragging?.Invoke(side);
+                else Dragging?.Invoke(delta);
                 break;
             case MotionEventActions.Up:
             case MotionEventActions.Cancel:
                 _velocity?.ComputeCurrentVelocity(1000);
-                float v = e.ActionMasked == MotionEventActions.Cancel ? 0 : (_velocity?.YVelocity ?? 0) * _direction;
+                bool canceled = e.ActionMasked == MotionEventActions.Cancel;
+                float v = canceled ? 0 : (_velocity?.YVelocity ?? 0) * _direction;
+                float vx = canceled ? 0 : _velocity?.XVelocity ?? 0;
                 _dragging = false;
                 _tracking = false;
                 _velocity?.Recycle();
                 _velocity = null;
-                Released?.Invoke(delta, v);
+                if (_horizontal) SideReleased?.Invoke(canceled ? 0 : side, vx);
+                else Released?.Invoke(delta, v);
                 break;
         }
         return true;

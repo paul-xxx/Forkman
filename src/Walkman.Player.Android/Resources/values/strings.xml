@@ -74,6 +74,28 @@
     <string name="vinyl_desc" formatted="false">Warm turntable sound: tonearm resonance, surface noise</string>
     <string name="amount" formatted="false">Intensity</string>
     <string name="vinyl_hint" formatted="false">0 % — exactly as in the firmware (very subtle). More — brighter highs, stronger coloration, noise and clicks</string>
+    <string name="vinyl_clicks" formatted="false">Crackle</string>
+    <string name="vinyl_clicks_hint" formatted="false">0 % — a new record, 100 % — worn out</string>
+    <string name="tape_title" formatted="false">Worn tape</string>
+    <string name="tape_desc" formatted="false">Tired cassette: loud highs saturate and soften</string>
+    <string name="tape_wear" formatted="false">Wear</string>
+    <string name="tape_wow" formatted="false">Speed drift</string>
+    <string name="tape_hiss" formatted="false">Hiss</string>
+    <string name="tape_dropouts" formatted="false">Dropouts</string>
+    <string name="tape_by_cassette" formatted="false">By cassette type</string>
+    <string name="tape_by_cassette_hint" formatted="false">CHF is dirtier, UCX is cleaner, Metal is almost transparent</string>
+    <string name="tape_romantik" formatted="false">Recorded on a “Romantik”</string>
+    <string name="tape_romantik_hint" formatted="false">Soviet portable: mono, chews the tape, motor hum</string>
+    <string name="tape_side_b" formatted="false">This tape has been chewed before</string>
+    <string name="tape_side_b_hint" formatted="false">Leave it on and you will get the joke</string>
+    <string name="track_wear" formatted="false">Track wear</string>
+    <string name="track_wear_desc" formatted="false">The more you listen, the more it wears</string>
+    <string name="track_wear_state" formatted="false">Plays: {0} · wear: {1} %</string>
+    <string name="track_wear_hint" formatted="false">Each song has its own tape: the damage always stays in the same places. A play counts after half the track. Works without “Worn tape” too</string>
+    <string name="track_wear_renew" formatted="false">New tape for this track</string>
+    <string name="tube_title" formatted="false">Tube amplifier</string>
+    <string name="tube_desc" formatted="false">Warm triode: harmonics draw the bass, highs are softer</string>
+    <string name="tube_heat" formatted="false">Heat</string>
     <string name="dc_desc" formatted="false">Bass phase like an analog amplifier</string>
     <string name="vpt_title" formatted="false">Surround (VPT)</string>
     <string name="vpt_desc" formatted="false">Studio, club or concert hall</string>

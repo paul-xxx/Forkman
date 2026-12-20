@@ -213,6 +213,9 @@ public static class MediaControl
     // ── аудиофокус: звонок, голосовое сообщение, видео ─────────────────────────
     private static void RequestFocus()
     {
+#if TESTBUILD
+        if (TestHooks.Silent) return;
+#endif
         if (_hasFocus || _audio is null) return;
         _focusRequest ??= new AudioFocusRequestClass.Builder(AudioFocus.Gain)
             .SetAudioAttributes(new AudioAttributes.Builder()

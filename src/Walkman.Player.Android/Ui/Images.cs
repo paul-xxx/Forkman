@@ -67,6 +67,7 @@ public static class Images
 
     private static void Put(string key, Bitmap? bmp)
     {
+        if (bmp is null) return;              // неудачу не запоминаем: в следующий раз файл может быть готов
         lock (Gate)
         {
             if (Cache.ContainsKey(key)) return;

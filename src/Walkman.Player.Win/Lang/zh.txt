@@ -25,6 +25,28 @@ strength|强度
 vinyl_desc|黑胶唱机的温暖声音：唱臂共振、表面噪声
 amount|强度
 vinyl_hint|0 %——与固件完全一致（非常细微）。更高——高频更亮、染色更强、更多噪声与爆裂声
+vinyl_clicks|爆豆声
+vinyl_clicks_hint|0 % — 全新唱片，100 % — 严重磨损
+tape_title|旧磁带
+tape_desc|疲惫的磁带：响亮的高音饱和并变得柔和
+tape_wear|磨损
+tape_wow|转速漂移
+tape_hiss|嘶声
+tape_dropouts|信号跌落
+tape_by_cassette|按磁带类型
+tape_by_cassette_hint|CHF 更脏，UCX 更干净，Metal 近乎透明
+tape_romantik|用“Romantik”录制
+tape_romantik_hint|苏联便携录音机：单声道，会绞带，电机嗡鸣
+tape_side_b|这盘磁带以前被绞过
+tape_side_b_hint|不关掉的人会懂这个梗
+track_wear|曲目磨损
+track_wear_desc|听得越多，磨损越大
+track_wear_state|播放次数：{0} · 磨损：{1} %
+track_wear_hint|每首歌都有自己的磁带：损伤总在同样的位置。播放过半即计数。不开“旧磁带”也有效
+track_wear_renew|为此曲目换新磁带
+tube_title|电子管放大器
+tube_desc|温暖的三极管：谐波勾勒低音，高音更柔和
+tube_heat|热度
 dc_desc|像模拟放大器一样的低频相位
 vpt_title|环绕声场 (VPT)
 vpt_desc|录音室、俱乐部或音乐厅

@@ -19,7 +19,7 @@ namespace Walkman.Player.Droid;
 /// поверх неё плеер), очередь — лист поверх размытой сцены, «Sound adjustment» и «Настройки» —
 /// страницы на весь экран вместо отдельных окон.
 /// </summary>
-[Activity(Label = "WALKMAN", MainLauncher = true, Exported = true, LaunchMode = LaunchMode.SingleTask,
+[Activity(MainLauncher = true, Exported = true, LaunchMode = LaunchMode.SingleTask,
     Theme = "@android:style/Theme.Material.NoActionBar",
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.KeyboardHidden
                          | ConfigChanges.ScreenLayout | ConfigChanges.UiMode | ConfigChanges.SmallestScreenSize)]
@@ -41,6 +41,7 @@ public class MainActivity : Activity
     private FoldersScreen _folders = null!;
 
     private bool _playerOpen;
+    private CoverFlight _flight = null!;
     private Handler _ticker = null!;
     private Java.Lang.Runnable _tick = null!;
     private LibraryTrack? _shownTrack;
@@ -86,7 +87,9 @@ public class MainActivity : Activity
         _player.MenuRequested += ShowMenu;
         _player.Dragging += OnPlayerDrag;
         _player.DragReleased += OnPlayerDragReleased;
+        _player.FullCassetteChanged += HideSystemBars;
         _stage.AddView(_player.Root, Fill());
+        _flight = new CoverFlight(this, _stage, _player, _library);
 
         _queue = new QueueSheet(this);
         _queue.AddFileRequested += PickFile;
@@ -132,6 +135,9 @@ public class MainActivity : Activity
         _tick = new Java.Lang.Runnable(Tick);
         _ticker.PostDelayed(_tick, 200);
 
+#if TESTBUILD
+        TestHooks.Read(Intent);
+#endif
         RequestMediaPermission();
         _ = InitAsync();
     }
@@ -162,11 +168,22 @@ public class MainActivity : Activity
         }
     }
 
+    /// <summary>Кассета на весь экран: панели системы прячутся, свайп от края показывает их на время.</summary>
+    private void HideSystemBars(bool hide)
+    {
+        var controller = Window?.InsetsController;
+        if (controller is null) return;
+        controller.SystemBarsBehavior = (int)WindowInsetsControllerBehavior.ShowTransientBarsBySwipe;
+        if (hide) controller.Hide(WindowInsets.Type.SystemBars());
+        else controller.Show(WindowInsets.Type.SystemBars());
+    }
+
     // ─── слои: библиотека ↔ плеер (ShowPlayer) ───────────────────────────────
     private void ShowPlayer(bool open, bool animate = true)
     {
         if (open && _hub.Current is null) return;
         _playerOpen = open;
+        if (open) _player.Open = true;       // закрытие — когда слой уйдёт, чтобы кассета не прыгала на ходу
         var layer = _player.Root;
         var lib = _library.Root;
         float height = Math.Max(_root.Height, Skin.Dp(700));
@@ -186,6 +203,8 @@ public class MainActivity : Activity
             lib.ScaleX = lib.ScaleY = open ? 0.94f : 1f;
             lib.Alpha = open ? 0.4f : 1f;
             if (!open) layer.Visibility = ViewStates.Gone;
+            _player.Open = open;
+            _flight.Update();
             return;
         }
         if (open && layer.TranslationY == 0 && layer.Visibility == ViewStates.Visible && lib.Alpha < 0.5f) return;
@@ -197,6 +216,8 @@ public class MainActivity : Activity
             .WithEndAction(new Java.Lang.Runnable(() =>
             {
                 if (!_playerOpen) layer.Visibility = ViewStates.Gone;
+                _player.Open = _playerOpen;
+                _flight.Update();
             }))!.Start();
         lib.PivotX = lib.Width / 2f;
         lib.PivotY = lib.Height * 0.3f;
@@ -213,6 +234,7 @@ public class MainActivity : Activity
         _player.Root.Animate()!.Cancel();
         _library.Root.Animate()!.Cancel();
         _player.Root.TranslationY = dy;
+        _flight.Update();
         var lib = _library.Root;
         lib.PivotX = lib.Width / 2f;
         lib.PivotY = lib.Height * 0.3f;
@@ -235,6 +257,7 @@ public class MainActivity : Activity
         _library.Root.Animate()!.Cancel();
         float p = Math.Clamp(dy / height, 0f, 1f);
         layer.TranslationY = height - dy;
+        _flight.Update();
         var lib = _library.Root;
         lib.PivotX = lib.Width / 2f;
         lib.PivotY = lib.Height * 0.3f;
@@ -253,7 +276,11 @@ public class MainActivity : Activity
         }
         var layer = _player.Root;
         layer.Animate()!.TranslationY(height).SetDuration(220).SetInterpolator(new DecelerateInterpolator(2f))!
-            .WithEndAction(new Java.Lang.Runnable(() => { if (!_playerOpen) layer.Visibility = ViewStates.Gone; }))!.Start();
+            .WithEndAction(new Java.Lang.Runnable(() =>
+            {
+                if (!_playerOpen) layer.Visibility = ViewStates.Gone;
+                _flight.Update();
+            }))!.Start();
         _library.Root.Animate()!.ScaleX(1f).ScaleY(1f).Alpha(1f).SetDuration(220).Start();
     }
 
@@ -355,6 +382,9 @@ public class MainActivity : Activity
         _library.Refresh();
         if (_hub.Current is not null && (_hub.Settings.AutoPlay || _hub.IsPlaying)) ShowPlayer(true, animate: false);
         else ShowPlayer(false, animate: false);
+#if TESTBUILD
+        await TestHooks.RunAsync(Intent, () => ShowPlayer(true, animate: false));
+#endif
     }
 
     // ─── разрешения и SAF ─────────────────────────────────────────────────────

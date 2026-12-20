@@ -74,6 +74,28 @@
     <string name="vinyl_desc" formatted="false">Âm thanh ấm của máy hát đĩa than: cộng hưởng cần đọc, tiếng ồn mặt đĩa</string>
     <string name="amount" formatted="false">Mức độ</string>
     <string name="vinyl_hint" formatted="false">0 % — đúng như firmware (rất nhẹ). Cao hơn — âm cao sáng hơn, màu âm đậm hơn, tiếng ồn và tiếng lách tách</string>
+    <string name="vinyl_clicks" formatted="false">Tiếng lách tách</string>
+    <string name="vinyl_clicks_hint" formatted="false">0 % — đĩa mới, 100 % — đĩa mòn</string>
+    <string name="tape_title" formatted="false">Băng cũ</string>
+    <string name="tape_desc" formatted="false">Băng đã mệt: âm cao lớn bị bão hòa và dịu lại</string>
+    <string name="tape_wear" formatted="false">Độ mòn</string>
+    <string name="tape_wow" formatted="false">Trôi tốc độ</string>
+    <string name="tape_hiss" formatted="false">Tiếng xì</string>
+    <string name="tape_dropouts" formatted="false">Mất tiếng</string>
+    <string name="tape_by_cassette" formatted="false">Theo loại băng</string>
+    <string name="tape_by_cassette_hint" formatted="false">CHF bẩn hơn, UCX sạch hơn, Metal gần như trong suốt</string>
+    <string name="tape_romantik" formatted="false">Thu bằng “Romantik”</string>
+    <string name="tape_romantik_hint" formatted="false">Máy xách tay Liên Xô: mono, nhai băng, tiếng ù mô-tơ</string>
+    <string name="tape_side_b" formatted="false">Cuộn băng này từng bị nhai</string>
+    <string name="tape_side_b_hint" formatted="false">Ai không tắt sẽ hiểu trò đùa</string>
+    <string name="track_wear" formatted="false">Độ mòn bài hát</string>
+    <string name="track_wear_desc" formatted="false">Nghe càng nhiều, càng mòn</string>
+    <string name="track_wear_state" formatted="false">Số lần nghe: {0} · mòn: {1} %</string>
+    <string name="track_wear_hint" formatted="false">Mỗi bài có cuộn băng riêng: chỗ hỏng luôn ở cùng một vị trí. Tính sau nửa bài. Hoạt động cả khi tắt “Băng cũ”</string>
+    <string name="track_wear_renew" formatted="false">Băng mới cho bài này</string>
+    <string name="tube_title" formatted="false">Ampli đèn</string>
+    <string name="tube_desc" formatted="false">Triode ấm: hài âm vẽ nên âm trầm, âm cao dịu hơn</string>
+    <string name="tube_heat" formatted="false">Độ nóng</string>
     <string name="dc_desc" formatted="false">Pha âm trầm như bộ khuếch đại analog</string>
     <string name="vpt_title" formatted="false">Không gian (VPT)</string>
     <string name="vpt_desc" formatted="false">Phòng thu, câu lạc bộ hoặc phòng hòa nhạc</string>

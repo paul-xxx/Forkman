@@ -22,23 +22,37 @@ public sealed class AudioEngine : IDisposable
     private readonly object _lock = new();
     private readonly DspChain _chain = new();
 
+    /// <summary>
+    /// Один запуск звукового потока. Флаг остановки и декодер принадлежат запуску, а не движку:
+    /// раньше общий флаг сбрасывался следующим Play, и при быстром переключении недобитый поток
+    /// прошлого трека оживал и писал звук вместе с новым.
+    /// </summary>
+    private sealed class Run
+    {
+        public required IAudioDecoder Decoder { get; init; }
+        public volatile bool Stop;
+        /// <summary>Поток не успел выйти вовремя: декодер закроет он сам, когда закончит.</summary>
+        public volatile bool Orphan;
+    }
+
+    /// <summary>Управление (Load / Play / Stop) — по одному: жмут из интерфейса, шторки и гарнитуры.</summary>
+    private readonly object _control = new();
     private Thread? _thread;
-    private volatile bool _stop;
+    private Run? _run;
     private volatile bool _paused;
     private volatile bool _seekPending;
     private volatile bool _finished;          // декодер дошёл до конца файла (поток уже завершён)
     private double _seekSeconds;
 
     private IAudioDecoder? _decoder;
-    private AudioTrack? _track;
-    private float[] _block = new float[ChunkFrames * Channels];
     private long _framesFed;
     private double _frozenPosition;
     private double _anchor;                   // позиция не может быть меньше места последней перемотки
-    private int _bufferFrames;
-    private volatile bool _statePlaying;
+    private volatile int _bufferFrames;
 
     public DspChain Chain => _chain;
+    /// <summary>Счёт прослушиваний для «Износа трека».</summary>
+    public TrackWear Wear { get; } = new();
     public SoundSettings Settings { get; set; } = new();
     public TrackFormat Format { get; private set; } = new();
     public string? CurrentPath { get; private set; }
@@ -87,40 +101,52 @@ public sealed class AudioEngine : IDisposable
     /// Открыть трек: выбираем декодер, готовим цепочку под частоту и разрядность файла.
     /// Возвращает false — файл не открылся (причина в <see cref="LastError"/>).
     /// </summary>
-    public bool Load(AudioSource source, TrackFormat format)
+    public bool Load(AudioSource source, TrackFormat format, string wearKey = "")
     {
-        Stop();
-        Close();
-        LastError = null;
-        _finished = false;
-        try
+        lock (_control)
         {
-            Format = format;
-            Source = source;
-            _decoder = CreateDecoder(source);
-            SampleRate = _decoder.SampleRate > 0 ? _decoder.SampleRate : 44_100;
-            _durationSeconds = _decoder.DurationSeconds;
-            if (_durationSeconds <= 0 && format.Duration > 0) _durationSeconds = format.Duration;
-
-            _chain.Configure(SampleRate);
-            // DSEE: полоса среза и модель сети — по кодеку и битрейту, как в прошивке
-            _chain.Dsee.SetSourceCodec(format.CodecName, format.BitRate, format.SampleRate);
-            lock (_lock) Settings.ApplyTo(_chain);
-
-            CurrentPath = source.FilePath;
-            Interlocked.Exchange(ref _framesFed, 0);
-            _frozenPosition = 0;
-            _anchor = 0;
-            _seekSeconds = 0;
-            _seekPending = false;
-            return true;
-        }
-        catch (Exception ex)
-        {
-            LastError = ex.Message;
-            Files.Log("load: " + ex.Message);
+            Stop();
             Close();
-            return false;
+            LastError = null;
+            _finished = false;
+            try
+            {
+                var decoder = CreateDecoder(source);
+                Format = format;
+                Source = source;
+                SampleRate = decoder.SampleRate > 0 ? decoder.SampleRate : 44_100;
+                _durationSeconds = decoder.DurationSeconds;
+                if (_durationSeconds <= 0 && format.Duration > 0) _durationSeconds = format.Duration;
+
+                lock (_lock)
+                {
+                    _chain.Configure(SampleRate);
+                    // DSEE: полоса среза и модель сети — по кодеку и битрейту, как в прошивке
+                    _chain.Dsee.SetSourceCodec(format.CodecName, format.BitRate, format.SampleRate);
+                    Wear.Enabled = Settings.TrackWear;
+                    Wear.Begin(wearKey, _durationSeconds);
+                    _chain.Tape.SetTrack(wearKey, _durationSeconds, Wear.Plays);
+                    Settings.ApplyTo(_chain);
+                    _chain.Reset();               // звук прошлого трека в новый не переходит
+                    _lpLow = _lpMid = 0;
+                }
+
+                CurrentPath = source.FilePath;
+                Interlocked.Exchange(ref _framesFed, 0);
+                _frozenPosition = 0;
+                _anchor = 0;
+                _seekSeconds = 0;
+                _seekPending = false;
+                _decoder = decoder;               // последним: с этого момента Play разрешён
+                return true;
+            }
+            catch (Exception ex)
+            {
+                LastError = ex.Message;
+                Files.Log("load: " + ex.Message);
+                Close();
+                return false;
+            }
         }
     }
 
@@ -151,33 +177,42 @@ public sealed class AudioEngine : IDisposable
 
     public void ApplySettings()
     {
-        lock (_lock) Settings.ApplyTo(_chain);
+        lock (_lock)
+        {
+            Wear.Enabled = Settings.TrackWear;
+            _chain.Tape.Plays = Wear.Plays;
+            Settings.ApplyTo(_chain);
+        }
     }
 
     public void Play()
     {
-        if (_decoder is null) return;
-        var running = _thread;
-        if (running is not null && running.IsAlive)
+        lock (_control)
         {
-            _paused = false;
-            StateChanged?.Invoke(this, EventArgs.Empty);
-            return;
+            if (_decoder is null) return;
+            var running = _thread;
+            if (running is not null && running.IsAlive)
+            {
+                _paused = false;
+            }
+            else
+            {
+                // трек доигран до конца: Play начинает его заново (если не было перемотки)
+                if (_finished && !_seekPending) RequestSeek(0);
+                _finished = false;
+                _paused = false;
+                var run = new Run { Decoder = _decoder };
+                var thread = new Thread(() => AudioLoop(run))
+                {
+                    IsBackground = true,
+                    Name = "walkman-audio",
+                    Priority = ThreadPriority.AboveNormal
+                };
+                _run = run;
+                _thread = thread;
+                thread.Start();
+            }
         }
-
-        // трек доигран до конца: Play начинает его заново (если не было перемотки)
-        if (_finished && !_seekPending) RequestSeek(0);
-        _finished = false;
-        _stop = false;
-        _paused = false;
-        var thread = new Thread(AudioLoop)
-        {
-            IsBackground = true,
-            Name = "walkman-audio",
-            Priority = ThreadPriority.AboveNormal
-        };
-        _thread = thread;
-        thread.Start();
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -192,24 +227,37 @@ public sealed class AudioEngine : IDisposable
     /// <summary>Стоп как в Windows-плеере: звук молчит, следующий Play начнёт трек с начала.</summary>
     public void Stop()
     {
-        var thread = _thread;
-        if (thread is not null)
+        lock (_control)
         {
-            _stop = true;
-            try { thread.Join(1500); } catch (Exception) { }
-            _thread = null;
-        }
-        lock (_lock) { _chain.Dsee.ResetState(); }
-        _statePlaying = false;
-        _paused = false;
-        _finished = false;
-        if (_decoder is not null) RequestSeek(0);
-        else
-        {
-            _seekPending = false;
-            _frozenPosition = 0;
-            _anchor = 0;
-            Interlocked.Exchange(ref _framesFed, 0);
+            var thread = _thread;
+            var run = _run;
+            if (thread is not null && run is not null)
+            {
+                run.Stop = true;
+                bool exited = true;
+                try { exited = thread.Join(1500); } catch (Exception) { }
+                if (!exited)
+                {
+                    // поток застрял в кодеке: он сам закроет свой декодер, новый трек его не ждёт
+                    run.Orphan = true;
+                    Files.Log("audio loop: previous run did not stop in time");
+                    _decoder = null;
+                    _durationSeconds = 0;
+                }
+                _thread = null;
+                _run = null;
+            }
+            lock (_lock) { _chain.Reset(); }
+            _paused = false;
+            _finished = false;
+            if (_decoder is not null) RequestSeek(0);
+            else
+            {
+                _seekPending = false;
+                _frozenPosition = 0;
+                _anchor = 0;
+                Interlocked.Exchange(ref _framesFed, 0);
+            }
         }
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -237,52 +285,79 @@ public sealed class AudioEngine : IDisposable
     public void SeekRelative(double seconds) => Seek(PositionSeconds + seconds);
 
     // ─── звуковой поток ──────────────────────────────────────────────────────
-    private void AudioLoop()
+    private void AudioLoop(Run run)
     {
         bool reachedEnd = false;
+        AudioTrack? track = null;
+        bool statePlaying = false;
+        var block = new float[ChunkFrames * Channels];
+        var part = new float[ChunkFrames * Channels];
+        int fadeIn = FadeFrames;                  // первые миллисекунды — плавно, без щелчка
         try
         {
-            if (_decoder is null) return;
             // приоритет звукового потока Android (как у AudioTrack-клиентов в системных плеерах):
             // без него на Samsung фоновые задачи вытесняют декодер и звук «троит»
             try { Android.OS.Process.SetThreadPriority(Android.OS.ThreadPriority.Audio); }
             catch (Exception) { }
-            CreateTrack();
+            _runPeak = _runSum = 0;
+            _runSamples = 0;
+            track = CreateTrack();
 
-            while (!_stop)
+            while (!run.Stop)
             {
                 if (_paused)
                 {
                     // пауза без Flush: буфер AudioTrack доиграет с того же места после снятия паузы
-                    if (_statePlaying)
+                    if (statePlaying)
                     {
-                        try { _track?.Pause(); } catch (Exception) { }
-                        _statePlaying = false;
+                        try { track.Pause(); } catch (Exception) { }
+                        statePlaying = false;
                     }
                     Thread.Sleep(15);
                     continue;
                 }
 
-                if (_seekPending) DoSeek();
-
-                if (!_statePlaying)
+                if (_seekPending)
                 {
-                    _track?.Play();
-                    _statePlaying = true;
+                    DoSeek(run, track);
+                    statePlaying = false;
+                    fadeIn = FadeFrames;
                 }
 
-                int frames = FillBlock();
+                if (!statePlaying)
+                {
+                    track.Play();
+                    statePlaying = true;
+                }
+
+                int frames = FillBlock(run, block, part);
+                if (run.Stop) break;
                 if (frames <= 0)
                 {
-                    if (_stop) break;
                     // декодер дошёл до конца: даём AudioTrack доиграть хвост, потом сообщаем
-                    Drain();
+                    Drain(run, track);
                     // во время «доигрывания» перемотали или поставили на паузу — продолжаем цикл
-                    if (!_stop && (_seekPending || _paused)) continue;
-                    reachedEnd = !_stop;
+                    if (!run.Stop && (_seekPending || _paused)) continue;
+                    reachedEnd = !run.Stop;
                     break;
                 }
-                ProcessAndWrite(frames);
+                Process(block, frames, ref fadeIn);
+                if (run.Stop) break;
+
+                int written = track.Write(block, 0, frames * Channels, WriteMode.Blocking);
+                if (written < 0)
+                {
+                    // выход пропал (отключились Bluetooth-наушники): открываем заново, не теряя блок
+                    Files.Log($"audiotrack: write error {written}, reopening");
+                    try { track.Release(); } catch (Exception) { }
+                    track = CreateTrack();
+                    track.Play();
+                    if (track.Write(block, 0, frames * Channels, WriteMode.Blocking) < 0)
+                        throw new InvalidOperationException("AudioTrack: " + written);
+                }
+                if (run.Stop) break;
+                Interlocked.Add(ref _framesFed, frames);
+                PositionChanged?.Invoke(this, EventArgs.Empty);
             }
         }
         catch (Exception ex)
@@ -292,29 +367,49 @@ public sealed class AudioEngine : IDisposable
         }
         finally
         {
-            _statePlaying = false;
-            int underruns = Underruns();
+            if (_runSamples > 0 && !run.Orphan)
+                Files.Log(System.FormattableString.Invariant($"run: {_runSamples / 2.0 / SampleRate:F1} s, peak {_runPeak:F3}, dc {_runSum / _runSamples:F5}"));
+            int underruns = 0;
+            try { underruns = track?.UnderrunCount ?? 0; } catch (Exception) { }
             if (underruns > 0) Files.Log($"audiotrack: {underruns} underruns in this run");
-            try { _track?.Pause(); _track?.Flush(); } catch (Exception) { }
-            try { _track?.Release(); } catch (Exception) { }
-            _track = null;
+            if (_chain.Faults != _loggedFaults)
+            {
+                _loggedFaults = _chain.Faults;
+                Files.Log($"dsp: {_loggedFaults} blocks with NaN/Inf since start");
+            }
+            try { track?.Pause(); track?.Flush(); } catch (Exception) { }
+            try { track?.Release(); } catch (Exception) { }
 
-            if (reachedEnd)
+            if (run.Orphan)
             {
-                _finished = true;
-                _frozenPosition = Math.Max(0, Duration);
-                _anchor = _frozenPosition;
+                // движок давно играет другое: своё закрываем сами, общее состояние не трогаем
+                try { run.Decoder.Dispose(); } catch (Exception) { }
             }
-            else if (!_seekPending)
+            else
             {
-                _frozenPosition = PositionSecondsRaw();
+                if (reachedEnd)
+                {
+                    _finished = true;
+                    _frozenPosition = Math.Max(0, Duration);
+                    _anchor = _frozenPosition;
+                }
+                else if (!_seekPending)
+                {
+                    _frozenPosition = PositionSecondsRaw();
+                }
+                // поток больше не играет: обнуляем ссылку, чтобы Play() запустил новый
+                Interlocked.CompareExchange(ref _thread, null, Thread.CurrentThread);
+                ThreadPool.QueueUserWorkItem(_ => StateChanged?.Invoke(this, EventArgs.Empty));
+                if (reachedEnd) ThreadPool.QueueUserWorkItem(_ => Ended?.Invoke(this, EventArgs.Empty));
             }
-            // поток больше не играет: обнуляем ссылку, чтобы Play() запустил новый
-            Interlocked.CompareExchange(ref _thread, null, Thread.CurrentThread);
-            ThreadPool.QueueUserWorkItem(_ => StateChanged?.Invoke(this, EventArgs.Empty));
-            if (reachedEnd) ThreadPool.QueueUserWorkItem(_ => Ended?.Invoke(this, EventArgs.Empty));
         }
     }
+
+    private const int FadeFrames = 441;           // ≈ 10 мс
+    private long _loggedFaults;
+    // итог запуска для журнала: пик и постоянная составляющая (у здоровой музыки ≈ 0)
+    private double _runPeak, _runSum;
+    private long _runSamples;
 
     private double PositionSecondsRaw()
     {
@@ -324,15 +419,14 @@ public sealed class AudioEngine : IDisposable
     }
 
     /// <summary>Ждём, пока AudioTrack проиграет то, что уже записано (иначе обрезается хвост трека).</summary>
-    private void Drain()
+    private void Drain(Run run, AudioTrack track)
     {
-        var track = _track;
-        if (track is null || SampleRate <= 0) return;
+        if (SampleRate <= 0) return;
         long written = Interlocked.Read(ref _framesFed) - (long)(_seekSeconds * SampleRate);
         int waitedMs = 0;
         int limitMs = (int)(_bufferFrames * 1000.0 / SampleRate) + 400;
         int lastHead = -1;
-        while (!_stop && !_paused && !_seekPending && waitedMs < limitMs)
+        while (!run.Stop && !_paused && !_seekPending && waitedMs < limitMs)
         {
             int head;
             try { head = track.PlaybackHeadPosition; } catch (Exception) { break; }
@@ -345,41 +439,51 @@ public sealed class AudioEngine : IDisposable
     }
 
     /// <summary>Собирает полный блок 2048 кадров; хвост трека отдаётся короче.</summary>
-    private int FillBlock()
+    private static int FillBlock(Run run, float[] block, float[] part)
     {
         int got = 0;
-        while (got < ChunkFrames && !_stop)
+        while (got < ChunkFrames && !run.Stop)
         {
-            int n = _decoder!.Read(_block, ChunkFrames - got);
+            // декодер пишет с начала буфера: продолжение блока читаем отдельно и приклеиваем
+            // (раньше второй кусок ложился поверх первого, а хвост оставался от прошлого блока)
+            var target = got == 0 ? block : part;
+            int n = run.Decoder.Read(target, ChunkFrames - got);
             if (n <= 0) break;
+            if (got > 0) Array.Copy(part, 0, block, got * Channels, n * Channels);
             got += n;
         }
         return got;
     }
 
-    private void ProcessAndWrite(int frames)
+    private void Process(float[] _block, int frames, ref int fadeIn)
     {
         lock (_lock)
         {
+            _chain.Tape.Position = Interlocked.Read(ref _framesFed) / (double)SampleRate;
             _chain.ProcessInterleaved(_block.AsSpan(0, frames * Channels));
+            if (Wear.Advance(frames / (double)SampleRate)) _chain.Tape.Plays = Wear.Plays;
             // уровни для полосок — до регулятора громкости: индикатор показывает музыку, а не ползунок
-            MeasureBands(frames);
+            MeasureBands(_block, frames);
             float volume = (float)Volume;
             double peak = 0;
             for (int i = 0; i < frames * Channels; i++)
             {
                 float v = _block[i] * volume;
+                if (fadeIn > 0)
+                {
+                    v *= 1f - fadeIn / (float)FadeFrames;
+                    if ((i & 1) == 1) fadeIn--;
+                }
                 double abs = Math.Abs(v);
                 if (abs > peak) peak = abs;
                 _block[i] = Math.Clamp(v, -1f, 1f);
             }
             LastBlockPeak = peak;
+            _runPeak = Math.Max(_runPeak, peak);
+            for (int i = 0; i < frames * Channels; i++) _runSum += _block[i];
+            _runSamples += frames * Channels;
             BlocksProcessed++;
         }
-
-        _track?.Write(_block, 0, frames * Channels, WriteMode.Blocking);
-        Interlocked.Add(ref _framesFed, frames);
-        PositionChanged?.Invoke(this, EventArgs.Empty);
     }
 
     // ── уровни трёх полос для «живых» полосок в списке (низ / середина / верх) ──
@@ -396,7 +500,7 @@ public sealed class AudioEngine : IDisposable
         }
     }
 
-    private void MeasureBands(int frames)
+    private void MeasureBands(float[] _block, int frames)
     {
         float aLow = 1f - (float)Math.Exp(-2 * Math.PI * 250 / SampleRate);
         float aMid = 1f - (float)Math.Exp(-2 * Math.PI * 2500 / SampleRate);
@@ -420,7 +524,7 @@ public sealed class AudioEngine : IDisposable
         }
     }
 
-    private void CreateTrack()
+    private AudioTrack CreateTrack()
     {
         int rate = SampleRate;
         int min = AudioTrack.GetMinBufferSize(rate, ChannelOut.Stereo, Encoding.PcmFloat);
@@ -438,39 +542,32 @@ public sealed class AudioEngine : IDisposable
             .SetUsage(AudioUsageKind.Media)
             .SetContentType(AudioContentType.Music)
             .Build();
-        try { _track?.Release(); } catch (Exception) { }
         var track = new AudioTrack.Builder()
             .SetAudioAttributes(attributes)
             .SetAudioFormat(format)
             .SetTransferMode(AudioTrackMode.Stream)
             .SetBufferSizeInBytes(bytes)
             .Build();
-        _track = track;
         _bufferFrames = track.BufferSizeInFrames > 0 ? track.BufferSizeInFrames : bytes / (Channels * sizeof(float));
+#if TESTBUILD
+        if (TestHooks.Silent) track.SetVolume(0f);
+#endif
         Files.Log($"audiotrack: {rate} Hz float, buffer {_bufferFrames} frames (min {min / (Channels * sizeof(float))})");
+        return track;
     }
 
-    /// <summary>Сколько раз AudioTrack оставался без данных (для лога после трека).</summary>
-    private int Underruns()
-    {
-        try { return _track?.UnderrunCount ?? 0; } catch (Exception) { return 0; }
-    }
-
-    private void DoSeek()
+    private void DoSeek(Run run, AudioTrack track)
     {
         _seekPending = false;
         double target = _seekSeconds;
         try
         {
-            _track?.Pause();
-            _track?.Flush();
-            _statePlaying = false;
+            track.Pause();
+            track.Flush();
         }
         catch (Exception) { }
-        if (_decoder?.Seek(target) == true)
-        {
-            lock (_lock) _chain.Dsee.ResetState();
-        }
+        run.Decoder.Seek(target);
+        lock (_lock) _chain.Reset();
         // счётчик записанных кадров теперь отсчитывается от места перемотки
         _anchor = target;
         _frozenPosition = target;
@@ -479,12 +576,8 @@ public sealed class AudioEngine : IDisposable
 
     private void Close()
     {
-        try { _track?.Stop(); } catch (Exception) { }
-        try { _track?.Release(); } catch (Exception) { }
-        _track = null;
         try { _decoder?.Dispose(); } catch (Exception) { }
         _decoder = null;
-        _statePlaying = false;
         _durationSeconds = 0;
     }
 

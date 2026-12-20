@@ -260,6 +260,16 @@ public sealed class VinylProcessor
         if (Current is not null) Build(Current);
     }
 
+    /// <summary>Забыть прошлый звук (новый трек, перемотка): фильтры и линия вибрации — в ноль.</summary>
+    public void Reset()
+    {
+        foreach (var list in new[] { _cartL, _cartR, _vibL, _vibR, _armL, _armR, _surfL, _surfR, _stylL, _stylR })
+            foreach (var bq in list) bq.Reset();
+        Array.Clear(_vibDelayL);
+        Array.Clear(_vibDelayR);
+        _vibPos = 0;
+    }
+
     public void SetEnabled(bool enabled) => Enabled = enabled;
 
     public void SetType(VinylType type)

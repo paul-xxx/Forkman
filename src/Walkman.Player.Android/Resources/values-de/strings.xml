@@ -74,6 +74,28 @@
     <string name="vinyl_desc" formatted="false">Warmer Plattenspielerklang: Tonarmresonanz, Oberflächenrauschen</string>
     <string name="amount" formatted="false">Ausprägung</string>
     <string name="vinyl_hint" formatted="false">0 % – genau wie in der Firmware (sehr dezent). Mehr – hellere Höhen, stärkere Färbung, Rauschen und Knistern</string>
+    <string name="vinyl_clicks" formatted="false">Knistern</string>
+    <string name="vinyl_clicks_hint" formatted="false">0 % — neue Platte, 100 % — abgenutzt</string>
+    <string name="tape_title" formatted="false">Altes Band</string>
+    <string name="tape_desc" formatted="false">Müde Kassette: laute Höhen sättigen und werden weicher</string>
+    <string name="tape_wear" formatted="false">Abnutzung</string>
+    <string name="tape_wow" formatted="false">Gleichlaufschwankung</string>
+    <string name="tape_hiss" formatted="false">Rauschen</string>
+    <string name="tape_dropouts" formatted="false">Aussetzer</string>
+    <string name="tape_by_cassette" formatted="false">Nach Kassettentyp</string>
+    <string name="tape_by_cassette_hint" formatted="false">CHF klingt schmutziger, UCX sauberer, Metal fast transparent</string>
+    <string name="tape_romantik" formatted="false">Auf einem „Romantik“ aufgenommen</string>
+    <string name="tape_romantik_hint" formatted="false">Sowjetischer Kofferrekorder: mono, Bandsalat, Motorbrummen</string>
+    <string name="tape_side_b" formatted="false">Das Band wurde schon mal gefressen</string>
+    <string name="tape_side_b_hint" formatted="false">Wer es anlässt, versteht den Witz</string>
+    <string name="track_wear" formatted="false">Titel-Abnutzung</string>
+    <string name="track_wear_desc" formatted="false">Je öfter Sie hören, desto stärker die Abnutzung</string>
+    <string name="track_wear_state" formatted="false">Gehört: {0} · Abnutzung: {1} %</string>
+    <string name="track_wear_hint" formatted="false">Jedes Lied hat seine eigene Kassette: Schäden bleiben immer an denselben Stellen. Zählt ab der Hälfte des Titels. Funktioniert auch ohne „Altes Band“</string>
+    <string name="track_wear_renew" formatted="false">Neue Kassette für diesen Titel</string>
+    <string name="tube_title" formatted="false">Röhrenverstärker</string>
+    <string name="tube_desc" formatted="false">Warme Triode: Obertöne zeichnen den Bass, Höhen sind weicher</string>
+    <string name="tube_heat" formatted="false">Heizung</string>
     <string name="dc_desc" formatted="false">Bassphase wie bei einem analogen Verstärker</string>
     <string name="vpt_title" formatted="false">Raumklang (VPT)</string>
     <string name="vpt_desc" formatted="false">Studio, Club oder Konzertsaal</string>

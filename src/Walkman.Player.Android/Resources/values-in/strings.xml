@@ -74,6 +74,28 @@
     <string name="vinyl_desc" formatted="false">Suara hangat piringan hitam: resonansi lengan, derau permukaan</string>
     <string name="amount" formatted="false">Intensitas</string>
     <string name="vinyl_hint" formatted="false">0 % — persis seperti di firmware (sangat halus). Lebih tinggi — nada tinggi lebih cerah, warna lebih kuat, derau dan bunyi klik</string>
+    <string name="vinyl_clicks" formatted="false">Gemeretak</string>
+    <string name="vinyl_clicks_hint" formatted="false">0 % — piringan baru, 100 % — sudah aus</string>
+    <string name="tape_title" formatted="false">Pita usang</string>
+    <string name="tape_desc" formatted="false">Kaset lelah: nada tinggi yang keras jenuh dan melembut</string>
+    <string name="tape_wear" formatted="false">Keausan</string>
+    <string name="tape_wow" formatted="false">Goyangan kecepatan</string>
+    <string name="tape_hiss" formatted="false">Desis</string>
+    <string name="tape_dropouts" formatted="false">Suara hilang</string>
+    <string name="tape_by_cassette" formatted="false">Menurut jenis kaset</string>
+    <string name="tape_by_cassette_hint" formatted="false">CHF lebih kotor, UCX lebih bersih, Metal hampir transparan</string>
+    <string name="tape_romantik" formatted="false">Direkam dengan “Romantik”</string>
+    <string name="tape_romantik_hint" formatted="false">Perekam Soviet: mono, mengunyah pita, dengung motor</string>
+    <string name="tape_side_b" formatted="false">Pita ini pernah terkunyah</string>
+    <string name="tape_side_b_hint" formatted="false">Yang tidak mematikannya akan paham leluconnya</string>
+    <string name="track_wear" formatted="false">Keausan lagu</string>
+    <string name="track_wear_desc" formatted="false">Makin sering didengar, makin aus</string>
+    <string name="track_wear_state" formatted="false">Diputar: {0} · aus: {1} %</string>
+    <string name="track_wear_hint" formatted="false">Setiap lagu punya kasetnya sendiri: kerusakan selalu di tempat yang sama. Dihitung setelah setengah lagu. Berfungsi juga tanpa “Pita usang”</string>
+    <string name="track_wear_renew" formatted="false">Kaset baru untuk lagu ini</string>
+    <string name="tube_title" formatted="false">Amplifier tabung</string>
+    <string name="tube_desc" formatted="false">Trioda hangat: harmonik melukis bass, nada tinggi lebih lembut</string>
+    <string name="tube_heat" formatted="false">Panas</string>
     <string name="dc_desc" formatted="false">Fase bass seperti amplifier analog</string>
     <string name="vpt_title" formatted="false">Ruang (VPT)</string>
     <string name="vpt_desc" formatted="false">Studio, klub, atau gedung konser</string>

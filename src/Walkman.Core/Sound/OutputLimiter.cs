@@ -41,6 +41,16 @@ public sealed class OutputLimiter
         _attackStep = 1f / _length;
     }
 
+    /// <summary>Забыть прошлый звук: линия задержки пуста, усиление 1.</summary>
+    public void Reset()
+    {
+        Array.Clear(_delayL);
+        Array.Clear(_delayR);
+        Array.Fill(_need, 1f);
+        _pos = 0;
+        _gain = 1f;
+    }
+
     public void BeginBlock() => LastReductionDb = 0;
 
     public void Process(ref float l, ref float r)

@@ -125,6 +125,116 @@
                                         ValueChanged="VinylAmount_Changed" />
                                 <TextBlock Text="{local:Tr vinyl_hint}"
                                            Style="{StaticResource CardText}" FontSize="11" Foreground="#61FFFFFF" />
+                                <Grid Margin="0,12,0,0">
+                                    <TextBlock Text="{local:Tr vinyl_clicks}" FontSize="13" Foreground="#CCFFFFFF" />
+                                    <TextBlock x:Name="VinylClicksLabel" FontSize="13" Foreground="{StaticResource Accent}" HorizontalAlignment="Right" />
+                                </Grid>
+                                <Slider x:Name="VinylClicks" Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True"
+                                        Style="{StaticResource TrackSlider}" IsMoveToPointEnabled="True" Margin="0,4,0,0"
+                                        ValueChanged="Analog_Slider" />
+                                <TextBlock Text="{local:Tr vinyl_clicks_hint}" Style="{StaticResource CardText}" FontSize="11" Foreground="#61FFFFFF" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Плёнка -->
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock Text="{local:Tr tape_title}" Style="{StaticResource CardTitle}" />
+                                    <TextBlock Text="{local:Tr tape_desc}" Style="{StaticResource CardText}" Margin="0,3,60,0" />
+                                </StackPanel>
+                                <CheckBox x:Name="TapeBox" Style="{StaticResource Switch}" HorizontalAlignment="Right" Click="Analog_Click" />
+                            </Grid>
+                            <StackPanel IsEnabled="{Binding IsChecked, ElementName=TapeBox}">
+                                <Grid Margin="0,12,0,0">
+                                    <TextBlock Text="{local:Tr tape_wear}" FontSize="13" Foreground="#CCFFFFFF" />
+                                    <TextBlock x:Name="TapeWearLabel" FontSize="13" Foreground="{StaticResource Accent}" HorizontalAlignment="Right" />
+                                </Grid>
+                                <Slider x:Name="TapeWear" Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True"
+                                        Style="{StaticResource TrackSlider}" IsMoveToPointEnabled="True" Margin="0,4,0,0"
+                                        ValueChanged="Analog_Slider" />
+                                <Grid Margin="0,12,0,0">
+                                    <StackPanel Margin="0,0,60,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{local:Tr tape_wow}" FontSize="13" Foreground="#CCFFFFFF" />
+                                    </StackPanel>
+                                    <CheckBox x:Name="TapeWow" Style="{StaticResource Switch}" HorizontalAlignment="Right" Click="Analog_Click" />
+                                </Grid>
+                                <Grid Margin="0,12,0,0">
+                                    <StackPanel Margin="0,0,60,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{local:Tr tape_hiss}" FontSize="13" Foreground="#CCFFFFFF" />
+                                    </StackPanel>
+                                    <CheckBox x:Name="TapeHiss" Style="{StaticResource Switch}" HorizontalAlignment="Right" Click="Analog_Click" />
+                                </Grid>
+                                <Grid Margin="0,12,0,0">
+                                    <StackPanel Margin="0,0,60,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{local:Tr tape_dropouts}" FontSize="13" Foreground="#CCFFFFFF" />
+                                    </StackPanel>
+                                    <CheckBox x:Name="TapeDropouts" Style="{StaticResource Switch}" HorizontalAlignment="Right" Click="Analog_Click" />
+                                </Grid>
+                                <Grid Margin="0,12,0,0">
+                                    <StackPanel Margin="0,0,60,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{local:Tr tape_by_cassette}" FontSize="13" Foreground="#CCFFFFFF" />
+                                        <TextBlock Text="{local:Tr tape_by_cassette_hint}" Style="{StaticResource CardText}" FontSize="11" Foreground="#61FFFFFF" />
+                                    </StackPanel>
+                                    <CheckBox x:Name="TapeByCassette" Style="{StaticResource Switch}" HorizontalAlignment="Right" Click="Analog_Click" />
+                                </Grid>
+                                <Grid Margin="0,12,0,0">
+                                    <StackPanel Margin="0,0,60,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{local:Tr tape_romantik}" FontSize="13" Foreground="#CCFFFFFF" />
+                                        <TextBlock Text="{local:Tr tape_romantik_hint}" Style="{StaticResource CardText}" FontSize="11" Foreground="#61FFFFFF" />
+                                    </StackPanel>
+                                    <CheckBox x:Name="TapeRomantik" Style="{StaticResource Switch}" HorizontalAlignment="Right" Click="Analog_Click" />
+                                </Grid>
+                                <Grid Margin="0,12,0,0">
+                                    <StackPanel Margin="0,0,60,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{local:Tr tape_side_b}" FontSize="13" Foreground="#CCFFFFFF" />
+                                        <TextBlock Text="{local:Tr tape_side_b_hint}" Style="{StaticResource CardText}" FontSize="11" Foreground="#61FFFFFF" />
+                                    </StackPanel>
+                                    <CheckBox x:Name="TapeSideB" Style="{StaticResource Switch}" HorizontalAlignment="Right" Click="Analog_Click" />
+                                </Grid>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Износ трека -->
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock Text="{local:Tr track_wear}" Style="{StaticResource CardTitle}" />
+                                    <TextBlock Text="{local:Tr track_wear_desc}" Style="{StaticResource CardText}" Margin="0,3,60,0" />
+                                </StackPanel>
+                                <CheckBox x:Name="WearBox" Style="{StaticResource Switch}" HorizontalAlignment="Right" Click="Analog_Click" />
+                            </Grid>
+                            <StackPanel IsEnabled="{Binding IsChecked, ElementName=WearBox}" Margin="0,12,0,0">
+                                <TextBlock x:Name="WearState" FontSize="13" Foreground="{StaticResource Accent}" />
+                                <TextBlock Text="{local:Tr track_wear_hint}" Style="{StaticResource CardText}" FontSize="11" Foreground="#61FFFFFF" Margin="0,4,0,0" />
+                                <Button Content="{local:Tr track_wear_renew}" Style="{StaticResource CardButton}" Margin="0,12,0,0" HorizontalAlignment="Left"
+                                        Click="WearRenew_Click" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Ламповый усилитель -->
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock Text="{local:Tr tube_title}" Style="{StaticResource CardTitle}" />
+                                    <TextBlock Text="{local:Tr tube_desc}" Style="{StaticResource CardText}" Margin="0,3,60,0" />
+                                </StackPanel>
+                                <CheckBox x:Name="TubeBox" Style="{StaticResource Switch}" HorizontalAlignment="Right" Click="Analog_Click" />
+                            </Grid>
+                            <StackPanel IsEnabled="{Binding IsChecked, ElementName=TubeBox}">
+                                <Grid Margin="0,12,0,0">
+                                    <TextBlock Text="{local:Tr tube_heat}" FontSize="13" Foreground="#CCFFFFFF" />
+                                    <TextBlock x:Name="TubeHeatLabel" FontSize="13" Foreground="{StaticResource Accent}" HorizontalAlignment="Right" />
+                                </Grid>
+                                <Slider x:Name="TubeHeat" Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True"
+                                        Style="{StaticResource TrackSlider}" IsMoveToPointEnabled="True" Margin="0,4,0,0"
+                                        ValueChanged="Analog_Slider" />
                             </StackPanel>
                         </StackPanel>
                     </Border>

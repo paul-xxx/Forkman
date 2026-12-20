@@ -25,6 +25,28 @@ strength|Intensidad
 vinyl_desc|Sonido cálido de tocadiscos: resonancia del brazo, ruido de superficie
 amount|Intensidad
 vinyl_hint|0 %: exactamente como en el firmware (muy sutil). Más: agudos más brillantes, más coloración, ruido y chasquidos
+vinyl_clicks|Chasquidos
+vinyl_clicks_hint|0 % — disco nuevo, 100 % — muy gastado
+tape_title|Cinta gastada
+tape_desc|Casete cansada: los agudos fuertes se saturan y se suavizan
+tape_wear|Desgaste
+tape_wow|Fluctuación de velocidad
+tape_hiss|Siseo
+tape_dropouts|Caídas de sonido
+tape_by_cassette|Según la casete
+tape_by_cassette_hint|CHF más sucia, UCX más limpia, Metal casi transparente
+tape_romantik|Grabado en un «Romantik»
+tape_romantik_hint|Portátil soviético: mono, mastica la cinta, zumbido del motor
+tape_side_b|Esta cinta ya fue masticada
+tape_side_b_hint|Quien no lo apague entenderá la broma
+track_wear|Desgaste de la pista
+track_wear_desc|Cuanto más escucha, más se desgasta
+track_wear_state|Escuchas: {0} · desgaste: {1} %
+track_wear_hint|Cada canción tiene su casete: los daños quedan siempre en los mismos lugares. Cuenta desde la mitad de la pista. Funciona también sin «Cinta gastada»
+track_wear_renew|Casete nueva para esta pista
+tube_title|Amplificador de válvulas
+tube_desc|Triodo cálido: los armónicos dibujan los graves, agudos más suaves
+tube_heat|Calor
 dc_desc|Fase de graves como en un amplificador analógico
 vpt_title|Envolvente (VPT)
 vpt_desc|Estudio, club o sala de conciertos

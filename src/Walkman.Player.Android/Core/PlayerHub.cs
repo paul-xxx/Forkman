@@ -85,6 +85,7 @@ public sealed class PlayerHub
         if (session?.Settings is not null) Settings = session.Settings;
         Sound = session?.Sound ?? new SoundSettings();
 
+        Engine.Wear.Load(Path.Combine(Files.BaseDir, "wear.json"));
         LoadFirmwareData();
         Engine.Settings = Sound;
         Engine.Volume = Muted ? 0 : Math.Pow(Volume / 100.0, 2);
@@ -169,22 +170,21 @@ public sealed class PlayerHub
     /// <summary>Восстановление библиотеки и очереди после запуска (в фоне).</summary>
     public async Task RestoreAsync()
     {
+        try { await RestoreCoreAsync(); }
+        finally { _restored = true; }
+    }
+
+    /// <summary>Прошлая очередь прочитана: до этого сохранять сессию нельзя — затёрли бы её пустой.</summary>
+    private volatile bool _restored;
+
+    private async Task RestoreCoreAsync()
+    {
         var session = SessionStore.Load();
         if (session is null) { SetStatus(Tr.S(Resource.String.status_add_music)); return; }
 
-        // 1) библиотека: MediaStore + выбранные деревья SAF
-        IsScanning = true;
-        LibraryScanStatus = Tr.S(Resource.String.status_restoring);
-        LibraryChanged?.Invoke(this, EventArgs.Empty);
-        try
-        {
-            var tracks = await Task.Run(() => ScanAll());
-            SetLibrary(tracks);
-        }
-        catch (Exception ex) { Files.Log("restore library: " + ex.Message); }
-        IsScanning = false;
-        LibraryScanStatus = "";
-        LibraryChanged?.Invoke(this, EventArgs.Empty);
+        // 1) библиотека: MediaStore + выбранные деревья SAF (теги и обложки — следом, в фоне)
+        var library = RescanAsync(Tr.S(Resource.String.status_restoring), reuse: true);
+        await Task.WhenAny(library, _listed.Task);
 
         // 2) очередь
         var queue = new List<LibraryTrack>();
@@ -272,9 +272,12 @@ public sealed class PlayerHub
     public void SetLibrary(List<LibraryTrack> tracks)
     {
         var list = new List<LibraryTrack>();
+        var known = new Dictionary<string, LibraryTrack>(_byUri, StringComparer.Ordinal);
         _byUri.Clear();
         foreach (var track in tracks)
         {
+            // объект трека новый, а найденная раньше обложка — та же
+            if (track.Cover is null && known.TryGetValue(track.Uri, out var old)) track.Cover = old.Cover;
             _byUri[track.Uri] = track;
             list.Add(track);
         }
@@ -350,16 +353,35 @@ public sealed class PlayerHub
     }
 
     /// <summary>Сканирование медиатеки по запросу (кнопка «Библиотека»).</summary>
-    public async Task RescanAsync()
+    public Task RescanAsync() => RescanAsync(Tr.S(Resource.String.status_scanning), reuse: false);
+
+    /// <summary>Список треков готов хотя бы раз (теги и обложки могут ещё догружаться).</summary>
+    private readonly TaskCompletionSource _listed = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private Task? _scan;
+
+    /// <summary>
+    /// Одно сканирование за раз. При запуске его просят сразу двое (окно и восстановление сессии);
+    /// раньше они шли параллельно, и второй список треков вставал на место первого уже без
+    /// обложек — они появлялись, только когда трек включали.
+    /// </summary>
+    private Task RescanAsync(string status, bool reuse)
     {
-        if (IsScanning) return;
+        // приходит только из главного потока: проверка и запуск не перебиваются
+        if (_scan is { IsCompleted: false } running) return running;
+        if (reuse && _scan is not null && Library.Count > 0) return Task.CompletedTask;
+        return _scan = ScanCoreAsync(status);
+    }
+
+    private async Task ScanCoreAsync(string status)
+    {
         IsScanning = true;
-        LibraryScanStatus = Tr.S(Resource.String.status_scanning);
+        LibraryScanStatus = status;
         LibraryChanged?.Invoke(this, EventArgs.Empty);
         try
         {
             var tracks = await Task.Run(() => ScanAll());
             SetLibrary(tracks);
+            _listed.TrySetResult();
             await StartTagScanAsync();
             await StartCoverScanAsync();
             SetStatus(Tr.F(Resource.String.status_library_count, Tr.Tracks(Library.Count)));
@@ -367,6 +389,7 @@ public sealed class PlayerHub
         catch (Exception ex) { SetStatus(Tr.F(Resource.String.status_scan_error, ex.Message)); }
         finally
         {
+            _listed.TrySetResult();
             IsScanning = false;
             LibraryScanStatus = "";
             LibraryChanged?.Invoke(this, EventArgs.Empty);
@@ -380,6 +403,7 @@ public sealed class PlayerHub
         string key = treeUri.ToString()!;
         if (!LibraryTrees.Contains(key)) LibraryTrees.Add(key);
         ExcludedFolders.Clear();
+        if (_scan is { IsCompleted: false } running) await running;   // идущий скан новой папки не знает
         await RescanAsync();
     }
 
@@ -439,8 +463,11 @@ public sealed class PlayerHub
         var albums = Albums.ToList();
         await Task.Run(() =>
         {
+            int done = 0;
             foreach (var album in albums)
             {
+                // показываем по мере загрузки, а не всё разом в конце
+                if (++done % 12 == 0) LibraryChanged?.Invoke(this, EventArgs.Empty);
                 var withCover = album.Tracks.FirstOrDefault(t => t.Cover is not null);
                 string? cover = withCover?.Cover ?? (album.Tracks.Count > 0 ? CoverLoader.For(album.Tracks[0]) : null);
                 album.Cover = cover;
@@ -521,7 +548,16 @@ public sealed class PlayerHub
             {
                 var source = AudioSource.FromUri(Android.Net.Uri.Parse(track.Uri)!);
                 var probe = AudioProbe.Inspect(source, Files.CoverDir);
-                if (!Engine.Load(source, probe.Format)) return false;
+                // плёнка «по типу кассеты» звучит как та кассета, что нарисована для этого трека
+                var info = new Walkman.Core.Library.TrackInfo { Path = track.FilePath ?? track.FileName };
+                if (probe.Format.SampleRate > 0) info.SampleRate = probe.Format.SampleRate;
+                if (probe.Format.BitDepth > 0) info.BitDepth = probe.Format.BitDepth;
+                if (probe.Format.BitRate > 0) info.Bitrate = probe.Format.BitRate;
+                try { Engine.Chain.Tape.Cassette = info.Decision.Kind; }
+                catch (Exception) { Engine.Chain.Tape.Cassette = track.Cassette; }
+                string key = TrackWear.KeyOf(probe.Tags.Artist.Length > 0 ? probe.Tags.Artist : track.Artist,
+                                             probe.Tags.Title.Length > 0 ? probe.Tags.Title : track.Title, track.FileName);
+                if (!Engine.Load(source, probe.Format, key)) return false;
                 cover = probe.CoverPath ?? CoverLoader.For(track);
                 title = !string.IsNullOrWhiteSpace(probe.Tags.Title) ? probe.Tags.Title
                       : (!string.IsNullOrWhiteSpace(track.Title) ? track.Title : Path.GetFileNameWithoutExtension(track.FileName));
@@ -630,6 +666,15 @@ public sealed class PlayerHub
         TrackChanged?.Invoke(this, EventArgs.Empty);
         StateChanged?.Invoke(this, EventArgs.Empty);
         SaveSession();
+    }
+
+    /// <summary>Есть ли куда листать в эту сторону (+1 — следующий, −1 — предыдущий).</summary>
+    public bool CanStep(int direction)
+    {
+        if (Queue.Count < 2) return false;
+        if (Shuffle) return true;
+        int to = (_pendingLoad?.Index ?? CurrentIndex) + direction;
+        return to >= 0 && to < Queue.Count;
     }
 
     public void Next() => StepTrack(1);
@@ -805,6 +850,7 @@ public sealed class PlayerHub
     // ─── сессия ──────────────────────────────────────────────────────────────
     public void SaveSession()
     {
+        if (!_restored) return;           // прошлая очередь ещё не прочитана — не затираем её пустой
         _saveCts?.Cancel();
         var state = new SessionState
         {

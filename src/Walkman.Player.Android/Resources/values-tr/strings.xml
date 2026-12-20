@@ -74,6 +74,28 @@
     <string name="vinyl_desc" formatted="false">Pikabın sıcak sesi: kol rezonansı, yüzey gürültüsü</string>
     <string name="amount" formatted="false">Yoğunluk</string>
     <string name="vinyl_hint" formatted="false">%0 — tam yazılımdaki gibi (çok ince). Daha fazlası — daha parlak tizler, daha güçlü renk, cızırtı ve tıkırtılar</string>
+    <string name="vinyl_clicks" formatted="false">Çıtırtı</string>
+    <string name="vinyl_clicks_hint" formatted="false">%0 — yeni plak, %100 — yıpranmış</string>
+    <string name="tape_title" formatted="false">Yıpranmış bant</string>
+    <string name="tape_desc" formatted="false">Yorgun kaset: yüksek sesli tizler doyar ve yumuşar</string>
+    <string name="tape_wear" formatted="false">Yıpranma</string>
+    <string name="tape_wow" formatted="false">Hız dalgalanması</string>
+    <string name="tape_hiss" formatted="false">Tıslama</string>
+    <string name="tape_dropouts" formatted="false">Ses düşmeleri</string>
+    <string name="tape_by_cassette" formatted="false">Kaset türüne göre</string>
+    <string name="tape_by_cassette_hint" formatted="false">CHF daha kirli, UCX daha temiz, Metal neredeyse saydam</string>
+    <string name="tape_romantik" formatted="false">“Romantik” ile kaydedilmiş</string>
+    <string name="tape_romantik_hint" formatted="false">Sovyet taşınabilir teyp: mono, bandı çiğner, motor uğultusu</string>
+    <string name="tape_side_b" formatted="false">Bu bant daha önce çiğnenmiş</string>
+    <string name="tape_side_b_hint" formatted="false">Kapatmayan şakayı anlar</string>
+    <string name="track_wear" formatted="false">Parça yıpranması</string>
+    <string name="track_wear_desc" formatted="false">Ne kadar çok dinlerseniz o kadar yıpranır</string>
+    <string name="track_wear_state" formatted="false">Dinleme: {0} · yıpranma: %{1}</string>
+    <string name="track_wear_hint" formatted="false">Her şarkının kendi kaseti var: hasarlar hep aynı yerde kalır. Parçanın yarısından sonra sayılır. “Yıpranmış bant” olmadan da çalışır</string>
+    <string name="track_wear_renew" formatted="false">Bu parça için yeni kaset</string>
+    <string name="tube_title" formatted="false">Lambalı amplifikatör</string>
+    <string name="tube_desc" formatted="false">Sıcak triyot: bası harmonikler çizer, tizler daha yumuşak</string>
+    <string name="tube_heat" formatted="false">Isı</string>
     <string name="dc_desc" formatted="false">Analog amfideki gibi bas fazı</string>
     <string name="vpt_title" formatted="false">Ortam (VPT)</string>
     <string name="vpt_desc" formatted="false">Stüdyo, kulüp veya konser salonu</string>

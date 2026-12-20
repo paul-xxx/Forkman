@@ -52,6 +52,8 @@ public sealed class PlayerScreen
     private readonly IconButton _repeat;
     private readonly IconButton _shuffle;
     private readonly VolumeCapsule _volume;
+    private readonly CassetteControls _sideControls;
+    private readonly View[] _upright;           // всё, чего нет в режиме «кассета на весь экран»
 
     private bool _cassetteScreen;
     private LibraryTrack? _shownTrack;
@@ -59,6 +61,12 @@ public sealed class PlayerScreen
     private string? _shownCover;
     private bool? _shownPlaying;
     private bool? _shownFavorite;
+    private int _insetTop, _insetBottom;
+    private bool _open, _fullCassette;
+    private int _swiped;                        // трек сменён свайпом: новый въезжает с той же стороны
+
+    /// <summary>Кассета на весь экран (телефон боком): окно прячет системные панели.</summary>
+    public event Action<bool>? FullCassetteChanged;
 
     public event Action? CollapseRequested;
     public event Action? QueueRequested;
@@ -75,6 +83,10 @@ public sealed class PlayerScreen
         root.CanStart = () => !_volume!.IsOpen;
         root.Dragging += dy => Dragging?.Invoke(dy);
         root.Released += (dy, velocity) => DragReleased?.Invoke(dy, velocity);
+        root.CanStartSideways = InArtArea;
+        root.SideDragging += OnSideDrag;
+        root.SideReleased += OnSideReleased;
+        root.LayoutChange += (_, _) => Root!.Post(UpdateFullCassette);
         Root = root;
         Root.SetBackgroundColor(Color.Black);
 
@@ -259,6 +271,14 @@ public sealed class PlayerScreen
         transportLp.SetMargins(Skin.Dp(10), Skin.Dp(14), Skin.Dp(10), Skin.Dp(26));
         _content.AddView(transport, transportLp);
 
+        // телефон боком + кассета: управление лежит на самой кассете
+        _sideControls = new CassetteControls(host) { Visibility = ViewStates.Gone };
+        _sideControls.CollapseRequested += () => CollapseRequested?.Invoke();
+        _sideControls.QueueRequested += () => QueueRequested?.Invoke();
+        _sideControls.MenuRequested += v => MenuRequested?.Invoke(v);
+        Root.AddView(_sideControls, Fill());
+        _upright = new View[] { bar, _seek, times, transport };
+
         // капсула громкости поверх всего слоя
         _volume = new VolumeCapsule(host, Root);
         _volume.Changed += UpdateVolumeIcon;
@@ -277,7 +297,230 @@ public sealed class PlayerScreen
     }
 
     /// <summary>Отступы под строку состояния и панель навигации: фон уходит под них, содержимое — нет.</summary>
-    public void ApplyInsets(int top, int bottom) => _content.SetPadding(0, top, 0, bottom);
+    public void ApplyInsets(int top, int bottom)
+    {
+        _insetTop = top;
+        _insetBottom = bottom;
+        ApplyPadding();
+    }
+
+    private void ApplyPadding()
+    {
+        if (_fullCassette) _content.SetPadding(0, 0, 0, 0);
+        else _content.SetPadding(0, _insetTop, 0, _insetBottom);
+    }
+
+    /// <summary>Слой плеера открыт (его открывает и закрывает окно).</summary>
+    public bool Open
+    {
+        set
+        {
+            _open = value;
+            UpdateFullCassette();
+        }
+    }
+
+    /// <summary>Телефон боком и на экране кассета — она занимает всё место, кнопки ложатся на неё.</summary>
+    private void UpdateFullCassette()
+    {
+        bool full = _open && _cassetteScreen && Root.Width > Root.Height * 1.05f;
+        if (full == _fullCassette) return;
+        _fullCassette = full;
+        foreach (var view in _upright) view.Visibility = full ? ViewStates.Gone : ViewStates.Visible;
+        var lp = (ViewGroup.MarginLayoutParams)_cassetteHost.LayoutParameters!;
+        if (full) lp.SetMargins(0, 0, 0, 0);
+        else lp.SetMargins(Skin.Dp(10), Skin.Dp(4), Skin.Dp(10), 0);
+        _cassetteHost.LayoutParameters = lp;
+        ApplyPadding();
+        _sideControls.Animate()!.Cancel();
+        if (full)
+        {
+            _volume.Close();
+            _sideControls.Update();
+            _sideControls.UpdateProgress();
+            _sideControls.ShowControls(true, animate: false);
+            _sideControls.Alpha = 0f;
+            _sideControls.Visibility = ViewStates.Visible;
+            _sideControls.Animate()!.Alpha(1f).SetDuration(420).Start();
+        }
+        else _sideControls.Visibility = ViewStates.Gone;
+        FullCassetteChanged?.Invoke(full);
+    }
+
+    // ── свайп влево / вправо: трек листается, обложка едет за пальцем ────────────
+    private bool InArtArea(float rawX, float rawY)
+    {
+        var at = new int[2];
+        _artArea.GetLocationOnScreen(at);
+        if (rawX < at[0] || rawX > at[0] + _artArea.Width || rawY < at[1] || rawY > at[1] + _artArea.Height) return false;
+        if (!_fullCassette) return true;
+        // полоса перемотки и кнопки лежат на нижней трети кассеты — там листать нельзя
+        return rawY < at[1] + _artArea.Height * 0.66f;
+    }
+
+    /// <summary>Что едет за пальцем и насколько: обложка целиком, подписи чуть отстают.</summary>
+    private (View View, float Ratio)[] SlidingParts() => _cassetteScreen
+        ? new (View, float)[] { (_cassetteHost, 1f) }
+        : new (View, float)[]
+        {
+            (_coverFrame, 1f), ((View)_format.Parent!, 0.3f), (_title, 0.22f), (_artist, 0.18f), (_album, 0.14f)
+        };
+
+    // Обложка на резинке: до порога палец её натягивает, и отпущенная она пружинит обратно —
+    // случайное касание трек не переключит. На пороге один удар вибрации, обложка «срывается»
+    // и идёт за пальцем: теперь отпустить — значит переключить. Резкий рывок листает и без порога.
+    private const float FlickSpeed = 1100, FlickTravel = 28;      // dp/с и dp
+    private float _pull;                      // смещение пальца
+    private float _loose;                     // 0 — на резинке, 1 — сорвалась и едет за пальцем
+    private bool _armed, _hit;                // порог пройден; удар в этом жесте уже был
+    private Android.Animation.ValueAnimator? _looseAnimator;
+    private Action? _commitSwipe;             // переключение, которое ждёт, пока обложка улетит
+
+    private float Threshold => Math.Min(_artArea.Width * 0.30f, Skin.Dp(150));
+
+    /// <summary>Где стоит обложка, когда палец сдвинут на <paramref name="dx"/>.</summary>
+    private float Stretch(float dx, bool canStep)
+    {
+        float limit = Math.Max(1f, Threshold), travel = Math.Abs(dx);
+        // резинка: чем дальше тянешь, тем туже (в конце очереди — совсем тугая)
+        float rubber = (canStep ? 0.62f : 0.30f) * limit * (1f - MathF.Exp(-1.1f * travel / limit));
+        return Math.Sign(dx) * (rubber + (travel - rubber) * _loose);
+    }
+
+    private void PlaceParts()
+    {
+        float width = Math.Max(1, _artArea.Width);
+        float x = Stretch(_pull, _hub.CanStep(_pull < 0 ? 1 : -1));
+        foreach (var (view, ratio) in SlidingParts())
+        {
+            view.TranslationX = x * ratio;
+            // обложка бледнеет слегка, подписи гаснут быстрее и не наезжают на значки по краям
+            view.Alpha = 1f - Math.Min(1f, Math.Abs(x) / width * (ratio >= 1f ? 0.55f : 1.8f));
+        }
+    }
+
+    private void Arm(bool armed)
+    {
+        if (_armed == armed) return;
+        _armed = armed;
+        if (armed && !_hit)
+        {
+            _hit = true;                      // один удар за жест, даже если палец гуляет у порога
+            Haptics.Hit();
+        }
+        _looseAnimator?.Cancel();
+        var animator = Android.Animation.ValueAnimator.OfFloat(_loose, armed ? 1f : 0f)!;
+        animator.SetDuration(armed ? 150 : 200);
+        animator.SetInterpolator(armed ? new OvershootInterpolator(1.6f) : new DecelerateInterpolator(2f));
+        animator.Update += (_, a) =>
+        {
+            if (!ReferenceEquals(_looseAnimator, animator) || a.Animation?.AnimatedValue is not Java.Lang.Float f) return;
+            _loose = f.FloatValue();
+            PlaceParts();
+        };
+        _looseAnimator = animator;
+        animator.Start();
+    }
+
+    private void ResetPull()
+    {
+        var animator = _looseAnimator;
+        _looseAnimator = null;
+        animator?.Cancel();
+        _pull = _loose = 0f;
+        _armed = _hit = false;
+    }
+
+    private void OnSideDrag(float dx)
+    {
+        // прошлая обложка ещё улетает, а палец уже тянет снова: сначала досчитать то переключение
+        CommitSwipe();
+        foreach (var (view, _) in SlidingParts()) view.Animate()!.Cancel();
+        int direction = dx < 0 ? 1 : -1;
+        // назад порог чуть ближе (0,8), чтобы на самой границе не дрожало
+        bool pastLimit = Math.Abs(dx) > Threshold * (_armed ? 0.8f : 1f);
+        bool turned = _pull != 0 && Math.Sign(dx) != Math.Sign(_pull);
+        _pull = dx;
+        Arm(pastLimit && !turned && _hub.CanStep(direction));
+        PlaceParts();
+    }
+
+    private void OnSideReleased(float dx, float velocity)
+    {
+        int direction = dx < 0 ? 1 : -1;
+        bool sameWay = Math.Sign(velocity) == Math.Sign(dx);
+        bool flick = sameWay && Math.Abs(velocity) > FlickSpeed * Skin.Density && Math.Abs(dx) > Skin.Dp((int)FlickTravel);
+        bool thrownBack = !sameWay && Math.Abs(velocity) > 500 * Skin.Density;      // передумал: рывок обратно
+        bool go = dx != 0 && _hub.CanStep(direction) && (flick || (_armed && !thrownBack));
+        if (go && !_hit) Haptics.Hit();
+        ResetPull();
+        if (!go)
+        {
+            foreach (var (view, _) in SlidingParts())
+                view.Animate()!.TranslationX(0f).Alpha(1f).SetStartDelay(0).SetDuration(480)
+                    .SetInterpolator(new SpringBack())!.Start();
+            return;
+        }
+
+        _commitSwipe = () =>
+        {
+            _swiped = direction;
+            var before = _hub.Current;
+            if (direction > 0) _hub.Next();
+            else _hub.Previous();
+            // трек не сменился (очередь изменилась под пальцем) — возвращаем обложку
+            if (PlayerHub.SameTrack(before, _hub.Current)) SlideIn(direction);
+            else UpdateNowPlaying();
+            _swiped = 0;
+        };
+        float width = Math.Max(1, _artArea.Width);
+        var parts = SlidingParts();
+        for (int i = 0; i < parts.Length; i++)
+        {
+            var animator = parts[i].View.Animate()!.TranslationX(-direction * width * parts[i].Ratio).Alpha(0f).SetStartDelay(0)
+                .SetDuration(140).SetInterpolator(new AccelerateInterpolator(1.2f))!;
+            if (i == 0) animator.WithEndAction(new Java.Lang.Runnable(CommitSwipe));
+            animator.Start();
+        }
+    }
+
+    private void CommitSwipe()
+    {
+        var commit = _commitSwipe;
+        _commitSwipe = null;
+        commit?.Invoke();
+    }
+
+    /// <summary>Отпущенная резинка: проскакивает место, чуть качается и замирает.</summary>
+    private sealed class SpringBack : Java.Lang.Object, Android.Animation.ITimeInterpolator
+    {
+        public float GetInterpolation(float t)
+            => t >= 1f ? 1f : 1f - MathF.Exp(-5.5f * t) * MathF.Cos(2.4f * MathF.PI * t);
+    }
+
+    /// <summary>Новая обложка (или кассета) въезжает с той стороны, куда листали.</summary>
+    private void SlideIn(int direction)
+    {
+        float width = Math.Max(1, _artArea.Width);
+        int i = 0;
+        foreach (var (view, ratio) in SlidingParts())
+        {
+            view.Animate()!.Cancel();
+            view.TranslationX = direction * width * 0.6f * ratio;
+            view.Alpha = 0f;
+            view.Animate()!.TranslationX(0f).Alpha(1f).SetDuration(300).SetStartDelay(20 * i++)
+                .SetInterpolator(new DecelerateInterpolator(2f))!.Start();
+        }
+    }
+
+    // ── обложка для полёта в мини-плеер (CoverFlight) ─────────────────────────────
+    public Bitmap? CoverBitmap => Images.Load(_shownCover, 1024) ?? Assets.Bitmap("ui/no_track.png");
+
+    /// <summary>Место большой обложки.</summary>
+    public RectF? CoverRect(View ancestor) => CoverFlight.RectIn(_coverFrame, ancestor);
+
+    /// <summary>Обложка в полёте: её место на экране плеера пустует.</summary>
+    public void SetCoverAway(bool away) => _coverFrame.Visibility = away ? ViewStates.Invisible : ViewStates.Visible;
 
     public bool VolumeOpen => _volume.IsOpen;
     public void CloseVolume() => _volume.Close();
@@ -292,6 +535,7 @@ public sealed class PlayerScreen
         _cassetteScreen = cassette;
         _hub.SetCassetteScreen(cassette);
         UpdateCassette();
+        UpdateFullCassette();
 
         View from = cassette ? _artGroup : _cassetteHost, to = cassette ? _cassetteHost : _artGroup;
         _backdrop.Animate()!.Cancel();
@@ -373,8 +617,10 @@ public sealed class PlayerScreen
     /// <summary>Новый трек въезжает сбоку (44 dp) и проявляется; обложка чуть раньше текста.</summary>
     private void AnimateTrackIn(int direction)
     {
-        if (_artGroup.Visibility != ViewStates.Visible || Root.Visibility != ViewStates.Visible) return;
-        View[] parts = { _coverFrame, (View)_format.Parent!, (View)_title.Parent!, _artist, _album };
+        if (Root.Visibility != ViewStates.Visible) return;
+        if (_swiped != 0) { SlideIn(_swiped); return; }
+        if (_artGroup.Visibility != ViewStates.Visible) return;
+        View[] parts = { _coverFrame, (View)_format.Parent!, _title, _artist, _album };
         int i = 0;
         foreach (var part in parts)
         {
@@ -400,6 +646,7 @@ public sealed class PlayerScreen
 
     public void UpdateTransport(bool animate)
     {
+        if (_fullCassette) _sideControls.Update();
         bool playing = _hub.IsPlaying;
         if (_shownPlaying != playing)
         {
@@ -453,6 +700,7 @@ public sealed class PlayerScreen
 
     public void UpdateProgress()
     {
+        if (_fullCassette) _sideControls.UpdateProgress();
         double duration = _hub.Duration;
         double position = _hub.Position;
         _seek.Maximum = Math.Max(0.001, duration);

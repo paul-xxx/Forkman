@@ -1,3 +1,4 @@
+using Walkman.Core.Audio;
 using System.Text;
 using Walkman.Core.Cassette;
 using Walkman.Core.Library;
@@ -971,6 +972,282 @@ static byte[] MakeMp3Frame(int kbps, int rate)
     frame[2] = (byte)((index << 4) | (rateIndex << 2));
     frame[3] = 0x64;
     return frame;
+}
+
+// ─── мусор декодера и смена трека ───────────────────────────────────────────
+// Декодер Samsung обещал float, а отдавал 16 бит: тихое начало трека превращалось в NaN,
+// NaN оставался в фильтрах и переходил в следующие треки — в наушниках гудение вместо музыки.
+Console.WriteLine("\n── мусор декодера и смена трека ──");
+{
+    const int rate = 44_100;
+    float[] Song(double seconds, double hz)
+    {
+        var b = new float[(int)(rate * seconds) * 2];
+        for (int i = 0; i < b.Length / 2; i++) b[2 * i] = b[2 * i + 1] = (float)(0.4 * Math.Sin(2 * Math.PI * hz * i / rate));
+        return b;
+    }
+    static byte[] Pcm16(Func<int, short> f, int n)
+    {
+        var b = new byte[n * 2];
+        for (int i = 0; i < n; i++) BitConverter.TryWriteBytes(b.AsSpan(i * 2), f(i));
+        return b;
+    }
+    static void Play(DspChain c, float[] data)
+    {
+        for (int p = 0; p < data.Length; p += 4096) c.ProcessInterleaved(data.AsSpan(p, Math.Min(4096, data.Length - p)));
+    }
+    var rnd = new Random(7);
+    var quiet = Pcm16(_ => (short)rnd.Next(-3, 4), 9216);
+    var loud = Pcm16(_ => (short)rnd.Next(-20000, 20000), 9216);
+    var floats = new byte[9216 * 4];
+    for (int i = 0; i < 9216; i++) BitConverter.TryWriteBytes(floats.AsSpan(i * 4), (float)(Math.Round((rnd.NextDouble() - 0.5) * 60) / 8388608.0));
+    Check("16 бит под видом float: тихий буфер распознан", PcmSniffer.Inspect(quiet, out _, out _) == PcmSniffer.Guess.Pcm16);
+    Check("16 бит под видом float: громкий буфер распознан", PcmSniffer.Inspect(loud, out _, out _) == PcmSniffer.Guess.Pcm16);
+    Check("настоящий float, даже очень тихий, — float", PcmSniffer.Inspect(floats, out _, out _) == PcmSniffer.Guess.Float);
+    Check("полная тишина — не решаем", PcmSniffer.Inspect(new byte[4096], out _, out _) == PcmSniffer.Guess.Unknown);
+
+    var garbage = new float[quiet.Length / 4];
+    for (int i = 0; i < garbage.Length; i++) garbage[i] = BitConverter.ToSingle(quiet, i * 4);
+    Check("мусор действительно содержит NaN", garbage.Any(float.IsNaN));
+    var huge = new float[4096];
+    for (int i = 0; i < huge.Length; i++) huge[i] = (i % 3) switch { 0 => float.PositiveInfinity, 1 => 3.3e38f, _ => -3.3e38f };
+
+    var setups = new (string Name, Action<DspChain> Set)[]
+    {
+        ("без эффектов", _ => { }),
+        ("EQ", c => c.Equalizer.ApplyPreset(EqPreset.Bright)),
+        ("Clear Bass", c => c.ClearBass.SetLevel(6)),
+        ("DC Phase", c => { c.DcPhase.SetEnabled(true); c.DcPhase.SetType(DcPhaseType.TypeCHigh); }),
+        ("Normalizer", c => c.Normalizer.SetEnabled(true)),
+        ("DSEE (эмуляция)", c => c.Dsee.SetMode(DseeProcessor.Mode.Emulated)),
+    };
+    foreach (var (name, set) in setups)
+    {
+        DspChain Fresh() { var c = new DspChain(); set(c); c.Configure(rate); c.Reset(); return c; }
+        var clean = Song(1, 440); Play(Fresh(), clean);
+
+        var dirty = Fresh();
+        Play(dirty, (float[])garbage.Clone());
+        Play(dirty, (float[])huge.Clone());
+        var after = Song(3, 440); Play(dirty, after);
+        double rms = Math.Sqrt(after.Skip(after.Length - rate).Average(v => (double)v * v));
+        double want = Math.Sqrt(clean.Skip(clean.Length - rate).Average(v => (double)v * v));
+        Check($"{name}: после мусора музыка играет дальше", after.All(float.IsFinite) && Math.Abs(20 * Math.Log10(rms / want)) < 1.5,
+            $"{20 * Math.Log10(rms / want):+0.00;-0.00} дБ к чистому");
+
+        dirty.Configure(rate); dirty.Reset();            // «следующий трек»
+        var next = Song(1, 440); Play(dirty, next);
+        float worst = 0; for (int i = 0; i < next.Length; i++) worst = Math.Max(worst, Math.Abs(next[i] - clean[i]));
+        Check($"{name}: следующий трек не помнит прошлого", worst < 1e-6f, $"отличие {worst:E1}");
+    }
+}
+
+// ─── аналог: треск винила, плёнка, лампа ───────────────────────────────────
+Console.WriteLine("\n── аналог: треск, плёнка, лампа ──");
+{
+    const int rate = 44_100;
+    static float[] Tone(double hz, double level, double seconds)
+    {
+        var b = new float[(int)(rate * seconds) * 2];
+        for (int i = 0; i < b.Length / 2; i++) b[2 * i] = b[2 * i + 1] = (float)(level * Math.Sin(2 * Math.PI * hz * i / rate));
+        return b;
+    }
+    // уровень частоты в левом канале на последней секунде, дБ
+    static double Level(float[] b, double hz)
+    {
+        int n = rate, start = b.Length / 2 - n;
+        double re = 0, im = 0;
+        for (int i = 0; i < n; i++)
+        {
+            double w = 0.5 - 0.5 * Math.Cos(2 * Math.PI * i / n), p = 2 * Math.PI * hz * i / rate;
+            re += b[2 * (start + i)] * w * Math.Cos(p); im += b[2 * (start + i)] * w * Math.Sin(p);
+        }
+        return 20 * Math.Log10(Math.Sqrt(re * re + im * im) * 4 / n + 1e-12);
+    }
+    static float[] Run(Action<SoundSettings> set, float[] x, CassetteKind kind = CassetteKind.Chf, DspChain? chain = null)
+    {
+        var c = chain ?? new DspChain();
+        var s = new SoundSettings(); set(s);
+        c.Tape.Cassette = kind;
+        c.Configure(rate); s.ApplyTo(c); c.Reset();
+        for (int p = 0; p < x.Length; p += 4096) c.ProcessInterleaved(x.AsSpan(p, Math.Min(4096, x.Length - p)));
+        return x;
+    }
+    static double Rms(float[] b) => 10 * Math.Log10(b.Average(v => (double)v * v) + 1e-20);
+
+    // плёнка: громкий верх смягчается, тихий — почти нет; середина на месте
+    Action<SoundSettings> tape = s => { s.TapeEnabled = true; s.TapeWear = 60; s.TapeByCassette = s.TapeWow = s.TapeHiss = s.TapeDropouts = false; };
+    double loudHigh = Level(Run(tape, Tone(8000, 0.5, 2)), 8000) - 20 * Math.Log10(0.5);
+    double quietHigh = Level(Run(tape, Tone(8000, 0.01, 2)), 8000) - 20 * Math.Log10(0.01);
+    double loudMid = Level(Run(tape, Tone(500, 0.5, 2)), 500) - 20 * Math.Log10(0.5);
+    Check("плёнка: громкие верха насыщаются и смягчаются", loudHigh < quietHigh - 4 && loudHigh < loudMid - 4,
+        $"8 кГц громко {loudHigh:F1} дБ, тихо {quietHigh:F1} дБ, 500 Гц громко {loudMid:F1} дБ");
+    // у 8 кГц третья гармоника — 24 кГц, без передискретизации она отразилась бы в 20,1 кГц
+    double alias = Level(Run(tape, Tone(8000, 0.5, 2)), 20_100);
+    Check("плёнка: нет цифровой грязи от насыщения", alias < -50, $"отражение на 20,1 кГц {alias:F0} дБ");
+    var silent = new float[rate * 4];
+    double hissChf = Rms(Run(s => { s.TapeEnabled = true; s.TapeDropouts = false; }, (float[])silent.Clone(), CassetteKind.Chf));
+    double hissMetal = Rms(Run(s => { s.TapeEnabled = true; s.TapeDropouts = false; }, (float[])silent.Clone(), CassetteKind.MetalMaster));
+    Check("плёнка: CHF шипит слышно, Metal Master почти нет", hissChf > -56 && hissChf < -38 && hissMetal < hissChf - 8, $"CHF {hissChf:F0} дБ, Metal Master {hissMetal:F0} дБ");
+    double still = Level(Run(tape, Tone(3000, 0.1, 3)), 3000);
+    double wobble = Level(Run(s => { tape(s); s.TapeWow = true; }, Tone(3000, 0.1, 3)), 3000);
+    Check("плёнка: скорость плавает (тон размазан)", wobble < still - 2, $"{wobble - still:F1} дБ на чистой частоте");
+    var dropChain = new DspChain();
+    Run(s => { s.TapeEnabled = true; s.TapeWear = 100; }, Tone(1000, 0.2, 30), CassetteKind.Chf, dropChain);
+    Check("плёнка: провалы случаются, но не сплошь", dropChain.Tape.DropCount is >= 4 and <= 40, $"{dropChain.Tape.DropCount} за 30 с при полном износе");
+
+    // «Романтик»: моно и жуёт, но низ и верх на месте
+    Action<SoundSettings> romantik = s => { s.TapeEnabled = s.TapeRomantik = true; s.TapeHiss = s.TapeDropouts = s.TapeWow = false; };
+    var stereo = new float[rate * 4];
+    for (int i = 0; i < stereo.Length / 2; i++)
+    {
+        stereo[2 * i] = (float)(0.3 * Math.Sin(2 * Math.PI * 700 * i / rate));
+        stereo[2 * i + 1] = (float)(0.3 * Math.Sin(2 * Math.PI * 1100 * i / rate));
+    }
+    Run(s => { s.TapeEnabled = s.TapeRomantik = true; }, stereo);
+    float apart = 0;
+    for (int i = 0; i < stereo.Length; i += 2) apart = Math.Max(apart, Math.Abs(stereo[i] - stereo[i + 1]));
+    Check("«Романтик»: честное моно, вместе с шумом и провалами", apart < 1e-6f, $"разница каналов {apart:E1}");
+    double voice = Level(Run(romantik, Tone(1000, 0.1, 2)), 1000), top = Level(Run(romantik, Tone(8000, 0.05, 2)), 8000) + 6, deep = Level(Run(romantik, Tone(60, 0.1, 2)), 60);
+    Check("«Романтик»: низ и верх на месте", voice - top < 12 && voice - deep < 6, $"8 кГц −{voice - top:F0} дБ, 60 Гц −{voice - deep:F0} дБ к середине");
+    double soft = Level(Run(romantik, Tone(1000, 0.02, 2)), 1000), loud = Level(Run(romantik, Tone(1000, 0.5, 2)), 1000);
+    Check("«Романтик»: автоматика уровня только слегка дышит", loud - soft is > 14 and < 26, $"было 28 дБ разницы, стало {loud - soft:F0} дБ");
+    // жуёт: высота тона (по переходам через ноль) в эти моменты уходит на проценты
+    var chewed = new DspChain();
+    var tone = Run(romantik, Tone(1000, 0.3, 40), CassetteKind.Chf, chewed);
+    double flat = 1e9, sharp = 0, cross = -1;
+    for (int i = 1; i < tone.Length / 2; i++)
+    {
+        float a = tone[2 * i - 2], b = tone[2 * i];
+        if (a > 0 || b <= 0) continue;
+        double at = i - b / (b - a);
+        if (cross > rate) { double hz = rate / (at - cross); if (hz is > 700 and < 1400) { flat = Math.Min(flat, hz); sharp = Math.Max(sharp, hz); } }
+        cross = at;
+    }
+    Check("«Романтик»: жуёт плёнку", chewed.Tape.ChewCount is >= 3 and <= 15 && sharp - flat > 40, $"{chewed.Tape.ChewCount} раз за 40 с, 1000 Гц гуляет {flat:F0}…{sharp:F0}");
+
+    // пасхалка: 16 с тон поднимается, дальше тишина — и в тишине он проступает, спускаясь
+    static (long Count, double First, double Last, double Peak) OtherSide(bool on)
+    {
+        var c = new DspChain();
+        c.Tape.SetSideBEvery(20);
+        var x = new float[rate * 34 * 2];
+        double phase = 0;
+        for (int i = 0; i < rate * 16; i++)
+        {
+            phase += 2 * Math.PI * (300 + 75.0 * i / rate) / rate;
+            x[2 * i] = x[2 * i + 1] = (float)(0.4 * Math.Sin(phase));
+        }
+        Run(s => { s.TapeEnabled = true; s.TapeSideB = on; s.TapeHiss = s.TapeDropouts = s.TapeWow = false; }, x, CassetteKind.Ucx, c);
+        double first = 0, last = 0, peak = 0, cross = -1;
+        for (int i = (int)(rate * 16.3); i < x.Length / 2; i++)
+        {
+            float a = x[2 * i - 2], b = x[2 * i];
+            peak = Math.Max(peak, Math.Abs(b));
+            if (Math.Abs(b) < 1e-4f && Math.Abs(a) < 1e-4f) { cross = -1; continue; }
+            if (a > 0 || b <= 0) continue;
+            double at = i - b / (b - a);
+            if (cross > 0) { double hz = rate / (at - cross); if (first == 0) first = hz; last = hz; }
+            cross = at;
+        }
+        return (c.Tape.SideBCount, first, last, peak);
+    }
+    var sideB = OtherSide(true); var noSideB = OtherSide(false);
+    Check("пасхалка: вторая сторона проступает задом наперёд", sideB.Count >= 1 && sideB.First > sideB.Last + 100 && sideB.Peak is > 0.02 and < 0.25,
+        $"тон шёл вверх, слышно вниз: {sideB.First:F0} → {sideB.Last:F0} Гц, пик {20 * Math.Log10(sideB.Peak + 1e-9):F0} дБ");
+    Check("пасхалка: отключили — её нет", noSideB.Count == 0 && noSideB.Peak < 1e-3);
+
+    // износ трека: счёт, файл, замятия на своих местах
+    {
+        string file = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"walkman-wear-{Environment.ProcessId}.json");
+        var book = new TrackWear { Enabled = true };
+        book.Load(file);
+        string key = TrackWear.KeyOf("Linkin Park", " In The End ", "x.flac");
+        book.Begin(key, 200);
+        bool early = book.Advance(99), half = book.Advance(2), again = book.Advance(90);
+        Check("износ: прослушивание засчитано с половины трека и один раз", !early && half && !again && book.Plays == 1);
+        book.Begin(key, 200); book.Advance(101);
+        book.Begin("другой", 200); book.Advance(50);
+        book.Enabled = false; book.Advance(500); book.Enabled = true;
+        Check("износ: недослушал или выключено — не в счёт", book.Plays == 0);
+        book.Flush();
+        var reopened = new TrackWear(); reopened.Load(file); reopened.Begin(TrackWear.KeyOf("linkin park", "in the end", "copy.mp3"), 10);
+        Check("износ: счёт сохранился, тот же трек узнан по названию", reopened.Plays == 2, $"{reopened.Plays} раза");
+        reopened.Renew(); reopened.Flush();
+        Check("износ: новая кассета — счёт с нуля", reopened.Plays == 0);
+        File.Delete(file);
+
+        static (float[] Sound, long Spots, double Last) Worn(string track, int plays, bool on = true)
+        {
+            var c = new DspChain();
+            c.Configure(rate);
+            c.Tape.SetTrack(track, 30, plays);
+            var s = new SoundSettings { TrackWear = on, TapeWow = false, TapeHiss = false };
+            s.ApplyTo(c); c.Reset();
+            var x = Tone(6000, 0.2, 30);
+            for (int p = 0; p < x.Length; p += 4096)
+            {
+                c.Tape.Position = p / 2 / (double)rate;
+                c.ProcessInterleaved(x.AsSpan(p, Math.Min(4096, x.Length - p)));
+            }
+            return (x, c.Tape.SpotCount, c.Tape.LastSpotAt);
+        }
+        var clean = Worn("песня", 0); var off = Worn("песня", 200, on: false);
+        var some = Worn("песня", 10); var lots = Worn("песня", 100); var same = Worn("песня", 100); var other = Worn("другая", 100);
+        Check("износ: новый трек и выключенная функция — звук не тронут", clean.Spots == 0 && clean.Sound.AsSpan().SequenceEqual(off.Sound));
+        Check("износ: чем больше слушали, тем больше замятий", some.Spots >= 1 && lots.Spots > some.Spots + 5, $"10 раз — {some.Spots}, 100 раз — {lots.Spots}");
+        Check("износ: замятия у трека всегда на одних местах, у другого — свои", lots.Spots == same.Spots && lots.Last == same.Last && Math.Abs(lots.Last - other.Last) > 0.01);
+        double drop = 20 * Math.Log10(Math.Sqrt(lots.Sound.Average(v => (double)v * v)) / Math.Sqrt(clean.Sound.Average(v => (double)v * v)));
+        Check("износ: заслушанный трек глуше нового", drop < -1.5, $"6 кГц {drop:F1} дБ");
+    }
+
+    // лампа: у баса появились гармоники, чётная сильнее нечётной, постоянной составляющей нет
+    var bassTone = Run(s => { s.TubeEnabled = true; s.TubeHeat = 60; }, Tone(60, 0.3, 3));
+    double h1 = Level(bassTone, 60), h2 = Level(bassTone, 120), h3 = Level(bassTone, 180);
+    Check("лампа: бас дорисован гармониками", h2 - h1 is > -18 and < -5 && h3 - h1 > -30 && h2 > h3, $"2-я {h2 - h1:F1} дБ, 3-я {h3 - h1:F1} дБ");
+    var midTone = Run(s => { s.TubeEnabled = true; s.TubeHeat = 60; }, Tone(1000, 0.3, 3));
+    double m2 = Level(midTone, 2000) - Level(midTone, 1000), m3 = Level(midTone, 3000) - Level(midTone, 1000);
+    Check("лампа: середина окрашена мягко, чётная гармоника главная", m2 is > -40 and < -18 && m2 > m3 + 3, $"2-я {m2:F1} дБ, 3-я {m3:F1} дБ");
+    double offset = bassTone.Skip(bassTone.Length - rate * 2).Average(v => (double)v);
+    Check("лампа: нет постоянной составляющей", Math.Abs(offset) < 1e-3, $"{offset:E1}");
+
+    // треск: случайный, разный в каналах, растёт с ползунком
+    static (long Events, double Peak, int Heard, double Same) Crackle(double amount)
+    {
+        var c = new VinylCrackle(); c.Configure(rate); c.SetAmount(amount);
+        var xl = new float[rate * 30]; var xr = new float[rate * 30];
+        for (int i = 0; i < xl.Length; i++) c.Process(ref xl[i], ref xr[i]);
+        int heard = 0, last = -rate;
+        for (int i = 0; i < xl.Length; i++)
+            if (Math.Max(Math.Abs(xl[i]), Math.Abs(xr[i])) > 0.0126f) { if (i - last > rate / 50) heard++; last = i; }   // −38 дБ
+        double lr = 0, ll = 0, rr = 0;
+        for (int i = 0; i < xl.Length; i++) { lr += xl[i] * xr[i]; ll += xl[i] * xl[i]; rr += xr[i] * xr[i]; }
+        return (c.Events, 20 * Math.Log10(xl.Max(Math.Abs) + 1e-9), heard, lr / Math.Sqrt(ll * rr + 1e-20));
+    }
+    var usual = Crackle(0.45); var worn = Crackle(1); var fresh = Crackle(0);
+    Check("винил: щелчки слышны при обычном положении", usual.Heard is >= 15 and <= 150 && usual.Peak is > -24 and < -8, $"{usual.Heard} слышимых за 30 с, пик {usual.Peak:F0} дБ");
+    Check("винил: заезженная трещит сильнее, новая молчит", worn.Events > usual.Events * 2 && fresh.Events == 0, $"{fresh.Events} / {usual.Events} / {worn.Events} щелчков");
+    Check("винил: каналы трещат по-разному", Math.Abs(usual.Same) < 0.9, $"сходство {usual.Same:F2}");
+
+    // всё вместе: не разносит, не щёлкает при включении
+    Action<SoundSettings> all = s => { s.TapeEnabled = s.VinylEnabled = s.TubeEnabled = true; s.TapeWear = s.TubeHeat = s.VinylClicks = 100; s.TapeRomantik = true; };
+    var hot = Run(all, Tone(80, 0.95, 5));
+    Check("всё на максимуме: без NaN и перегруза", hot.All(float.IsFinite) && hot.Max(Math.Abs) <= 0.945f, $"пик {hot.Max(Math.Abs):F2}");
+    foreach (var (name, on) in new (string, Action<SoundSettings>)[] { ("плёнка", s => { s.TapeEnabled = true; s.TapeHiss = s.TapeDropouts = false; }), ("лампа", s => s.TubeEnabled = true) })
+    {
+        var c = new DspChain(); c.Configure(rate); c.Reset();
+        var x = Tone(200, 0.3, 2); float jump = 0; bool was = false;
+        for (int p = 0, n = 0; p < x.Length; p += 4096, n++)
+        {
+            bool want = n / 6 % 2 == 1;
+            if (want != was) { var s = new SoundSettings(); if (want) on(s); s.ApplyTo(c); was = want; }
+            c.ProcessInterleaved(x.AsSpan(p, Math.Min(4096, x.Length - p)));
+        }
+        for (int i = 2; i < x.Length; i += 2) jump = Math.Max(jump, Math.Abs(x[i] - x[i - 2]));
+        Check($"{name}: включение и выключение без щелчка", jump < 0.016f, $"скачок {jump:F4} (у самого тона 0,0085)");
+    }
+    var plain = Run(_ => { }, Tone(1000, 0.3, 1));
+    Check("выключено — звук не тронут", Math.Abs(Level(plain, 1000) - 20 * Math.Log10(0.3)) < 0.02);
 }
 
 Console.WriteLine($"\n════ ИТОГО: {checks - failures} из {checks} проверок пройдено" + (failures == 0 ? " — всё зелёное" : $" — ПРОВАЛОВ {failures}"));
