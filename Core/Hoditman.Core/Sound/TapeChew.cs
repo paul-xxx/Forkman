@@ -36,6 +36,7 @@ public sealed class TapeChew
     private volatile bool _cut, _snapped, _spliceRequest;
     private double _spliceAt = -1, _spliceLength;
     private float _gain = 1;
+    private double _snapAt = -1;                 // отсчёты с момента обрыва: щелчок и хлопающий конец плёнки
 
     /// <summary>false — Direct: чистый звук не трогаем.</summary>
     public bool Allowed { get; set; } = true;
@@ -72,6 +73,7 @@ public sealed class TapeChew
         _speed = 1;
         _sagAt = _sagLength = 0;
         _spliceAt = -1;
+        _snapAt = -1;
         _gain = _cut ? 0 : 1;
         _idle = true;
     }
@@ -174,7 +176,7 @@ public sealed class TapeChew
         int mask = _l.Length - 1;
         _l[_write & mask] = left;
         _r[_write & mask] = right;
-        bool busy = _active || hold > 0 || _slack > 0 || _speed != 1 || _sagAt < _sagLength || _spliceAt >= 0 || cut || _gain < 1;
+        bool busy = _active || hold > 0 || _slack > 0 || _speed != 1 || _sagAt < _sagLength || _spliceAt >= 0 || cut || _gain < 1 || _snapAt >= 0;
         if (!busy)
         {
             _idle = true;
@@ -209,7 +211,7 @@ public sealed class TapeChew
         if (hold >= 0.75f && !cut)
         {
             _stress += 1;
-            if (_stress >= SnapAfter * _rate) { _stress = 0; _cut = cut = true; _snapped = true; }
+            if (_stress >= SnapAfter * _rate) { _stress = 0; _cut = cut = true; _snapped = true; _snapAt = 0; }
         }
         else _stress = Math.Max(0, _stress - 1);
 
@@ -283,7 +285,27 @@ public sealed class TapeChew
         float g = _gain * (float)(1 - 0.6 * splice);
         left = l * g;
         right = r * g;
+        if (_snapAt >= 0) Snap(ref left, ref right);
         Step(mask);
+    }
+
+    // хлопки конца плёнки о катушку: всё реже и тише
+    private static readonly double[] Flaps = { 0.07, 0.15, 0.24, 0.35, 0.48 };
+
+    /// <summary>Плёнка лопнула: резкий треск, потом свободный конец хлопает о вращающуюся катушку.</summary>
+    private void Snap(ref float left, ref float right)
+    {
+        double t = _snapAt / _rate;
+        float s = 0;
+        if (t < 0.04) s += 0.45f * (float)Math.Exp(-t / 0.007) * (Random() * 2 - 1);
+        for (int i = 0; i < Flaps.Length; i++)
+        {
+            double d = t - Flaps[i];
+            if (d is >= 0 and < 0.004) s += (float)(0.16 * Math.Pow(0.72, i) * Math.Exp(-d / 0.0012)) * (Random() * 2 - 1);
+        }
+        left += s;
+        right += s * 0.9f;
+        if (++_snapAt > 0.55 * _rate) _snapAt = -1;
     }
 
     private void Step(int mask)

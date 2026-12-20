@@ -102,13 +102,8 @@ public sealed class CassetteView : View
     }
     private bool _torn;
 
-    /// <summary>Скорость катушек, пока их держат: 1 — как при игре.</summary>
-    public void SetSpeed(double speed)
-    {
-        if (speed <= 0.02) { _animator.Stop(); Invalidate(); return; }
-        _animator.Start(3000 / speed, reversed: false);
-        if (!_animating) StartAnimationLoop();
-    }
+    /// <summary>Во сколько раз катушки крутятся быстрее обычного (палец, слабая встряска, мотор); null — как обычно.</summary>
+    public Func<double>? Rate { get; set; }
 
     // ── палец на катушке: короткое касание — свайп как обычно, задержали палец — держим катушку ──
     private const int HoldDelay = 160;
@@ -181,6 +176,7 @@ public sealed class CassetteView : View
     {
         var at = new int[2];
         GetLocationOnScreen(at);
+        Files.Log(FormattableString.Invariant($"reel view: at {at[0]} {at[1]}, size {Width}x{Height}, scale {_scale:F3}, ox {_ox:F0}, oy {_oy:F0}, rotation {Rotation}, shown {IsShown}"));
         var r = CassetteLayout.ReelFrame;
         float x = _ox + (r.Left + r.Width / 2f) * _scale, y = _oy + (r.Top + r.Height * 0.25f) * _scale;
         return Rotation == 0 ? (at[0] + (int)x, at[1] + (int)y) : (at[0] - (int)y, at[1] + (int)x);
@@ -273,6 +269,7 @@ public sealed class CassetteView : View
         // катушки крутятся по времени, пока состояние «играет/перемотка»
         if (_animator.IsRunning)
         {
+            _animator.Rate = Rate?.Invoke() ?? 1;
             if (_animator.Advance(Android.OS.SystemClock.UptimeMillis())) Invalidate();
             else PostInvalidateOnAnimation();
         }

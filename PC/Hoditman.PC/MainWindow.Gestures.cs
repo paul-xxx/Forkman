@@ -202,9 +202,12 @@ public partial class MainWindow
     {
         bool can = Settings.ReelTouch && _engine.IsPlaying && !_engine.Settings.DirectSource;
         _engine.Chain.Chew.Hold(can ? force : 0);
-        if (!_engine.IsPlaying) return;
-        if (force > 0) Cassette.SetSpeed(TapeTorn ? 1 : Math.Max(0.15, 1 - 1.6 * force));
-        else Cassette.SetPlayState(PlayState.Playing);
+        Cassette.Rate ??= () =>
+        {
+            if (Cassette.Torn) return 1;                      // порванная плёнка: катушка вхолостую
+            double speed = _engine.Chain.Chew.Speed;
+            return speed < 1 ? Math.Max(0, 1 - (1 - speed) * 3) : 1 + (speed - 1) * 4;
+        };
         CheckTorn();
     }
 

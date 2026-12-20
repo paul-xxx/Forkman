@@ -75,13 +75,8 @@ public sealed class CassetteControl : FrameworkElement
     private int _stuck;
     private double _ox, _oy, _scale = 1;
 
-    /// <summary>Скорость катушек, пока их держат: 1 — как при игре.</summary>
-    public void SetSpeed(double speed)
-    {
-        if (speed <= 0.02) { _animator.Stop(); _timer.Stop(); InvalidateVisual(); return; }
-        _animator.Start(3000 / speed, reversed: false);
-        _timer.Start();
-    }
+    /// <summary>Во сколько раз катушки крутятся быстрее обычного (мышь держит, мотор подтягивает); null — как обычно.</summary>
+    public Func<double>? Rate { get; set; }
 
     /// <summary>Точка элемента лежит на катушках.</summary>
     public bool OnReels(Point p)
@@ -102,6 +97,7 @@ public sealed class CassetteControl : FrameworkElement
     private void Tick()
     {
         if (!_animator.IsRunning) { _timer.Stop(); return; }
+        _animator.Rate = Rate?.Invoke() ?? 1;
         if (_animator.Advance(Environment.TickCount64)) InvalidateVisual();
     }
 

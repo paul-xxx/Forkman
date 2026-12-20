@@ -30,6 +30,31 @@ public static class TestHooks
         for (int i = 0; i < 300 && (hub.IsScanning || hub.SortedTracks.Count == 0); i++) await Task.Delay(100);
         Files.Log($"test {run}: {hub.SortedTracks.Count} tracks, {hub.SortedTracks.Count(t => t.Cover is null)} without cover");
         if (run == "decode") await Task.Run(Decode);
+        if (run == "dump")
+        {
+            // декодер телефона → сырой float, чтобы сравнить с эталоном на ПК
+            string want = intent!.GetStringExtra("title") ?? "";
+            var track = hub.SortedTracks.FirstOrDefault(t => t.FileTitle.Contains(want, StringComparison.OrdinalIgnoreCase));
+            if (track is null) Files.Log("dump: not found " + want);
+            else await Task.Run(() =>
+            {
+                using var d = new MediaCodecDecoder(AudioSource.FromUri(Android.Net.Uri.Parse(track.Uri)!));
+                var buffer = new float[8192];
+                using var file = File.Create(Path.Combine(Files.BaseDir, "dump.f32"));
+                long frames = 0; double peak = 0;
+                while (true)
+                {
+                    int got = d.Read(buffer, 4096);
+                    if (got <= 0) break;
+                    for (int i = 0; i < got * 2; i++) peak = Math.Max(peak, Math.Abs(buffer[i]));
+                    var bytes = new byte[got * 8];
+                    Buffer.BlockCopy(buffer, 0, bytes, 0, bytes.Length);
+                    file.Write(bytes);
+                    frames += got;
+                }
+                Files.Log(FormattableString.Invariant($"dump: {track.FileTitle}, {d.CodecName} {d.SampleRate} Hz, {frames} frames, peak {peak:F3}"));
+            });
+        }
         if (run == "lyrics")
         {
             var clock = Stopwatch.StartNew();

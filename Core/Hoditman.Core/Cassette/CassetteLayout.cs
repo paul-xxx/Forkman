@@ -75,6 +75,8 @@ public sealed class ReelAnimator
     public bool IsRunning { get; private set; }
     public bool IsReversed { get; private set; }
     public double DurationMillisPerFrame { get; private set; }
+    /// <summary>Множитель скорости поверх состояния: палец тормозит катушку, мотор подтягивает. Меняется без рывка.</summary>
+    public double Rate { get; set; } = 1;
 
     /// <summary>Сколько миллисекунд длится полный оборот в текущем состоянии.</summary>
     public double DurationMillisPerTurn => DurationMillisPerFrame * FrameCount;
@@ -128,13 +130,15 @@ public sealed class ReelAnimator
         double elapsed = nowMillis - _previousFrameTimeMillis;
         if (elapsed < 0) { _previousFrameTimeMillis = nowMillis; return false; }
 
-        int frames = (int)(elapsed / DurationMillisPerFrame);
+        double perFrame = DurationMillisPerFrame / Math.Max(1e-3, Rate);
+        if (Rate < 0.02) { _previousFrameTimeMillis = nowMillis; return false; }
+        int frames = (int)(elapsed / perFrame);
         if (frames <= 0) return false;
 
         int next = IsReversed
             ? Mod(Level - frames, FrameCount)
             : Mod(Level + frames, FrameCount);
-        _previousFrameTimeMillis += frames * DurationMillisPerFrame;
+        _previousFrameTimeMillis += frames * perFrame;
 
         bool changed = next != Level;
         Level = next;

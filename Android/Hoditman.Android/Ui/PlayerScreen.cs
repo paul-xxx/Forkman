@@ -233,10 +233,14 @@ public sealed class PlayerScreen
         _cassette.ReelHeld += force =>
         {
             _hub.HoldReel(force);
-            if (!_hub.IsPlaying) return;
-            if (force > 0) _cassette.SetSpeed(_hub.TapeTorn ? 1 : Math.Max(0.15, 1 - 1.6 * force));   // палец держит катушку — она еле ползёт
-            else _cassette.PlayState = PlayState.Playing;
             CheckTorn();
+        };
+        // катушки идут за настоящей скоростью плёнки, заметнее, чем слышно; порванная крутится вхолостую
+        _cassette.Rate = () =>
+        {
+            if (_cassette.Torn) return 1;
+            double speed = _hub.Engine.Chain.Chew.Speed;
+            return speed < 1 ? Math.Max(0, 1 - (1 - speed) * 3) : 1 + (speed - 1) * 4;
         };
         var cassetteLp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.MatchParent);
         cassetteLp.SetMargins(Skin.Dp(10), Skin.Dp(4), Skin.Dp(10), 0);
@@ -689,9 +693,7 @@ public sealed class PlayerScreen
         if (!_cassetteScreen || _lyricsShown || Root.Visibility != ViewStates.Visible) return;
         if (power < Hoditman.Core.Sound.TapeChew.StrongShake)
         {
-            _cassette.SetSpeed(0.45);
-            _cassette.PostDelayed(() => _cassette.PlayState = _hub.IsPlaying ? PlayState.Playing : PlayState.Paused, 650);
-            return;
+            return;                                       // катушки притормозят сами, вслед за плёнкой
         }
         _cassette.PlayState = PlayState.Paused;
         _cassette.PostDelayed(() => { if (_hub.IsPlaying) _cassette.PlayState = PlayState.FastForward; }, 420);

@@ -155,7 +155,8 @@ internal static class ShakeChecks
             bool snapped = c.TakeSnapped() && c.Cut;
             c.Hold(0);
             var torn = Run(c, 1);
-            check("катушка: держали сильно — плёнка порвалась, звука нет", snapped && Loud(hard, 0.2, 0.6) > 0.2 && Loud(torn, 0.1, 1) < 1e-4, "");
+            double crack = hard.Skip((int)(1.16 * rate)).Take(rate / 7).Max(Math.Abs);       // музыка уже стихла, слышно хлопки плёнки
+            check("катушка: держали сильно — плёнка лопнула с треском, потом звука нет", snapped && Loud(hard, 0.2, 0.6) > 0.2 && crack > 0.05 && Loud(torn, 0.1, 1) < 1e-4, $"треск {crack:F2}");
             c.Cut = false;
             var mended = Run(c, 0.5);
             c.Splice();

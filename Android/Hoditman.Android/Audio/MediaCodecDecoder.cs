@@ -22,6 +22,7 @@ public sealed class MediaCodecDecoder : IAudioDecoder
     private Sample _sample = Sample.Pcm16;   // во что кодек кладёт PCM (из его выходного формата)
     private int _outChannels;                // каналов на выходе кодека (может отличаться от дорожки)
     private Sample _declared = Sample.Pcm16; // что обещал сам кодек
+    private int _widthVote;                  // ширина сэмпла, которую показал прошлый замер
     private bool _verified;                  // формат сверен по первым настоящим данным
     private int _sanityBuffers;
     private long _prevPts = -1;
@@ -280,10 +281,14 @@ public sealed class MediaCodecDecoder : IAudioDecoder
         if (frames < 64) return;
         double width = prevSize / (frames * channels);
         int rounded = (int)Math.Round(width);
-        if (rounded < 1 || rounded > 4 || Math.Abs(width - rounded) > 0.1) return;
+        // 8 бит музыкальные декодеры не отдают: такой «замер» — первый буфер MP3 короче своей метки
+        // времени из-за задержки кодера в начале файла. Читать 16 бит как 8 — это шум вместо музыки.
+        if (rounded < 2 || rounded > 4 || Math.Abs(width - rounded) > 0.1) return;
         _widthChecks++;
         int current = _sample switch { Sample.Pcm8 => 1, Sample.Pcm16 => 2, Sample.Pcm24 => 3, _ => 4 };
-        if (rounded == current) { _widthChecks = 3; return; }
+        if (rounded == current) { _widthChecks = 3; _widthVote = 0; return; }
+        // формат меняем, только если два замера подряд согласны
+        if (_widthVote != rounded) { _widthVote = rounded; return; }
         var fixedSample = rounded switch
         {
             1 => Sample.Pcm8,
