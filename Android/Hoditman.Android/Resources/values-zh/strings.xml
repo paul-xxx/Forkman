@@ -178,4 +178,12 @@
     <string name="track_torn" formatted="false">磁带在 {0} 处断了</string>
     <string name="track_splices" formatted="false">接头：{0}</string>
     <string name="splice_tape" formatted="false">接好磁带</string>
+    <string name="tab_archive" formatted="false">档案</string>
+    <string name="archive_line" formatted="false">已听 {0} · 断带 {1} · 换带 {2}</string>
+    <string name="archive_listen" formatted="false">播放</string>
+    <string name="archive_now" formatted="false">当前：已听 {0} · 断带 {1} · 接头 {2}</string>
+    <string name="archive_restore" formatted="false">换回 {0} 的磁带（已听 {1} · 断带 {2}）</string>
+    <string name="archive_forget" formatted="false">从档案中删除</string>
+    <string name="archive_empty" formatted="false">档案是空的</string>
+    <string name="archive_empty_hint" formatted="false">这里会显示有磁带记录的歌曲：开启磨损时的播放次数、断带、接头和旧磁带。点按歌曲可换回旧磁带，长按可删除</string>
 </resources>

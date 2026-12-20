@@ -180,4 +180,12 @@
     <string name="track_torn" formatted="false">Cinta rota en {0}</string>
     <string name="track_splices" formatted="false">Empalmes: {0}</string>
     <string name="splice_tape" formatted="false">Empalmar la cinta</string>
+    <string name="tab_archive" formatted="false">Archivo</string>
+    <string name="archive_line" formatted="false">Escuchada {0} · rota {1} · cinta cambiada {2}</string>
+    <string name="archive_listen" formatted="false">Escuchar</string>
+    <string name="archive_now" formatted="false">Ahora: escuchada {0} · rota {1} · empalmes {2}</string>
+    <string name="archive_restore" formatted="false">Recuperar la cinta del {0} (escuchada {1} · rota {2})</string>
+    <string name="archive_forget" formatted="false">Quitar del archivo</string>
+    <string name="archive_empty" formatted="false">El archivo está vacío</string>
+    <string name="archive_empty_hint" formatted="false">Aquí aparecen las canciones con historia de cinta: escuchas con el desgaste activado, roturas, empalmes y cintas viejas. Toca una canción para recuperar una cinta vieja, mantén pulsado para quitarla</string>
 </resources>

@@ -1,5 +1,8 @@
 # 02 — Экраны Sound Adjustment
 
+> Заметка написана до переименования в HODITMAN (v0.3.0): названия эффектов, пути и число тестов
+> здесь старые. Как что называется теперь, см. [README.md](README.md).
+
 Приложение «Sound adjustment» (регулировка звука) плеера Sony Walkman: какие в нём экраны и
 чем они подписаны, как устроен 10-полосный эквалайзер, и как в порте повторены эквалайзер,
 Clear Bass, DSEE, Vinyl Processor, DC Phase Linearizer, Dynamic Normalizer и Direct Source,

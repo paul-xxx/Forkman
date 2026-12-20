@@ -178,4 +178,12 @@
     <string name="track_torn" formatted="false">Băng đứt ở {0}</string>
     <string name="track_splices" formatted="false">Chỗ nối: {0}</string>
     <string name="splice_tape" formatted="false">Nối băng</string>
+    <string name="tab_archive" formatted="false">Lưu trữ</string>
+    <string name="archive_line" formatted="false">Đã nghe {0} · đứt {1} · thay băng {2}</string>
+    <string name="archive_listen" formatted="false">Nghe</string>
+    <string name="archive_now" formatted="false">Hiện tại: đã nghe {0} · đứt {1} · chỗ nối {2}</string>
+    <string name="archive_restore" formatted="false">Lấy lại băng từ {0} (đã nghe {1} · đứt {2})</string>
+    <string name="archive_forget" formatted="false">Xóa khỏi lưu trữ</string>
+    <string name="archive_empty" formatted="false">Lưu trữ trống</string>
+    <string name="archive_empty_hint" formatted="false">Các bài có lịch sử băng sẽ hiện ở đây: lượt nghe khi bật độ mòn, lần đứt, chỗ nối và băng cũ. Chạm vào bài để lấy lại băng cũ, nhấn giữ để xóa</string>
 </resources>

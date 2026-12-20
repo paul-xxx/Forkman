@@ -180,4 +180,12 @@
     <string name="track_torn" formatted="false">Nastro spezzato a {0}</string>
     <string name="track_splices" formatted="false">Giunte: {0}</string>
     <string name="splice_tape" formatted="false">Giuntare il nastro</string>
+    <string name="tab_archive" formatted="false">Archivio</string>
+    <string name="archive_line" formatted="false">Ascoltato {0} · spezzato {1} · nastro cambiato {2}</string>
+    <string name="archive_listen" formatted="false">Ascolta</string>
+    <string name="archive_now" formatted="false">Ora: ascoltato {0} · spezzato {1} · giunte {2}</string>
+    <string name="archive_restore" formatted="false">Rimetti il nastro del {0} (ascoltato {1} · spezzato {2})</string>
+    <string name="archive_forget" formatted="false">Rimuovi dall’archivio</string>
+    <string name="archive_empty" formatted="false">L’archivio è vuoto</string>
+    <string name="archive_empty_hint" formatted="false">Qui compaiono i brani con una storia del nastro: ascolti con l’usura attiva, rotture, giunte e nastri vecchi. Tocca un brano per rimettere un nastro vecchio, tieni premuto per rimuoverlo</string>
 </resources>

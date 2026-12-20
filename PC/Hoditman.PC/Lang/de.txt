@@ -224,3 +224,11 @@ reel_desc|Eine Spule drücken und halten: Das Band läuft langsamer. Lange und f
 track_torn|Band gerissen bei {0}
 track_splices|Klebestellen: {0}
 splice_tape|Band kleben
+tab_archive|Archiv
+archive_line|Gehört {0} · gerissen {1} · Kassette getauscht {2}
+archive_listen|Anhören
+archive_now|Jetzt: gehört {0} · gerissen {1} · Klebestellen {2}
+archive_restore|Kassette vom {0} zurückholen (gehört {1} · gerissen {2})
+archive_forget|Aus dem Archiv entfernen
+archive_empty|Das Archiv ist leer
+archive_empty_hint_win|Hier erscheinen Titel mit einer Bandgeschichte: Wiedergaben bei eingeschalteter Abnutzung, Risse, Klebestellen und alte Kassetten. Mit Rechtsklick holt man eine alte Kassette zurück oder entfernt den Titel

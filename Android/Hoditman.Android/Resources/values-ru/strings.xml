@@ -184,4 +184,12 @@
     <string name="track_torn" formatted="false">Плёнка порвана на {0}</string>
     <string name="track_splices" formatted="false">Склеек: {0}</string>
     <string name="splice_tape" formatted="false">Склеить плёнку</string>
+    <string name="tab_archive" formatted="false">Архив</string>
+    <string name="archive_line" formatted="false">Прослушано {0} · обрывов {1} · кассету меняли {2}</string>
+    <string name="archive_listen" formatted="false">Слушать</string>
+    <string name="archive_now" formatted="false">Сейчас: прослушано {0} · обрывов {1} · склеек {2}</string>
+    <string name="archive_restore" formatted="false">Вернуть кассету от {0} (прослушано {1} · обрывов {2})</string>
+    <string name="archive_forget" formatted="false">Удалить из архива</string>
+    <string name="archive_empty" formatted="false">Архив пуст</string>
+    <string name="archive_empty_hint" formatted="false">Здесь появятся песни с историей плёнки: прослушивания при включённом «Износе трека», обрывы, склейки и старые кассеты. Нажмите на песню, чтобы вернуть старую кассету, удерживайте, чтобы удалить</string>
 </resources>

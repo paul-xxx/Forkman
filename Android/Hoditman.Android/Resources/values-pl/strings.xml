@@ -184,4 +184,12 @@
     <string name="track_torn" formatted="false">Taśma zerwana na {0}</string>
     <string name="track_splices" formatted="false">Sklejenia: {0}</string>
     <string name="splice_tape" formatted="false">Skleić taśmę</string>
+    <string name="tab_archive" formatted="false">Archiwum</string>
+    <string name="archive_line" formatted="false">Odsłuchano {0} · zerwań {1} · zmian kasety {2}</string>
+    <string name="archive_listen" formatted="false">Słuchaj</string>
+    <string name="archive_now" formatted="false">Teraz: odsłuchano {0} · zerwań {1} · sklejeń {2}</string>
+    <string name="archive_restore" formatted="false">Przywróć kasetę z {0} (odsłuchano {1} · zerwań {2})</string>
+    <string name="archive_forget" formatted="false">Usuń z archiwum</string>
+    <string name="archive_empty" formatted="false">Archiwum jest puste</string>
+    <string name="archive_empty_hint" formatted="false">Tu pojawią się utwory z historią taśmy: odsłuchy z włączonym zużyciem, zerwania, sklejenia i stare kasety. Stuknij utwór, aby przywrócić starą kasetę, przytrzymaj, aby go usunąć</string>
 </resources>

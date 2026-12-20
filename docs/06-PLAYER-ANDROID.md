@@ -1,4 +1,7 @@
-# 06. Android-порт — `WalkmanPort.Android`
+# 06. Android-порт — `WalkmanPort.Android`, теперь `Android/Hoditman.Android`
+
+> Заметка написана до переименования в HODITMAN (v0.3.0): названия эффектов, пути и число тестов
+> здесь старые. Как что называется теперь, см. [README.md](README.md).
 
 Нативное Android-приложение на C#/.NET 8: экран кассеты, транспорт, выбор файла из
 `MediaStore`, окно Sound Adjustment и **собственный тракт воспроизведения**

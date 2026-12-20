@@ -285,7 +285,7 @@ public sealed class PlayerScreen
 
         var center = Skin.Row2();
         var prev = new IconButton(host, "prev", 48);
-        prev.Clicked += () => _hub.Previous();
+        prev.Clicked += () => Step(-1);
         center.AddView(prev, Skin.Lp(Skin.Dp(48), Skin.Dp(48)));
         _play = new IconButton(host, "play", 64);
         _play.Clicked += () => { _hub.TogglePlay(); UpdateTransport(animate: true); };
@@ -293,7 +293,7 @@ public sealed class PlayerScreen
         playLp.LeftMargin = playLp.RightMargin = Skin.Dp(18);
         center.AddView(_play, playLp);
         var next = new IconButton(host, "next", 48);
-        next.Clicked += () => _hub.Next();
+        next.Clicked += () => Step(1);
         center.AddView(next, Skin.Lp(Skin.Dp(48), Skin.Dp(48)));
         transport.AddView(center, new FrameLayout.LayoutParams(-2, -2, GravityFlags.Center));
 
@@ -308,6 +308,7 @@ public sealed class PlayerScreen
         // телефон боком + кассета: управление лежит на самой кассете
         _sideControls = new CassetteControls(host) { Visibility = ViewStates.Gone };
         _sideControls.CollapseRequested += () => CollapseRequested?.Invoke();
+        _sideControls.StepRequested += Step;
         _sideControls.QueueRequested += () => QueueRequested?.Invoke();
         _sideControls.MenuRequested += v => MenuRequested?.Invoke(v);
         _sideControls.LyricsRequested += () => ShowLyrics(true);
@@ -498,7 +499,21 @@ public sealed class PlayerScreen
                     .SetInterpolator(new SpringBack())!.Start();
             return;
         }
+        ThrowTrack(direction);
+    }
 
+    /// <summary>Кнопки «назад»/«вперёд»: кассета уезжает и меняется так же, как при свайпе.</summary>
+    public void Step(int direction)
+    {
+        bool cassette = _cassetteScreen && !_lyricsShown && Root.Visibility == ViewStates.Visible;
+        if (cassette && _commitSwipe is null && _hub.CanStep(direction)) { ThrowTrack(direction); return; }
+        if (direction > 0) _hub.Next();
+        else _hub.Previous();
+    }
+
+    /// <summary>Нынешняя кассета (обложка, текст) уезжает в сторону; на её место въедет новый трек.</summary>
+    private void ThrowTrack(int direction)
+    {
         _commitSwipe = () =>
         {
             _swiped = direction;

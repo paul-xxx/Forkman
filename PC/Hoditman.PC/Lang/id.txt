@@ -222,3 +222,11 @@ reel_desc|Tekan dan tahan gulungan: pita berjalan lebih lambat. Tahan lama dan k
 track_torn|Pita putus di {0}
 track_splices|Sambungan: {0}
 splice_tape|Sambung pita
+tab_archive|Arsip
+archive_line|Diputar {0} · putus {1} · pita diganti {2}
+archive_listen|Putar
+archive_now|Sekarang: diputar {0} · putus {1} · sambungan {2}
+archive_restore|Kembalikan pita dari {0} (diputar {1} · putus {2})
+archive_forget|Hapus dari arsip
+archive_empty|Arsip kosong
+archive_empty_hint_win|Lagu dengan riwayat pita muncul di sini: pemutaran saat keausan aktif, putus, sambungan, dan pita lama. Klik kanan lagu untuk mengembalikan pita lama atau menghapusnya

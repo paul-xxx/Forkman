@@ -19,7 +19,7 @@ namespace Hoditman.Droid.Ui;
 /// </summary>
 public sealed class LibraryScreen
 {
-    private static string[] TabNames => new[] { Tr.S(Resource.String.tab_tracks), Tr.S(Resource.String.tab_albums), Tr.S(Resource.String.tab_artists), Tr.S(Resource.String.tab_folders), Tr.S(Resource.String.tab_favorites) };
+    private static string[] TabNames => new[] { Tr.S(Resource.String.tab_tracks), Tr.S(Resource.String.tab_albums), Tr.S(Resource.String.tab_artists), Tr.S(Resource.String.tab_folders), Tr.S(Resource.String.tab_favorites), Tr.S(Resource.String.tab_archive) };
 
     private readonly Activity _host;
     private readonly PlayerHub _hub = PlayerHub.Instance;
@@ -31,10 +31,11 @@ public sealed class LibraryScreen
     private readonly LinearLayout _searchBar;
     private readonly EditText _searchBox;
     private readonly IconButton _searchButton;
-    private readonly TextView[] _tabTexts = new TextView[5];
-    private readonly View[] _tabCells = new View[5];
+    private readonly TextView[] _tabTexts = new TextView[6];
+    private readonly View[] _tabCells = new View[6];
     private readonly HorizontalScrollView _tabsScroll;
-    private readonly View[] _tabLines = new View[5];
+    private readonly View[] _tabLines = new View[6];
+    private List<Hoditman.Core.Sound.TrackWear.Entry> _archive = new();      // вкладка «Архив»: по строке на трек
     private readonly LinearLayout _drillHeader;
     private readonly TextView _drillTitle;
     private readonly TextView _drillSubtitle;
@@ -423,6 +424,7 @@ public sealed class LibraryScreen
         _grid = false;
         _groups = new List<LibraryGroup>();
         _tracks = new List<LibraryTrack>();
+        _archive = new List<Hoditman.Core.Sound.TrackWear.Entry>();
         if (drilled)
         {
             _tracks = _drill!.Tracks.ToList();
@@ -440,7 +442,8 @@ public sealed class LibraryScreen
                 case 1: _grid = true; _groups = _hub.Albums.ToList(); break;
                 case 2: _groups = _hub.Artists.ToList(); break;
                 case 3: _groups = _hub.Folders.ToList(); break;
-                default: _tracks = _hub.FavoriteTracks(); break;
+                case 4: _tracks = _hub.FavoriteTracks(); break;
+                default: (_tracks, _archive) = Archived(); break;
             }
         }
 
@@ -461,6 +464,11 @@ public sealed class LibraryScreen
             {
                 _emptyText.Text = Tr.S(Resource.String.nothing_found);
                 _emptyHint.Text = Tr.S(Resource.String.try_another);
+            }
+            else if (!drilled && _tab == 5)
+            {
+                _emptyText.Text = Tr.S(Resource.String.archive_empty);
+                _emptyHint.Text = Tr.S(Resource.String.archive_empty_hint);
             }
             else if (!drilled && _tab == 4)
             {
@@ -610,9 +618,57 @@ public sealed class LibraryScreen
     /// <summary>Перерисовать строки (сменился играющий трек, подтянулись обложки).</summary>
     public void Invalidate() => _adapter.NotifyDataSetChanged();
 
+    private bool InArchive => _drill is null && _query.Trim().Length == 0 && _tab == 5;
+
+    /// <summary>Треки с историей плёнки и их записи; трек ищется в библиотеке по тому же ключу, что у износа.</summary>
+    private (List<LibraryTrack>, List<Hoditman.Core.Sound.TrackWear.Entry>) Archived()
+    {
+        var byKey = new Dictionary<string, LibraryTrack>(StringComparer.Ordinal);
+        foreach (var t in _hub.SortedTracks.Concat(_hub.Queue))        // и треки, открытые мимо библиотеки
+        {
+            byKey.TryAdd(Hoditman.Core.Sound.TrackWear.KeyOf(t.Artist, t.Title, t.FileName), t);
+            byKey.TryAdd(Hoditman.Core.Sound.TrackWear.KeyOf("", "", t.FileName), t);
+            byKey.TryAdd(Hoditman.Core.Sound.TrackWear.KeyOf(t.Artist, t.FileTitle, t.FileName), t);
+        }
+        var tracks = new List<LibraryTrack>();
+        var entries = new List<Hoditman.Core.Sound.TrackWear.Entry>();
+        foreach (var e in _hub.Engine.Wear.Archive())
+            if (byKey.TryGetValue(e.Key, out var t)) { tracks.Add(t); entries.Add(e); }
+        return (tracks, entries);
+    }
+
+    /// <summary>«Прослушано 12 · обрывов 2 · кассету меняли 3».</summary>
+    private static string ArchiveLine(Hoditman.Core.Sound.TrackWear.Entry e)
+        => Tr.F(Resource.String.archive_line, e.Plays, e.AllTears, e.Changes);
+
+    /// <summary>Нажали на трек в архиве: слушать, что на нынешней кассете, вернуть одну из старых.</summary>
+    private void ArchiveMenu(int position, View row)
+    {
+        var e = _archive[position];
+        var items = new List<(string?, Action?)>
+        {
+            (Tr.S(Resource.String.archive_listen), () => PlayRequested?.Invoke(_tracks, position)),
+            (null, null),
+            (Tr.F(Resource.String.archive_now, e.Plays, e.Tears, e.Splices), null)
+        };
+        for (int i = 0; i < e.Old.Count; i++)
+        {
+            int index = i;
+            var tape = e.Old[i];
+            items.Add((Tr.F(Resource.String.archive_restore, tape.Retired.ToString("d"), tape.Plays, tape.Tears), () =>
+            {
+                _hub.Engine.Wear.Restore(e.Key, index);
+                _hub.ApplySound();
+                Refresh();
+            }));
+        }
+        Popups.ShowLight(row, items);
+    }
+
     private void OnRowClick(int position)
     {
         if (_grid) return;   // в сетке нажимается плитка, а не строка
+        if (InArchive) { if (position < _archive.Count && _list.GetChildAt(position - _list.FirstVisiblePosition) is { } row) ArchiveMenu(position, row); return; }
         if (_groups.Count > 0)
         {
             if (position < _groups.Count) Drill(_groups[position]);
@@ -634,6 +690,17 @@ public sealed class LibraryScreen
     /// <summary>Долгое нажатие на папку — как правый клик в Windows: убрать папку или очистить библиотеку.</summary>
     private void OnRowLongClick(int position, View row)
     {
+        if (InArchive && position < _archive.Count)
+        {
+            string key = _archive[position].Key;
+            Popups.ShowLight(row, new List<(string?, Action?)>
+            {
+                (Tr.S(Resource.String.archive_forget), () => { _hub.Engine.Wear.Forget(key); _hub.ApplySound(); Refresh(); }),
+                (null, null),
+                (Tr.S(Resource.String.files_not_deleted), null)
+            });
+            return;
+        }
         if (_grid || position >= _groups.Count) return;
         var group = _groups[position];
         if (group.Kind != GroupKind.Folder) return;
@@ -719,7 +786,8 @@ public sealed class LibraryScreen
                 var track = _s._tracks[position];
                 bool album = _s._drill is { Kind: GroupKind.Album };
                 line.Bind(track, PlayerHub.SameTrack(track, _s._hub.Current),
-                          album ? Hoditman.Core.Library.AlbumOrder.Label(track.Number, _s._tracks.Any(t => t.Number >= 2000)) : "");
+                          album ? Hoditman.Core.Library.AlbumOrder.Label(track.Number, _s._tracks.Any(t => t.Number >= 2000)) : "",
+                          _s.InArchive && position < _s._archive.Count ? ArchiveLine(_s._archive[position]) : null);
             }
             _s._dragger.Apply(line, position);
             return line;
@@ -788,7 +856,7 @@ public sealed class LibraryRow : FrameLayout
     }
 
     /// <param name="number">Номер в альбоме (пусто — не показывать).</param>
-    public void Bind(LibraryTrack track, bool current, string number = "")
+    public void Bind(LibraryTrack track, bool current, string number = "", string? note = null)
     {
         _thumb.Background = Skin.Round(unchecked((int)0xFF2A2A2A), 5);
         _initial.Visibility = ViewStates.Gone;
@@ -796,7 +864,7 @@ public sealed class LibraryRow : FrameLayout
         Images.LoadInto(_image, track.Cover, Skin.Dp(46), Assets.Bitmap("ui/no_track.png"));
         _title.Text = track.FileTitle;
         _title.SetTextColor(new Color(current ? Skin.Accent : Skin.Text));
-        _subtitle.Text = number.Length > 0 ? number + " · " + track.Subtitle : track.Subtitle;
+        _subtitle.Text = note ?? (number.Length > 0 ? number + " · " + track.Subtitle : track.Subtitle);
         _bars.Visibility = current ? ViewStates.Visible : ViewStates.Gone;
         _chevron.Visibility = ViewStates.Gone;
     }

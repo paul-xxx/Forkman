@@ -224,3 +224,11 @@ reel_desc|Tieni premuta una bobina: il nastro va più piano. Tienila a lungo e c
 track_torn|Nastro spezzato a {0}
 track_splices|Giunte: {0}
 splice_tape|Giuntare il nastro
+tab_archive|Archivio
+archive_line|Ascoltato {0} · spezzato {1} · nastro cambiato {2}
+archive_listen|Ascolta
+archive_now|Ora: ascoltato {0} · spezzato {1} · giunte {2}
+archive_restore|Rimetti il nastro del {0} (ascoltato {1} · spezzato {2})
+archive_forget|Rimuovi dall’archivio
+archive_empty|L’archivio è vuoto
+archive_empty_hint_win|Qui compaiono i brani con una storia del nastro: ascolti con l’usura attiva, rotture, giunte e nastri vecchi. Con il tasto destro rimetti un nastro vecchio o rimuovi il brano

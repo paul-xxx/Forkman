@@ -222,3 +222,11 @@ reel_desc|リールを長押しすると、テープがゆっくり進みます�
 track_torn|{0} でテープが切れました
 track_splices|つなぎ目：{0}
 splice_tape|テープをつなぐ
+tab_archive|アーカイブ
+archive_line|再生 {0} · 切断 {1} · テープ交換 {2}
+archive_listen|再生
+archive_now|現在：再生 {0} · 切断 {1} · つなぎ目 {2}
+archive_restore|{0} のテープに戻す（再生 {1} · 切断 {2}）
+archive_forget|アーカイブから削除
+archive_empty|アーカイブは空です
+archive_empty_hint_win|テープの履歴がある曲がここに表示されます：摩耗オン時の再生回数、切断、つなぎ目、古いテープ。曲を右クリックすると古いテープに戻したり削除したりできます

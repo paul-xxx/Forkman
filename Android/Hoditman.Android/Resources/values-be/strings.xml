@@ -184,4 +184,12 @@
     <string name="track_torn" formatted="false">Стужка парвалася на {0}</string>
     <string name="track_splices" formatted="false">Склеек: {0}</string>
     <string name="splice_tape" formatted="false">Скліць стужку</string>
+    <string name="tab_archive" formatted="false">Архіў</string>
+    <string name="archive_line" formatted="false">Праслухана {0} · абрываў {1} · касету мянялі {2}</string>
+    <string name="archive_listen" formatted="false">Слухаць</string>
+    <string name="archive_now" formatted="false">Цяпер: праслухана {0} · абрываў {1} · склеек {2}</string>
+    <string name="archive_restore" formatted="false">Вярнуць касету ад {0} (праслухана {1} · абрываў {2})</string>
+    <string name="archive_forget" formatted="false">Выдаліць з архіва</string>
+    <string name="archive_empty" formatted="false">Архіў пусты</string>
+    <string name="archive_empty_hint" formatted="false">Тут з\'явяцца песні з гісторыяй стужкі: праслухоўванні з уключаным «Зносам трэка», абрывы, склейкі і старыя касеты. Націсніце на песню, каб вярнуць старую касету, утрымлівайце, каб выдаліць</string>
 </resources>

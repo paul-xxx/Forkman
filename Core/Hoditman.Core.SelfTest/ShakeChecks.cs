@@ -207,6 +207,47 @@ internal static class ShakeChecks
             System.IO.Directory.Delete(folder, true);
         }
 
+        // архив: снятые кассеты, вернуть старую, удалить трек
+        {
+            string folder = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "hoditman-tapes-" + Guid.NewGuid().ToString("N"));
+            System.IO.Directory.CreateDirectory(folder);
+            string file = System.IO.Path.Combine(folder, "wear.json");
+            var wear = new TrackWear { Enabled = true, ScarsEnabled = true };
+            wear.Load(file);
+            wear.Begin("a|song", 10);
+            wear.Advance(6);                                      // одно прослушивание
+            wear.Tear(3);
+            wear.Splice();
+            wear.Tear(7);
+            wear.Renew();                                          // кассета со счётом 1, двумя обрывами, склейкой и обрывом → в архив
+            wear.Begin("a|song", 10);
+            wear.Advance(6);
+            wear.Advance(6);
+            wear.Begin("a|song", 10);
+            wear.Advance(6);                                       // новая кассета: прослушано 2
+            wear.Begin("b|other", 10);
+            wear.Renew();                                          // пустую кассету меняют впустую — не считается
+            wear.Flush();
+            var again = new TrackWear { ScarsEnabled = true };
+            again.Load(file);
+            var list = again.Archive();
+            var a = list.FirstOrDefault(e => e.Key == "a|song");
+            check("архив: трек, его счёт, обрывы и снятая кассета", list.Count == 1 && a is { Plays: 2, Tears: 0, AllTears: 2, Changes: 1, Old.Count: 1 }
+                && a.Old[0] is { Plays: 1, Tears: 2 } && a.Old[0].Scars.Count == 2, $"{list.Count} треков, {a}");
+            again.Begin("a|song", 10);
+            bool back = again.Restore("a|song", 0);
+            var b = again.Archive().First(e => e.Key == "a|song");
+            check("архив: вернули старую кассету — её счёт и дефекты в треке, нынешняя ушла в архив",
+                back && b.Plays == 1 && b.Torn && b.Splices == 1 && again.TornAt == 7 && again.Plays == 1 && b.Old.Count == 1 && b.Old[0].Plays == 2, $"{b}");
+            again.Forget("a|song");
+            again.Flush();
+            var third = new TrackWear();
+            third.Load(file);
+            third.Begin("a|song", 10);
+            check("архив: удалили трек — ничего не осталось и после перезапуска", again.Archive().Count == 0 && third.Archive().Count == 0 && third.Plays == 0 && third.TornAt is null, "");
+            System.IO.Directory.Delete(folder, true);
+        }
+
         // датчик: 50 отсчётов в секунду
         int Shakes(Func<double, double> a, double seconds, bool gravity = false)
         {

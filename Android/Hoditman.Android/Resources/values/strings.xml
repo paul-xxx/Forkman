@@ -180,4 +180,12 @@
     <string name="track_torn" formatted="false">Tape snapped at {0}</string>
     <string name="track_splices" formatted="false">Splices: {0}</string>
     <string name="splice_tape" formatted="false">Splice the tape</string>
+    <string name="tab_archive" formatted="false">Archive</string>
+    <string name="archive_line" formatted="false">Played {0} · snapped {1} · tape changed {2}</string>
+    <string name="archive_listen" formatted="false">Listen</string>
+    <string name="archive_now" formatted="false">Now: played {0} · snapped {1} · splices {2}</string>
+    <string name="archive_restore" formatted="false">Bring back the tape from {0} (played {1} · snapped {2})</string>
+    <string name="archive_forget" formatted="false">Remove from archive</string>
+    <string name="archive_empty" formatted="false">The archive is empty</string>
+    <string name="archive_empty_hint" formatted="false">Songs with a tape history show up here: plays while Track wear is on, snaps, splices and old tapes. Tap a song to bring back an old tape, press and hold to remove it</string>
 </resources>

@@ -224,3 +224,11 @@ reel_desc|Press and hold a reel and the tape runs slower. Hold it long and hard 
 track_torn|Tape snapped at {0}
 track_splices|Splices: {0}
 splice_tape|Splice the tape
+tab_archive|Archive
+archive_line|Played {0} · snapped {1} · tape changed {2}
+archive_listen|Listen
+archive_now|Now: played {0} · snapped {1} · splices {2}
+archive_restore|Bring back the tape from {0} (played {1} · snapped {2})
+archive_forget|Remove from archive
+archive_empty|The archive is empty
+archive_empty_hint_win|Songs with a tape history show up here: plays while Track wear is on, snaps, splices and old tapes. Right-click a song to bring back an old tape or remove it

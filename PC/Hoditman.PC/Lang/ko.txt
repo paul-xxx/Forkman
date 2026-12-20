@@ -222,3 +222,11 @@ reel_desc|릴을 길게 누르면 테이프가 느리게 갑니다. 오래 세�
 track_torn|{0}에서 테이프가 끊어졌습니다
 track_splices|이은 곳: {0}
 splice_tape|테이프 잇기
+tab_archive|보관함
+archive_line|재생 {0} · 끊김 {1} · 테이프 교체 {2}
+archive_listen|듣기
+archive_now|현재: 재생 {0} · 끊김 {1} · 이은 곳 {2}
+archive_restore|{0}의 테이프로 되돌리기 (재생 {1} · 끊김 {2})
+archive_forget|보관함에서 삭제
+archive_empty|보관함이 비어 있습니다
+archive_empty_hint_win|테이프 기록이 있는 곡이 여기에 표시됩니다: 마모를 켰을 때의 재생, 끊김, 이은 곳, 예전 테이프. 곡을 마우스 오른쪽 버튼으로 눌러 예전 테이프로 되돌리거나 삭제할 수 있습니다

@@ -178,4 +178,12 @@
     <string name="track_torn" formatted="false">{0}에서 테이프가 끊어졌습니다</string>
     <string name="track_splices" formatted="false">이은 곳: {0}</string>
     <string name="splice_tape" formatted="false">테이프 잇기</string>
+    <string name="tab_archive" formatted="false">보관함</string>
+    <string name="archive_line" formatted="false">재생 {0} · 끊김 {1} · 테이프 교체 {2}</string>
+    <string name="archive_listen" formatted="false">듣기</string>
+    <string name="archive_now" formatted="false">현재: 재생 {0} · 끊김 {1} · 이은 곳 {2}</string>
+    <string name="archive_restore" formatted="false">{0}의 테이프로 되돌리기 (재생 {1} · 끊김 {2})</string>
+    <string name="archive_forget" formatted="false">보관함에서 삭제</string>
+    <string name="archive_empty" formatted="false">보관함이 비어 있습니다</string>
+    <string name="archive_empty_hint" formatted="false">테이프 기록이 있는 곡이 여기에 표시됩니다: 마모를 켰을 때의 재생, 끊김, 이은 곳, 예전 테이프. 곡을 누르면 예전 테이프로 되돌릴 수 있고, 길게 누르면 삭제합니다</string>
 </resources>

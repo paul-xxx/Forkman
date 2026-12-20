@@ -228,3 +228,11 @@ reel_desc|Naciśnij i trzymaj szpulę: taśma zwalnia. Trzymaj długo i mocno, a
 track_torn|Taśma zerwana na {0}
 track_splices|Sklejenia: {0}
 splice_tape|Skleić taśmę
+tab_archive|Archiwum
+archive_line|Odsłuchano {0} · zerwań {1} · zmian kasety {2}
+archive_listen|Słuchaj
+archive_now|Teraz: odsłuchano {0} · zerwań {1} · sklejeń {2}
+archive_restore|Przywróć kasetę z {0} (odsłuchano {1} · zerwań {2})
+archive_forget|Usuń z archiwum
+archive_empty|Archiwum jest puste
+archive_empty_hint_win|Tu pojawią się utwory z historią taśmy: odsłuchy z włączonym zużyciem, zerwania, sklejenia i stare kasety. Prawym przyciskiem przywrócisz starą kasetę albo usuniesz utwór

@@ -180,4 +180,12 @@
     <string name="track_torn" formatted="false">Таспа {0} жерде үзілді</string>
     <string name="track_splices" formatted="false">Желімделген жерлер: {0}</string>
     <string name="splice_tape" formatted="false">Таспаны желімдеу</string>
+    <string name="tab_archive" formatted="false">Мұрағат</string>
+    <string name="archive_line" formatted="false">Тыңдалды {0} · үзілді {1} · кассета ауысты {2}</string>
+    <string name="archive_listen" formatted="false">Тыңдау</string>
+    <string name="archive_now" formatted="false">Қазір: тыңдалды {0} · үзілді {1} · желімделді {2}</string>
+    <string name="archive_restore" formatted="false">{0} күнгі кассетаны қайтару (тыңдалды {1} · үзілді {2})</string>
+    <string name="archive_forget" formatted="false">Мұрағаттан жою</string>
+    <string name="archive_empty" formatted="false">Мұрағат бос</string>
+    <string name="archive_empty_hint" formatted="false">Мұнда таспа тарихы бар әндер шығады: тректің тозуы қосулы кездегі тыңдаулар, үзілулер, желімдеулер және ескі кассеталар. Ескі кассетаны қайтару үшін әнді басыңыз, жою үшін басып тұрыңыз</string>
 </resources>

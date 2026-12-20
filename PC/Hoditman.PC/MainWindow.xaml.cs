@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -24,7 +24,7 @@ namespace Hoditman.PC;
 public partial class MainWindow : Window
 {
     private enum RepeatMode { Off, All, One }
-    private enum LibTab { Tracks, Albums, Artists, Folders, Favorites }
+    private enum LibTab { Tracks, Albums, Artists, Folders, Favorites, Archive }
 
     private static readonly string[] AudioExtensions =
     {
@@ -631,6 +631,7 @@ public partial class MainWindow : Window
              : sender == TabArtists ? LibTab.Artists
              : sender == TabFolders ? LibTab.Folders
              : sender == TabFavorites ? LibTab.Favorites
+             : sender == TabArchive ? LibTab.Archive
              : LibTab.Tracks;
         _drill = null;
         ShowLibraryView();
@@ -677,6 +678,7 @@ public partial class MainWindow : Window
                 LibTab.Artists => _artists,
                 LibTab.Folders => _folders,
                 LibTab.Favorites => FavoriteTracks(),
+                LibTab.Archive => _archived.Select(a => a.Track).ToList(),
                 _ => _sortedTracks
             };
         }
@@ -699,11 +701,10 @@ public partial class MainWindow : Window
         }
         else
         {
-            LibraryEmptyText.Text = _tab == LibTab.Favorites && !noLibrary ? Loc.T("no_favorites") : Loc.T("library_empty");
-            LibraryEmptyHint.Text = _tab == LibTab.Favorites && !noLibrary
-                ? Loc.T("favorites_hint_win")
-                : Loc.T("library_empty_hint_win");
-            LibraryEmptyButton.Visibility = _tab == LibTab.Favorites && !noLibrary ? Visibility.Collapsed : Visibility.Visible;
+            bool own = _tab is LibTab.Favorites or LibTab.Archive && !noLibrary;
+            LibraryEmptyText.Text = !own ? Loc.T("library_empty") : _tab == LibTab.Archive ? Loc.T("archive_empty") : Loc.T("no_favorites");
+            LibraryEmptyHint.Text = !own ? Loc.T("library_empty_hint_win") : _tab == LibTab.Archive ? Loc.T("archive_empty_hint_win") : Loc.T("favorites_hint_win");
+            LibraryEmptyButton.Visibility = own ? Visibility.Collapsed : Visibility.Visible;
         }
 
         if (!animate) return;
@@ -845,12 +846,57 @@ public partial class MainWindow : Window
     }
 
     /// <summary>Правая кнопка по папке: убрать её из библиотеки или очистить библиотеку целиком.</summary>
+    private List<(LibraryTrack Track, Hoditman.Core.Sound.TrackWear.Entry Entry)> _archived = new();
+
+    /// <summary>Треки с историей плёнки; трек ищется в библиотеке по тому же ключу, что у износа.</summary>
+    private List<(LibraryTrack, Hoditman.Core.Sound.TrackWear.Entry)> Archived()
+    {
+        var byKey = new Dictionary<string, LibraryTrack>(StringComparer.Ordinal);
+        foreach (var t in _sortedTracks.Concat(_items))          // и треки, открытые мимо библиотеки
+        {
+            byKey.TryAdd(Hoditman.Core.Sound.TrackWear.KeyOf(t.Artist, t.HasTags ? t.Title : "", t.Path), t);
+            byKey.TryAdd(Hoditman.Core.Sound.TrackWear.KeyOf(t.Artist, t.Title, t.Path), t);      // теги ещё не прочитаны: название — из имени файла
+            byKey.TryAdd(Hoditman.Core.Sound.TrackWear.KeyOf("", "", t.Path), t);
+        }
+        return _engine.Wear.Archive().Where(e => byKey.ContainsKey(e.Key)).Select(e => (byKey[e.Key], e)).ToList();
+    }
+
+    /// <summary>Правая кнопка по треку в архиве: что на нынешней кассете, вернуть старую, удалить из архива.</summary>
+    private void ArchiveMenu(ListBoxItem container, LibraryTrack track)
+    {
+        int at = _archived.FindIndex(a => a.Track == track);
+        if (at < 0) return;
+        var e = _archived[at].Entry;
+        var menu = new ContextMenu();
+        menu.Items.Add(new MenuItem { Header = Loc.F("archive_now", e.Plays, e.Tears, e.Splices), IsEnabled = false });
+        for (int i = 0; i < e.Old.Count; i++)
+        {
+            int index = i;
+            var tape = e.Old[i];
+            var item = new MenuItem { Header = Loc.F("archive_restore", tape.Retired.ToString("d"), tape.Plays, tape.Tears) };
+            item.Click += (_, _) => { _engine.Wear.Restore(e.Key, index); _engine.ApplySettings(); RefreshLibraryView(); };
+            menu.Items.Add(item);
+        }
+        menu.Items.Add(new Separator());
+        var forget = new MenuItem { Header = Loc.T("archive_forget") };
+        forget.Click += (_, _) => { _engine.Wear.Forget(e.Key); _engine.ApplySettings(); RefreshLibraryView(); };
+        menu.Items.Add(forget);
+        menu.PlacementTarget = container;
+        menu.IsOpen = true;
+    }
+
     private void LibraryList_RightClick(object sender, MouseButtonEventArgs e)
     {
         if (sender is not ListBox list || e.OriginalSource is not DependencyObject source) return;
         ListBoxItem? container;
         try { container = ItemsControl.ContainerFromElement(list, source) as ListBoxItem; }
         catch (Exception) { return; }
+        if (_tab == LibTab.Archive && _drill is null && container?.DataContext is LibraryTrack archived)
+        {
+            ArchiveMenu(container, archived);
+            e.Handled = true;
+            return;
+        }
         if (container?.DataContext is not LibraryGroup { Kind: GroupKind.Folder, Tracks.Count: > 0 } group) return;
 
         string folder = group.Tracks[0].Folder;
@@ -975,6 +1021,16 @@ public partial class MainWindow : Window
     private void ShowPlaces()
     {
         foreach (var t in _placed) t.Place = "";
+        _archived = new();
+        if (_drill is null && _tab == LibTab.Archive)
+        {
+            // архив: вместо номера — что было с плёнкой
+            _archived = Archived();
+            _placed = _archived.Select(a => a.Track).ToList();
+            foreach (var (track, e) in _archived) track.Place = Loc.F("archive_line", e.Plays, e.AllTears, e.Changes);
+            OrderResetButton.Visibility = Visibility.Collapsed;
+            return;
+        }
         _placed = _drill is { Kind: GroupKind.Album } album ? album.Tracks.ToList() : new List<LibraryTrack>();
         bool discs = _placed.Any(t => t.Number >= 2000);
         foreach (var t in _placed) t.Place = Hoditman.Core.Library.AlbumOrder.Label(t.Number, discs);
@@ -1640,9 +1696,9 @@ public partial class MainWindow : Window
         Cassette.SetPlayState(PlayState.Paused);
     }
 
-    private void Prev_Click(object sender, RoutedEventArgs e) => StepTrack(-1);
+    private void Prev_Click(object sender, RoutedEventArgs e) { if (!StepCassette(-1)) StepTrack(-1); }
 
-    private void Next_Click(object sender, RoutedEventArgs e) => StepTrack(1);
+    private void Next_Click(object sender, RoutedEventArgs e) { if (!StepCassette(1)) StepTrack(1); }
 
     private void StepTrack(int direction)
     {
@@ -2419,7 +2475,7 @@ public partial class MainWindow : Window
     public void ShowLibraryForTest(int tab)
     {
         ShowPlayer(false, animate: false);
-        var tabs = new[] { TabTracks, TabAlbums, TabArtists, TabFolders, TabFavorites };
+        var tabs = new[] { TabTracks, TabAlbums, TabArtists, TabFolders, TabFavorites, TabArchive };
         tabs[Math.Clamp(tab, 0, tabs.Length - 1)].IsChecked = true;
         LibraryContent.BeginAnimation(OpacityProperty, null);
         LibraryContent.Opacity = 1;

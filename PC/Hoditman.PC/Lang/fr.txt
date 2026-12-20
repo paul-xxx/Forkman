@@ -224,3 +224,11 @@ reel_desc|Appuyez sur une bobine et maintenez : la bande ralentit. Maintenez lon
 track_torn|Bande cassée à {0}
 track_splices|Collages : {0}
 splice_tape|Recoller la bande
+tab_archive|Archives
+archive_line|Écouté {0} · cassé {1} · cassette changée {2}
+archive_listen|Écouter
+archive_now|Actuelle : écouté {0} · cassé {1} · collages {2}
+archive_restore|Remettre la cassette du {0} (écouté {1} · cassé {2})
+archive_forget|Retirer des archives
+archive_empty|Les archives sont vides
+archive_empty_hint_win|Ici apparaissent les morceaux qui ont une histoire de bande : écoutes avec l’usure activée, cassures, collages et anciennes cassettes. Clic droit sur un morceau pour remettre une ancienne cassette ou le retirer

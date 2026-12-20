@@ -45,6 +45,9 @@ public sealed class CassetteControls : FrameLayout
     public bool HasLyrics { set => _lyrics.Visibility = value ? ViewStates.Visible : ViewStates.Gone; }
     public event Action<View>? MenuRequested;
 
+    /// <summary>«Назад»/«вперёд»: экран сам решает, как сменить кассету.</summary>
+    public event Action<int>? StepRequested;
+
     public CassetteControls(Context context) : base(context)
     {
         Clickable = true;
@@ -65,9 +68,9 @@ public sealed class CassetteControls : FrameLayout
         _play = new IconButton(context, "play", 64);
         _play.Clicked += () => { _hub.TogglePlay(); Update(); };
         _prev = new IconButton(context, "prev", 48);
-        _prev.Clicked += () => _hub.Previous();
+        _prev.Clicked += () => { if (StepRequested is { } step) step(-1); else _hub.Previous(); };
         _next = new IconButton(context, "next", 48);
-        _next.Clicked += () => _hub.Next();
+        _next.Clicked += () => { if (StepRequested is { } step) step(1); else _hub.Next(); };
         _repeat = new IconButton(context, "repeat_all", 36);
         _repeat.Clicked += () => { _hub.CycleRepeat(); Update(); };
         _shuffle = new IconButton(context, "shuffle", 36);

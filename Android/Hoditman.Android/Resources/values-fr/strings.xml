@@ -180,4 +180,12 @@
     <string name="track_torn" formatted="false">Bande cassée à {0}</string>
     <string name="track_splices" formatted="false">Collages : {0}</string>
     <string name="splice_tape" formatted="false">Recoller la bande</string>
+    <string name="tab_archive" formatted="false">Archives</string>
+    <string name="archive_line" formatted="false">Écouté {0} · cassé {1} · cassette changée {2}</string>
+    <string name="archive_listen" formatted="false">Écouter</string>
+    <string name="archive_now" formatted="false">Actuelle : écouté {0} · cassé {1} · collages {2}</string>
+    <string name="archive_restore" formatted="false">Remettre la cassette du {0} (écouté {1} · cassé {2})</string>
+    <string name="archive_forget" formatted="false">Retirer des archives</string>
+    <string name="archive_empty" formatted="false">Les archives sont vides</string>
+    <string name="archive_empty_hint" formatted="false">Ici apparaissent les morceaux qui ont une histoire de bande : écoutes avec l’usure activée, cassures, collages et anciennes cassettes. Touchez un morceau pour remettre une ancienne cassette, maintenez pour le retirer</string>
 </resources>

@@ -180,4 +180,12 @@
     <string name="track_torn" formatted="false">Fita arrebentada em {0}</string>
     <string name="track_splices" formatted="false">Emendas: {0}</string>
     <string name="splice_tape" formatted="false">Emendar a fita</string>
+    <string name="tab_archive" formatted="false">Arquivo</string>
+    <string name="archive_line" formatted="false">Ouvida {0} · arrebentou {1} · fita trocada {2}</string>
+    <string name="archive_listen" formatted="false">Ouvir</string>
+    <string name="archive_now" formatted="false">Agora: ouvida {0} · arrebentou {1} · emendas {2}</string>
+    <string name="archive_restore" formatted="false">Trazer de volta a fita de {0} (ouvida {1} · arrebentou {2})</string>
+    <string name="archive_forget" formatted="false">Remover do arquivo</string>
+    <string name="archive_empty" formatted="false">O arquivo está vazio</string>
+    <string name="archive_empty_hint" formatted="false">Aqui aparecem as músicas com histórico de fita: audições com o desgaste ligado, rupturas, emendas e fitas antigas. Toque numa música para trazer de volta uma fita antiga, segure para removê-la</string>
 </resources>

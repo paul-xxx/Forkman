@@ -36,6 +36,7 @@ Looking for the old WALKMAN build? It is still there: [v0.2.0.14](https://github
 ## Player
 
 - Library by tracks, albums, artists, folders and favorites, with search.
+- The Archive tab, after Favorites, keeps the tape history of each song: how many times it was played (counted while Track wear is on), how many times the tape snapped, how many times the tape was changed, and the old tapes. Tap a song to bring back one of its old tapes, press and hold to remove it from the archive. On Windows both are in the right-click menu.
 - Albums follow the track numbers in the tags. Hold a track in the queue or in an album to lift it and drag it up or down; "By number" brings the album order back.
 - Plays MP3, FLAC, WAV, M4A, AAC, OGG and Opus on both platforms. The Windows version also opens AIFF, WMA, APE and DSD (DSF, DFF).
 - Drag the cover sideways to change the track, drag it down to go back to the library. Tap the cover to turn it into a cassette.
@@ -47,7 +48,7 @@ Looking for the old WALKMAN build? It is still there: [v0.2.0.14](https://github
 
 Windows only: direct output to the sound card that bypasses the system mixer (WASAPI exclusive), and the current track in your Discord profile. For Discord covers the player sends the artist and the album to iTunes and Deezer. Both the Discord status and the cover search can be turned off in the settings.
 
-Android only: background playback with controls in the notification, on the lock screen and on the headset, and a choice of which folders appear in the library.
+Android only: background playback with controls in the notification, on the lock screen and on the headset, a choice of which folders appear in the library, and a swipe left or right to move between the library pages. FLAC is played by the player's own decoder, because the system decoders on some phones cut off the end of a track.
 
 ## Sound
 
@@ -69,7 +70,12 @@ Android only: background playback with controls in the notification, on the lock
 
 Effects can be combined.
 
-There is also an experiment in the settings: shake the phone (or shake the cassette with the mouse) and the tape gets chewed. The spot stays damaged in that song until you put in a new tape.
+The settings also have an Experiments section:
+
+- Shake the phone: a light shake slows the tape, a hard one chews it. On Windows, grab the cover or the cassette with the mouse and shake it from side to side. The chewed spot stays in that song until you put in a new tape.
+- Hold a reel with a finger or the mouse and the tape slows down. Hold it long and hard and the tape snaps: you hear the snap, then silence, and one reel spins on its own. Splice the tape in Sound adjustment → Track wear; the splice leaves a small dip in the sound.
+
+Both work only while a track is playing, and not in Direct.
 
 ## Which cassette you get
 

@@ -199,6 +199,18 @@ public partial class MainWindow
         UpdateTransport();
         Check(!Cassette.Torn, "склеили — катушки снова крутятся вместе");
         _engine.Wear.Renew();
+        // архив: снятая кассета видна во вкладке, её можно вернуть, трек можно удалить
+        TabArchive.IsChecked = true;
+        await Task.Delay(300);
+        var shown = LibraryList.ItemsSource as IList<LibraryTrack>;
+        var entry = _engine.Wear.Archive().FirstOrDefault(x => x.Key == _engine.Wear.CurrentKey);
+        string places = string.Join(" | ", shown?.Select(s => s.Title + ": " + s.Place) ?? Array.Empty<string>());
+        Check(shown is { Count: 2 } && shown.All(s => s.Place.Length > 0) && entry is { Old.Count: >= 1 } && entry.Old[0].Tears == 1, $"архив: треки с историей плёнки во вкладке ({places}; в библиотеке {_sortedTracks.Count}: {string.Join(", ", _sortedTracks.Take(3).Select(s => Hoditman.Core.Sound.TrackWear.KeyOf(s.Artist, s.Title, s.Path)))}; source {LibraryList.ItemsSource?.GetType().Name}, tab {_tab})");
+        Check(_engine.Wear.Restore(entry!.Key, 0) && _engine.Wear.TornAt is null && _engine.Wear.SpliceCount == 1, "архив: старая кассета вернулась вместе со склейкой");
+        _engine.Wear.Forget(entry.Key);
+        RefreshLibraryView();
+        Check((LibraryList.ItemsSource as IList<LibraryTrack>)?.Count == 1 && _engine.Wear.Archive().All(x => x.Key != entry.Key), "архив: трек удалён из архива");
+        TabTracks.IsChecked = true;
         Settings.ReelTouch = false;
         SaveSettings();
         _engine.Settings.DirectSource = true;

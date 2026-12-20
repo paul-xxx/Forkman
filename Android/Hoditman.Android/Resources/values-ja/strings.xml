@@ -178,4 +178,12 @@
     <string name="track_torn" formatted="false">{0} でテープが切れました</string>
     <string name="track_splices" formatted="false">つなぎ目：{0}</string>
     <string name="splice_tape" formatted="false">テープをつなぐ</string>
+    <string name="tab_archive" formatted="false">アーカイブ</string>
+    <string name="archive_line" formatted="false">再生 {0} · 切断 {1} · テープ交換 {2}</string>
+    <string name="archive_listen" formatted="false">再生</string>
+    <string name="archive_now" formatted="false">現在：再生 {0} · 切断 {1} · つなぎ目 {2}</string>
+    <string name="archive_restore" formatted="false">{0} のテープに戻す（再生 {1} · 切断 {2}）</string>
+    <string name="archive_forget" formatted="false">アーカイブから削除</string>
+    <string name="archive_empty" formatted="false">アーカイブは空です</string>
+    <string name="archive_empty_hint" formatted="false">テープの履歴がある曲がここに表示されます：摩耗オン時の再生回数、切断、つなぎ目、古いテープ。曲をタップすると古いテープに戻せます。長押しで削除します</string>
 </resources>

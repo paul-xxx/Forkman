@@ -180,4 +180,12 @@
     <string name="track_torn" formatted="false">Bant {0} noktasında koptu</string>
     <string name="track_splices" formatted="false">Yapıştırma: {0}</string>
     <string name="splice_tape" formatted="false">Bandı yapıştır</string>
+    <string name="tab_archive" formatted="false">Arşiv</string>
+    <string name="archive_line" formatted="false">Dinlendi {0} · koptu {1} · kaset değişti {2}</string>
+    <string name="archive_listen" formatted="false">Dinle</string>
+    <string name="archive_now" formatted="false">Şimdi: dinlendi {0} · koptu {1} · yapıştırma {2}</string>
+    <string name="archive_restore" formatted="false">{0} tarihli kaseti geri getir (dinlendi {1} · koptu {2})</string>
+    <string name="archive_forget" formatted="false">Arşivden kaldır</string>
+    <string name="archive_empty" formatted="false">Arşiv boş</string>
+    <string name="archive_empty_hint" formatted="false">Bant geçmişi olan şarkılar burada görünür: aşınma açıkken dinlemeler, kopmalar, yapıştırmalar ve eski kasetler. Eski bir kaseti geri getirmek için şarkıya dokunun, kaldırmak için basılı tutun</string>
 </resources>

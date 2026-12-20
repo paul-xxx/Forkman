@@ -328,6 +328,21 @@ public partial class MainWindow
             AnimateSideOpacity(1, 260);
             return;
         }
+        ThrowTrack(direction);
+    }
+
+    /// <summary>Кнопки «назад»/«вперёд» на экране кассеты: кассета уезжает и меняется так же, как при свайпе.</summary>
+    private bool StepCassette(int direction)
+    {
+        if (!_cassetteScreen || _lyricsShown || !_playerOpen || _commitSwipe is not null || !CanStep(direction)) return false;
+        ThrowTrack(direction);
+        return true;
+    }
+
+    /// <summary>Нынешняя кассета уезжает в сторону; на её место въедет новый трек.</summary>
+    private void ThrowTrack(int direction)
+    {
+        var shift = SideShift;
         _commitSwipe = () =>
         {
             _swiped = direction;

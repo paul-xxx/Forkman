@@ -180,4 +180,12 @@
     <string name="track_torn" formatted="false">Band gerissen bei {0}</string>
     <string name="track_splices" formatted="false">Klebestellen: {0}</string>
     <string name="splice_tape" formatted="false">Band kleben</string>
+    <string name="tab_archive" formatted="false">Archiv</string>
+    <string name="archive_line" formatted="false">Gehört {0} · gerissen {1} · Kassette getauscht {2}</string>
+    <string name="archive_listen" formatted="false">Anhören</string>
+    <string name="archive_now" formatted="false">Jetzt: gehört {0} · gerissen {1} · Klebestellen {2}</string>
+    <string name="archive_restore" formatted="false">Kassette vom {0} zurückholen (gehört {1} · gerissen {2})</string>
+    <string name="archive_forget" formatted="false">Aus dem Archiv entfernen</string>
+    <string name="archive_empty" formatted="false">Das Archiv ist leer</string>
+    <string name="archive_empty_hint" formatted="false">Hier erscheinen Titel mit einer Bandgeschichte: Wiedergaben bei eingeschalteter Abnutzung, Risse, Klebestellen und alte Kassetten. Tippen, um eine alte Kassette zurückzuholen, gedrückt halten, um den Titel zu entfernen</string>
 </resources>

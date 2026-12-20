@@ -180,4 +180,12 @@
     <string name="track_torn" formatted="false">टेप {0} पर टूटी</string>
     <string name="track_splices" formatted="false">जोड़: {0}</string>
     <string name="splice_tape" formatted="false">टेप जोड़ें</string>
+    <string name="tab_archive" formatted="false">संग्रह</string>
+    <string name="archive_line" formatted="false">सुना {0} · टूटी {1} · टेप बदली {2}</string>
+    <string name="archive_listen" formatted="false">सुनें</string>
+    <string name="archive_now" formatted="false">अभी: सुना {0} · टूटी {1} · जोड़ {2}</string>
+    <string name="archive_restore" formatted="false">{0} वाली टेप वापस लगाएँ (सुना {1} · टूटी {2})</string>
+    <string name="archive_forget" formatted="false">संग्रह से हटाएँ</string>
+    <string name="archive_empty" formatted="false">संग्रह खाली है</string>
+    <string name="archive_empty_hint" formatted="false">टेप के इतिहास वाले गाने यहाँ दिखेंगे: घिसाव चालू रहते सुने गए, टूटना, जोड़ और पुरानी टेपें। पुरानी टेप वापस लगाने के लिए गाने पर टैप करें, हटाने के लिए दबाए रखें</string>
 </resources>

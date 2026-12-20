@@ -224,3 +224,11 @@ reel_desc|Bir makaraya basılı tutun: bant yavaşlar. Uzun ve sıkı tutarsanı
 track_torn|Bant {0} noktasında koptu
 track_splices|Yapıştırma: {0}
 splice_tape|Bandı yapıştır
+tab_archive|Arşiv
+archive_line|Dinlendi {0} · koptu {1} · kaset değişti {2}
+archive_listen|Dinle
+archive_now|Şimdi: dinlendi {0} · koptu {1} · yapıştırma {2}
+archive_restore|{0} tarihli kaseti geri getir (dinlendi {1} · koptu {2})
+archive_forget|Arşivden kaldır
+archive_empty|Arşiv boş
+archive_empty_hint_win|Bant geçmişi olan şarkılar burada görünür: aşınma açıkken dinlemeler, kopmalar, yapıştırmalar ve eski kasetler. Sağ tıklayarak eski bir kaseti geri getirebilir ya da şarkıyı kaldırabilirsiniz

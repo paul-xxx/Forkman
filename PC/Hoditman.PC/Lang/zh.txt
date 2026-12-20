@@ -222,3 +222,11 @@ reel_desc|按住一个磁带轮，磁带会走得更慢。用力按住太久，�
 track_torn|磁带在 {0} 处断了
 track_splices|接头：{0}
 splice_tape|接好磁带
+tab_archive|档案
+archive_line|已听 {0} · 断带 {1} · 换带 {2}
+archive_listen|播放
+archive_now|当前：已听 {0} · 断带 {1} · 接头 {2}
+archive_restore|换回 {0} 的磁带（已听 {1} · 断带 {2}）
+archive_forget|从档案中删除
+archive_empty|档案是空的
+archive_empty_hint_win|这里会显示有磁带记录的歌曲：开启磨损时的播放次数、断带、接头和旧磁带。右键点击歌曲可换回旧磁带或将其删除

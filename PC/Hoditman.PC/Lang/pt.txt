@@ -224,3 +224,11 @@ reel_desc|Toque e segure um carretel: a fita anda mais devagar. Segure por muito
 track_torn|Fita arrebentada em {0}
 track_splices|Emendas: {0}
 splice_tape|Emendar a fita
+tab_archive|Arquivo
+archive_line|Ouvida {0} · arrebentou {1} · fita trocada {2}
+archive_listen|Ouvir
+archive_now|Agora: ouvida {0} · arrebentou {1} · emendas {2}
+archive_restore|Trazer de volta a fita de {0} (ouvida {1} · arrebentou {2})
+archive_forget|Remover do arquivo
+archive_empty|O arquivo está vazio
+archive_empty_hint_win|Aqui aparecem as músicas com histórico de fita: audições com o desgaste ligado, rupturas, emendas e fitas antigas. Com o botão direito você traz de volta uma fita antiga ou remove a música

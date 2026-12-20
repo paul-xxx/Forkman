@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -103,8 +104,10 @@ public sealed class TrackWear
             if (!_scars.TryGetValue(_key, out var list)) _scars[_key] = list = new List<Scar>();
             list.RemoveAll(s => s.Kind == Torn);
             list.Add(new Scar(Math.Round(Math.Max(0, at), 2), 1, Torn));
+            HistoryOf(_key).Tears++;
             Volatile.Write(ref _here, list.ToArray());
             SaveScars();
+            SaveHistory();
         }
     }
 
@@ -122,6 +125,110 @@ public sealed class TrackWear
             return true;
         }
     }
+
+    // ─── архив кассет ──────────────────────────────────────────────────────
+    /// <summary>Снятая кассета трека: когда поставили и сняли, сколько слушали, сколько рвалась, её дефекты.</summary>
+    public sealed record Tape(DateTime Since, DateTime Retired, int Plays, int Tears, List<Scar> Scars);
+
+    /// <summary>История трека: обрывы текущей кассеты, сколько раз меняли, снятые кассеты (новые первыми).</summary>
+    public sealed class History
+    {
+        public DateTime Since { get; set; } = DateTime.Now;
+        public int Tears { get; set; }
+        public int Changes { get; set; }
+        public List<Tape> Old { get; set; } = new();
+    }
+
+    /// <summary>Строка архива: трек и всё про его плёнку.</summary>
+    public sealed record Entry(string Key, int Plays, int Tears, int AllTears, int Changes, int Scars, int Splices, bool Torn, DateTime Since, IReadOnlyList<Tape> Old);
+
+    private Dictionary<string, History> _history = new(StringComparer.Ordinal);
+    private string? HistoryFile => _file is null ? null : Path.Combine(Path.GetDirectoryName(_file) ?? "", "tapes.json");
+
+    private History HistoryOf(string key)
+    {
+        if (!_history.TryGetValue(key, out var h)) _history[key] = h = new History();
+        return h;
+    }
+
+    /// <summary>Треки, у которых есть история плёнки: сначала те, что слушали больше.</summary>
+    public List<Entry> Archive()
+    {
+        lock (_gate)
+        {
+            var keys = new HashSet<string>(_plays.Keys, StringComparer.Ordinal);
+            keys.UnionWith(_scars.Where(s => s.Value.Count > 0).Select(s => s.Key));
+            keys.UnionWith(_history.Where(h => h.Value.Old.Count > 0 || h.Value.Tears > 0 || h.Value.Changes > 0).Select(h => h.Key));
+            return keys.Select(EntryOf).OrderByDescending(e => e.Plays + e.Old.Sum(o => o.Plays)).ThenBy(e => e.Key, StringComparer.Ordinal).ToList();
+        }
+    }
+
+    private Entry EntryOf(string key)
+    {
+        int plays = _plays.TryGetValue(key, out int n) ? n : 0;
+        var scars = _scars.TryGetValue(key, out var list) ? list : new List<Scar>();
+        var h = _history.TryGetValue(key, out var found) ? found : new History();
+        return new Entry(key, plays, h.Tears, h.Tears + h.Old.Sum(o => o.Tears), h.Changes, scars.Count(s => s.Kind is null),
+            scars.Count(s => s.Kind == Spliced), scars.Any(s => s.Kind == Torn), h.Since, h.Old.ToList());
+    }
+
+    /// <summary>Кассета пустая: её не слушали и на ней нет следов.</summary>
+    private bool Blank(string key)
+        => !(_plays.TryGetValue(key, out int n) && n > 0) && !(_scars.TryGetValue(key, out var s) && s.Count > 0)
+           && !(_history.TryGetValue(key, out var h) && h.Tears > 0);
+
+    /// <summary>Снять текущую кассету трека в архив (пустую — просто выбросить).</summary>
+    private void Retire(string key)
+    {
+        var h = HistoryOf(key);
+        if (!Blank(key))
+            h.Old.Insert(0, new Tape(h.Since, DateTime.Now, _plays.TryGetValue(key, out int n) ? n : 0, h.Tears,
+                _scars.TryGetValue(key, out var s) ? s.ToList() : new List<Scar>()));
+        _plays.Remove(key);
+        _scars.Remove(key);
+        h.Tears = 0;
+        h.Since = DateTime.Now;
+    }
+
+    /// <summary>Вернуть в трек старую кассету: текущая уходит в архив, со старой возвращаются её счёт и дефекты.</summary>
+    public bool Restore(string key, int index)
+    {
+        lock (_gate)
+        {
+            if (!_history.TryGetValue(key, out var h) || index < 0 || index >= h.Old.Count) return false;
+            var tape = h.Old[index];
+            h.Old.RemoveAt(index);
+            Retire(key);
+            if (tape.Plays > 0) _plays[key] = tape.Plays;
+            if (tape.Scars.Count > 0) _scars[key] = tape.Scars.ToList();
+            h.Tears = tape.Tears;
+            h.Since = tape.Since;
+            Changed(key);
+            return true;
+        }
+    }
+
+    /// <summary>Удалить трек из архива: ни счёта, ни дефектов, ни старых кассет.</summary>
+    public void Forget(string key)
+    {
+        lock (_gate)
+        {
+            _plays.Remove(key);
+            _scars.Remove(key);
+            _history.Remove(key);
+            Changed(key);
+        }
+    }
+
+    private void Changed(string key)
+    {
+        if (key == _key) Volatile.Write(ref _here, _scars.TryGetValue(key, out var s) ? s.ToArray() : Array.Empty<Scar>());
+        Save();
+        SaveScars();
+        SaveHistory();
+    }
+
+    private void SaveHistory() => Write(HistoryFile, JsonSerializer.Serialize(_history, Json));
 
     private string? ScarFile => _file is null ? null : Path.Combine(Path.GetDirectoryName(_file) ?? "", "chewed.json");
 
@@ -149,6 +256,13 @@ public sealed class TrackWear
                 if (ScarFile is { } scars && File.Exists(scars)
                     && JsonSerializer.Deserialize<Dictionary<string, List<Scar>>>(File.ReadAllText(scars)) is { } saved)
                     _scars = new Dictionary<string, List<Scar>>(saved, StringComparer.Ordinal);
+            }
+            catch (Exception) { }
+            try
+            {
+                if (HistoryFile is { } tapes && File.Exists(tapes)
+                    && JsonSerializer.Deserialize<Dictionary<string, History>>(File.ReadAllText(tapes)) is { } saved)
+                    _history = new Dictionary<string, History>(saved, StringComparer.Ordinal);
             }
             catch (Exception) { }
         }
@@ -193,9 +307,11 @@ public sealed class TrackWear
     {
         lock (_gate)
         {
-            if (_plays.Remove(_key)) Save();
-            Volatile.Write(ref _here, Array.Empty<Scar>());
-            if (_scars.Remove(_key)) SaveScars();
+            if (_key.Length == 0) return;
+            bool blank = Blank(_key);
+            Retire(_key);
+            if (!blank) HistoryOf(_key).Changes++;          // пустую кассету на пустую не меняют
+            Changed(_key);
         }
     }
 
