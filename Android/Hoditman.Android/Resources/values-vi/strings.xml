@@ -169,4 +169,8 @@
     <string name="join_seconds" formatted="false">{0} giây</string>
     <string name="join_albums" formatted="false">Không trộn album</string>
     <string name="join_albums_hint" formatted="false">Các bài liền nhau trong một album phát liền mạch</string>
+    <string name="sec_experiments" formatted="false">THỬ NGHIỆM</string>
+    <string name="shake_title" formatted="false">Lắc là băng bị cuốn</string>
+    <string name="shake_desc" formatted="false">Lắc điện thoại khi trình phát đang mở và đang phát. Không có tác dụng ở chế độ Direct. Chỗ bị nhăn ở lại trong bài đó cho đến khi thay băng mới: cài đặt âm thanh, thẻ độ mòn</string>
+    <string name="track_scars" formatted="false">Chỗ băng bị nhăn: {0}</string>
 </resources>

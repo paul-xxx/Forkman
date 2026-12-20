@@ -213,3 +213,7 @@ join_length|크로스페이드 길이
 join_seconds|{0}초
 join_albums|앨범은 겹치지 않기
 join_albums_hint|같은 앨범의 이어진 곡은 끊김 없이 재생합니다
+sec_experiments|실험 기능
+shake_title|흔들면 테이프가 씹힘
+shake_desc|커버나 카세트를 마우스로 잡고 좌우로 흔드세요. Direct에서는 작동하지 않습니다. 손상된 곳은 새 테이프로 바꿀 때까지 그 곡에 남습니다: 사운드 설정의 마모 카드 
+track_scars|손상된 곳: {0}

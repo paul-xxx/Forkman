@@ -609,7 +609,10 @@ public sealed class AudioEngine : IDisposable
 #if TESTBUILD
             Tap?.Invoke(_block, frames);
 #endif
+            double to = run.Join.Position / (double)SampleRate, from = Math.Max(0, to - frames / (double)SampleRate);
+            Wear.Approach(_chain.Chew, from, to);
             _chain.ProcessInterleaved(_block.AsSpan(0, frames * Channels));
+            Wear.Remember(_chain.Chew, from);
             if (Wear.Advance(frames / (double)SampleRate)) _chain.Tape.Plays = Wear.Plays;
             // уровни для полосок — до регулятора громкости: индикатор показывает музыку, а не ползунок
             MeasureBands(_block, frames);

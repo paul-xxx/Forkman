@@ -147,6 +147,7 @@ public sealed class PlayerHub
         Engine.Ended += (_, _) => main.Post(OnTrackEnded);
         Engine.Advanced += feed => main.Post(() => OnAdvanced(feed));
         Engine.SetJoin(Settings.Join, Settings.CrossfadeSeconds);
+        Engine.Wear.ScarsEnabled = Settings.ShakeChews;
         // следующий трек готовится и при выключенном экране: такт — от самого звука, раз в полсекунды
         Engine.PositionChanged += (_, _) =>
         {
@@ -916,6 +917,24 @@ public sealed class PlayerHub
     {
         CassetteScreen = on;
         SaveSession();
+    }
+
+    // ─── эксперименты ────────────────────────────────────────────────────────
+    /// <summary>Тряхнули: плёнку зажевало (0…1).</summary>
+    public event Action<float>? Chewed;
+
+    public void SetShake(bool on)
+    {
+        Settings.ShakeChews = on;
+        Engine.Wear.ScarsEnabled = on;
+        SaveSession();
+    }
+
+    public void Shock(float power)
+    {
+        if (!Settings.ShakeChews || !Engine.IsPlaying || Sound.DirectSource || Engine.Chain.Chew.Active) return;
+        Engine.Chain.Chew.Shock(power);
+        Chewed?.Invoke(power);
     }
 
     // ─── громкость ───────────────────────────────────────────────────────────

@@ -48,6 +48,43 @@ public static class TestHooks
         }
         if (run == "tail") await Task.Run(Tails);
         if (run == "flac") await Task.Run(() => Flacs(hub));
+        if (run == "shake")
+        {
+            hub.SetShake(true);
+            hub.SetCassetteScreen(true);
+            await hub.PlayFromListAsync(hub.SortedTracks, 1);
+            openPlayer();
+            MainActivity.PlayerForTest!.ShowCassette(true, animate: false);
+            await Task.Delay(2500);
+            var sensor = MainActivity.Current!.ShakeForTest;
+            Files.Log(FormattableString.Invariant($"shake: listening {sensor?.Listening}, {sensor?.Samples} samples, peak {sensor?.Peak:F2} m/s2, chewed {hub.Engine.Chain.Chew.Count}"));
+            int before = hub.Engine.Chain.Chew.Count;
+            hub.Shock(0.9f);
+            await Task.Delay(250);
+            Files.Log($"shake: chewing {hub.Engine.Chain.Chew.Active}, count +{hub.Engine.Chain.Chew.Count - before}");
+            await Task.Delay(2000);
+            Files.Log($"shake: released {!hub.Engine.Chain.Chew.Active}, playing {hub.IsPlaying}");
+            int had = hub.Engine.Chain.Chew.Count;
+            hub.Seek(Math.Max(0, hub.Position - 5));
+            await Task.Delay(5000);
+            Files.Log($"shake: scars {hub.Engine.Wear.ScarCount}, chewed again +{hub.Engine.Chain.Chew.Count - had}");
+            hub.Engine.Wear.Renew();
+            Files.Log($"shake: new tape, scars {hub.Engine.Wear.ScarCount}");
+            before += hub.Engine.Chain.Chew.Count - had;
+            hub.Pause();
+            await Task.Delay(600);
+            Files.Log($"shake: paused, listening {sensor?.Listening}");
+            hub.Play();
+            hub.Sound.DirectSource = true;
+            hub.ApplySound();
+            await Task.Delay(600);
+            hub.Shock(1);
+            await Task.Delay(300);
+            Files.Log($"shake: direct, listening {sensor?.Listening}, count +{hub.Engine.Chain.Chew.Count - before}");
+            hub.Sound.DirectSource = false;
+            hub.ApplySound();
+            hub.StopPlayback();
+        }
         if (run == "join") await Join(hub);
         if (run == "headphones")
         {

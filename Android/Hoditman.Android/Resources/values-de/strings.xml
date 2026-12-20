@@ -171,4 +171,8 @@
     <string name="join_seconds" formatted="false">{0} s</string>
     <string name="join_albums" formatted="false">Alben nicht überblenden</string>
     <string name="join_albums_hint" formatted="false">Aufeinanderfolgende Titel eines Albums laufen ohne Pause</string>
+    <string name="sec_experiments" formatted="false">EXPERIMENTE</string>
+    <string name="shake_title" formatted="false">Schütteln – Bandsalat</string>
+    <string name="shake_desc" formatted="false">Das Telefon schütteln, während der Player offen ist und spielt. In Direct ohne Wirkung. Die Stelle bleibt in diesem Titel, bis eine neue Kassette eingelegt wird: Klangeinstellungen, Bereich mit der Abnutzung</string>
+    <string name="track_scars" formatted="false">Zerknitterte Stellen: {0}</string>
 </resources>

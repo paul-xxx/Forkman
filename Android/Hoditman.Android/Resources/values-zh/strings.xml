@@ -169,4 +169,8 @@
     <string name="join_seconds" formatted="false">{0} 秒</string>
     <string name="join_albums" formatted="false">专辑内不淡化</string>
     <string name="join_albums_hint" formatted="false">同一专辑的相邻曲目无缝播放</string>
+    <string name="sec_experiments" formatted="false">实验功能</string>
+    <string name="shake_title" formatted="false">摇一摇，磁带卡住</string>
+    <string name="shake_desc" formatted="false">播放器打开并播放时摇动手机。Direct 模式下无效。受损处会一直留在这首歌里，直到换上新磁带：声音设置中的磨损卡片</string>
+    <string name="track_scars" formatted="false">磁带受损处：{0}</string>
 </resources>

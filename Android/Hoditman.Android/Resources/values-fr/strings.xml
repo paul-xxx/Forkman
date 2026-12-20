@@ -171,4 +171,8 @@
     <string name="join_seconds" formatted="false">{0} s</string>
     <string name="join_albums" formatted="false">Ne pas fondre les albums</string>
     <string name="join_albums_hint" formatted="false">Les morceaux voisins d’un même album s’enchaînent sans blanc</string>
+    <string name="sec_experiments" formatted="false">EXPÉRIENCES</string>
+    <string name="shake_title" formatted="false">Secouez, la bande s’emmêle</string>
+    <string name="shake_desc" formatted="false">Secouez le téléphone pendant la lecture, lecteur ouvert. Sans effet en mode Direct. Le passage reste abîmé pour ce morceau jusqu’à une nouvelle cassette : réglages du son, carte de l’usure</string>
+    <string name="track_scars" formatted="false">Passages abîmés : {0}</string>
 </resources>

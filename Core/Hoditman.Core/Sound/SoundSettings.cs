@@ -87,6 +87,7 @@ public sealed class SoundSettings
 
     public void ApplyTo(DspChain chain)
     {
+        chain.Chew.Allowed = !DirectSource;
         if (DirectSource)
         {
             chain.Equalizer.SetEnabled(false);

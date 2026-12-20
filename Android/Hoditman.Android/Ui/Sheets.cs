@@ -351,7 +351,7 @@ public sealed class SoundScreen : PageScreen
     private readonly ToggleSwitch _hfx, _vinyl, _dc, _normalizer, _direct;
     private readonly ToggleSwitch _tape, _tapeWow, _tapeHiss, _tapeDropouts, _tapeByCassette, _tapeRomantik, _tapeSideB, _trackWear, _tube;
     private readonly TrackSlider _hfxAmount, _vinylAmount, _vinylClicks, _tapeWear, _tubeHeat;
-    private readonly TextView _hfxValue, _vinylValue, _clicksValue, _tapeValue, _tubeValue, _wearState, _hfxInfo, _rxtMode;
+    private readonly TextView _hfxValue, _vinylValue, _clicksValue, _tapeValue, _tubeValue, _wearState, _scars, _renew, _hfxInfo, _rxtMode;
     private readonly DarkCombo _vinylType, _dcType;
     private readonly LinearLayout _hfxBody, _vinylBody, _tapeBody, _wearBody, _tubeBody;
     private readonly RxtSceneView _rxtThumb;
@@ -497,11 +497,14 @@ public sealed class SoundScreen : PageScreen
         _wearState = Skin.Label("", 13, Skin.Accent);
         _wearBody.AddView(_wearState);
         _wearBody.AddView(Skin.CardText(Tr.S(Resource.String.track_wear_hint), 11, unchecked((int)0x61FFFFFF)), Top(4));
-        var renew = Skin.Pill(Tr.S(Resource.String.track_wear_renew), () => { Hub.Engine.Wear.Renew(); Hub.ApplySound(); ShowWear(); });
+        worn.AddView(_wearBody, Top(12));
+        // зажёванные встряской места есть и без счёта прослушиваний
+        _scars = Skin.Label("", 13, Skin.Accent);
+        worn.AddView(_scars, Top(8));
+        _renew = Skin.Pill(Tr.S(Resource.String.track_wear_renew), () => { Hub.Engine.Wear.Renew(); Hub.ApplySound(); ShowWear(); });
         var renewLp = Skin.Lp(-2, -2);
         renewLp.TopMargin = Skin.Dp(12);
-        _wearBody.AddView(renew, renewLp);
-        worn.AddView(_wearBody, Top(12));
+        worn.AddView(_renew, renewLp);
 
         // ── ламповый усилитель ─────────────────────────────────────────────────
         var tube = AddCard();
@@ -671,6 +674,10 @@ public sealed class SoundScreen : PageScreen
     {
         int plays = Hub.Engine.Wear.Plays;
         _wearState.Text = Tr.F(Resource.String.track_wear_state, plays, (int)Math.Round(TapeEmulator.Worn(plays) * 100));
+        int scars = Hub.Engine.Wear.ScarCount;
+        _scars.Text = Tr.F(Resource.String.track_scars, scars);
+        _scars.Visibility = scars > 0 ? ViewStates.Visible : ViewStates.Gone;
+        Enable(_renew, S.TrackWear || scars > 0);
     }
 
     /// <summary>Переключатель внутри карточки.</summary>
@@ -997,7 +1004,7 @@ public sealed class SoundScreen : PageScreen
 /// <summary>Настройки — перенос SettingsWindow.xaml (то, что имеет смысл на телефоне): разделы и карточки.</summary>
 public sealed class SettingsScreen : PageScreen
 {
-    private readonly ToggleSwitch _resume, _autoPlay, _cassette, _tags, _albums;
+    private readonly ToggleSwitch _resume, _autoPlay, _cassette, _tags, _albums, _shake;
     private readonly DarkCombo _join;
     private readonly TextView _joinHint, _crossfadeText;
     private readonly TrackSlider _crossfade;
@@ -1101,6 +1108,11 @@ public sealed class SettingsScreen : PageScreen
         clearLp.Width = -2;
         library.AddView(clear, clearLp);
 
+        Cards.AddView(Skin.Section(Tr.S(Resource.String.sec_experiments)));
+        _shake = new ToggleSwitch(host);
+        _shake.Toggled += on => Hub.SetShake(on);
+        AddCard().AddView(TitleRow(Tr.S(Resource.String.shake_title), Tr.S(Resource.String.shake_desc), _shake));
+
         Cards.AddView(Skin.Section(Tr.S(Resource.String.sec_language)));
         var languageCard = AddCard();
         var languageRow = Skin.Row2();
@@ -1153,6 +1165,7 @@ public sealed class SettingsScreen : PageScreen
         _resume.Checked = s.ResumePosition;
         _autoPlay.Checked = s.AutoPlay;
         _cassette.Checked = s.StartOnCassette;
+        _shake.Checked = s.ShakeChews;
         _tags.Checked = s.ScanTags;
         _output.Text = Hub.Engine.HasTrack
             ? Tr.F(Resource.String.output_playing, Hub.Engine.OutputDescription)

@@ -213,3 +213,7 @@ join_length|淡化时长
 join_seconds|{0} 秒
 join_albums|专辑内不淡化
 join_albums_hint|同一专辑的相邻曲目无缝播放
+sec_experiments|实验功能
+shake_title|摇一摇，磁带卡住
+shake_desc|用鼠标抓住封面或磁带左右晃动。Direct 模式下无效。受损处会一直留在这首歌里，直到换上新磁带：声音设置中的磨损卡片
+track_scars|磁带受损处：{0}

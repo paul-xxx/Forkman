@@ -171,4 +171,8 @@
     <string name="join_seconds" formatted="false">{0} s</string>
     <string name="join_albums" formatted="false">Do not blend albums</string>
     <string name="join_albums_hint" formatted="false">Neighbouring tracks of one album play without gaps</string>
+    <string name="sec_experiments" formatted="false">EXPERIMENTS</string>
+    <string name="shake_title" formatted="false">Shake it and the tape gets chewed</string>
+    <string name="shake_desc" formatted="false">Shake the phone while the player is open and playing. Does nothing in Direct. The chewed spot stays in that song until you put in a new tape: Sound adjustment → Track wear</string>
+    <string name="track_scars" formatted="false">Chewed spots: {0}</string>
 </resources>

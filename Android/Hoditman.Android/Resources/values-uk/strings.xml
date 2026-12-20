@@ -175,4 +175,8 @@
     <string name="join_seconds" formatted="false">{0} с</string>
     <string name="join_albums" formatted="false">Не зводити альбоми</string>
     <string name="join_albums_hint" formatted="false">Сусідні треки одного альбому йдуть без пауз</string>
+    <string name="sec_experiments" formatted="false">ЕКСПЕРИМЕНТИ</string>
+    <string name="shake_title" formatted="false">Струснув — плівку зажувало</string>
+    <string name="shake_desc" formatted="false">Струсніть телефон, поки плеєр відкритий і грає музика. У Direct не діє. Зажоване місце залишиться в цій пісні, доки не поставите нову касету: налаштування звуку → «Знос треку»</string>
+    <string name="track_scars" formatted="false">Зажовано місць: {0}</string>
 </resources>

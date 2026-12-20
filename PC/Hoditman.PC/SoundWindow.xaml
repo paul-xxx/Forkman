@@ -211,9 +211,11 @@
                             <StackPanel IsEnabled="{Binding IsChecked, ElementName=WearBox}" Margin="0,12,0,0">
                                 <TextBlock x:Name="WearState" FontSize="13" Foreground="{StaticResource Accent}" />
                                 <TextBlock Text="{local:Tr track_wear_hint}" Style="{StaticResource CardText}" FontSize="11" Foreground="#61FFFFFF" Margin="0,4,0,0" />
-                                <Button Content="{local:Tr track_wear_renew}" Style="{StaticResource CardButton}" Margin="0,12,0,0" HorizontalAlignment="Left"
-                                        Click="WearRenew_Click" />
                             </StackPanel>
+                            <!-- зажёванные встряской места есть и без счёта прослушиваний -->
+                            <TextBlock x:Name="ScarState" FontSize="13" Foreground="{StaticResource Accent}" Margin="0,8,0,0" Visibility="Collapsed" />
+                            <Button x:Name="RenewButton" Content="{local:Tr track_wear_renew}" Style="{StaticResource CardButton}" Margin="0,12,0,0" HorizontalAlignment="Left"
+                                    Click="WearRenew_Click" />
                         </StackPanel>
                     </Border>
 

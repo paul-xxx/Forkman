@@ -171,4 +171,8 @@
     <string name="join_seconds" formatted="false">{0} с</string>
     <string name="join_albums" formatted="false">Альбомдарды араластырмау</string>
     <string name="join_albums_hint" formatted="false">Бір альбомның көрші тректері үзіліссіз ойнайды</string>
+    <string name="sec_experiments" formatted="false">ЭКСПЕРИМЕНТТЕР</string>
+    <string name="shake_title" formatted="false">Сілкісең — таспаны шайнайды</string>
+    <string name="shake_desc" formatted="false">Ойнатқыш ашық және музыка ойнап тұрғанда телефонды сілкіңіз. Direct режимінде жұмыс істемейді. Шайналған жер жаңа кассета қойғанша осы әнде қалады: дыбыс баптаулары → тректің тозуы</string>
+    <string name="track_scars" formatted="false">Шайналған жерлер: {0}</string>
 </resources>

@@ -29,6 +29,9 @@ public sealed class PlayerSettings
     /// <summary>При сведении соседние треки одного альбома стыковать без пауз, а не сводить.</summary>
     public bool AlbumsGapless { get; set; } = true;
 
+    /// <summary>Эксперимент: тряхнул телефон — плёнку зажевало.</summary>
+    public bool ShakeChews { get; set; }
+
     /// <summary>Показывать уведомление с управлением (иначе плеер живёт без foreground-сервиса).</summary>
     public bool Notification { get; set; } = true;
 

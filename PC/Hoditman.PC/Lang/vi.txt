@@ -213,3 +213,7 @@ join_length|Thời lượng chuyển tiếp
 join_seconds|{0} giây
 join_albums|Không trộn album
 join_albums_hint|Các bài liền nhau trong một album phát liền mạch
+sec_experiments|THỬ NGHIỆM
+shake_title|Lắc là băng bị cuốn
+shake_desc|Giữ bìa hoặc băng cassette bằng chuột rồi lắc sang hai bên. Không có tác dụng ở chế độ Direct. Chỗ bị nhăn ở lại trong bài đó cho đến khi thay băng mới: cài đặt âm thanh, thẻ độ mòn 
+track_scars|Chỗ băng bị nhăn: {0}

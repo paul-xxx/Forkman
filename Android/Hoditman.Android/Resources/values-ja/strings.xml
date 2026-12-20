@@ -169,4 +169,8 @@
     <string name="join_seconds" formatted="false">{0} 秒</string>
     <string name="join_albums" formatted="false">アルバム内では重ねない</string>
     <string name="join_albums_hint" formatted="false">同じアルバムの続いた曲はギャップレスで再生します</string>
+    <string name="sec_experiments" formatted="false">実験</string>
+    <string name="shake_title" formatted="false">振るとテープが絡まる</string>
+    <string name="shake_desc" formatted="false">プレーヤーを開いて再生中に端末を振ってください。Direct では働きません。傷んだ箇所は、新しいテープに替えるまでその曲に残ります：サウンド設定の摩耗カード</string>
+    <string name="track_scars" formatted="false">傷んだ箇所：{0}</string>
 </resources>

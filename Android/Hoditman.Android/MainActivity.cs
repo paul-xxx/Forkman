@@ -38,6 +38,8 @@ public class MainActivity : Activity
     private QueueSheet _queue = null!;
 #if TESTBUILD
     internal static PlayerScreen? PlayerForTest { get; private set; }
+    internal ShakeSensor? ShakeForTest => _shake;
+    internal static MainActivity? Current { get; private set; }
     internal static LibraryScreen? LibraryForTest { get; private set; }
 #endif
     private SoundScreen _sound = null!;
@@ -90,6 +92,7 @@ public class MainActivity : Activity
         _player = new PlayerScreen(this) ;
 #if TESTBUILD
         PlayerForTest = _player;
+        Current = this;
 #endif
         _player.Root.Visibility = ViewStates.Gone;
         _player.CollapseRequested += () => ShowPlayer(false);
@@ -98,6 +101,7 @@ public class MainActivity : Activity
         _player.Dragging += OnPlayerDrag;
         _player.DragReleased += OnPlayerDragReleased;
         _player.FullCassetteChanged += HideSystemBars;
+        _hub.Chewed += _player.Chew;
         _stage.AddView(_player.Root, Fill());
         _flight = new CoverFlight(this, _stage, _player, _library);
 
@@ -339,6 +343,7 @@ public class MainActivity : Activity
     // ─── состояние ────────────────────────────────────────────────────────────
     private void Tick()
     {
+        UpdateShake();                       // включили, поставили на паузу, выбрали Direct
         if (_playerOpen) _player.UpdateProgress();
         _library.UpdateMiniProgress();
         if (!PlayerHub.SameTrack(_hub.Current, _shownTrack) && !(_hub.Current is null && _shownTrack is null)) OnTrackChanged();
@@ -503,15 +508,34 @@ public class MainActivity : Activity
     }
 
     // ─── жизненный цикл ──────────────────────────────────────────────────────
+    private ShakeSensor? _shake;
+    private bool _resumed;
+
+    /// <summary>Датчик нужен, только когда эксперимент включён, плеер на экране и играет.</summary>
+    private void UpdateShake()
+    {
+        bool on = _resumed && _hub.Settings.ShakeChews && _hub.IsPlaying && !_hub.Sound.DirectSource;
+        if (on && _shake is null)
+        {
+            _shake = new ShakeSensor(this);
+            _shake.Shaken += _hub.Shock;
+        }
+        _shake?.Listen(on);
+    }
+
     protected override void OnResume()
     {
         base.OnResume();
+        _resumed = true;
+        UpdateShake();
         OnTrackChanged();
     }
 
     protected override void OnPause()
     {
         base.OnPause();
+        _resumed = false;
+        UpdateShake();
         _hub.SaveSession();
     }
 
@@ -521,6 +545,8 @@ public class MainActivity : Activity
         // Activity пересоздаётся при смене языка: старые подписки не должны трогать старые экраны
         _hub.TrackChanged -= _onTrack;
         _hub.StateChanged -= _onState;
+        _hub.Chewed -= _player.Chew;
+        _shake?.Listen(false);
         _hub.LibraryChanged -= _onLibrary;
         _hub.QueueChanged -= _onQueue;
         base.OnDestroy();

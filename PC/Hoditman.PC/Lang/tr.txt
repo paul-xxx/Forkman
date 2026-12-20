@@ -215,3 +215,7 @@ join_length|Geçiş süresi
 join_seconds|{0} sn
 join_albums|Albümleri karıştırma
 join_albums_hint|Aynı albümün art arda gelen parçaları aralıksız çalar
+sec_experiments|DENEYLER
+shake_title|Salla, bant sarsın
+shake_desc|Kapağı veya kaseti fareyle tutup sağa sola sallayın. Direct modunda çalışmaz. Hasarlı yer, yeni kaset takana kadar o şarkıda kalır: ses ayarları, aşınma kartı 
+track_scars|Hasarlı yer: {0}

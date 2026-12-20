@@ -219,3 +219,7 @@ join_length|Długość przenikania
 join_seconds|{0} s
 join_albums|Nie łącz albumów
 join_albums_hint|Sąsiednie utwory jednego albumu grają bez przerw
+sec_experiments|EKSPERYMENTY
+shake_title|Potrząśnij, a wciągnie taśmę
+shake_desc|Chwyć okładkę lub kasetę myszą i potrząśnij na boki. W trybie Direct nie działa. Miejsce zostaje w tym utworze, dopóki nie włożysz nowej kasety: ustawienia dźwięku, karta zużycia 
+track_scars|Pogniecione miejsca: {0}

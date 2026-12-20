@@ -1,4 +1,7 @@
 using System;
+using System.Threading.Tasks;
+using Hoditman.Core.Cassette;
+using Hoditman.Core.Sound;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -21,6 +24,9 @@ public partial class MainWindow
     private readonly TranslateTransform _flyShift = new();
     private Border _fly = null!;
     private CassetteControls _sideControls = null!;
+
+    private readonly MouseShake _mouseShake = new();
+    private bool _shaken;                     // обложку трясли: отпущенная, она не листает трек
 
     private enum Drag { None, Pressed, Side, Down }
     private Drag _drag;
@@ -100,8 +106,11 @@ public partial class MainWindow
             if (Math.Abs(dx) > 8 && Math.Abs(dx) > Math.Abs(dy) * 1.3) _drag = Drag.Side;
             else if (!_lyricsShown && dy > 8 && dy > Math.Abs(dx) * 1.3) _drag = Drag.Down;     // по тексту вниз — не сворачивать
             else return;
+            _shaken = false;
+            _mouseShake.Begin(at.X);
             PlayerLayer.CaptureMouse();
         }
+        if (_drag == Drag.Side && _mouseShake.Feed(at.X, e.Timestamp / 1000.0) && Chew(0.9f)) _shaken = true;
         if (_drag == Drag.Side) SideDrag(dx - Math.Sign(dx) * Math.Min(8, Math.Abs(dx)));
         else DownDrag(Math.Max(0, dy - 8));
         e.Handled = true;
@@ -128,6 +137,8 @@ public partial class MainWindow
     {
         var drag = _drag;
         _drag = Drag.None;
+        canceled |= _shaken;
+        _shaken = false;
         if (drag == Drag.Side) SideReleased(canceled ? 0 : _pull, canceled ? 0 : _speedX);
         else if (drag == Drag.Down) DownReleased(canceled ? 0 : _speedY);
     }
@@ -139,6 +150,24 @@ public partial class MainWindow
         if (_cassetteScreen || _lyricsShown) return;
         var at = e.GetPosition(CoverFrame);
         if (at.X >= 0 && at.Y >= 0 && at.X <= CoverFrame.ActualWidth && at.Y <= CoverFrame.ActualHeight) ShowCassetteScreen(true);
+    }
+
+    /// <summary>Плёнку зажевало: звук рвётся, катушки встают и догоняют.</summary>
+    internal bool Chew(float power)
+    {
+        if (!Settings.ShakeChews || !_engine.IsPlaying || _engine.Settings.DirectSource || _engine.Chain.Chew.Active) return false;
+        _engine.Chain.Chew.Shock(power);
+        if (_cassetteScreen) JoltReels();
+        return true;
+    }
+
+    private async void JoltReels()
+    {
+        Cassette.SetPlayState(PlayState.Paused);
+        await Task.Delay(420);
+        if (_engine.IsPlaying) Cassette.SetPlayState(PlayState.FastForward);
+        await Task.Delay(480);
+        Cassette.SetPlayState(_engine.IsPlaying ? PlayState.Playing : PlayState.Paused);
     }
 
     // ─── вбок: резинка ─────────────────────────────────────────────────────

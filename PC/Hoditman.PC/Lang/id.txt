@@ -213,3 +213,7 @@ join_length|Durasi crossfade
 join_seconds|{0} dtk
 join_albums|Jangan campur album
 join_albums_hint|Lagu berurutan dari satu album diputar tanpa jeda
+sec_experiments|EKSPERIMEN
+shake_title|Guncang, pita tersangkut
+shake_desc|Pegang sampul atau kaset dengan mouse lalu guncang ke kiri dan kanan. Tidak berfungsi di Direct. Bagian kusut tetap ada di lagu itu sampai pita diganti: pengaturan suara, kartu keausan 
+track_scars|Bagian kusut: {0}

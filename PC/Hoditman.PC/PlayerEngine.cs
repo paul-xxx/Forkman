@@ -526,7 +526,10 @@ public sealed class PlayerEngine : IDisposable
         lock (_lock)
         {
             _chain.Tape.Position = Math.Max(0, position / (double)_trackRate - n / (double)SampleRate);
+            double to = position / (double)_trackRate, from = Math.Max(0, to - n / (double)SampleRate);
+            Wear.Approach(_chain.Chew, from, to);
             _chain.ProcessInterleaved(_pending.AsSpan(0, n * Channels));
+            Wear.Remember(_chain.Chew, from);
             if (Wear.Advance(n / (double)SampleRate)) _chain.Tape.Plays = Wear.Plays;
             // уровни для полосок — до регулятора громкости: индикатор показывает музыку,
             // а не положение ползунка (тихо или без звука полоски всё равно живые)

@@ -215,3 +215,7 @@ join_length|Durée du fondu
 join_seconds|{0} s
 join_albums|Ne pas fondre les albums
 join_albums_hint|Les morceaux voisins d’un même album s’enchaînent sans blanc
+sec_experiments|EXPÉRIENCES
+shake_title|Secouez, la bande s’emmêle
+shake_desc|Attrapez la pochette ou la cassette avec la souris et secouez-la de gauche à droite. Sans effet en mode Direct. Le passage reste abîmé pour ce morceau jusqu’à une nouvelle cassette : réglages du son, carte de l’usure 
+track_scars|Passages abîmés : {0}

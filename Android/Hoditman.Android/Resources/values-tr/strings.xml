@@ -171,4 +171,8 @@
     <string name="join_seconds" formatted="false">{0} sn</string>
     <string name="join_albums" formatted="false">Albümleri karıştırma</string>
     <string name="join_albums_hint" formatted="false">Aynı albümün art arda gelen parçaları aralıksız çalar</string>
+    <string name="sec_experiments" formatted="false">DENEYLER</string>
+    <string name="shake_title" formatted="false">Salla, bant sarsın</string>
+    <string name="shake_desc" formatted="false">Oynatıcı açık ve müzik çalarken telefonu sallayın. Direct modunda çalışmaz. Hasarlı yer, yeni kaset takana kadar o şarkıda kalır: ses ayarları, aşınma kartı</string>
+    <string name="track_scars" formatted="false">Hasarlı yer: {0}</string>
 </resources>

@@ -215,3 +215,7 @@ join_length|Crossfade length
 join_seconds|{0} s
 join_albums|Do not blend albums
 join_albums_hint|Neighbouring tracks of one album play without gaps
+sec_experiments|EXPERIMENTS
+shake_title|Shake it and the tape gets chewed
+shake_desc|Grab the cover or the cassette with the mouse and shake it from side to side. Does nothing in Direct. The chewed spot stays in that song until you put in a new tape: Sound adjustment → Track wear 
+track_scars|Chewed spots: {0}

@@ -670,6 +670,19 @@ public sealed class PlayerScreen
             }))!.Start();
     }
 
+    /// <summary>Плёнку зажевало: катушки встают, дёргаются и догоняют, корпус вздрагивает.</summary>
+    public void Chew(float power)
+    {
+        if (!_cassetteScreen || _lyricsShown || Root.Visibility != ViewStates.Visible) return;
+        _cassette.PlayState = PlayState.Paused;
+        _cassette.PostDelayed(() => { if (_hub.IsPlaying) _cassette.PlayState = PlayState.FastForward; }, 420);
+        _cassette.PostDelayed(() => _cassette.PlayState = _hub.IsPlaying ? PlayState.Playing : PlayState.Paused, 900);
+        float way = Skin.Dp(7) * (0.5f + power);
+        var jolt = Android.Animation.ObjectAnimator.OfFloat(_cassetteHost, "translationX", 0f, way, -way * 0.7f, way * 0.4f, -way * 0.2f, 0f)!;
+        jolt.SetDuration(380);
+        jolt.Start();
+    }
+
     private void UpdateCassette()
     {
         var track = _hub.Current;

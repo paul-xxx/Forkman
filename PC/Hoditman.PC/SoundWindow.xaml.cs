@@ -494,6 +494,10 @@ public partial class SoundWindow : Window
         int plays = _engine.Wear.Plays;
         string text = Loc.F("track_wear_state", plays, Math.Round(TapeEmulator.Worn(plays) * 100));
         if (WearState.Text != text) WearState.Text = text;
+        int scars = _engine.Wear.ScarCount;
+        ScarState.Text = Loc.F("track_scars", scars);
+        ScarState.Visibility = scars > 0 ? Visibility.Visible : Visibility.Collapsed;
+        RenewButton.IsEnabled = _engine.Settings.TrackWear || scars > 0;
     }
 
     private void WearRenew_Click(object sender, RoutedEventArgs e)
@@ -526,6 +530,7 @@ public partial class SoundWindow : Window
         s.TubeEnabled = TubeBox.IsChecked == true;
         s.TubeHeat = (int)Math.Round(TubeHeat.Value);
         Apply();
+        ShowWear();
     }
 
     private void VinylType_Changed(object sender, SelectionChangedEventArgs e)

@@ -175,4 +175,8 @@
     <string name="join_seconds" formatted="false">{0} s</string>
     <string name="join_albums" formatted="false">Nie łącz albumów</string>
     <string name="join_albums_hint" formatted="false">Sąsiednie utwory jednego albumu grają bez przerw</string>
+    <string name="sec_experiments" formatted="false">EKSPERYMENTY</string>
+    <string name="shake_title" formatted="false">Potrząśnij, a wciągnie taśmę</string>
+    <string name="shake_desc" formatted="false">Potrząśnij telefonem, gdy odtwarzacz jest otwarty i gra. W trybie Direct nie działa. Miejsce zostaje w tym utworze, dopóki nie włożysz nowej kasety: ustawienia dźwięku, karta zużycia</string>
+    <string name="track_scars" formatted="false">Pogniecione miejsca: {0}</string>
 </resources>

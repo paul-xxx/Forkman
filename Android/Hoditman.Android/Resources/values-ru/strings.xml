@@ -175,4 +175,8 @@
     <string name="join_seconds" formatted="false">{0} с</string>
     <string name="join_albums" formatted="false">Не сводить альбомы</string>
     <string name="join_albums_hint" formatted="false">Соседние треки одного альбома идут без пауз</string>
+    <string name="sec_experiments" formatted="false">ЭКСПЕРИМЕНТЫ</string>
+    <string name="shake_title" formatted="false">Тряхнул — плёнку зажевало</string>
+    <string name="shake_desc" formatted="false">Встряхните телефон, пока плеер открыт и играет музыка. В Direct не действует. Зажёванное место останется у этой песни, пока не поставите новую кассету: настройки звука → «Износ трека»</string>
+    <string name="track_scars" formatted="false">Зажёвано мест: {0}</string>
 </resources>

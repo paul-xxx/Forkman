@@ -213,3 +213,7 @@ join_length|クロスフェードの長さ
 join_seconds|{0} 秒
 join_albums|アルバム内では重ねない
 join_albums_hint|同じアルバムの続いた曲はギャップレスで再生します
+sec_experiments|実験
+shake_title|振るとテープが絡まる
+shake_desc|ジャケットかカセットをマウスでつかんで左右に振ってください。Direct では働きません。傷んだ箇所は、新しいテープに替えるまでその曲に残ります：サウンド設定の摩耗カード
+track_scars|傷んだ箇所：{0}

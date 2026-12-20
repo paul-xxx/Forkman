@@ -36,6 +36,9 @@ public sealed class PlayerSettings
     /// <summary>При сведении соседние треки одного альбома стыковать без пауз, а не сводить.</summary>
     public bool AlbumsGapless { get; set; } = true;
 
+    /// <summary>Эксперимент: потряс обложку или кассету мышью — плёнку зажевало.</summary>
+    public bool ShakeChews { get; set; }
+
     /// <summary>Язык интерфейса (код из <see cref="Loc.Languages"/>; пусто — как в системе).</summary>
     public string Language { get; set; } = "";
 }

@@ -16,6 +16,8 @@ public sealed class DspChain
     public BassPhaseLinearizer BassPhase { get; } = new();
     public RxtProcessor Rxt { get; } = new();
     public TapeEmulator Tape { get; } = new();
+    /// <summary>Рывок плёнки от встряски.</summary>
+    public TapeChew Chew { get; } = new();
     public VinylProcessor Vinyl { get; } = new();
     public VinylCrackle Crackle { get; } = new();
     public TubeAmp Tube { get; } = new();
@@ -47,6 +49,7 @@ public sealed class DspChain
         BassPhase.Configure(sampleRate);
         Rxt.Configure(sampleRate);
         Tape.Configure(sampleRate);
+        Chew.Configure(sampleRate);
         Vinyl.Configure(sampleRate);
         Crackle.Configure(sampleRate);
         Tube.Configure(sampleRate);
@@ -68,6 +71,7 @@ public sealed class DspChain
         BassPhase.Reset();
         Rxt.Reset();
         Tape.Reset();
+        Chew.Reset();
         Vinyl.Reset();
         Crackle.Reset();
         Tube.Reset();
@@ -160,6 +164,7 @@ public sealed class DspChain
             BassPhase.Process(ref l, ref r);
             Rxt.Process(ref l, ref r);
             Tape.Process(ref l, ref r);
+            Chew.Process(ref l, ref r);
             if (Vinyl.Enabled)
             {
                 l = Vinyl.Process(l, r, out r);

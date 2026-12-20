@@ -169,4 +169,8 @@
     <string name="join_seconds" formatted="false">{0} dtk</string>
     <string name="join_albums" formatted="false">Jangan campur album</string>
     <string name="join_albums_hint" formatted="false">Lagu berurutan dari satu album diputar tanpa jeda</string>
+    <string name="sec_experiments" formatted="false">EKSPERIMEN</string>
+    <string name="shake_title" formatted="false">Guncang, pita tersangkut</string>
+    <string name="shake_desc" formatted="false">Guncang ponsel saat pemutar terbuka dan musik diputar. Tidak berfungsi di Direct. Bagian kusut tetap ada di lagu itu sampai pita diganti: pengaturan suara, kartu keausan</string>
+    <string name="track_scars" formatted="false">Bagian kusut: {0}</string>
 </resources>

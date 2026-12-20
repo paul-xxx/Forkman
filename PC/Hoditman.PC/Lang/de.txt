@@ -215,3 +215,7 @@ join_length|Dauer der Überblendung
 join_seconds|{0} s
 join_albums|Alben nicht überblenden
 join_albums_hint|Aufeinanderfolgende Titel eines Albums laufen ohne Pause
+sec_experiments|EXPERIMENTE
+shake_title|Schütteln – Bandsalat
+shake_desc|Cover oder Kassette mit der Maus greifen und hin und her schütteln. In Direct ohne Wirkung. Die Stelle bleibt in diesem Titel, bis eine neue Kassette eingelegt wird: Klangeinstellungen, Bereich mit der Abnutzung 
+track_scars|Zerknitterte Stellen: {0}

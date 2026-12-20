@@ -171,4 +171,8 @@
     <string name="join_seconds" formatted="false">{0} s</string>
     <string name="join_albums" formatted="false">No fundir álbumes</string>
     <string name="join_albums_hint" formatted="false">Las canciones seguidas de un mismo álbum suenan sin pausas</string>
+    <string name="sec_experiments" formatted="false">EXPERIMENTOS</string>
+    <string name="shake_title" formatted="false">Agítalo y se enreda la cinta</string>
+    <string name="shake_desc" formatted="false">Agita el teléfono con el reproductor abierto y sonando. En Direct no hace nada. El punto queda dañado en esa canción hasta poner una cinta nueva: ajustes de sonido, tarjeta de desgaste</string>
+    <string name="track_scars" formatted="false">Puntos dañados: {0}</string>
 </resources>

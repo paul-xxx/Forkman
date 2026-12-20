@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Hoditman.Core.Sound;
@@ -24,6 +25,47 @@ public sealed class TrackWear
 
     public bool Enabled { get; set; }
 
+    // ─── зажёванные места ──────────────────────────────────────────────────
+    /// <summary>Место, где плёнку зажевало от встряски: секунда трека и сила.</summary>
+    public sealed record Scar(double At, float Power);
+
+    private const int MaxScars = 60;
+    private Dictionary<string, List<Scar>> _scars = new(StringComparer.Ordinal);
+    private Scar[] _here = Array.Empty<Scar>();          // у текущего трека; звуковой поток читает без блокировки
+
+    /// <summary>Эксперимент «Тряхнул — плёнку зажевало» включён: старые места жуют, новые запоминаются.</summary>
+    public bool ScarsEnabled { get; set; }
+    /// <summary>Сколько мест зажёвано у текущего трека.</summary>
+    public int ScarCount => Volatile.Read(ref _here).Length;
+
+    /// <summary>Перед куском звука [from, to) секунд: если здесь зажёвано — плёнка снова цепляется.</summary>
+    public void Approach(TapeChew chew, double from, double to)
+    {
+        if (!ScarsEnabled) return;
+        foreach (var scar in Volatile.Read(ref _here))
+            if (scar.At >= from && scar.At < to) { chew.Replay(scar.Power); return; }
+    }
+
+    /// <summary>После куска: если плёнку только что зажевало от встряски, место останется дефектом.</summary>
+    public void Remember(TapeChew chew, double at)
+    {
+        float power = chew.TakeBegun();
+        if (power <= 0 || !ScarsEnabled) return;
+        lock (_gate)
+        {
+            if (_key.Length == 0) return;
+            if (!_scars.TryGetValue(_key, out var list)) _scars[_key] = list = new List<Scar>();
+            int near = list.FindIndex(s => Math.Abs(s.At - at) < 1.5);
+            // второй раз на том же месте — складка глубже; новое место — чуть мягче самого рывка
+            if (near >= 0) list[near] = list[near] with { Power = Math.Min(1f, list[near].Power + 0.15f) };
+            else if (list.Count < MaxScars) list.Add(new Scar(Math.Round(at, 2), (float)Math.Round(0.8 * power, 2)));
+            Volatile.Write(ref _here, list.ToArray());
+            SaveScars();
+        }
+    }
+
+    private string? ScarFile => _file is null ? null : Path.Combine(Path.GetDirectoryName(_file) ?? "", "chewed.json");
+
     /// <summary>Ключ трека: исполнитель и название — так счёт переживает перенос файла.</summary>
     public static string KeyOf(string? artist, string? title, string fallback)
     {
@@ -43,6 +85,13 @@ public sealed class TrackWear
                     _plays = new Dictionary<string, int>(saved, StringComparer.Ordinal);
             }
             catch (Exception) { }          // файл повреждён — начинаем счёт заново
+            try
+            {
+                if (ScarFile is { } scars && File.Exists(scars)
+                    && JsonSerializer.Deserialize<Dictionary<string, List<Scar>>>(File.ReadAllText(scars)) is { } saved)
+                    _scars = new Dictionary<string, List<Scar>>(saved, StringComparer.Ordinal);
+            }
+            catch (Exception) { }
         }
     }
 
@@ -60,6 +109,7 @@ public sealed class TrackWear
             _heard = 0;
             _counted = key.Length == 0 || duration <= 0;
             _need = Math.Min(duration * 0.5, 240);
+            Volatile.Write(ref _here, _scars.TryGetValue(key, out var scars) ? scars.ToArray() : Array.Empty<Scar>());
         }
     }
 
@@ -79,20 +129,24 @@ public sealed class TrackWear
         }
     }
 
-    /// <summary>«Новая кассета»: счёт текущего трека — с нуля.</summary>
+    /// <summary>«Новая кассета»: счёт текущего трека — с нуля, зажёванных мест нет.</summary>
     public void Renew()
     {
         lock (_gate)
         {
             if (_plays.Remove(_key)) Save();
+            Volatile.Write(ref _here, Array.Empty<Scar>());
+            if (_scars.Remove(_key)) SaveScars();
         }
     }
 
     /// <summary>Запись в фоне, по очереди: звуковой поток диск не ждёт.</summary>
-    private void Save()
+    private void Save() => Write(_file, JsonSerializer.Serialize(_plays, Json));
+    private void SaveScars() => Write(ScarFile, JsonSerializer.Serialize(_scars, Json));
+
+    private void Write(string? file, string text)
     {
-        if (_file is not { } file) return;
-        string text = JsonSerializer.Serialize(_plays, Json);
+        if (file is null) return;
         _saving = _saving.ContinueWith(_ =>
         {
             try

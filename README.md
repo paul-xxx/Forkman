@@ -69,6 +69,8 @@ Android only: background playback with controls in the notification, on the lock
 
 Effects can be combined.
 
+There is also an experiment in the settings: shake the phone (or shake the cassette with the mouse) and the tape gets chewed. The spot stays damaged in that song until you put in a new tape.
+
 ## Which cassette you get
 
 | File | Cassette |

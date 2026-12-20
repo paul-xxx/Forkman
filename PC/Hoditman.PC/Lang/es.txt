@@ -215,3 +215,7 @@ join_length|Duración del fundido
 join_seconds|{0} s
 join_albums|No fundir álbumes
 join_albums_hint|Las canciones seguidas de un mismo álbum suenan sin pausas
+sec_experiments|EXPERIMENTOS
+shake_title|Agítalo y se enreda la cinta
+shake_desc|Agarra la carátula o el casete con el ratón y sacúdelo de lado a lado. En Direct no hace nada. El punto queda dañado en esa canción hasta poner una cinta nueva: ajustes de sonido, tarjeta de desgaste 
+track_scars|Puntos dañados: {0}

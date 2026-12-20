@@ -171,4 +171,8 @@
     <string name="join_seconds" formatted="false">{0} से॰</string>
     <string name="join_albums" formatted="false">एल्बम न मिलाएँ</string>
     <string name="join_albums_hint" formatted="false">एक एल्बम के लगातार गाने बिना रुके चलते हैं</string>
+    <string name="sec_experiments" formatted="false">प्रयोग</string>
+    <string name="shake_title" formatted="false">हिलाओ, टेप फँस जाएगा</string>
+    <string name="shake_desc" formatted="false">प्लेयर खुला हो और गाना चल रहा हो, तब फ़ोन हिलाएँ। Direct में असर नहीं होता. नई टेप लगाने तक वह जगह उस गाने में ख़राब रहेगी: साउंड सेटिंग में घिसाव वाला कार्ड</string>
+    <string name="track_scars" formatted="false">ख़राब जगहें: {0}</string>
 </resources>
