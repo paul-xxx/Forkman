@@ -56,6 +56,13 @@ public sealed class AudioEngine : IDisposable
     private double _frozenPosition;
     private double _anchor;                   // позиция не может быть меньше места последней перемотки
     private volatile int _bufferFrames;
+    private volatile int _latencyFrames;      // сколько записанного ещё не прозвучало
+
+    /// <summary>
+    /// Плеер не на экране: телефон придерживает процессор, поэтому запас звука — около секунды.
+    /// На экране запас короткий, иначе эквалайзер и громкость откликались бы с опозданием.
+    /// </summary>
+    public bool Background { get; set; }
 
     public DspChain Chain => _chain;
     /// <summary>Счёт прослушиваний для «Износа трека».</summary>
@@ -98,7 +105,7 @@ public sealed class AudioEngine : IDisposable
             // остановлен, на паузе или ждёт перемотки — показываем запомненное место
             if (_thread is null || _paused || _seekPending) return Math.Clamp(_frozenPosition, 0, max);
             double fed = Interlocked.Read(ref _framesFed) / (double)SampleRate;
-            double latency = SampleRate > 0 ? _bufferFrames / (double)SampleRate : 0;
+            double latency = SampleRate > 0 ? _latencyFrames / (double)SampleRate : 0;
             return Math.Clamp(Math.Max(_anchor, fed - latency), 0, max);
         }
     }
@@ -389,6 +396,8 @@ public sealed class AudioEngine : IDisposable
         var block = new float[ChunkFrames * Channels];
         long written = 0;                         // сколько кадров записано в этот AudioTrack
         int fadeIn = FadeFrames;                  // первые миллисекунды — плавно, без щелчка
+        int gaps = 0;                             // недогрузок уже записано в журнал
+        bool? roomy = null;                       // какой запас сейчас у AudioTrack
         try
         {
             // приоритет звукового потока Android (как у AudioTrack-клиентов в системных плеерах):
@@ -427,7 +436,14 @@ public sealed class AudioEngine : IDisposable
                     statePlaying = true;
                 }
 
+                if (roomy != Background)
+                {
+                    roomy = Background;
+                    Reserve(track, roomy.Value);
+                }
+                long before = System.Environment.TickCount64;
                 int frames = run.Join.Read(block, ChunkFrames, out var started, out var finished);
+                long decoded = System.Environment.TickCount64;
                 DisposeLater(finished);
                 if (run.Stop) break;
                 if (started is not null) Start(started);
@@ -451,6 +467,8 @@ public sealed class AudioEngine : IDisposable
                     var old = track;
                     track = next;
                     written = ahead;
+                    gaps = 0;
+                    roomy = null;
                     ThreadPool.QueueUserWorkItem(_ => { try { old.Release(); } catch (Exception) { } });
                     if (!_seekPending) Interlocked.Exchange(ref _framesFed, run.Join.Position);
                     Announce(other);
@@ -467,6 +485,7 @@ public sealed class AudioEngine : IDisposable
                 }
                 Process(run, block, frames, ref fadeIn);
                 if (run.Stop) break;
+                long processed = System.Environment.TickCount64;
 
                 int sent = track.Write(block, 0, frames * Channels, WriteMode.Blocking);
                 if (sent < 0)
@@ -476,12 +495,22 @@ public sealed class AudioEngine : IDisposable
                     try { track.Release(); } catch (Exception) { }
                     track = CreateTrack();
                     written = 0;
+                    gaps = 0;
+                    roomy = null;
                     track.Play();
                     if (track.Write(block, 0, frames * Channels, WriteMode.Blocking) < 0)
                         throw new InvalidOperationException("AudioTrack: " + sent);
                 }
                 if (run.Stop) break;
                 written += frames;
+                _latencyFrames = (int)Math.Clamp(written - (uint)track.PlaybackHeadPosition, 0, _bufferFrames);
+                int now = track.UnderrunCount;
+                if (now > gaps)
+                {
+                    // звук прервался: чем были заняты — чтением файла, эффектами или потоку не дали процессор
+                    Files.Log($"audiotrack: gap {now}, background {Background}, decode {decoded - before} ms, effects {processed - decoded} ms");
+                    gaps = now;
+                }
                 if (!_seekPending) Interlocked.Exchange(ref _framesFed, run.Join.Position);
                 if (started is not null) Announce(started);      // когда позиция уже отсчитывается от его начала
                 PositionChanged?.Invoke(this, EventArgs.Empty);
@@ -545,7 +574,7 @@ public sealed class AudioEngine : IDisposable
     private double PositionSecondsRaw()
     {
         double fed = Interlocked.Read(ref _framesFed) / (double)SampleRate;
-        double latency = SampleRate > 0 ? _bufferFrames / (double)SampleRate : 0;
+        double latency = SampleRate > 0 ? _latencyFrames / (double)SampleRate : 0;
         return Math.Clamp(Math.Max(_anchor, fed - latency), 0, Math.Max(0, Duration));
     }
 
@@ -683,8 +712,9 @@ public sealed class AudioEngine : IDisposable
         // запас: не меньше 4 блоков DSP и 3 системных минимумов (на S21 Ultra ≈ 300 мс).
         // 2 блока (~93 мс) было мало — паузы сборщика мусора и тяжёлые эффекты (HFX, RXT)
         // на Exynos/Snapdragon 888 давали недогрузку и треск
-        _bufferFrames = ChunkFrames * 4;
-        int bytes = Math.Max(min * 3, _bufferFrames * Channels * sizeof(float));
+        _shortFrames = Math.Max(min * 3 / (Channels * sizeof(float)), ChunkFrames * 4);
+        // место сразу под длинный запас; сколько из него занимать, решает Reserve
+        int bytes = Math.Max(_shortFrames, rate) * Channels * sizeof(float);
         var format = new AudioFormat.Builder()
             .SetEncoding(Encoding.PcmFloat)
             .SetSampleRate(rate)
@@ -700,12 +730,23 @@ public sealed class AudioEngine : IDisposable
             .SetTransferMode(AudioTrackMode.Stream)
             .SetBufferSizeInBytes(bytes)
             .Build();
-        _bufferFrames = track.BufferSizeInFrames > 0 ? track.BufferSizeInFrames : bytes / (Channels * sizeof(float));
+        Reserve(track, Background);
+        _latencyFrames = _bufferFrames;
 #if TESTBUILD
         if (TestHooks.Silent) track.SetVolume(0f);
 #endif
         Files.Log($"audiotrack: {rate} Hz float, buffer {_bufferFrames} frames (min {min / (Channels * sizeof(float))})");
         return track;
+    }
+
+    private int _shortFrames;
+
+    private void Reserve(AudioTrack track, bool roomy)
+    {
+        int got = 0;
+        try { got = track.SetBufferSizeInFrames(roomy ? track.BufferCapacityInFrames : _shortFrames); }
+        catch (Exception ex) { Files.Log("audiotrack: buffer " + ex.Message); }
+        _bufferFrames = got > 0 ? got : track.BufferSizeInFrames;
     }
 
     private void DoSeek(Run run, AudioTrack track)

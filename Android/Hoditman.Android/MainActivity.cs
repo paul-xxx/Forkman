@@ -541,6 +541,7 @@ public class MainActivity : Activity
     {
         base.OnResume();
         _resumed = true;
+        _hub.Engine.Background = false;
         UpdateShake();
         OnTrackChanged();
     }
@@ -549,6 +550,7 @@ public class MainActivity : Activity
     {
         base.OnPause();
         _resumed = false;
+        _hub.Engine.Background = true;
         UpdateShake();
         _hub.SaveSession();
     }

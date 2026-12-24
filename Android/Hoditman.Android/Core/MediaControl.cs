@@ -98,6 +98,7 @@ public static class MediaControl
 
         if (playing) RequestFocus();
         UpdateNoisy(playing);
+        StayAwake(playing);
 
         long actions = PlaybackState.ActionPlay | PlaybackState.ActionPause | PlaybackState.ActionPlayPause
                      | PlaybackState.ActionSkipToNext | PlaybackState.ActionSkipToPrevious
@@ -251,6 +252,23 @@ public static class MediaControl
                     break;
             }
         }
+    }
+
+    // ── пока играет, процессор не засыпает ─────────────────────────────────────
+    private static PowerManager.WakeLock? _awake;
+
+    /// <summary>Без этого при погасшем экране система усыпляла процессор между блоками, и звук заикался.</summary>
+    private static void StayAwake(bool on)
+    {
+        if (_awake is null)
+        {
+            if (!on) return;
+            _awake = ((PowerManager?)_ctx.GetSystemService(Context.PowerService))?.NewWakeLock(WakeLockFlags.Partial, "hoditman:playback");
+            _awake?.SetReferenceCounted(false);
+        }
+        if (_awake is null || _awake.IsHeld == on) return;
+        if (on) _awake.Acquire();
+        else _awake.Release();
     }
 
     // ── наушники отключили — пауза ─────────────────────────────────────────────
