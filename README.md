@@ -44,6 +44,8 @@ Looking for the old WALKMAN build? It is still there: [v0.2.0.14](https://github
 - Shows the lyrics stored in the file. If they have timestamps, the current line is highlighted (word by word where the file allows it), and tapping a line jumps to it. Otherwise it is plain text to read. The Windows version also reads an `.lrc` file next to the song.
 - Plays without gaps: the next track is opened in advance and starts exactly where the current one ends. Or pick a crossfade of 1 to 15 seconds, or the old pause, in the settings.
 - Remembers the queue, the track and the position.
+- Internet radio: add a station link in the Streams tab, the last one in the library. MP3, AAC, OGG, Opus, FLAC, HLS and RTSP work, and so do playlist links. Song titles are shown if the station sends them. The player asks before it goes online for the first time and connects only to the station you play.
+- Cassettes by SONY, BASF, ECP, Samsung, Pioneer and Kenwood: Settings → Themes. The file quality picks a tape from the series, or you can choose one cassette for every file. The accent color is there too. ECP, Samsung, Pioneer, Kenwood and some of the BASF cassettes are drawn after the [Project C-90](http://www.c-90.org/catalogue/tapes) catalogue, with thanks to its authors.
 - 18 interface languages.
 
 Windows only: direct output to the sound card that bypasses the system mixer (WASAPI exclusive), and the current track in your Discord profile. For Discord covers the player sends the artist and the album to iTunes and Deezer. Both the Discord status and the cover search can be turned off in the settings.

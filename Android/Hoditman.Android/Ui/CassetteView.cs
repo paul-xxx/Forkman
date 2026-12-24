@@ -122,7 +122,6 @@ public sealed class CassetteView : View
         bool side = Rotation != 0;
         float x = side ? rawY - at[1] : rawX - at[0], y = side ? at[0] - rawX : rawY - at[1];
         var hit = _screws.Tap(_kind, (x - _ox) / _scale, (y - _oy) / _scale, Android.OS.SystemClock.UptimeMillis());
-        if (hit is not null) { Invalidate(); PostDelayed(Invalidate, 12_100); }
         return hit;
     }
 
@@ -178,18 +177,7 @@ public sealed class CassetteView : View
         var model = CassetteLayout.TextModelFor(Kind);
         DrawTapeText(canvas, model, _title, model.TitleBaseline);
         if (model.ArtistBaseline is int line) DrawTapeText(canvas, model, _artist, line);
-        DrawHoles(canvas, true);
         canvas.RestoreToCount(save);
-    }
-
-    /// <summary>На месте выкрученных винтов — тёмные отверстия.</summary>
-    private void DrawHoles(Canvas canvas, bool all)
-    {
-        var places = Screws.Places(_kind);
-        if (!all && _screws.Out.Count == 0) return;
-        using var hole = new Paint(PaintFlags.AntiAlias) { Color = new Color(unchecked((int)0xFF060606)) };
-        for (int i = 0; i < places.Length; i++)
-            if (all || System.Linq.Enumerable.Contains(_screws.Out, i)) canvas.DrawCircle((float)places[i].X, (float)places[i].Y, 16, hole);
     }
 
     private double _played;
@@ -491,7 +479,6 @@ public sealed class CassetteView : View
             else if (frame is not null) canvas.DrawBitmap(frame, null, place, _imagePaint);
             if (layers is not null) DrawWindow(canvas, layers);
         }
-        DrawHoles(canvas, false);
 
         canvas.RestoreToCount(save);
 

@@ -112,7 +112,6 @@ public sealed class CassetteControl : FrameworkElement
     {
         if (track != _wreckTrack && _wreck != (apart ? Wreck.Length : 0)) { _wreck = apart ? Wreck.Length : 0; InvalidateVisual(); }
         _wreckTrack = track;
-        if (_screws.Expire(_kind, Environment.TickCount64)) InvalidateVisual();
         if (Apart == apart) return;
         Apart = apart;
         _wreckAt = Environment.TickCount64;
@@ -137,7 +136,6 @@ public sealed class CassetteControl : FrameworkElement
     public bool? Unscrew(Point p)
     {
         var hit = _screws.Tap(_kind, (p.X - _ox) / _scale, (p.Y - _oy) / _scale, Environment.TickCount64);
-        if (hit is not null) InvalidateVisual();
         return hit;
     }
 
@@ -184,16 +182,8 @@ public sealed class CassetteControl : FrameworkElement
         var model = CassetteLayout.TextModelFor(_kind);
         DrawTapeText(dc, model, _title, model.TitleBaseline);
         if (model.ArtistBaseline is int artist) DrawTapeText(dc, model, _artist, artist);
-        DrawHoles(dc, true);
         dc.Pop();
         dc.Pop();
-    }
-
-    private void DrawHoles(DrawingContext dc, bool all)
-    {
-        var places = Screws.Places(_kind);
-        for (int i = 0; i < places.Length; i++)
-            if (all || _screws.Out.Contains(i)) dc.DrawEllipse(new SolidColorBrush(Color.FromRgb(6, 6, 6)), null, new Point(places[i].X, places[i].Y), 16, 16);
     }
 
     private readonly OpenReels _open = new();             // кассеты с прозрачным окном
@@ -402,7 +392,7 @@ public sealed class CassetteControl : FrameworkElement
         if (model.ArtistBaseline is int artistBaseline) DrawTapeText(dc, model, _artist, artistBaseline);
 
         // 3) катушки поверх (у прозрачной они уже нарисованы)
-        if (open) { DrawHoles(dc, false); dc.Pop(); dc.Pop(); dc.Pop(); return; }
+        if (open) { dc.Pop(); dc.Pop(); dc.Pop(); return; }
         var frames = ReelFrames(CassetteChoice.ReelStyle(_kind));
         var frame = frames[Math.Clamp(_animator.Level, 0, frames.Length - 1)];
         var reel = CassetteLayout.ReelFrame;
@@ -420,7 +410,6 @@ public sealed class CassetteControl : FrameworkElement
         }
         else if (frame is not null) dc.DrawImage(frame, place);
         DrawWindow(dc);
-        DrawHoles(dc, false);
 
         dc.Pop();
         dc.Pop();

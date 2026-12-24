@@ -110,7 +110,7 @@ public sealed class OpenReels
         double passed = Tick(nowMillis);
         if (!animator.IsRunning || animator.DurationMillisPerFrame <= 0) return;
         // катушка под пальцем почти встаёт, вторая идёт за лентой
-        double held = _speed < 1 ? Math.Max(0, 1 - (1 - _speed) * 3) : 1 + (_speed - 1) * 4, free = _speed < 1 ? 1 - (1 - _speed) * 1.2 : held;
+        double held = _speed < 1 ? Math.Max(0, 1 - (1 - _speed) * 3) : Math.Max(1 + (_speed - 1) * 4, animator.Rate), free = _speed < 1 ? 1 - (1 - _speed) * 1.2 : held;
         double supplyRate = _held && _heldTakeUp ? free : held, takeUpRate = torn ? 1 : _held && !_heldTakeUp ? free : held;
         double turn = 360 * passed / animator.DurationMillisPerTurn * (animator.IsReversed ? -1 : 1), middle = Packs(kind, 0.5).Supply;
         var (supply, takeUp) = Packs(kind, played);
