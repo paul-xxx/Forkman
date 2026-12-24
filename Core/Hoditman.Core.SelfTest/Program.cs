@@ -124,7 +124,7 @@ Check("катушки: metal_master → metal_master", CassetteChoice.ReelStyle(
 
 // ── 1b. Параметры потока из заголовка файла ───────────────────────────────────
 Console.WriteLine("\n1b. Заголовки файлов: частота, биты, битрейт");
-string probeDir = Path.Combine(Path.GetTempPath(), "hoditman-streaminfo");
+string probeDir = Path.Combine(Path.GetTempPath(), "hoditman-streaminfo-" + Environment.ProcessId);
 Directory.CreateDirectory(probeDir);
 
 string wav96 = Path.Combine(probeDir, "pcm_96k_24.wav");

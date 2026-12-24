@@ -204,6 +204,7 @@ internal static class ShakeChecks
             check("обрыв: склеили — играет, склейка запомнилась", spliced && back && third.SpliceCount == 1 && third.TornAt is null, "");
             third.Renew();
             check("обрыв: новая кассета — ни обрыва, ни склеек", third.SpliceCount == 0 && third.ScarCount == 0, "");
+            third.Flush();
             System.IO.Directory.Delete(folder, true);
         }
 
