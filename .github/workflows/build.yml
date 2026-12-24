@@ -30,7 +30,14 @@ jobs:
       - name: build core
         run: dotnet build Core/Hoditman.Core/Hoditman.Core.csproj -c Release -p:NuGetAudit=false
       - name: self-tests
-        run: dotnet run --project Core/Hoditman.Core.SelfTest -c Release -p:NuGetAudit=false
+        # провал виден в пометке к сборке, без входа в журнал
+        run: |
+          set -o pipefail
+          dotnet run --project Core/Hoditman.Core.SelfTest -c Release -p:NuGetAudit=false 2>&1 | tee tests.log && exit 0
+          code=$?
+          text=$( (grep -a "FAIL" tests.log; tail -n 25 tests.log) | cut -c1-300 | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')
+          echo "::error::$text"
+          exit $code
 
   # ----------------------------------------------------------------- windows
   windows:
