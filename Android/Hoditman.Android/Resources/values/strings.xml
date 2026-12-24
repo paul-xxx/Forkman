@@ -196,4 +196,7 @@
     <string name="theme_player" formatted="false">Player</string>
     <string name="theme_accent" formatted="false">Accent colour</string>
     <string name="theme_accent_desc" formatted="false">Buttons, tabs and the song that is playing</string>
+    <string name="cassette_pin" formatted="false">One cassette for all files</string>
+    <string name="cassette_pin_desc" formatted="false">Tap a cassette and every song plays from it</string>
+    <string name="cassette_credit" formatted="false">ECP, Samsung, Pioneer, Kenwood and some BASF cassettes are drawn after the catalogue of Project C-90, whose people have been preserving cassette history since 2003. Thank you!</string>
 </resources>

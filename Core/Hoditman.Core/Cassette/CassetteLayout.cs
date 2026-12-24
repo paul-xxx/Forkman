@@ -55,12 +55,31 @@ public static class CassetteLayout
     public static readonly CassetteTextModel Basf =
         new(new RectI(145, 200, 235, 1160), 41, 79, 31.5f) { Color = 0xFFE9E4D6 };
 
+    /// <summary>ECP: белая наклейка под катушками, две строки после буквы «A».</summary>
+    public static readonly CassetteTextModel Ecp =
+        new(new RectI(414, 256, 508, 1006), 40, 78, 29f);
+
+    // остальные серии: рамка в тех же координатах, строки — по линейкам наклейки
+    private const uint Light = 0xFFECEAE2;
+    private static readonly CassetteTextModel Samsung = new(new RectI(52, 248, 146, 1055), 40, 77, 29f), Xm5 = new(new RectI(60, 194, 232, 1089), 78, 120, 36f),
+        Paper = new(new RectI(60, 202, 220, 1157), 65, 123, 40f), Dark = Paper with { Color = Light }, N4 = new(new RectI(110, 480, 200, 1130), 32, 66, 27f) { Color = Light },
+        Futura = new(new RectI(536, 340, 620, 1020), 32, 66, 28f) { Color = Light }, Master = new(new RectI(556, 346, 640, 957), 34, 70, 28f), C50 = new(new RectI(8, 284, 90, 1095), 34, 68, 28f);
+
     public static CassetteTextModel TextModelFor(CassetteKind kind) => CassetteChoice.TextStyle(kind) switch
     {
         "metal_master" => MetalMaster,
         "metal" => Metal,
         "ucx" => Ucx,
         "basf" => Basf,
+        "ecp" => Ecp,
+        "samsung" => Samsung,
+        "xm5" => Xm5,
+        "paper" => Paper,
+        "dark" => Dark,
+        "n4" => N4,
+        "futura" => Futura,
+        "master" => Master,
+        "c50" => C50,
         _ => Other
     };
 
@@ -152,6 +171,20 @@ public sealed class ReelAnimator
         bool changed = next != Level;
         Level = next;
         return changed;
+    }
+
+    private double _part;
+
+    /// <summary>Повернуть на угол, а не по времени: катушки идут за ползунком перемотки. true — кадр сменился.</summary>
+    public bool Turn(double degrees)
+    {
+        _part += degrees / DegreesPerFrame;
+        int whole = (int)Math.Floor(_part);
+        _part -= whole;
+        _previousFrameTimeMillis = Now;
+        if (whole == 0) return false;
+        Level = Mod(Level + whole % FrameCount, FrameCount);
+        return true;
     }
 
     /// <summary>

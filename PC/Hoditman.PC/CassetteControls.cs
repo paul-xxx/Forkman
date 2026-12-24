@@ -55,7 +55,7 @@ internal sealed class CassetteControls : Canvas
         _seek.AddHandler(PreviewMouseLeftButtonDownEvent, new MouseButtonEventHandler((_, _) => _seeking = true), handledEventsToo: true);
         _seek.AddHandler(PreviewMouseLeftButtonUpEvent, new MouseButtonEventHandler((_, _) => EndSeek()), handledEventsToo: true);
         _seek.AddHandler(Thumb.DragCompletedEvent, new DragCompletedEventHandler((_, _) => EndSeek()));
-        _seek.ValueChanged += (_, e) => { if (_seeking) _now!.Text = MainWindow.Clock(e.NewValue); };
+        _seek.ValueChanged += (_, e) => { if (_seeking) { _now!.Text = MainWindow.Clock(e.NewValue); _window.ScrubCassette(e.NewValue); } };
         Children.Add(_seek);
 
         _now = Time();

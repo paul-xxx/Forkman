@@ -235,6 +235,7 @@ public sealed class PlayerScreen
             _hub.HoldReel(force);
             CheckTorn();
         };
+        _cassette.Tape = () => { var chew = _hub.Engine.Chain.Chew; return (chew.Speed, chew.SlackSeconds, chew.Active); };
         // катушки идут за настоящей скоростью плёнки, заметнее, чем слышно; порванная крутится вхолостую
         _cassette.Rate = () =>
         {
@@ -258,9 +259,9 @@ public sealed class PlayerScreen
 
         // ── перемотка (Margin 14,10,14,0) ───────────────────────────────────────
         _seek = new TrackSlider(host);
-        _seek.Touched += v => { _hub.Seek(v); _timeNow!.Text = Skin.Time(v); };
-        _seek.Changing += v => _timeNow!.Text = Skin.Time(v);
-        _seek.Committed += v => { if (Math.Abs(v - _hub.Position) > 0.05) _hub.Seek(v); };
+        // музыка перематывается, когда ползунок отпустят; катушки идут за пальцем сразу
+        _seek.Changing += v => { _timeNow!.Text = Skin.Time(v); ScrubCassette(v); };
+        _seek.Committed += v => { if (Math.Abs(v - _hub.Position) > 0.05) _hub.Seek(v); ScrubCassette(null); };
         var seekLp = Skin.Lp(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent);
         seekLp.SetMargins(Skin.Dp(14), Skin.Dp(10), Skin.Dp(14), 0);
         _content.AddView(_seek, seekLp);
@@ -309,6 +310,7 @@ public sealed class PlayerScreen
         _sideControls = new CassetteControls(host) { Visibility = ViewStates.Gone };
         _sideControls.CollapseRequested += () => CollapseRequested?.Invoke();
         _sideControls.StepRequested += Step;
+        _sideControls.Scrubbing += ScrubCassette;
         _sideControls.QueueRequested += () => QueueRequested?.Invoke();
         _sideControls.MenuRequested += v => MenuRequested?.Invoke(v);
         _sideControls.LyricsRequested += () => ShowLyrics(true);
@@ -867,9 +869,13 @@ public sealed class PlayerScreen
         _timeTotal.Text = Skin.Time(duration);
         int count = _hub.Queue.Count;
         _queuePosition.Text = count > 0 && _hub.CurrentIndex >= 0 ? (_hub.CurrentIndex + 1) + "/" + count : "";
+        _cassette.Played = duration > 0 ? position / duration : 0;
         _cassette.ReelsTouchable = _hub.Settings.ReelTouch && !_hub.Sound.DirectSource;
         CheckTorn();
     }
+
+    /// <summary>Ползунок перемотки в руке (секунды) или отпущен (null).</summary>
+    private void ScrubCassette(double? seconds) => _cassette.Scrub(seconds is { } s ? s / Math.Max(0.001, _hub.Duration) : null);
 
     /// <summary>Плёнка порвалась — катушка под пальцем дёрнулась; после обрыва одна крутится вхолостую.</summary>
     private void CheckTorn()

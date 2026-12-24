@@ -241,3 +241,6 @@ theme_player|Player
 theme_accent|Akzentfarbe
 theme_accent_desc|Tasten, Tabs und der laufende Titel
 shake_phone_desc|Leicht geschüttelt bremst das Band, kräftig geschüttelt wird es zerknittert. Nur bei offenem Player und laufender Musik, nicht in Direct. Die Stelle bleibt in diesem Titel, bis eine neue Kassette eingelegt wird: Klangeinstellungen, Bereich mit der Abnutzung
+cassette_pin|Eine Kassette für alle Dateien
+cassette_pin_desc|Tippe auf eine Kassette, dann erscheint sie bei jedem Titel
+cassette_credit|Die Kassetten von ECP, Samsung, Pioneer, Kenwood und einige von BASF sind nach dem Katalog von Project C-90 gezeichnet, der die Geschichte der Kassette seit 2003 bewahrt. Danke!

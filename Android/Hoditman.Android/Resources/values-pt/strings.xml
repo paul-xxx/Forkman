@@ -196,4 +196,7 @@
     <string name="theme_player" formatted="false">Player</string>
     <string name="theme_accent" formatted="false">Cor de destaque</string>
     <string name="theme_accent_desc" formatted="false">Botões, abas e a música que está tocando</string>
+    <string name="cassette_pin" formatted="false">Uma fita para todos os arquivos</string>
+    <string name="cassette_pin_desc" formatted="false">Toque numa fita e ela aparecerá em todas as músicas</string>
+    <string name="cassette_credit" formatted="false">As fitas ECP, Samsung, Pioneer, Kenwood e algumas BASF foram desenhadas a partir do catálogo do Project C-90, que preserva a história do cassete desde 2003. Obrigado!</string>
 </resources>

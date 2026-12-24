@@ -164,6 +164,26 @@ public sealed class TapeEmulator
         CassetteKind.BasfChrome => 0.62,
         CassetteKind.BasfReference => 0.42,
         CassetteKind.BasfMetal => 0.27,
+        // ECP — вся линейка на обычном железе (Type I): грязнее хрома
+        CassetteKind.EcpExtra => 1.05,
+        CassetteKind.EcpUf => 0.82,
+        CassetteKind.EcpGreen => 0.64,
+        CassetteKind.EcpUltra => 0.50,
+        CassetteKind.BasfFutura => 0.70,
+        CassetteKind.BasfN4 => 0.66,
+        CassetteKind.BasfMaster => 0.36,
+        CassetteKind.SamsungSuper => 1.00,
+        CassetteKind.SamsungMd => 0.86,
+        CassetteKind.SamsungXm5 => 0.58,
+        CassetteKind.SamsungSqx => 0.47,
+        CassetteKind.PioneerN1a => 0.95,
+        CassetteKind.PioneerN2a => 0.78,
+        CassetteKind.PioneerN3a => 0.62,
+        CassetteKind.PioneerM1a => 0.28,
+        CassetteKind.KenwoodNd => 0.95,
+        CassetteKind.KenwoodN => 0.80,
+        CassetteKind.KenwoodCd => 0.56,
+        CassetteKind.KenwoodC50 => 0.44,
         _ => 0.22
     };
 

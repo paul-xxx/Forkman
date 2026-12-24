@@ -241,3 +241,6 @@ theme_player|Oynatıcı
 theme_accent|Vurgu rengi
 theme_accent_desc|Düğmeler, sekmeler ve çalan şarkı
 shake_phone_desc|Hafif sallayınca bant yavaşlar, sert sallayınca buruşur. Yalnızca oynatıcı açıkken ve müzik çalarken, Direct modunda değil. Hasarlı yer, yeni kaset takana kadar o şarkıda kalır: ses ayarları, aşınma kartı
+cassette_pin|Tüm dosyalar için tek kaset
+cassette_pin_desc|Bir kasete dokunun, tüm şarkılarda o görünsün
+cassette_credit|ECP, Samsung, Pioneer, Kenwood ve bazı BASF kasetleri, kaset tarihini 2003’ten beri koruyan Project C-90 kataloğuna göre çizildi. Teşekkürler!

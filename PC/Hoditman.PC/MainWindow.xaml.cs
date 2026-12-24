@@ -119,6 +119,7 @@ public partial class MainWindow : Window
         _engine.Ended += (_, _) => Dispatcher.InvokeAsync(OnTrackEnded);
         _engine.Wear.ScarsEnabled = Settings.ShakeChews || Settings.ReelTouch;
         CassetteChoice.Maker = Settings.CassetteMaker;
+        CassetteChoice.Pinned = CassetteChoice.ByName(Settings.PinnedCassette);
         App.SetAccent(Settings.Accent);
         _engine.Advanced += deck => Dispatcher.InvokeAsync(() => OnAdvanced(deck));
         _engine.SetJoin(Settings.Join, Settings.CrossfadeSeconds);
@@ -127,6 +128,12 @@ public partial class MainWindow : Window
         // Клик по полосе перемотки. Обычный XAML-обработчик не сработает: Slider сам
         // обрабатывает PreviewMouseLeftButtonDown (переход к точке), поэтому подписываемся
         // с handledEventsToo.
+        Seek.ValueChanged += (_, e) =>
+        {
+            if (!_draggingSeek) return;
+            TimeNow.Text = Format(e.NewValue);
+            ScrubCassette(e.NewValue);
+        };
         Seek.AddHandler(PreviewMouseLeftButtonDownEvent,
             new MouseButtonEventHandler(Seek_PreviewMouseDown), handledEventsToo: true);
         Seek.AddHandler(PreviewMouseLeftButtonUpEvent,
@@ -189,9 +196,11 @@ public partial class MainWindow : Window
     {
         _engine.Wear.ScarsEnabled = Settings.ShakeChews || Settings.ReelTouch;
         if (!Settings.ReelTouch) _engine.Chain.Chew.Hold(0);
-        if (CassetteChoice.Maker != Settings.CassetteMaker)
+        var pinned = CassetteChoice.ByName(Settings.PinnedCassette);
+        if (CassetteChoice.Maker != Settings.CassetteMaker || CassetteChoice.Pinned != pinned)
         {
             CassetteChoice.Maker = Settings.CassetteMaker;
+            CassetteChoice.Pinned = pinned;
             Cassette.Kind = CassetteChoice.Dress(_cassetteKind);
             _engine.ApplySettings();
         }
@@ -1925,6 +1934,7 @@ public partial class MainWindow : Window
     {
         _draggingSeek = false;
         _engine.Seek(Seek.Value);
+        Cassette.Scrub(null);
     }
 
     /// <summary>Автотест: писать в файл, что пришло от клика по полосе перемотки.</summary>
@@ -1954,7 +1964,7 @@ public partial class MainWindow : Window
         _draggingSeek = true;
         SeekToPointer(e);
         _seekValueAtPress = Seek.Value;
-        if (_engine.Duration > 0) _engine.Seek(Seek.Value);   // звук перескакивает сразу
+        ScrubCassette(Seek.Value);                            // катушки — сразу за ползунком, звук — когда отпустят
         LogSeek("mouse down", Seek.Maximum > 0 ? Seek.Value / Seek.Maximum : 0, Seek.Value);
     }
 
@@ -1963,7 +1973,8 @@ public partial class MainWindow : Window
         SeekToPointer(e);
         _draggingSeek = false;
         // если тянули — доигрываем до места, где отпустили
-        if (Math.Abs(Seek.Value - _seekValueAtPress) > 0.05) _engine.Seek(Seek.Value);
+        if (_engine.Duration > 0 && Math.Abs(Seek.Value - _engine.PositionSeconds) > 0.05) _engine.Seek(Seek.Value);
+        Cassette.Scrub(null);
         _seekValueAtPress = Seek.Value;
         LogSeek("mouse up", Seek.Maximum > 0 ? Seek.Value / Seek.Maximum : 0, Seek.Value);
     }
@@ -2193,6 +2204,7 @@ public partial class MainWindow : Window
     private void UpdateTransport()
     {
         CheckTorn();
+        Cassette.Played = _engine.Duration > 0 ? _engine.PositionSeconds / _engine.Duration : 0;
         PlanNext();
         if (_engine.Duration > 0 && !_draggingSeek && _currentIndex >= 0)
         {

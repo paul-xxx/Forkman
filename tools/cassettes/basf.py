@@ -5,8 +5,11 @@
 Имя на наклейке задаёт BRAND: python tools/cassettes/basf.py [имя]
 """
 import os, sys
-from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageEnhance
 import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+from scipy import ndimage as nd
+import matter
+from shells import on_shell
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 OUT = [os.path.join(ROOT, p) for p in ("assets/cassette/pictures", "Android/Hoditman.Android/Assets/cassette/pictures")]
@@ -37,21 +40,8 @@ def width(f, s):
     return f.getlength(s) / S
 
 
-def unbrand(body):
-    """Тиснение на корпусе закрываем той же сеткой пластика, взятой левее с подходящим шагом."""
-    px = np.asarray(body).copy()
-    x0, x1, y0, y1 = 948, 1098, 12, 52
-    edge = px[y0:y1, x0 - 24:x0].astype(np.int32)
-    shift = min(range(170, 420), key=lambda s: np.abs(px[y0:y1, x0 - 24 - s:x0 - s].astype(np.int32) - edge).sum())
-    px[y0:y1, x0:x1] = px[y0:y1, x0 - shift:x1 - shift]
-    return Image.fromarray(px)
-
-
 def draw(key):
     name, color, note, stripe, kind, kind_color, minutes = TAPES[key]
-    body = Image.open(os.path.join(ROOT, "assets/cassette/pictures/ahf.jpg")).convert("RGB")
-    body = unbrand(ImageEnhance.Color(body.transpose(Image.Transpose.ROTATE_270)).enhance(0.45))
-
     big = Image.new("RGB", (1280 * S, 720 * S))
     d = ImageDraw.Draw(big)
     d.rectangle((LEFT * S, TOP * S, RIGHT * S, BOTTOM * S), fill=(23, 23, 25))
@@ -83,31 +73,14 @@ def draw(key):
     text(d, 124, 479, kind, k, kind_color)
     text(d, 1074, 484, minutes, font("arialbd.ttf", 52), kind_color, "rs")
     text(d, 600, 479, "A", font("arialbd.ttf", 42), kind_color, "ms")
-    label = big.resize((1280, 720), Image.Resampling.LANCZOS)
-
-    # печать не идеально ровная: мелкое зерно и мягкий свет сверху
-    px = np.asarray(label).astype(np.float32)
-    rnd = np.random.default_rng(7)
-    grain = rnd.normal(0, 1, (720, 1280))
-    fiber = np.asarray(Image.fromarray(rnd.normal(128, 40, (720, 1280)).clip(0, 255).astype(np.uint8)).filter(ImageFilter.BoxBlur(1.2))).astype(np.float32) - 128
-    light = 1.06 - 0.12 * np.linspace(0, 1, 720)[:, None] + 0.03 * np.sin(np.linspace(0, 3.1, 1280))[None, :]
-    px = px * light[..., None] + (grain * 1.5 + fiber * 0.07)[..., None]
-    if key in ("basf_metal", "basf_reference"):                    # металлическая полоса: вертикальный перелив
-        sheen = np.interp(np.arange(720), [428, 445, 462, 504], [0.86, 1.14, 1.02, 0.84])[:, None, None]
-        zone = np.zeros((720, 1, 1), bool)
-        zone[428:505] = True
-        px = np.where(zone, px * sheen, px)
-    label = Image.fromarray(px.clip(0, 255).astype(np.uint8))
-
-    mask = Image.new("L", (1280 * S, 720 * S))
-    ImageDraw.Draw(mask).rounded_rectangle((LEFT * S, TOP * S, RIGHT * S, BOTTOM * S), 12 * S, fill=255)
-    mask = mask.resize((1280, 720), Image.Resampling.LANCZOS)
-    shade = Image.new("RGB", (1280, 720))                         # наклейка чуть утоплена в корпус
-    body = Image.composite(shade, body, mask.filter(ImageFilter.GaussianBlur(4)).point(lambda v: int(v * 0.7)))
-    body.paste(label, (0, 0), mask)
-    reel = Image.open(os.path.join(ROOT, "assets/cassette/reels/other/frame_00.jpg")).transpose(Image.Transpose.ROTATE_270)
-    body.paste(reel, (1280 - 1078, 240))
-    return body.transpose(Image.Transpose.ROTATE_90)
+    label = big.resize((matter.W, matter.H), Image.Resampling.LANCZOS)
+    if key in ("basf_metal", "basf_reference"):                    # полоса под металл: шлифовка и вертикальный перелив
+        px = np.asarray(label).astype(np.float32); y = np.arange(matter.H) / matter.S
+        brushed = nd.gaussian_filter1d(np.random.default_rng(4).normal(0, 1, px.shape[:2]), 30, axis=1); brushed /= brushed.std()
+        k = np.interp(y, [428, 442, 458, 480, 504], [0.80, 1.18, 1.06, 0.92, 0.80])[:, None] * (1 + brushed * 0.022); zone = ((y >= 427) & (y <= 505))[:, None]
+        ink = np.abs(px - np.array(stripe, np.float32)).sum(-1) < 90          # сами буквы остаются ровными
+        px = np.where((zone & ink)[..., None], px * k[..., None], px); label = Image.fromarray(px.clip(0, 255).astype(np.uint8))
+    return on_shell(label, sheen=0.055, fibre=0.35).transpose(Image.Transpose.ROTATE_90)
 
 
 if __name__ == "__main__":

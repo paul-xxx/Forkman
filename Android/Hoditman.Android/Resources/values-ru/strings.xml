@@ -200,4 +200,7 @@
     <string name="theme_player" formatted="false">Плеер</string>
     <string name="theme_accent" formatted="false">Цвет акцента</string>
     <string name="theme_accent_desc" formatted="false">Кнопки, вкладки и трек, который играет</string>
+    <string name="cassette_pin" formatted="false">Одна кассета для всех файлов</string>
+    <string name="cassette_pin_desc" formatted="false">Нажмите на кассету, и она будет на всех песнях</string>
+    <string name="cassette_credit" formatted="false">Кассеты ECP, Samsung, Pioneer, Kenwood и часть BASF нарисованы по каталогу Project C-90. Его авторы с 2003 года бережно хранят историю компакт-кассет. Спасибо вам!</string>
 </resources>

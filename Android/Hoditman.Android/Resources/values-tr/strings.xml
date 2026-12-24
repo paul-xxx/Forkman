@@ -196,4 +196,7 @@
     <string name="theme_player" formatted="false">Oynatıcı</string>
     <string name="theme_accent" formatted="false">Vurgu rengi</string>
     <string name="theme_accent_desc" formatted="false">Düğmeler, sekmeler ve çalan şarkı</string>
+    <string name="cassette_pin" formatted="false">Tüm dosyalar için tek kaset</string>
+    <string name="cassette_pin_desc" formatted="false">Bir kasete dokunun, tüm şarkılarda o görünsün</string>
+    <string name="cassette_credit" formatted="false">ECP, Samsung, Pioneer, Kenwood ve bazı BASF kasetleri, kaset tarihini 2003’ten beri koruyan Project C-90 kataloğuna göre çizildi. Teşekkürler!</string>
 </resources>

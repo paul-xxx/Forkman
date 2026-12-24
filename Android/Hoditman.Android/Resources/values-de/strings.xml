@@ -196,4 +196,7 @@
     <string name="theme_player" formatted="false">Player</string>
     <string name="theme_accent" formatted="false">Akzentfarbe</string>
     <string name="theme_accent_desc" formatted="false">Tasten, Tabs und der laufende Titel</string>
+    <string name="cassette_pin" formatted="false">Eine Kassette für alle Dateien</string>
+    <string name="cassette_pin_desc" formatted="false">Tippe auf eine Kassette, dann erscheint sie bei jedem Titel</string>
+    <string name="cassette_credit" formatted="false">Die Kassetten von ECP, Samsung, Pioneer, Kenwood und einige von BASF sind nach dem Katalog von Project C-90 gezeichnet, der die Geschichte der Kassette seit 2003 bewahrt. Danke!</string>
 </resources>

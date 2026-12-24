@@ -79,9 +79,12 @@ description and a link in the catalog, and the author next to the chosen profile
 frames, transport icons, the application icon). Most of them come from the same
 reference material and carry the same status as the data files above: not licensed to this
 project, not covered by the MIT licence, removed on request. The nine SONY cassette shells are the
-original pictures, unchanged. The four BASF ones reuse one of those shells with a label drawn by
-`tools/cassettes/basf.py`. SONY and BASF are trademarks of their owners; neither company is
-connected with this project. The application mark and the "no cover" picture were drawn for this project.
+original pictures, unchanged. The BASF, ECP, Samsung, Pioneer and Kenwood cassettes are drawn by the
+scripts in `tools/cassettes/`; the closed ones reuse one of the original shells. ECP, Samsung,
+Pioneer, Kenwood and three of the BASF designs were drawn after the scans in the catalogue of
+Project C-90 (<http://www.c-90.org>); no scan is copied into this repository, and the player credits
+the project under the list. All brand names are trademarks of their owners, who are not connected
+with this project. The application mark and the "no cover" picture were drawn for this project.
 
 ## 5. Third-party components
 

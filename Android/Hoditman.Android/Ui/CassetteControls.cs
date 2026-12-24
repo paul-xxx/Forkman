@@ -47,6 +47,8 @@ public sealed class CassetteControls : FrameLayout
 
     /// <summary>«Назад»/«вперёд»: экран сам решает, как сменить кассету.</summary>
     public event Action<int>? StepRequested;
+    /// <summary>Ползунок перемотки в руке: секунды; null — отпустили.</summary>
+    public event Action<double?>? Scrubbing;
 
     public CassetteControls(Context context) : base(context)
     {
@@ -57,9 +59,8 @@ public sealed class CassetteControls : FrameLayout
         AddView(_panel, new LayoutParams(-1, -1));
 
         _seek = new TrackSlider(context);
-        _seek.Touched += v => { _hub.Seek(v); _now!.Text = Skin.Time(v); };
-        _seek.Changing += v => _now!.Text = Skin.Time(v);
-        _seek.Committed += v => { if (Math.Abs(v - _hub.Position) > 0.05) _hub.Seek(v); };
+        _seek.Changing += v => { _now!.Text = Skin.Time(v); Scrubbing?.Invoke(v); };
+        _seek.Committed += v => { if (Math.Abs(v - _hub.Position) > 0.05) _hub.Seek(v); Scrubbing?.Invoke(null); };
         _now = Skin.Label("00:00", 12, Skin.Text);
         _now.Gravity = GravityFlags.Center;
         _total = Skin.Label("00:00", 12, Skin.Text);

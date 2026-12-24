@@ -45,10 +45,60 @@ foreach (var (hires, codec, container, bitrate, want) in table)
 }
 
 Check("Metal Master — единственная без исполнителя", CassetteLayout.TextModelFor(CassetteKind.MetalMaster).ArtistBaseline is null);
-Check("BASF: все девять ступеней ложатся на четыре кассеты", Enum.GetValues<CassetteKind>().Take(9).Select(k => CassetteChoice.Dress(k, CassetteMaker.Basf)).Distinct().Count() == 4
-    && Enum.GetValues<CassetteKind>().All(k => CassetteChoice.Dress(k, CassetteMaker.Sony) == k));
+foreach (var maker in Enum.GetValues<CassetteMaker>())
+{
+    var shown = CassetteChoice.Series(CassetteMaker.Sony).Select(k => CassetteChoice.Dress(k, maker)).ToArray();
+    Check(CassetteChoice.Name(maker) + ": каждая кассета серии достаётся какому-то качеству, у каждой своё имя и звук",
+        shown.Distinct().OrderBy(k => k).SequenceEqual(CassetteChoice.Series(maker).OrderBy(k => k)) && CassetteChoice.Series(maker).All(k => CassetteChoice.ByName(CassetteChoice.FileName(k)) == k));
+}
+CassetteChoice.Pinned = CassetteKind.BasfMaster;
+Check("одна кассета для всех файлов", Enum.GetValues<CassetteKind>().All(k => CassetteChoice.Dress(k) == CassetteKind.BasfMaster));
+CassetteChoice.Pinned = null;
+{
+    string pictures = AppContext.BaseDirectory;
+    while (pictures.Length > 3 && !Directory.Exists(Path.Combine(pictures, "assets", "cassette"))) pictures = Path.GetDirectoryName(pictures.TrimEnd('\\', '/')) ?? "";
+    string Asset(string p) => Path.Combine(pictures, "assets", p);
+    var lost = Enum.GetValues<CassetteKind>().SelectMany(k => new[] { "cassette/pictures/" + CassetteChoice.FileName(k) + ".jpg" }.Concat(!OpenReels.Has(k) ? Array.Empty<string>()
+        : new[] { OpenReels.Back(k), OpenReels.Front(k), OpenReels.Hub(k, false), OpenReels.Hub(k, true), OpenReels.Pack(k) }.SelectMany(p => new[] { p + ".jpg", p + "_a.png" }))).Where(p => !File.Exists(Asset(p))).ToArray();
+    Check("картинки есть у всех кассет", lost.Length == 0, string.Join(", ", lost));
+}
 foreach (var basf in new[] { CassetteKind.BasfSuper, CassetteKind.BasfChrome, CassetteKind.BasfReference, CassetteKind.BasfMetal })
     Check("BASF: " + basf + " — своя картинка, тёмная наклейка со светлым текстом", CassetteChoice.FileName(basf).StartsWith("basf_") && CassetteLayout.TextModelFor(basf).Color != 0xFF141414);
+{
+    var (s0, take0) = OpenReels.Packs(CassetteKind.EcpGreen, 0); var (s1, take1) = OpenReels.Packs(CassetteKind.EcpGreen, 1); var (sHalf, takeHalf) = OpenReels.Packs(CassetteKind.EcpGreen, 0.5);
+    Check("ECP: плёнка переходит с левой катушки на правую, её количество постоянно", s0 == 262 && Math.Abs(take0 - 122) < 1e-9 && Math.Abs(s1 - 122) < 1e-9 && take1 == 262
+        && Math.Abs(sHalf - takeHalf) < 1e-9 && sHalf + takeHalf < OpenReels.SupplyY - OpenReels.TakeUpY && Math.Abs(s0 * s0 + take0 * take0 - sHalf * sHalf - takeHalf * takeHalf) < 1e-6);
+    // лента: касается мотков, не вылезает из корпуса и не рвётся на глаз ни в каком состоянии
+    bool inside = true, smooth = true; double calm = 0, tight = 0, loops = 0;
+    double Way((double X, double Y)[] p) => Enumerable.Range(1, p.Length - 1).Sum(i => Math.Sqrt(Math.Pow(p[i].X - p[i - 1].X, 2) + Math.Pow(p[i].Y - p[i - 1].Y, 2)));
+    foreach (var kind in Enum.GetValues<CassetteKind>().Where(OpenReels.Has))
+        foreach (double at in new[] { 0, 0.3, 1.0 })
+            foreach (var (speed, lag, side) in new[] { (1.0, 0.0, (bool?)null), (0.68, 0.6, true), (0.68, 0.6, false), (0.7, 1.4, null) })
+            {
+                var lively = new OpenReels(); var motor = new ReelAnimator(); motor.SetState(PlayState.Playing);
+                for (int ms = 0; ms < 1500; ms += 16) { lively.Sense(speed, lag, false, side); lively.Advance(ms, motor, kind, at, false); }
+                var path = lively.Strands(kind, at, false).Single(); var (full, rest) = OpenReels.Packs(kind, at);
+                inside &= Math.Abs(Math.Sqrt(Math.Pow(path[0].X - 321, 2) + Math.Pow(path[0].Y - OpenReels.SupplyY, 2)) - full) < 1e-6
+                    && Math.Abs(Math.Sqrt(Math.Pow(path[^1].X - 321, 2) + Math.Pow(path[^1].Y - OpenReels.TakeUpY, 2)) - rest) < 1e-6 && path.All(p => p.X is > 4 and < 716 && p.Y is > 104 and < 1252);
+                int run = path.Length / 2;                                       // прямой пробег вдоль головок — единственный длинный отрезок
+                smooth &= Enumerable.Range(1, path.Length - 1).Where(i => i != run).All(i => Math.Abs(path[i].X - path[i - 1].X) + Math.Abs(path[i].Y - path[i - 1].Y) < 60);
+                if (kind == CassetteKind.EcpGreen && at == 0.3) { if (side is null && lag == 0) calm = Way(path[run..]); else if (side == true) (loops, tight) = (Way(path[run..]), lively.Slack); }
+                inside &= lively.Strands(kind, at, true).SelectMany(p => p).All(p => p.X is > 4 and < 716 && p.Y is > 104 and < 1252);
+            }
+    Check("лента сходит с мотков, остаётся внутри корпуса и у порванной, и у придержанной", inside && smooth, $"{inside} {smooth}");
+    Check("придержали катушку — лишняя лента собирается петлями", loops > calm * 1.08 && tight > 0.8, $"{calm:F0} → {loops:F0}");
+    var scrub = new OpenReels(); double sideA = scrub.SupplyAngle, sideB = scrub.TakeUpAngle; var slider = new[] { 0.2, 0.65, 0.31, 0.9, 0.05, 0.2 };
+    for (int i = 1; i < slider.Length; i++) scrub.Scrub(i * 30, CassetteKind.EcpGreen, slider[i - 1], slider[i]);
+    double Off(double v) => Math.Abs(((v % 360) + 540) % 360 - 180);
+    var frames = new ReelAnimator(); foreach (int step in new[] { 700, -1300, 95, 505 }) frames.Turn(step);
+    Check("ползунок: подёргали туда-сюда и вернули — катушки там же, где были", Off(scrub.SupplyAngle - sideA) < 1e-6 && Off(scrub.TakeUpAngle - sideB) < 1e-6 && frames.Level == 0);
+    var reel = new ReelAnimator(); reel.SetState(PlayState.Playing);
+    var open = new OpenReels(); double a = open.SupplyAngle, b = open.TakeUpAngle;
+    open.Advance(0, reel, CassetteKind.EcpGreen, 0, false); open.Advance(50, reel, CassetteKind.EcpGreen, 0, false);
+    double da = open.SupplyAngle - a, db = open.TakeUpAngle - b;
+    open.Advance(100, reel, CassetteKind.EcpGreen, 0, true);
+    Check("ECP: полный моток крутится медленнее, порванный стоит", da > 0 && Math.Abs(db / da - 262.0 / 122) < 1e-6 && Math.Abs(open.SupplyAngle - a - da) < 1e-9 && open.TakeUpAngle - b > db, $"{db / da:F2}");
+}
 Check("катушки: chf → chf", CassetteChoice.ReelStyle(CassetteKind.Chf) == "chf");
 Check("катушки: metal → other", CassetteChoice.ReelStyle(CassetteKind.Metal) == "other");
 Check("катушки: metal_master → metal_master", CassetteChoice.ReelStyle(CassetteKind.MetalMaster) == "metal_master");

@@ -239,3 +239,6 @@ theme_player|プレーヤー
 theme_accent|アクセントカラー
 theme_accent_desc|ボタン、タブ、再生中の曲
 shake_phone_desc|軽く振るとテープが遅れ、強く振るとテープが巻き込まれます。プレーヤーを開いて再生中のときだけ、Direct では無効です。傷んだ箇所は、新しいテープに替えるまでその曲に残ります：サウンド設定の摩耗カード
+cassette_pin|すべての曲に同じカセットを使う
+cassette_pin_desc|カセットをタップすると、すべての曲で表示されます
+cassette_credit|ECP、Samsung、Pioneer、Kenwood と一部の BASF のカセットは、2003年からカセットの歴史を守り続ける Project C-90 のカタログをもとに描きました。ありがとうございます！

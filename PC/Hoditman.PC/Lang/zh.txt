@@ -239,3 +239,6 @@ theme_player|播放器
 theme_accent|强调色
 theme_accent_desc|按钮、标签页和正在播放的歌曲
 shake_phone_desc|轻轻一晃，磁带会慢一下；用力摇，磁带会被卷带。仅在播放器打开且正在播放时有效，Direct 模式下无效。受损处会一直留在这首歌里，直到换上新磁带：声音设置中的磨损卡片
+cassette_pin|所有文件使用同一盘磁带
+cassette_pin_desc|点按一盘磁带，所有歌曲都会使用它
+cassette_credit|ECP、Samsung、Pioneer、Kenwood 以及部分 BASF 磁带参照 Project C-90 的目录绘制。该项目自 2003 年起一直在保存磁带的历史。谢谢！

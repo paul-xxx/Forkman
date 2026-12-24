@@ -241,3 +241,6 @@ theme_player|Reproductor
 theme_accent|Color de acento
 theme_accent_desc|Botones, pestañas y la canción que suena
 shake_phone_desc|Una sacudida suave frena la cinta, una fuerte la arruga. Solo con el reproductor abierto y sonando, no en Direct. El punto queda dañado en esa canción hasta poner una cinta nueva: ajustes de sonido, tarjeta de desgaste
+cassette_pin|Un casete para todos los archivos
+cassette_pin_desc|Toca un casete y aparecerá en todas las canciones
+cassette_credit|Los casetes ECP, Samsung, Pioneer, Kenwood y algunos BASF están dibujados según el catálogo de Project C-90, que conserva la historia del casete desde 2003. ¡Gracias!

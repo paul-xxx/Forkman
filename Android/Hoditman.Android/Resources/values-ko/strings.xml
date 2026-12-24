@@ -194,4 +194,7 @@
     <string name="theme_player" formatted="false">플레이어</string>
     <string name="theme_accent" formatted="false">강조 색상</string>
     <string name="theme_accent_desc" formatted="false">버튼, 탭, 재생 중인 곡</string>
+    <string name="cassette_pin" formatted="false">모든 파일에 한 카세트 사용</string>
+    <string name="cassette_pin_desc" formatted="false">카세트를 누르면 모든 곡에 그 카세트가 표시됩니다</string>
+    <string name="cassette_credit" formatted="false">ECP, Samsung, Pioneer, Kenwood와 일부 BASF 카세트는 2003년부터 카세트의 역사를 지켜 온 Project C-90의 카탈로그를 보고 그렸습니다. 감사합니다!</string>
 </resources>

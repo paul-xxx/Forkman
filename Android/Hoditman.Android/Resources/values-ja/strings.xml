@@ -194,4 +194,7 @@
     <string name="theme_player" formatted="false">プレーヤー</string>
     <string name="theme_accent" formatted="false">アクセントカラー</string>
     <string name="theme_accent_desc" formatted="false">ボタン、タブ、再生中の曲</string>
+    <string name="cassette_pin" formatted="false">すべての曲に同じカセットを使う</string>
+    <string name="cassette_pin_desc" formatted="false">カセットをタップすると、すべての曲で表示されます</string>
+    <string name="cassette_credit" formatted="false">ECP、Samsung、Pioneer、Kenwood と一部の BASF のカセットは、2003年からカセットの歴史を守り続ける Project C-90 のカタログをもとに描きました。ありがとうございます！</string>
 </resources>

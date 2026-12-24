@@ -28,6 +28,7 @@ public partial class MainWindow
     private readonly MouseShake _mouseShake = new();
     private System.Windows.Threading.DispatcherTimer? _reelTimer;
     private long _reelAt;
+    private bool? _reelSide;                      // какую катушку держат
     private bool _reelPressed, _reelHolding;      // мышь на катушке; задержали — держим катушку
     private bool _shaken;                     // обложку трясли: отпущенная, она не листает трек
 
@@ -45,6 +46,13 @@ public partial class MainWindow
 
     private void InitGestures()
     {
+        Cassette.Rate = () =>
+        {
+            if (Cassette.Torn) return 1;                      // порванная плёнка: катушка вхолостую
+            double speed = _engine.Chain.Chew.Speed;
+            return speed < 1 ? Math.Max(0, 1 - (1 - speed) * 3) : 1 + (speed - 1) * 4;
+        };
+        Cassette.Tape = () => { var chew = _engine.Chain.Chew; return (chew.Speed, chew.SlackSeconds, chew.Active); };
         CassetteHost.RenderTransform = new TransformGroup { Children = { CassetteFlip, _cassetteShift } };
 
         _fly = new Border
@@ -88,6 +96,7 @@ public partial class MainWindow
         if (Settings.ReelTouch && _cassetteScreen && !_lyricsShown && Cassette.IsVisible && Cassette.OnReels(e.GetPosition(Cassette)))
         {
             _reelPressed = true;
+            _reelSide = Cassette.ReelAt(e.GetPosition(Cassette));
             _reelAt = Environment.TickCount64;
             _reelTimer ??= CreateReelTimer();
             _reelTimer.Start();
@@ -202,12 +211,7 @@ public partial class MainWindow
     {
         bool can = Settings.ReelTouch && _engine.IsPlaying && !_engine.Settings.DirectSource;
         _engine.Chain.Chew.Hold(can ? force : 0);
-        Cassette.Rate ??= () =>
-        {
-            if (Cassette.Torn) return 1;                      // порванная плёнка: катушка вхолостую
-            double speed = _engine.Chain.Chew.Speed;
-            return speed < 1 ? Math.Max(0, 1 - (1 - speed) * 3) : 1 + (speed - 1) * 4;
-        };
+        Cassette.Held = can && force > 0 ? _reelSide ?? true : null;
         CheckTorn();
     }
 
@@ -512,7 +516,9 @@ public partial class MainWindow
     internal double TrackSeconds => _engine.Duration;
     internal double PlayedSeconds => _engine.PositionSeconds;
     internal static string Clock(double seconds) => Format(seconds);
-    internal void SeekFromCassette(double seconds) { if (_engine.Duration > 0) _engine.Seek(seconds); }
+    internal void SeekFromCassette(double seconds) { if (_engine.Duration > 0) _engine.Seek(seconds); Cassette.Scrub(null); }
+    /// <summary>Ползунок перемотки в руке: катушки идут за ним, музыка перемотается, когда отпустят.</summary>
+    internal void ScrubCassette(double seconds) { if (_engine.Duration > 0) Cassette.Scrub(seconds / _engine.Duration); }
     internal void CommandFromCassette(string name)
     {
         var e = new RoutedEventArgs();

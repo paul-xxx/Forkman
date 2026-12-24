@@ -200,4 +200,7 @@
     <string name="theme_player" formatted="false">Odtwarzacz</string>
     <string name="theme_accent" formatted="false">Kolor akcentu</string>
     <string name="theme_accent_desc" formatted="false">Przyciski, karty i odtwarzany utwór</string>
+    <string name="cassette_pin" formatted="false">Jedna kaseta dla wszystkich plików</string>
+    <string name="cassette_pin_desc" formatted="false">Dotknij kasety, a pojawi się przy każdym utworze</string>
+    <string name="cassette_credit" formatted="false">Kasety ECP, Samsung, Pioneer, Kenwood i część BASF narysowano na podstawie katalogu Project C-90, który od 2003 roku chroni historię kaset. Dziękujemy!</string>
 </resources>

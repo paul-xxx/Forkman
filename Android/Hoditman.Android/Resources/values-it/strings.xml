@@ -196,4 +196,7 @@
     <string name="theme_player" formatted="false">Lettore</string>
     <string name="theme_accent" formatted="false">Colore d’accento</string>
     <string name="theme_accent_desc" formatted="false">Pulsanti, schede e brano in riproduzione</string>
+    <string name="cassette_pin" formatted="false">Una cassetta per tutti i file</string>
+    <string name="cassette_pin_desc" formatted="false">Tocca una cassetta e la vedrai con ogni brano</string>
+    <string name="cassette_credit" formatted="false">Le cassette ECP, Samsung, Pioneer, Kenwood e alcune BASF sono disegnate dal catalogo di Project C-90, che dal 2003 custodisce la storia della cassetta. Grazie!</string>
 </resources>

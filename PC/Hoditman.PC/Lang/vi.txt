@@ -239,3 +239,6 @@ theme_player|Trình phát
 theme_accent|Màu nhấn
 theme_accent_desc|Nút, thẻ và bài đang phát
 shake_phone_desc|Lắc nhẹ thì băng chậm lại, lắc mạnh thì băng bị nhăn. Chỉ khi trình phát đang mở và đang phát, không áp dụng ở Direct. Chỗ bị nhăn ở lại trong bài đó cho đến khi thay băng mới: cài đặt âm thanh, thẻ độ mòn
+cassette_pin|Một cuộn băng cho mọi tệp
+cassette_pin_desc|Chạm vào một cuộn băng để dùng cho mọi bài hát
+cassette_credit|Băng ECP, Samsung, Pioneer, Kenwood và một phần BASF được vẽ theo danh mục của Project C-90, nơi gìn giữ lịch sử băng cassette từ năm 2003. Xin cảm ơn!

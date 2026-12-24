@@ -13,7 +13,8 @@ namespace Hoditman.PC;
 /// <summary>Настройки → Темы: серии кассет (вкладка «Визуализатор») и цвет акцента (вкладка «Плеер»).</summary>
 public partial class SettingsWindow
 {
-    private readonly Border[] _makers = new Border[2];
+    private readonly Border[] _makers = new Border[Enum.GetValues<CassetteMaker>().Length];
+    private readonly System.Collections.Generic.Dictionary<CassetteKind, Border> _thumbs = new();
 
     private void Themes_Open(object sender, MouseButtonEventArgs e) => ShowThemes(true);
     private void Themes_Close(object sender, RoutedEventArgs e) => ShowThemes(false);
@@ -22,8 +23,8 @@ public partial class SettingsWindow
     {
         if (on && MakerCards.Children.Count == 0)
         {
-            AddMaker(CassetteMaker.Sony, "SONY", CassetteKind.Chf, CassetteKind.Ahf, CassetteKind.UcxS, CassetteKind.Metal);
-            AddMaker(CassetteMaker.Basf, "BASF", CassetteKind.BasfSuper, CassetteKind.BasfChrome, CassetteKind.BasfReference, CassetteKind.BasfMetal);
+            PinBox.IsChecked = CassetteChoice.ByName(_settings.PinnedCassette) is not null;
+            foreach (var maker in Enum.GetValues<CassetteMaker>()) AddMaker(maker);
             MarkMaker();
             FillAccents();
         }
@@ -40,28 +41,54 @@ public partial class SettingsWindow
         VisualizerPanel.Visibility = player ? Visibility.Collapsed : Visibility.Visible;
     }
 
-    private void AddMaker(CassetteMaker maker, string name, params CassetteKind[] kinds)
+    private void Choose(CassetteMaker maker, CassetteKind? pinned)
+    {
+        _settings.CassetteMaker = maker;
+        _settings.PinnedCassette = pinned is { } one ? CassetteChoice.FileName(one) : "";
+        MarkMaker();
+        _save();
+    }
+
+    private void Pin_Changed(object sender, RoutedEventArgs e)
+        => Choose(_settings.CassetteMaker, PinBox.IsChecked == true ? CassetteChoice.Dress(CassetteKind.Ucx, _settings.CassetteMaker) : null);
+
+    private void AddMaker(CassetteMaker maker)
     {
         var pictures = new System.Windows.Controls.Primitives.UniformGrid { Columns = 2, Margin = new Thickness(-4, 6, -4, -4) };
-        foreach (var kind in kinds) pictures.Children.Add(new Image { Source = Lying(kind), Margin = new Thickness(4) });
+        foreach (var kind in CassetteChoice.Series(maker))
+        {
+            var frame = new Border { Margin = new Thickness(2), BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(6), Child = new Image { Source = Lying(kind) } };
+            frame.MouseLeftButtonUp += (_, e) => { Choose(maker, PinBox.IsChecked == true ? kind : null); e.Handled = true; };
+            _thumbs[kind] = frame;
+            pictures.Children.Add(frame);
+        }
         var body = new StackPanel();
-        body.Children.Add(new TextBlock { Text = name, Style = (Style)FindResource("CardTitle") });
+        body.Children.Add(new TextBlock { Text = CassetteChoice.Name(maker), Style = (Style)FindResource("CardTitle") });
         body.Children.Add(pictures);
         var card = new Border { Style = (Style)FindResource("Card"), Child = body, Cursor = Cursors.Hand, BorderThickness = new Thickness(2) };
-        card.MouseLeftButtonUp += (_, _) =>
-        {
-            _settings.CassetteMaker = maker;
-            MarkMaker();
-            _save();
-        };
+        card.MouseLeftButtonUp += (_, _) => { if (PinBox.IsChecked != true) Choose(maker, null); };
         _makers[(int)maker] = card;
         MakerCards.Children.Add(card);
     }
 
+    /// <summary>По качеству — рамка вокруг серии; одна на всё — вокруг самой кассеты.</summary>
     private void MarkMaker()
     {
+        var pinned = CassetteChoice.ByName(_settings.PinnedCassette);
         for (int i = 0; i < _makers.Length; i++)
-            _makers[i].SetResourceReference(Border.BorderBrushProperty, i == (int)_settings.CassetteMaker ? "Accent" : "CardIdle");
+            _makers[i].SetResourceReference(Border.BorderBrushProperty, pinned is null && i == (int)_settings.CassetteMaker ? "Accent" : "CardIdle");
+        foreach (var (kind, frame) in _thumbs)
+        {
+            if (kind == pinned) frame.SetResourceReference(Border.BorderBrushProperty, "Accent");
+            else frame.BorderBrush = Brushes.Transparent;
+        }
+        MakerHow.Text = Loc.T(pinned is null ? "cassette_maker_desc" : "cassette_pin_desc");
+    }
+
+    private void Credit_Click(object sender, MouseButtonEventArgs e)
+    {
+        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("http://www.c-90.org/catalogue/tapes") { UseShellExecute = true }); }
+        catch (Exception) { }
     }
 
     /// <summary>Кассета лёжа, без чёрных полей картинки.</summary>
@@ -73,8 +100,9 @@ public partial class SettingsWindow
         bmp.BeginInit();
         bmp.CacheOption = BitmapCacheOption.OnLoad;
         bmp.StreamSource = stream;
+        bmp.DecodePixelWidth = 360;                      // превью: полный размер не нужен
         bmp.EndInit();
-        var turned = new TransformedBitmap(new CroppedBitmap(bmp, new Int32Rect(0, 104, 720, 1148)), new RotateTransform(90));
+        var turned = new TransformedBitmap(new CroppedBitmap(bmp, new Int32Rect(0, 52, 360, 574)), new RotateTransform(90));
         turned.Freeze();
         return turned;
     }

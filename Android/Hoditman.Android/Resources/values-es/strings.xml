@@ -196,4 +196,7 @@
     <string name="theme_player" formatted="false">Reproductor</string>
     <string name="theme_accent" formatted="false">Color de acento</string>
     <string name="theme_accent_desc" formatted="false">Botones, pestañas y la canción que suena</string>
+    <string name="cassette_pin" formatted="false">Un casete para todos los archivos</string>
+    <string name="cassette_pin_desc" formatted="false">Toca un casete y aparecerá en todas las canciones</string>
+    <string name="cassette_credit" formatted="false">Los casetes ECP, Samsung, Pioneer, Kenwood y algunos BASF están dibujados según el catálogo de Project C-90, que conserva la historia del casete desde 2003. ¡Gracias!</string>
 </resources>

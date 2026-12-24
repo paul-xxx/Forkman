@@ -245,3 +245,6 @@ theme_player|Odtwarzacz
 theme_accent|Kolor akcentu
 theme_accent_desc|Przyciski, karty i odtwarzany utwór
 shake_phone_desc|Lekkie potrząśnięcie spowalnia taśmę, mocne ją wciąga. Tylko przy otwartym odtwarzaczu i grającej muzyce, nie w Direct. Miejsce zostaje w tym utworze, dopóki nie włożysz nowej kasety: ustawienia dźwięku, karta zużycia
+cassette_pin|Jedna kaseta dla wszystkich plików
+cassette_pin_desc|Dotknij kasety, a pojawi się przy każdym utworze
+cassette_credit|Kasety ECP, Samsung, Pioneer, Kenwood i część BASF narysowano na podstawie katalogu Project C-90, który od 2003 roku chroni historię kaset. Dziękujemy!

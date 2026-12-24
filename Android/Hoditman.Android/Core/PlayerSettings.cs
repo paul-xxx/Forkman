@@ -38,6 +38,9 @@ public sealed class PlayerSettings
     /// <summary>Чьи кассеты показывать; какую из серии — решает качество файла.</summary>
     public Hoditman.Core.Cassette.CassetteMaker CassetteMaker { get; set; }
 
+    /// <summary>Одна кассета для всех файлов: имя картинки; пусто — по качеству файла.</summary>
+    public string PinnedCassette { get; set; } = "";
+
     /// <summary>Цвет акцента: ключ из <see cref="Hoditman.Core.Library.AccentTheme"/>.</summary>
     public string Accent { get; set; } = "gold";
 

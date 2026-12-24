@@ -149,6 +149,7 @@ public sealed class PlayerHub
         Engine.SetJoin(Settings.Join, Settings.CrossfadeSeconds);
         Engine.Wear.ScarsEnabled = Settings.ShakeChews || Settings.ReelTouch;
         Hoditman.Core.Cassette.CassetteChoice.Maker = Settings.CassetteMaker;
+        Hoditman.Core.Cassette.CassetteChoice.Pinned = Hoditman.Core.Cassette.CassetteChoice.ByName(Settings.PinnedCassette);
         // следующий трек готовится и при выключенном экране: такт — от самого звука, раз в полсекунды
         Engine.PositionChanged += (_, _) =>
         {
@@ -921,8 +922,11 @@ public sealed class PlayerHub
     }
 
     /// <summary>Сменить серию кассет: и вид, и звук плёнки.</summary>
-    public void SetCassetteMaker(Hoditman.Core.Cassette.CassetteMaker maker)
+    /// <param name="pinned">Одна кассета для всех файлов; null — какая из серии, решает качество файла.</param>
+    public void SetCassette(Hoditman.Core.Cassette.CassetteMaker maker, Hoditman.Core.Cassette.CassetteKind? pinned)
     {
+        Settings.PinnedCassette = pinned is { } one ? Hoditman.Core.Cassette.CassetteChoice.FileName(one) : "";
+        Hoditman.Core.Cassette.CassetteChoice.Pinned = pinned;
         Settings.CassetteMaker = maker;
         Hoditman.Core.Cassette.CassetteChoice.Maker = maker;
         ApplySound();

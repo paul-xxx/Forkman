@@ -50,6 +50,8 @@
     <!-- Ассеты кассеты и данные из прошивки зашиты в exe (имя ресурса = путь assets/…), см. AppAssets.cs -->
     <EmbeddedResource Include="$(MSBuildThisFileDirectory)..\..\assets\cassette\pictures\*.jpg"
           LogicalName="assets/cassette/pictures/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)..\..\assets\cassette\layers\*"
+          LogicalName="assets/cassette/layers/%(Filename)%(Extension)" />
     <EmbeddedResource Include="$(MSBuildThisFileDirectory)..\..\assets\cassette\reels\chf\*.jpg"
           LogicalName="assets/cassette/reels/chf/%(Filename)%(Extension)" />
     <EmbeddedResource Include="$(MSBuildThisFileDirectory)..\..\assets\cassette\reels\metal_master\*.jpg"

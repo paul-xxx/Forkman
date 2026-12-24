@@ -196,4 +196,7 @@
     <string name="theme_player" formatted="false">प्लेयर</string>
     <string name="theme_accent" formatted="false">एक्सेंट रंग</string>
     <string name="theme_accent_desc" formatted="false">बटन, टैब और चल रहा गाना</string>
+    <string name="cassette_pin" formatted="false">सभी फ़ाइलों के लिए एक कैसेट</string>
+    <string name="cassette_pin_desc" formatted="false">किसी कैसेट पर टैप करें, हर गाने पर वही दिखेगी</string>
+    <string name="cassette_credit" formatted="false">ECP, Samsung, Pioneer, Kenwood और कुछ BASF कैसेट Project C-90 के कैटलॉग के आधार पर बनाई गई हैं, जो 2003 से कैसेट का इतिहास सँजो रहा है। धन्यवाद!</string>
 </resources>

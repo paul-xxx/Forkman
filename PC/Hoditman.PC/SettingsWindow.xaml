@@ -269,8 +269,20 @@
                 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="16,4,16,8">
                     <Grid>
                         <StackPanel x:Name="VisualizerPanel">
-                            <TextBlock Text="{local:Tr cassette_maker_desc}" Style="{StaticResource CardText}" Margin="6,0,6,12" TextWrapping="Wrap" />
+                            <Border Style="{StaticResource Card}">
+                                <Grid>
+                                    <StackPanel>
+                                        <TextBlock Text="{local:Tr cassette_pin}" Style="{StaticResource CardTitle}" />
+                                        <TextBlock x:Name="MakerHow" Style="{StaticResource CardText}" Margin="0,3,60,0" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <CheckBox x:Name="PinBox" Style="{StaticResource Switch}" HorizontalAlignment="Right" Click="Pin_Changed" />
+                                </Grid>
+                            </Border>
                             <StackPanel x:Name="MakerCards" />
+                            <!-- кому спасибо за картинки -->
+                            <TextBlock Text="{local:Tr cassette_credit}" Style="{StaticResource CardText}" Margin="24,8,24,0" TextWrapping="Wrap" TextAlignment="Center" />
+                            <TextBlock Text="Project C-90  ·  c-90.org" Foreground="{DynamicResource Accent}" FontSize="14" FontWeight="Medium" Cursor="Hand"
+                                       HorizontalAlignment="Center" Padding="12,8" Margin="0,0,0,16" MouseLeftButtonUp="Credit_Click" />
                         </StackPanel>
                         <Border x:Name="PlayerPanel" Style="{StaticResource Card}" Visibility="Collapsed" VerticalAlignment="Top">
                             <StackPanel>

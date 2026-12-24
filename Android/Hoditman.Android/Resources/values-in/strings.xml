@@ -194,4 +194,7 @@
     <string name="theme_player" formatted="false">Pemutar</string>
     <string name="theme_accent" formatted="false">Warna aksen</string>
     <string name="theme_accent_desc" formatted="false">Tombol, tab, dan lagu yang diputar</string>
+    <string name="cassette_pin" formatted="false">Satu kaset untuk semua file</string>
+    <string name="cassette_pin_desc" formatted="false">Ketuk sebuah kaset dan semua lagu akan memakainya</string>
+    <string name="cassette_credit" formatted="false">Kaset ECP, Samsung, Pioneer, Kenwood, dan sebagian BASF digambar berdasarkan katalog Project C-90, yang merawat sejarah kaset sejak 2003. Terima kasih!</string>
 </resources>

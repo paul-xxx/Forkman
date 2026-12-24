@@ -196,4 +196,7 @@
     <string name="theme_player" formatted="false">Lecteur</string>
     <string name="theme_accent" formatted="false">Couleur d’accent</string>
     <string name="theme_accent_desc" formatted="false">Boutons, onglets et morceau en cours</string>
+    <string name="cassette_pin" formatted="false">Une seule cassette pour tout</string>
+    <string name="cassette_pin_desc" formatted="false">Touchez une cassette : elle sera utilisée pour tous les morceaux</string>
+    <string name="cassette_credit" formatted="false">Les cassettes ECP, Samsung, Pioneer, Kenwood et une partie des BASF sont dessinées d’après le catalogue de Project C-90, qui préserve l’histoire de la cassette depuis 2003. Merci !</string>
 </resources>

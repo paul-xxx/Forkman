@@ -194,4 +194,7 @@
     <string name="theme_player" formatted="false">Trình phát</string>
     <string name="theme_accent" formatted="false">Màu nhấn</string>
     <string name="theme_accent_desc" formatted="false">Nút, thẻ và bài đang phát</string>
+    <string name="cassette_pin" formatted="false">Một cuộn băng cho mọi tệp</string>
+    <string name="cassette_pin_desc" formatted="false">Chạm vào một cuộn băng để dùng cho mọi bài hát</string>
+    <string name="cassette_credit" formatted="false">Băng ECP, Samsung, Pioneer, Kenwood và một phần BASF được vẽ theo danh mục của Project C-90, nơi gìn giữ lịch sử băng cassette từ năm 2003. Xin cảm ơn!</string>
 </resources>

@@ -241,3 +241,6 @@ theme_player|Lecteur
 theme_accent|Couleur d’accent
 theme_accent_desc|Boutons, onglets et morceau en cours
 shake_phone_desc|Une petite secousse ralentit la bande, une forte la froisse. Seulement lecteur ouvert et musique en cours, pas en Direct. Le passage reste abîmé pour ce morceau jusqu’à une nouvelle cassette : réglages du son, carte de l’usure
+cassette_pin|Une seule cassette pour tout
+cassette_pin_desc|Touchez une cassette : elle sera utilisée pour tous les morceaux
+cassette_credit|Les cassettes ECP, Samsung, Pioneer, Kenwood et une partie des BASF sont dessinées d’après le catalogue de Project C-90, qui préserve l’histoire de la cassette depuis 2003. Merci !
