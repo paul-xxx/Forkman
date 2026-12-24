@@ -14,39 +14,48 @@ env:
 
 jobs:
   ios:
-    runs-on: xcode-27
+    name: iOS ${{ matrix.sdk }}
+    # Mac с Xcode 27 у GitHub мало и его можно не дождаться: сборки независимы, обе работают с iOS 26 и новее
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { sdk: '27.3', runner: xcode-27, dotnet: '10.0.x', workload: '' }
+          - { sdk: '26.2', runner: macos-26, dotnet: '10.0.107', workload: '--version 10.0.107' }
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: ${{ matrix.dotnet }}
 
       - name: allow nuget.org
         run: dotnet nuget add source https://api.nuget.org/v3/index.json -n nuget.org --configfile NuGet.config
 
-      - name: Xcode 27.3 and the iOS workload
+      - name: Xcode and the iOS workload
         working-directory: iOS
         run: |
-          sudo xcode-select -s "$(ls -d /Applications/Xcode_27.3*.app | tail -n 1)"
-          dotnet workload install ios
+          if [ -n "${{ matrix.workload }}" ]; then printf '{ "sdk": { "version": "${{ matrix.dotnet }}", "rollForward": "disable" } }' > global.json; fi
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_${{ matrix.sdk }}*.app | tail -n 1)"
+          dotnet workload install ios ${{ matrix.workload }}
           echo "::notice::$(xcodebuild -version | tr '\n' ' ') / .NET $(dotnet --version) / workload $(dotnet workload --version)"
           dotnet workload list
 
       - name: build for iPhone (unsigned)
         working-directory: iOS
         run: |
-          dotnet build Hoditman.iOS -c Release -r ios-arm64 -p:NuGetAudit=false -p:ValidateXcodeVersion=false \
+          dotnet build Hoditman.iOS -c Release -r ios-arm64 -p:NuGetAudit=false -p:ValidateXcodeVersion=false -p:IosSdk=${{ matrix.sdk }} \
             -p:EnableCodeSigning=false -p:ApplicationVersion=${{ github.run_number }} -p:ApplicationDisplayVersion=$VERSION
           app=$(find Hoditman.iOS/bin/Release -name 'HoditmanPlayer.app' -type d | head -n 1)
           mkdir -p ../out/Payload
           cp -R "$app" ../out/Payload/
-          cd ../out && zip -qry "HODITMAN-$VERSION.${{ github.run_number }}-ios-unsigned.ipa" Payload && rm -r Payload && ls -la
+          cd ../out && zip -qry "HODITMAN-$VERSION.${{ github.run_number }}-ios${{ matrix.sdk }}-unsigned.ipa" Payload && rm -r Payload && ls -la
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ios
+          name: ios-${{ matrix.sdk }}
           path: out/*.ipa
 
       # запускается ли вообще: снимок экрана с симулятора
@@ -55,7 +64,7 @@ jobs:
         timeout-minutes: 20
         working-directory: iOS
         run: |
-          dotnet build Hoditman.iOS -c Debug -r iossimulator-arm64 -p:NuGetAudit=false -p:ValidateXcodeVersion=false
+          dotnet build Hoditman.iOS -c Debug -r iossimulator-arm64 -p:NuGetAudit=false -p:ValidateXcodeVersion=false -p:IosSdk=${{ matrix.sdk }}
           app=$(find Hoditman.iOS/bin/Debug -name 'HoditmanPlayer.app' -type d | head -n 1)
           id=$(xcrun simctl list devices available | grep -m1 'iPhone 17' | grep -oE '[0-9A-F-]{36}')
           xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" -b
@@ -70,6 +79,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: simulator
+          name: simulator-${{ matrix.sdk }}
           path: shots/*
           if-no-files-found: ignore
