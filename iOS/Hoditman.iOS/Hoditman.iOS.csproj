@@ -4,7 +4,9 @@
        свои только вывод звука (AVAudioEngine) и экраны (UIKit).
        Код проверяется сборкой на Windows, сам .ipa собирается на Mac (.github/workflows/ios.yml). -->
   <PropertyGroup>
-    <TargetFramework>net10.0-ios26.2</TargetFramework>
+    <!-- собираем набором iOS 27, работает с iOS 26; для проверки на Windows можно взять установленный: -p:IosSdk=26.2 -->
+    <IosSdk Condition="'$(IosSdk)' == ''">27.3</IosSdk>
+    <TargetFramework>net10.0-ios$(IosSdk)</TargetFramework>
     <SupportedOSPlatformVersion>26.0</SupportedOSPlatformVersion>
     <OutputType>Exe</OutputType>
     <Nullable>enable</Nullable>

@@ -14,28 +14,24 @@ env:
 
 jobs:
   ios:
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.107'
+          dotnet-version: '10.0.x'
 
       - name: allow nuget.org
         run: dotnet nuget add source https://api.nuget.org/v3/index.json -n nuget.org --configfile NuGet.config
 
-      # версии закреплены: новый workload знает уже iOS 27 и не принимает 26.2
-      - name: Xcode 26.2 and the matching iOS workload
+      - name: Xcode 27.3 and the iOS workload
         working-directory: iOS
         run: |
-          printf '{ "sdk": { "version": "10.0.107", "rollForward": "disable" } }' > global.json
-          ls -d /Applications/Xcode_26*.app
-          xcode=$(ls -d /Applications/Xcode_26.2*.app 2>/dev/null | tail -n 1)
-          sudo xcode-select -s "${xcode:-$(ls -d /Applications/Xcode_26*.app | sort -V | tail -n 1)}"
-          echo "::notice::$(xcodebuild -version | tr '\n' ' ')"
-          dotnet workload install ios --version 10.0.107
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_27.3*.app | tail -n 1)"
+          dotnet workload install ios
+          echo "::notice::$(xcodebuild -version | tr '\n' ' ') / .NET $(dotnet --version) / workload $(dotnet workload --version)"
           dotnet workload list
 
       - name: build for iPhone (unsigned)
