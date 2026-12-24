@@ -244,3 +244,8 @@ shake_phone_desc|A light shake slows the tape down, a hard one chews it. Works w
 cassette_pin|One cassette for all files
 cassette_pin_desc|Tap a cassette and every song plays from it
 cassette_credit|ECP, Samsung, Pioneer, Kenwood and some BASF cassettes are drawn after the catalogue of Project C-90, whose people have been preserving cassette history since 2003. Thank you!
+visual_cassette|Cassette
+visual_vinyl|Vinyl
+visual_soon|soon
+visual_choose|Select
+visual_chosen|Selected

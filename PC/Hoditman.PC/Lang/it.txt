@@ -244,3 +244,8 @@ shake_phone_desc|Una scossa leggera rallenta il nastro, una forte lo rovina. Sol
 cassette_pin|Una cassetta per tutti i file
 cassette_pin_desc|Tocca una cassetta e la vedrai con ogni brano
 cassette_credit|Le cassette ECP, Samsung, Pioneer, Kenwood e alcune BASF sono disegnate dal catalogo di Project C-90, che dal 2003 custodisce la storia della cassetta. Grazie!
+visual_cassette|Cassetta
+visual_vinyl|Vinile
+visual_soon|presto
+visual_choose|Scegli
+visual_chosen|Scelta

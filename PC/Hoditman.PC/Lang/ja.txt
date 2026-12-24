@@ -242,3 +242,8 @@ shake_phone_desc|軽く振るとテープが遅れ、強く振るとテープが
 cassette_pin|すべての曲に同じカセットを使う
 cassette_pin_desc|カセットをタップすると、すべての曲で表示されます
 cassette_credit|ECP、Samsung、Pioneer、Kenwood と一部の BASF のカセットは、2003年からカセットの歴史を守り続ける Project C-90 のカタログをもとに描きました。ありがとうございます！
+visual_cassette|カセット
+visual_vinyl|レコード
+visual_soon|近日公開
+visual_choose|選択
+visual_chosen|選択中

@@ -199,4 +199,9 @@
     <string name="cassette_pin" formatted="false">Барлық файлға бір кассета</string>
     <string name="cassette_pin_desc" formatted="false">Кассетаны басыңыз, ол барлық әнде тұрады</string>
     <string name="cassette_credit" formatted="false">ECP, Samsung, Pioneer, Kenwood және BASF кассеталарының бір бөлігі Project C-90 каталогы бойынша салынған. Оның авторлары 2003 жылдан бері кассета тарихын сақтап келеді. Рақмет!</string>
+    <string name="visual_cassette" formatted="false">Кассета</string>
+    <string name="visual_vinyl" formatted="false">Күйтабақ</string>
+    <string name="visual_soon" formatted="false">жақында</string>
+    <string name="visual_choose" formatted="false">Таңдау</string>
+    <string name="visual_chosen" formatted="false">Таңдалды</string>
 </resources>

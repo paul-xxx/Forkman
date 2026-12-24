@@ -248,3 +248,8 @@ shake_phone_desc|Лёгка страсянулі — стужка прытарм
 cassette_pin|Адна касета для ўсіх файлаў
 cassette_pin_desc|Націсніце на касету, і яна будзе на ўсіх песнях
 cassette_credit|Касеты ECP, Samsung, Pioneer, Kenwood і частка BASF намаляваныя па каталогу Project C-90. Яго аўтары з 2003 года беражліва захоўваюць гісторыю кампакт-касет. Дзякуй вам!
+visual_cassette|Касета
+visual_vinyl|Пласцінка
+visual_soon|хутка
+visual_choose|Выбраць
+visual_chosen|Выбрана

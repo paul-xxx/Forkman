@@ -244,3 +244,8 @@ shake_phone_desc|Una sacudida suave frena la cinta, una fuerte la arruga. Solo c
 cassette_pin|Un casete para todos los archivos
 cassette_pin_desc|Toca un casete y aparecerá en todas las canciones
 cassette_credit|Los casetes ECP, Samsung, Pioneer, Kenwood y algunos BASF están dibujados según el catálogo de Project C-90, que conserva la historia del casete desde 2003. ¡Gracias!
+visual_cassette|Casete
+visual_vinyl|Vinilo
+visual_soon|pronto
+visual_choose|Elegir
+visual_chosen|Elegido

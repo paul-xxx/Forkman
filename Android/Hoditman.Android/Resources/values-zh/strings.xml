@@ -197,4 +197,9 @@
     <string name="cassette_pin" formatted="false">所有文件使用同一盘磁带</string>
     <string name="cassette_pin_desc" formatted="false">点按一盘磁带，所有歌曲都会使用它</string>
     <string name="cassette_credit" formatted="false">ECP、Samsung、Pioneer、Kenwood 以及部分 BASF 磁带参照 Project C-90 的目录绘制。该项目自 2003 年起一直在保存磁带的历史。谢谢！</string>
+    <string name="visual_cassette" formatted="false">磁带</string>
+    <string name="visual_vinyl" formatted="false">黑胶</string>
+    <string name="visual_soon" formatted="false">即将推出</string>
+    <string name="visual_choose" formatted="false">选择</string>
+    <string name="visual_chosen" formatted="false">已选</string>
 </resources>

@@ -199,4 +199,9 @@
     <string name="cassette_pin" formatted="false">Tüm dosyalar için tek kaset</string>
     <string name="cassette_pin_desc" formatted="false">Bir kasete dokunun, tüm şarkılarda o görünsün</string>
     <string name="cassette_credit" formatted="false">ECP, Samsung, Pioneer, Kenwood ve bazı BASF kasetleri, kaset tarihini 2003’ten beri koruyan Project C-90 kataloğuna göre çizildi. Teşekkürler!</string>
+    <string name="visual_cassette" formatted="false">Kaset</string>
+    <string name="visual_vinyl" formatted="false">Plak</string>
+    <string name="visual_soon" formatted="false">yakında</string>
+    <string name="visual_choose" formatted="false">Seç</string>
+    <string name="visual_chosen" formatted="false">Seçildi</string>
 </resources>

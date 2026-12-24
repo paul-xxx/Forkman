@@ -242,3 +242,8 @@ shake_phone_desc|Lắc nhẹ thì băng chậm lại, lắc mạnh thì băng b�
 cassette_pin|Một cuộn băng cho mọi tệp
 cassette_pin_desc|Chạm vào một cuộn băng để dùng cho mọi bài hát
 cassette_credit|Băng ECP, Samsung, Pioneer, Kenwood và một phần BASF được vẽ theo danh mục của Project C-90, nơi gìn giữ lịch sử băng cassette từ năm 2003. Xin cảm ơn!
+visual_cassette|Băng cassette
+visual_vinyl|Đĩa than
+visual_soon|sắp có
+visual_choose|Chọn
+visual_chosen|Đã chọn

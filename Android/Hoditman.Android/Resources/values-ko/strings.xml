@@ -197,4 +197,9 @@
     <string name="cassette_pin" formatted="false">모든 파일에 한 카세트 사용</string>
     <string name="cassette_pin_desc" formatted="false">카세트를 누르면 모든 곡에 그 카세트가 표시됩니다</string>
     <string name="cassette_credit" formatted="false">ECP, Samsung, Pioneer, Kenwood와 일부 BASF 카세트는 2003년부터 카세트의 역사를 지켜 온 Project C-90의 카탈로그를 보고 그렸습니다. 감사합니다!</string>
+    <string name="visual_cassette" formatted="false">카세트</string>
+    <string name="visual_vinyl" formatted="false">레코드판</string>
+    <string name="visual_soon" formatted="false">준비 중</string>
+    <string name="visual_choose" formatted="false">선택</string>
+    <string name="visual_chosen" formatted="false">선택됨</string>
 </resources>

@@ -17,9 +17,14 @@ public sealed class ThemesScreen : PageScreen
     private readonly TextView[] _tabs = new TextView[2];
     private readonly View[] _lines = new View[2];
     private readonly LinearLayout _visualizer, _player;
-    private readonly LinearLayout[] _makers = new LinearLayout[Enum.GetValues<CassetteMaker>().Length];
-    private readonly System.Collections.Generic.List<CassetteThumb> _thumbs = new();
-    private readonly TextView _how;
+    private readonly TextView[] _makers = new TextView[Enum.GetValues<CassetteMaker>().Length];
+    private readonly HorizontalScrollView _makerRow;
+    private readonly CassetteShowcase _show;
+    private readonly LinearLayout _dots;
+    private readonly TextView _name, _place, _take, _how;
+    private CassetteMaker _maker;                   // серия на витрине, не обязательно выбранная
+    private CassetteKind[] _kinds = Array.Empty<CassetteKind>();
+    private int _front;
     private readonly ToggleSwitch _open, _pin;
 
     public event Action? CassetteChanged;
@@ -51,14 +56,61 @@ public sealed class ThemesScreen : PageScreen
         // ── визуализатор ───────────────────────────────────────────────────────
         _visualizer = Skin.Column();
         Cards.AddView(_visualizer, Skin.Lp(-1, -2));
+        // витрина шире карточек, до самых краёв экрана
+        Cards.SetClipToPadding(false);
+        Cards.SetClipChildren(false);
+        _visualizer.SetClipChildren(false);
+        var kinds = Skin.Row2();
+        kinds.AddView(Chip(Tr.S(Resource.String.visual_cassette), true));
+        foreach (string later in new[] { Tr.S(Resource.String.visual_vinyl), "Milkdrop 2" })
+        {
+            var chip = Chip(later + "  ·  " + Tr.S(Resource.String.visual_soon), false);
+            chip.Alpha = 0.5f;
+            kinds.AddView(chip);
+        }
+        _visualizer.AddView(Wide(kinds), Edge(0));
+        var makers = Skin.Row2();
+        foreach (var maker in Enum.GetValues<CassetteMaker>())
+        {
+            var chip = Chip(CassetteChoice.Name(maker), false);
+            chip.Clickable = true;
+            chip.Click += (_, _) => Open(maker, 0);
+            _makers[(int)maker] = chip;
+            makers.AddView(chip);
+        }
+        _makerRow = Wide(makers);
+        _visualizer.AddView(_makerRow, Edge(10));
+
+        _show = new CassetteShowcase(host);
+        _show.Turned += index => { _front = index; ShowFront(); };
+        _show.Picked += Take;
+        _visualizer.AddView(_show, Edge(0));
+        _name = Skin.Label("", 18, Skin.Text, Skin.Medium);
+        _name.Gravity = GravityFlags.Center;
+        _visualizer.AddView(_name, Skin.Lp(-1, -2));
+        _place = Skin.CardText("", 13);
+        _place.Gravity = GravityFlags.Center;
+        _visualizer.AddView(_place, Top(2));
+        _dots = Skin.Row2();
+        _dots.SetGravity(GravityFlags.Center);
+        _visualizer.AddView(_dots, Top(10, Skin.Dp(6)));
+        _take = Skin.Label("", 14.5f, Skin.Text, Skin.Medium);
+        _take.Gravity = GravityFlags.Center;
+        _take.SetPadding(Skin.Dp(30), Skin.Dp(11), Skin.Dp(30), Skin.Dp(11));
+        _take.Clickable = true;
+        _take.Click += (_, _) => Take();
+        var takeLp = Skin.Lp(-2, -2);
+        takeLp.Gravity = GravityFlags.CenterHorizontal;
+        takeLp.TopMargin = Skin.Dp(16);
+        _visualizer.AddView(_take, takeLp);
+
         _pin = new ToggleSwitch(host);
-        _pin.Toggled += on => Choose(Hub.Settings.CassetteMaker, on ? CassetteChoice.Dress(Hub.Current?.Cassette ?? CassetteKind.Ucx) : null);
+        _pin.Toggled += on => { if (on) Choose(_maker, _kinds[_front]); else Choose(Hub.Settings.CassetteMaker, null); };
         var pin = Skin.Card();
         pin.AddView(TitleRow(Tr.S(Resource.String.cassette_pin), null, _pin));
         _how = Skin.CardText("");
         pin.AddView(_how, Top(6));
-        _visualizer.AddView(pin, Skin.Lp(-1, -2));
-        foreach (var maker in Enum.GetValues<CassetteMaker>()) AddMaker(host, maker);
+        _visualizer.AddView(pin, Top(18));
         // кому спасибо за картинки
         var credit = Skin.Column();
         credit.SetGravity(GravityFlags.CenterHorizontal);
@@ -112,53 +164,86 @@ public sealed class ThemesScreen : PageScreen
         ShowTab(0);
     }
 
+    private static TextView Chip(string text, bool on)
+    {
+        var chip = Skin.Label(text, 13.5f, Skin.Text);
+        chip.SetPadding(Skin.Dp(15), Skin.Dp(8), Skin.Dp(15), Skin.Dp(8));
+        Mark(chip, on);
+        var lp = Skin.Lp(-2, -2);
+        lp.RightMargin = Skin.Dp(8);
+        chip.LayoutParameters = lp;
+        return chip;
+    }
+
+    private static void Mark(TextView chip, bool on)
+    {
+        chip.Background = Skin.Round(on ? Skin.AccentA(0x30) : Skin.PillBg, 18, 1, on ? Skin.Accent : Skin.PillBorder);
+        chip.SetTextColor(new Color(on ? Skin.Text : unchecked((int)0xC0FFFFFF)));
+    }
+
+    /// <summary>Ряд вкладок, который уезжает вбок за край экрана.</summary>
+    private HorizontalScrollView Wide(View row)
+    {
+        var scroll = new HorizontalScrollView(Host) { HorizontalScrollBarEnabled = false };
+        scroll.SetClipToPadding(false);
+        scroll.SetPadding(Skin.Dp(16), 0, Skin.Dp(8), 0);
+        scroll.AddView(row, new FrameLayout.LayoutParams(-2, -2));
+        return scroll;
+    }
+
+    private static LinearLayout.LayoutParams Edge(int top)
+    {
+        var lp = Top(top);
+        lp.LeftMargin = lp.RightMargin = -Skin.Dp(16);
+        return lp;
+    }
+
     private void Choose(CassetteMaker maker, CassetteKind? pinned)
     {
         Hub.SetCassette(maker, pinned);
-        ShowMaker();
+        ShowFront();
         CassetteChanged?.Invoke();
     }
 
-    private void AddMaker(Activity host, CassetteMaker maker)
+    /// <summary>«Выбрать»: одна на все файлы или вся серия, по качеству файла.</summary>
+    private void Take() => Choose(_maker, _pin.Checked ? _kinds[_front] : null);
+
+    private void Open(CassetteMaker maker, int front)
     {
-        var card = Skin.Card();
-        card.AddView(Skin.CardTitle(CassetteChoice.Name(maker)));
-        var kinds = CassetteChoice.Series(maker);
-        for (int at = 0; at < kinds.Length; at += 2)
-        {
-            var line = Skin.Row2();
-            for (int i = at; i < at + 2; i++)
-            {
-                View cell = new View(host);
-                if (i < kinds.Length)
-                {
-                    var thumb = new CassetteThumb(host, kinds[i]) { Clickable = true };
-                    thumb.Click += (_, _) => Choose(maker, _pin.Checked ? thumb.Kind : null);
-                    _thumbs.Add(thumb);
-                    cell = thumb;
-                }
-                var lp = Skin.Lp(0, -2, 1f);
-                if (i == at) lp.RightMargin = Skin.Dp(8);
-                line.AddView(cell, lp);
-            }
-            card.AddView(line, Top(8));
-        }
-        card.Clickable = true;
-        card.Click += (_, _) => { if (!_pin.Checked) Choose(maker, null); };
-        _makers[(int)maker] = card;
-        _visualizer.AddView(card, Top(12));
+        _maker = maker;
+        _kinds = CassetteChoice.Series(maker);
+        _front = Math.Clamp(front, 0, _kinds.Length - 1);
+        _dots.RemoveAllViews();
+        foreach (var _ in _kinds) _dots.AddView(new View(Host));
+        for (int i = 0; i < _makers.Length; i++) Mark(_makers[i], i == (int)maker);
+        var chip = _makers[(int)maker];
+        _makerRow.Post(() => _makerRow.SmoothScrollTo(chip.Left - (_makerRow.Width - chip.Width) / 2, 0));
+        _show.Show(_kinds, _front);
+        ShowFront();
     }
 
-    /// <summary>По качеству — рамка вокруг серии; одна на всё — вокруг самой кассеты.</summary>
-    private void ShowMaker()
+    private void ShowFront()
     {
+        if (_kinds.Length == 0) return;
+        var kind = _kinds[_front];
         var pinned = CassetteChoice.Pinned;
-        for (int i = 0; i < _makers.Length; i++)
+        string maker = CassetteChoice.Name(_maker);
+        _name.Text = CassetteChoice.Title(kind);
+        _show.ContentDescription = maker + " " + _name.Text;
+        _place.Text = $"{maker} · {_front + 1} / {_kinds.Length}";
+        for (int i = 0; i < _dots.ChildCount; i++)
         {
-            bool on = pinned is null && i == (int)Hub.Settings.CassetteMaker;
-            _makers[i].Background = Skin.Round(on ? Skin.AccentA(0x1F) : Skin.CardBg, 14, on ? 2 : 1, on ? Skin.Accent : Skin.CardBorder);
+            var dot = _dots.GetChildAt(i)!;
+            dot.Background = Skin.Round(i == _front ? Skin.Accent : 0x40FFFFFF, 3);
+            var lp = Skin.Lp(Skin.Dp(i == _front ? 14 : 5), Skin.Dp(5));
+            lp.LeftMargin = lp.RightMargin = Skin.Dp(2.5f);
+            dot.LayoutParameters = lp;
         }
-        foreach (var thumb in _thumbs) thumb.Chosen = thumb.Kind == pinned;
+        bool taken = pinned is { } one ? one == kind : _maker == Hub.Settings.CassetteMaker;
+        string word = Tr.S(taken ? Resource.String.visual_chosen : Resource.String.visual_choose);
+        _take.Text = pinned is null ? word + " · " + maker : word;            // без закрепления выбирается вся серия
+        _take.SetTextColor(new Color(taken ? Skin.Text : unchecked((int)0xFF17130A)));
+        _take.Background = taken ? Skin.Round(0x1FFFFFFF, 21) : Skin.Pressable(Skin.Round(Skin.Accent, 21), Skin.Round(Skin.AccentA(0xB0), 21));
         _how.Text = Tr.S(pinned is null ? Resource.String.cassette_maker_desc : Resource.String.cassette_pin_desc);
     }
 
@@ -177,51 +262,14 @@ public sealed class ThemesScreen : PageScreen
     {
         _open.Checked = Hub.Settings.StartOnCassette;
         _pin.Checked = CassetteChoice.Pinned is not null;
-        ShowMaker();
+        var maker = Hub.Settings.CassetteMaker;
+        var kind = CassetteChoice.Pinned ?? CassetteChoice.Dress(Hub.Current?.Cassette ?? CassetteKind.Ucx, maker);
+        Open(maker, Array.IndexOf(CassetteChoice.Series(maker), kind));
     }
 
-    /// <summary>Кассета лёжа: картинка 720×1280 повёрнута, без чёрных полей.</summary>
-    private sealed class CassetteThumb : View
+    public override void Hide()
     {
-        private readonly Bitmap? _picture;
-        private readonly Paint _paint = new(PaintFlags.FilterBitmap | PaintFlags.AntiAlias);
-
-        private readonly Paint _frame = new(PaintFlags.AntiAlias);
-        private bool _chosen;
-
-        public CassetteKind Kind { get; }
-        public bool Chosen { set { if (_chosen == value) return; _chosen = value; Invalidate(); } }
-
-        public CassetteThumb(Android.Content.Context context, CassetteKind kind) : base(context)
-        {
-            Kind = kind;
-            _frame.SetStyle(Paint.Style.Stroke);
-            _frame.StrokeWidth = Skin.Dp(3);
-            // превью мелкое: полная картинка в памяти не нужна
-            using var stream = Assets.Open("cassette/pictures/" + CassetteChoice.FileName(kind) + ".jpg");
-            if (stream is not null) _picture = BitmapFactory.DecodeStream(stream, null, new BitmapFactory.Options { InSampleSize = 2 });
-        }
-
-        protected override void OnMeasure(int widthMeasureSpec, int heightMeasureSpec)
-        {
-            int w = MeasureSpec.GetSize(widthMeasureSpec);
-            SetMeasuredDimension(w, w * 720 / 1148);
-        }
-
-        protected override void OnDraw(Canvas canvas)
-        {
-            if (_picture is null || Height == 0) return;
-            int save = canvas.Save();
-            canvas.Translate(Width, 0);
-            canvas.Rotate(90);                                  // теперь x — вниз, y — влево
-            float k = _picture.Height / 1280f;
-            var from = new Rect(0, (int)(104 * k), _picture.Width, (int)(1252 * k));
-            canvas.DrawBitmap(_picture, from, new RectF(0, 0, Height, Width), _paint);
-            canvas.RestoreToCount(save);
-            if (!_chosen) return;
-            _frame.Color = new Color(Skin.Accent);
-            float edge = Skin.Dp(2);
-            canvas.DrawRoundRect(new RectF(edge, edge, Width - edge, Height - edge), Skin.Dp(6), Skin.Dp(6), _frame);
-        }
+        base.Hide();
+        _show.PostDelayed(() => { if (!Visible) _show.Clear(); }, 400);
     }
 }

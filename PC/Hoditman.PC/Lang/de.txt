@@ -244,3 +244,8 @@ shake_phone_desc|Leicht geschüttelt bremst das Band, kräftig geschüttelt wird
 cassette_pin|Eine Kassette für alle Dateien
 cassette_pin_desc|Tippe auf eine Kassette, dann erscheint sie bei jedem Titel
 cassette_credit|Die Kassetten von ECP, Samsung, Pioneer, Kenwood und einige von BASF sind nach dem Katalog von Project C-90 gezeichnet, der die Geschichte der Kassette seit 2003 bewahrt. Danke!
+visual_cassette|Kassette
+visual_vinyl|Schallplatte
+visual_soon|bald
+visual_choose|Auswählen
+visual_chosen|Ausgewählt

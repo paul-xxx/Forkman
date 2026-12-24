@@ -55,6 +55,44 @@ public static class CassetteChoice
 
     public static string Name(CassetteMaker maker) => maker switch { CassetteMaker.Samsung => "Samsung", CassetteMaker.Pioneer => "Pioneer", CassetteMaker.Kenwood => "Kenwood", _ => maker.ToString().ToUpperInvariant() };
 
+    /// <summary>Имя кассеты в серии, как на наклейке.</summary>
+    public static string Title(CassetteKind kind) => kind switch
+    {
+        CassetteKind.Chf => "CHF 46",
+        CassetteKind.Bhf => "BHF 46",
+        CassetteKind.Ahf => "AHF 46",
+        CassetteKind.Jhf => "JHF 46",
+        CassetteKind.Duad => "DUAD 46",
+        CassetteKind.Ucx => "UCX 46",
+        CassetteKind.UcxS => "UCX-S 46",
+        CassetteKind.Metal => "METALLIC 46",
+        CassetteKind.MetalMaster => "Metal Master",
+        CassetteKind.BasfSuper => "Chrome Super II",
+        CassetteKind.BasfFutura => "Maxima Edition N°3 Futura",
+        CassetteKind.BasfN4 => "Maxima Edition N°4",
+        CassetteKind.BasfChrome => "Chrome Maxima II",
+        CassetteKind.BasfReference => "Reference Maxima",
+        CassetteKind.BasfMaster => "Master Chrome Super II",
+        CassetteKind.BasfMetal => "Metal Maxima",
+        CassetteKind.EcpExtra => "Extra Ferro 60",
+        CassetteKind.EcpUf => "UF 90",
+        CassetteKind.EcpGreen => "Green Mount 90",
+        CassetteKind.EcpUltra => "Ultra Ferro 46",
+        CassetteKind.SamsungSuper => "New Super 90",
+        CassetteKind.SamsungMd => "Md 90",
+        CassetteKind.SamsungXm5 => "XM-5 60",
+        CassetteKind.SamsungSqx => "SQX 90",
+        CassetteKind.PioneerN1a => "N1a-60",
+        CassetteKind.PioneerN2a => "N2a-90",
+        CassetteKind.PioneerN3a => "N3a-46",
+        CassetteKind.PioneerM1a => "M1a-60",
+        CassetteKind.KenwoodNd => "ND60",
+        CassetteKind.KenwoodN => "N60",
+        CassetteKind.KenwoodCd => "CD90",
+        CassetteKind.KenwoodC50 => "C50",
+        _ => ""
+    };
+
     // ступени качества прошивки, от простой к лучшей: сжатое ≤128, ≤160, ≤256, выше; WAV, FLAC, AIFF; hi-res; DSD
     private static readonly CassetteKind[] Steps =
         { CassetteKind.Chf, CassetteKind.Bhf, CassetteKind.Ahf, CassetteKind.Jhf, CassetteKind.Duad, CassetteKind.Ucx, CassetteKind.UcxS, CassetteKind.Metal, CassetteKind.MetalMaster };

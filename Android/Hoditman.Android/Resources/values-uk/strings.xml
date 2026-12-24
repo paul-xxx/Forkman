@@ -203,4 +203,9 @@
     <string name="cassette_pin" formatted="false">Одна касета для всіх файлів</string>
     <string name="cassette_pin_desc" formatted="false">Натисніть на касету, і вона буде на всіх піснях</string>
     <string name="cassette_credit" formatted="false">Касети ECP, Samsung, Pioneer, Kenwood і частина BASF намальовані за каталогом Project C-90. Його автори з 2003 року бережно зберігають історію компакт-касет. Дякуємо!</string>
+    <string name="visual_cassette" formatted="false">Касета</string>
+    <string name="visual_vinyl" formatted="false">Платівка</string>
+    <string name="visual_soon" formatted="false">скоро</string>
+    <string name="visual_choose" formatted="false">Вибрати</string>
+    <string name="visual_chosen" formatted="false">Вибрано</string>
 </resources>

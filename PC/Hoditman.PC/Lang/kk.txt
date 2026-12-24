@@ -244,3 +244,8 @@ shake_phone_desc|Ақырын сілкісеңіз — таспа баяулай
 cassette_pin|Барлық файлға бір кассета
 cassette_pin_desc|Кассетаны басыңыз, ол барлық әнде тұрады
 cassette_credit|ECP, Samsung, Pioneer, Kenwood және BASF кассеталарының бір бөлігі Project C-90 каталогы бойынша салынған. Оның авторлары 2003 жылдан бері кассета тарихын сақтап келеді. Рақмет!
+visual_cassette|Кассета
+visual_vinyl|Күйтабақ
+visual_soon|жақында
+visual_choose|Таңдау
+visual_chosen|Таңдалды

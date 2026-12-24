@@ -248,3 +248,8 @@ shake_phone_desc|Слабо тряхнули — плёнка притормоз
 cassette_pin|Одна кассета для всех файлов
 cassette_pin_desc|Нажмите на кассету, и она будет на всех песнях
 cassette_credit|Кассеты ECP, Samsung, Pioneer, Kenwood и часть BASF нарисованы по каталогу Project C-90. Его авторы с 2003 года бережно хранят историю компакт-кассет. Спасибо вам!
+visual_cassette|Кассета
+visual_vinyl|Пластинка
+visual_soon|скоро
+visual_choose|Выбрать
+visual_chosen|Выбрана

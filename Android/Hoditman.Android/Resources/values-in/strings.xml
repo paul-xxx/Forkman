@@ -197,4 +197,9 @@
     <string name="cassette_pin" formatted="false">Satu kaset untuk semua file</string>
     <string name="cassette_pin_desc" formatted="false">Ketuk sebuah kaset dan semua lagu akan memakainya</string>
     <string name="cassette_credit" formatted="false">Kaset ECP, Samsung, Pioneer, Kenwood, dan sebagian BASF digambar berdasarkan katalog Project C-90, yang merawat sejarah kaset sejak 2003. Terima kasih!</string>
+    <string name="visual_cassette" formatted="false">Kaset</string>
+    <string name="visual_vinyl" formatted="false">Piringan hitam</string>
+    <string name="visual_soon" formatted="false">segera</string>
+    <string name="visual_choose" formatted="false">Pilih</string>
+    <string name="visual_chosen" formatted="false">Dipilih</string>
 </resources>

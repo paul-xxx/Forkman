@@ -203,4 +203,9 @@
     <string name="cassette_pin" formatted="false">Jedna kaseta dla wszystkich plików</string>
     <string name="cassette_pin_desc" formatted="false">Dotknij kasety, a pojawi się przy każdym utworze</string>
     <string name="cassette_credit" formatted="false">Kasety ECP, Samsung, Pioneer, Kenwood i część BASF narysowano na podstawie katalogu Project C-90, który od 2003 roku chroni historię kaset. Dziękujemy!</string>
+    <string name="visual_cassette" formatted="false">Kaseta</string>
+    <string name="visual_vinyl" formatted="false">Winyl</string>
+    <string name="visual_soon" formatted="false">wkrótce</string>
+    <string name="visual_choose" formatted="false">Wybierz</string>
+    <string name="visual_chosen" formatted="false">Wybrana</string>
 </resources>

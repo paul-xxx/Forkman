@@ -242,3 +242,8 @@ shake_phone_desc|Goyangan pelan memperlambat pita, goyangan keras membuatnya kus
 cassette_pin|Satu kaset untuk semua file
 cassette_pin_desc|Ketuk sebuah kaset dan semua lagu akan memakainya
 cassette_credit|Kaset ECP, Samsung, Pioneer, Kenwood, dan sebagian BASF digambar berdasarkan katalog Project C-90, yang merawat sejarah kaset sejak 2003. Terima kasih!
+visual_cassette|Kaset
+visual_vinyl|Piringan hitam
+visual_soon|segera
+visual_choose|Pilih
+visual_chosen|Dipilih

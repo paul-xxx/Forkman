@@ -92,6 +92,24 @@ foreach (var basf in new[] { CassetteKind.BasfSuper, CassetteKind.BasfChrome, Ca
     double Off(double v) => Math.Abs(((v % 360) + 540) % 360 - 180);
     var frames = new ReelAnimator(); foreach (int step in new[] { 700, -1300, 95, 505 }) frames.Turn(step);
     Check("ползунок: подёргали туда-сюда и вернули — катушки там же, где были", Off(scrub.SupplyAngle - sideA) < 1e-6 && Off(scrub.TakeUpAngle - sideB) < 1e-6 && frames.Level == 0);
+    var shelf = new Showcase(); bool three = true, whole = true, named = true;
+    foreach (var maker in Enum.GetValues<CassetteMaker>())
+    {
+        var series = CassetteChoice.Series(maker);
+        named &= series.Select(CassetteChoice.Title).All(n => n != "") && series.Select(CassetteChoice.Title).Distinct().Count() == series.Length;
+        foreach (var (pull, fling) in new[] { (0.4, 0.0), (0.7, 0.0), (1.2, 9.0), (-3.0, -20.0), (20.0, 5.0) })
+        {
+            shelf.Reset(series.Length, 1); shelf.Grab(); for (int i = 0; i < 10; i++) shelf.Drag(pull / 10); shelf.Release(fling);
+            int frame = 0; while (shelf.Step(0.016) && frame < 200) frame++;
+            whole &= frame < 120 && shelf.At == shelf.Front && shelf.At >= 0 && shelf.At <= series.Length - 1;
+            three &= shelf.Order().Count(i => shelf.Place(i, 100, 0).Opacity > 0) <= 3 && shelf.Order()[^1] == shelf.Front;
+        }
+        shelf.Reset(series.Length, 0); shelf.Grab(); shelf.Drag(0.4); shelf.Release(0); while (shelf.Step(0.016)) { } whole &= shelf.Front == 0;
+        shelf.Go(2); while (shelf.Step(0.016)) { } whole &= shelf.Front == 2;
+    }
+    var face = shelf.Place(2, 100, 0).Corners.Select(p => Showcase.Project(p, 100)).ToArray();
+    Check("витрина: всегда встаёт ровно на кассету, видно не больше трёх, передняя без искажений",
+        whole && three && named && Math.Abs(face[1].X - face[0].X - 100) < 1e-6 && Math.Abs(face[0].Y - face[1].Y) < 1e-6, $"{whole} {three} {named}");
     var reel = new ReelAnimator(); reel.SetState(PlayState.Playing);
     var open = new OpenReels(); double a = open.SupplyAngle, b = open.TakeUpAngle;
     open.Advance(0, reel, CassetteKind.EcpGreen, 0, false); open.Advance(50, reel, CassetteKind.EcpGreen, 0, false);

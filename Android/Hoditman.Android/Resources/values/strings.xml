@@ -199,4 +199,9 @@
     <string name="cassette_pin" formatted="false">One cassette for all files</string>
     <string name="cassette_pin_desc" formatted="false">Tap a cassette and every song plays from it</string>
     <string name="cassette_credit" formatted="false">ECP, Samsung, Pioneer, Kenwood and some BASF cassettes are drawn after the catalogue of Project C-90, whose people have been preserving cassette history since 2003. Thank you!</string>
+    <string name="visual_cassette" formatted="false">Cassette</string>
+    <string name="visual_vinyl" formatted="false">Vinyl</string>
+    <string name="visual_soon" formatted="false">soon</string>
+    <string name="visual_choose" formatted="false">Select</string>
+    <string name="visual_chosen" formatted="false">Selected</string>
 </resources>

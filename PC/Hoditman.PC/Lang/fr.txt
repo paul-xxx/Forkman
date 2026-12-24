@@ -244,3 +244,8 @@ shake_phone_desc|Une petite secousse ralentit la bande, une forte la froisse. Se
 cassette_pin|Une seule cassette pour tout
 cassette_pin_desc|Touchez une cassette : elle sera utilisée pour tous les morceaux
 cassette_credit|Les cassettes ECP, Samsung, Pioneer, Kenwood et une partie des BASF sont dessinées d’après le catalogue de Project C-90, qui préserve l’histoire de la cassette depuis 2003. Merci !
+visual_cassette|Cassette
+visual_vinyl|Vinyle
+visual_soon|bientôt
+visual_choose|Choisir
+visual_chosen|Choisie

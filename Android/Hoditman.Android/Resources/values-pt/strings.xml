@@ -199,4 +199,9 @@
     <string name="cassette_pin" formatted="false">Uma fita para todos os arquivos</string>
     <string name="cassette_pin_desc" formatted="false">Toque numa fita e ela aparecerá em todas as músicas</string>
     <string name="cassette_credit" formatted="false">As fitas ECP, Samsung, Pioneer, Kenwood e algumas BASF foram desenhadas a partir do catálogo do Project C-90, que preserva a história do cassete desde 2003. Obrigado!</string>
+    <string name="visual_cassette" formatted="false">Fita</string>
+    <string name="visual_vinyl" formatted="false">Vinil</string>
+    <string name="visual_soon" formatted="false">em breve</string>
+    <string name="visual_choose" formatted="false">Escolher</string>
+    <string name="visual_chosen" formatted="false">Escolhida</string>
 </resources>

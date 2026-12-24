@@ -248,3 +248,8 @@ shake_phone_desc|Lekkie potrząśnięcie spowalnia taśmę, mocne ją wciąga. T
 cassette_pin|Jedna kaseta dla wszystkich plików
 cassette_pin_desc|Dotknij kasety, a pojawi się przy każdym utworze
 cassette_credit|Kasety ECP, Samsung, Pioneer, Kenwood i część BASF narysowano na podstawie katalogu Project C-90, który od 2003 roku chroni historię kaset. Dziękujemy!
+visual_cassette|Kaseta
+visual_vinyl|Winyl
+visual_soon|wkrótce
+visual_choose|Wybierz
+visual_chosen|Wybrana

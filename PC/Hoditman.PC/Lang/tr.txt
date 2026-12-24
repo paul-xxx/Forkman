@@ -244,3 +244,8 @@ shake_phone_desc|Hafif sallayınca bant yavaşlar, sert sallayınca buruşur. Ya
 cassette_pin|Tüm dosyalar için tek kaset
 cassette_pin_desc|Bir kasete dokunun, tüm şarkılarda o görünsün
 cassette_credit|ECP, Samsung, Pioneer, Kenwood ve bazı BASF kasetleri, kaset tarihini 2003’ten beri koruyan Project C-90 kataloğuna göre çizildi. Teşekkürler!
+visual_cassette|Kaset
+visual_vinyl|Plak
+visual_soon|yakında
+visual_choose|Seç
+visual_chosen|Seçildi

@@ -199,4 +199,9 @@
     <string name="cassette_pin" formatted="false">Una cassetta per tutti i file</string>
     <string name="cassette_pin_desc" formatted="false">Tocca una cassetta e la vedrai con ogni brano</string>
     <string name="cassette_credit" formatted="false">Le cassette ECP, Samsung, Pioneer, Kenwood e alcune BASF sono disegnate dal catalogo di Project C-90, che dal 2003 custodisce la storia della cassetta. Grazie!</string>
+    <string name="visual_cassette" formatted="false">Cassetta</string>
+    <string name="visual_vinyl" formatted="false">Vinile</string>
+    <string name="visual_soon" formatted="false">presto</string>
+    <string name="visual_choose" formatted="false">Scegli</string>
+    <string name="visual_chosen" formatted="false">Scelta</string>
 </resources>

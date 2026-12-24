@@ -244,3 +244,8 @@ shake_phone_desc|Uma sacudida leve freia a fita, uma forte a amassa. Só com o p
 cassette_pin|Uma fita para todos os arquivos
 cassette_pin_desc|Toque numa fita e ela aparecerá em todas as músicas
 cassette_credit|As fitas ECP, Samsung, Pioneer, Kenwood e algumas BASF foram desenhadas a partir do catálogo do Project C-90, que preserva a história do cassete desde 2003. Obrigado!
+visual_cassette|Fita
+visual_vinyl|Vinil
+visual_soon|em breve
+visual_choose|Escolher
+visual_chosen|Escolhida

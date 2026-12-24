@@ -197,4 +197,9 @@
     <string name="cassette_pin" formatted="false">すべての曲に同じカセットを使う</string>
     <string name="cassette_pin_desc" formatted="false">カセットをタップすると、すべての曲で表示されます</string>
     <string name="cassette_credit" formatted="false">ECP、Samsung、Pioneer、Kenwood と一部の BASF のカセットは、2003年からカセットの歴史を守り続ける Project C-90 のカタログをもとに描きました。ありがとうございます！</string>
+    <string name="visual_cassette" formatted="false">カセット</string>
+    <string name="visual_vinyl" formatted="false">レコード</string>
+    <string name="visual_soon" formatted="false">近日公開</string>
+    <string name="visual_choose" formatted="false">選択</string>
+    <string name="visual_chosen" formatted="false">選択中</string>
 </resources>

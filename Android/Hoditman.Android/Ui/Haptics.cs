@@ -10,7 +10,12 @@ public static class Haptics
     private static Vibrator? _vibrator;
 
     /// <summary>Один короткий плотный удар: «щёлкнуло, можно отпускать».</summary>
-    public static void Hit()
+    public static void Hit() => Play(VibrationEffect.EffectHeavyClick);
+
+    /// <summary>Едва заметный щелчок: проскочила одна кассета.</summary>
+    public static void Tick() => Play(VibrationEffect.EffectTick);
+
+    private static void Play(int kind)
     {
         try
         {
@@ -18,7 +23,7 @@ public static class Haptics
                 ? ((VibratorManager?)Boot.Ctx.GetSystemService(Context.VibratorManagerService))?.DefaultVibrator
                 : (Vibrator?)Boot.Ctx.GetSystemService(Context.VibratorService);
             if (_vibrator is not { HasVibrator: true }) return;
-            var effect = VibrationEffect.CreatePredefined(VibrationEffect.EffectHeavyClick)!;
+            var effect = VibrationEffect.CreatePredefined(kind)!;
             if (Build.VERSION.SdkInt >= BuildVersionCodes.Tiramisu)
                 _vibrator.Vibrate(effect, VibrationAttributes.CreateForUsage(18 /* USAGE_TOUCH */));
             else
