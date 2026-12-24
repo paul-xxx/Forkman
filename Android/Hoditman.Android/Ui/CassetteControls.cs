@@ -50,6 +50,24 @@ public sealed class CassetteControls : FrameLayout
     /// <summary>Ползунок перемотки в руке: секунды; null — отпустили.</summary>
     public event Action<double?>? Scrubbing;
 
+    /// <summary>Кассета под управлением: палец на катушке достаётся ей.</summary>
+    public CassetteView? Under { get; init; }
+    private bool _onReel;
+
+    public override bool OnTouchEvent(MotionEvent? e)
+    {
+        if (e is null || Under is null) return base.OnTouchEvent(e);
+        bool held = Under.Holding;
+        if (e.ActionMasked == MotionEventActions.Down) _onReel = Under.OnTouchEvent(e);
+        else if (_onReel) Under.OnTouchEvent(e);
+        if (!held || e.ActionMasked != MotionEventActions.Up) return base.OnTouchEvent(e);
+        // катушку держали, а не нажимали: управление от этого не прячется
+        using var cancel = MotionEvent.Obtain(e)!;
+        cancel.Action = MotionEventActions.Cancel;
+        base.OnTouchEvent(cancel);
+        return true;
+    }
+
     public CassetteControls(Context context) : base(context)
     {
         Clickable = true;

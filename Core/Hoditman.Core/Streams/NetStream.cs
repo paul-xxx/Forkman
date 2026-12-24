@@ -189,7 +189,7 @@ internal sealed class HttpReply : IDisposable
                 }
                 if (code is 301 or 302 or 303 or 307 or 308 && headers.TryGetValue("Location", out var to))
                 {
-                    var next = new Uri(url, to);
+                    var next = RadioLink.Join(url, to) ?? throw new IOException("перенаправление не туда");
                     if (next.Scheme != Uri.UriSchemeHttp && next.Scheme != Uri.UriSchemeHttps) throw new IOException("перенаправление не туда");
                     url = next;
                     wire.Dispose();

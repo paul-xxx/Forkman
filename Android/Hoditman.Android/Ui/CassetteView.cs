@@ -114,13 +114,18 @@ public sealed class CassetteView : View
         Invalidate();
     }
 
-    /// <summary>Точка экрана: null — не винт, true — выкручен последний.</summary>
-    public bool? Unscrew(float rawX, float rawY)
+    /// <summary>Точка экрана → точка кассеты, в том числе повёрнутой: касание может прийти и через слой управления.</summary>
+    private (float X, float Y) Local(float rawX, float rawY)
     {
         var at = new int[2];
         GetLocationOnScreen(at);
-        bool side = Rotation != 0;
-        float x = side ? rawY - at[1] : rawX - at[0], y = side ? at[0] - rawX : rawY - at[1];
+        return Rotation != 0 ? (rawY - at[1], at[0] - rawX) : (rawX - at[0], rawY - at[1]);
+    }
+
+    /// <summary>Точка экрана: null — не винт, true — выкручен последний.</summary>
+    public bool? Unscrew(float rawX, float rawY)
+    {
+        var (x, y) = Local(rawX, rawY);
         var hit = _screws.Tap(_kind, (x - _ox) / _scale, (y - _oy) / _scale, Android.OS.SystemClock.UptimeMillis());
         return hit;
     }
@@ -317,7 +322,8 @@ public sealed class CassetteView : View
         switch (e.ActionMasked)
         {
             case MotionEventActions.Down:
-                if (!ReelsTouchable || !OnReels(e.GetX(), e.GetY())) return false;
+                var (x, y) = Local(e.RawX, e.RawY);
+                if (!ReelsTouchable || !OnReels(x, y)) return false;
                 _pressed = true;
                 _holding = false;
                 (_downX, _downY, _downAt) = (e.RawX, e.RawY, Android.OS.SystemClock.UptimeMillis());

@@ -45,6 +45,15 @@ public static class RadioLink
         return uri.Host.StartsWith("www.", StringComparison.OrdinalIgnoreCase) ? uri.Host[4..] : uri.Host;
     }
 
+    /// <summary>Относительный адрес → полный. На Android и Linux .NET считает «/live» путём к файлу, поэтому такие собираем сами.</summary>
+    public static Uri? Join(Uri from, string address)
+    {
+        address = address.Trim();
+        if (address.StartsWith("//", StringComparison.Ordinal)) address = from.Scheme + ":" + address;
+        else if (address.StartsWith('/')) address = from.GetLeftPart(UriPartial.Authority) + address;
+        return Uri.TryCreate(from, address, out var uri) ? uri : null;
+    }
+
     /// <summary>Адреса из M3U, PLS или XSPF; относительные — от адреса самого плейлиста.</summary>
     public static List<string> Playlist(string text, Uri from)
     {
@@ -53,7 +62,7 @@ public static class RadioLink
         {
             address = address.Trim();
             if (address.StartsWith("icy://", StringComparison.OrdinalIgnoreCase)) address = "http://" + address[6..];
-            if (address.Length > 0 && Uri.TryCreate(from, address, out var uri) && Is(uri.AbsoluteUri) && !found.Contains(uri.AbsoluteUri)) found.Add(uri.AbsoluteUri);
+            if (address.Length > 0 && Join(from, address) is { } uri && Is(uri.AbsoluteUri) && !found.Contains(uri.AbsoluteUri)) found.Add(uri.AbsoluteUri);
         }
         string start = text.TrimStart('\uFEFF', ' ', '\r', '\n');
         if (start.StartsWith("[playlist]", StringComparison.OrdinalIgnoreCase))

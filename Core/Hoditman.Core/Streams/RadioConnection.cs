@@ -125,7 +125,7 @@ internal sealed class HlsStream : ReadOnlyStream
             if (!line.StartsWith("#EXT-X-STREAM-INF:", StringComparison.Ordinal)) continue;
             int j = i + 1;
             while (j < lines.Length && (lines[j].Trim().Length == 0 || lines[j].TrimStart().StartsWith('#'))) j++;
-            if (j >= lines.Length || !Uri.TryCreate(from, lines[j].Trim(), out var url)) continue;
+            if (j >= lines.Length || RadioLink.Join(from, lines[j]) is not { } url) continue;
             var rate = System.Text.RegularExpressions.Regex.Match(line, @"[:,]BANDWIDTH=(\d+)");
             long bits = rate.Success ? long.Parse(rate.Groups[1].Value) : 0;
             bool video = line.Contains("RESOLUTION=", StringComparison.Ordinal) || line.Contains("avc1", StringComparison.Ordinal) || line.Contains("hvc1", StringComparison.Ordinal);
@@ -148,7 +148,7 @@ internal sealed class HlsStream : ReadOnlyStream
             else if (line.StartsWith("#EXT-X-ENDLIST", StringComparison.Ordinal)) _ended = true;
             else if (line.StartsWith("#EXT-X-KEY:", StringComparison.Ordinal) && !line.Contains("METHOD=NONE", StringComparison.Ordinal)) throw new NotSupportedException("поток зашифрован");
             else if (line.StartsWith("#EXT-X-MAP:", StringComparison.Ordinal)) throw new NotSupportedException("HLS в формате fMP4 пока не поддерживается");
-            else if (line.Length > 0 && line[0] != '#' && Uri.TryCreate(_url, line, out var url) && RadioLink.Is(url.AbsoluteUri)) parts.Add((number + parts.Count, url));
+            else if (line.Length > 0 && line[0] != '#' && RadioLink.Join(_url, line) is { } url && RadioLink.Is(url.AbsoluteUri)) parts.Add((number + parts.Count, url));
         }
         // эфир начинаем с трёх последних кусков: этого хватает на запас, и отставание небольшое
         if (!_started && !_ended && parts.Count > 3) parts.RemoveRange(0, parts.Count - 3);

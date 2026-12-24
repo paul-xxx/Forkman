@@ -1394,7 +1394,14 @@ LyricsChecks.Run((what, ok, info) => Check(what, ok, info ?? ""));
 }
 
 Console.WriteLine("\n── Потоки, винты, ускорение");
-StreamChecks.Run((name, ok, note) => Check(name, ok, note));
+// на GitHub журнал без входа не прочитать: провал выносим в пометку к сборке
+void Report(string name, bool ok, string note)
+{
+    Check(name, ok, note);
+    if (!ok && Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true") Console.WriteLine($"::error::{name}: {note}");
+}
+try { StreamChecks.Run(Report); }
+catch (Exception ex) { Report("потоки: проверка упала", false, ex.GetType().Name + ": " + ex.Message + " " + ex.StackTrace?.Split('\n')[0].Trim()); }
 
 Console.WriteLine($"\n════ ИТОГО: {checks - failures} из {checks} проверок пройдено" + (failures == 0 ? " — всё зелёное" : $" — ПРОВАЛОВ {failures}"));
 return failures == 0 ? 0 : 1;

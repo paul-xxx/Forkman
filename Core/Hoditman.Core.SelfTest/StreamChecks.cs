@@ -67,6 +67,8 @@ internal static class StreamChecks
         check("плейлисты: PLS, M3U, XSPF", RadioLink.Playlist("[playlist]\nFile1=http://a.test/1\nFile2=two", from).SequenceEqual(new[] { "http://a.test/1", "http://h.test/dir/two" })
             && RadioLink.Playlist("#EXTM3U\n#EXTINF:-1,x\nhttp://a.test/1\nfile:///etc/passwd\n", from).SequenceEqual(new[] { "http://a.test/1" })
             && RadioLink.Playlist("<?xml?><location>http://a.test/1?a=1&amp;b=2</location>", from).SequenceEqual(new[] { "http://a.test/1?a=1&b=2" }), "");
+        check("относительные ссылки: /путь, //сервер, имя", RadioLink.Join(from, "/live")?.AbsoluteUri == "http://h.test/live" && RadioLink.Join(from, "//b.test/x")?.AbsoluteUri == "http://b.test/x"
+            && RadioLink.Join(from, "seg1.ts?a=1")?.AbsoluteUri == "http://h.test/dir/seg1.ts?a=1" && RadioLink.Join(from, "https://c.test/")?.AbsoluteUri == "https://c.test/", "");
         var old = CodePagesEncodingProvider.Instance.GetEncoding(1251)!;
         check("названия песен: UTF-8, Windows-1251, апостроф", RadioLink.Decode(old.GetBytes(Song)) == Song && RadioLink.Decode(Encoding.UTF8.GetBytes(Song)) == Song
             && RadioLink.Decode(Encoding.Latin1.GetBytes("Beyoncé - Déjà Vu")) == "Beyoncé - Déjà Vu" && RadioLink.IcyTitle("StreamTitle='Guns N' Roses - Don't Cry';StreamUrl='';") == "Guns N' Roses - Don't Cry"

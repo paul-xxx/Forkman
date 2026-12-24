@@ -310,7 +310,7 @@ public sealed class PlayerScreen
         _content.AddView(transport, transportLp);
 
         // телефон боком + кассета: управление лежит на самой кассете
-        _sideControls = new CassetteControls(host) { Visibility = ViewStates.Gone };
+        _sideControls = new CassetteControls(host) { Visibility = ViewStates.Gone, Under = _cassette };
         _sideControls.CollapseRequested += () => CollapseRequested?.Invoke();
         _sideControls.StepRequested += Step;
         _sideControls.Scrubbing += ScrubCassette;
@@ -871,7 +871,7 @@ public sealed class PlayerScreen
         _seek.Value = position;
         if (!_seek.IsDragging) _timeNow.Text = Skin.Time(position);
         bool live = _hub.Engine.Radio is not null;
-        _seek.Visibility = live ? ViewStates.Invisible : ViewStates.Visible;
+        if (!_fullCassette) _seek.Visibility = live ? ViewStates.Invisible : ViewStates.Visible;       // боком своя полоса, на кассете
         _timeTotal.Text = live ? Tr.S(Resource.String.stream_live) : Skin.Time(duration);
         int count = _hub.Queue.Count;
         _queuePosition.Text = count > 0 && _hub.CurrentIndex >= 0 ? (_hub.CurrentIndex + 1) + "/" + count : "";
