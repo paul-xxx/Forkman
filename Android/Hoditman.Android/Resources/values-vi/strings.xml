@@ -202,4 +202,21 @@
     <string name="visual_soon" formatted="false">sắp có</string>
     <string name="visual_choose" formatted="false">Chọn</string>
     <string name="visual_chosen" formatted="false">Đã chọn</string>
+    <string name="tab_streams" formatted="false">Luồng phát</string>
+    <string name="stream_add" formatted="false">Thêm liên kết</string>
+    <string name="stream_link" formatted="false">Liên kết luồng phát</string>
+    <string name="stream_name" formatted="false">Tên (không bắt buộc)</string>
+    <string name="stream_save" formatted="false">Lưu</string>
+    <string name="stream_bad_link" formatted="false">Đây không phải liên kết luồng phát</string>
+    <string name="streams_empty" formatted="false">Chưa có luồng phát nào</string>
+    <string name="streams_empty_hint" formatted="false">Thêm liên kết đài phát thanh: MP3, AAC, OGG, HLS hoặc RTSP. Liên kết danh sách phát cũng được</string>
+    <string name="stream_rename" formatted="false">Đổi tên</string>
+    <string name="stream_delete" formatted="false">Xóa</string>
+    <string name="stream_connecting" formatted="false">Đang kết nối…</string>
+    <string name="stream_failed" formatted="false">đài không phản hồi</string>
+    <string name="stream_live" formatted="false">Trực tiếp</string>
+    <string name="net_title" formatted="false">Cho phép truy cập internet?</string>
+    <string name="net_text" formatted="false">Luồng phát đến từ internet. HODITMAN chỉ kết nối tới đài bạn phát. Nhạc của bạn không cần internet.</string>
+    <string name="net_allow" formatted="false">Cho phép</string>
+    <string name="assemble_tape" formatted="false">Lắp lại băng</string>
 </resources>

@@ -42,6 +42,9 @@ public sealed class PlayerSettings
     /// <summary>Эксперимент: катушку можно придержать мышью, плёнка от этого может порваться.</summary>
     public bool ReelTouch { get; set; }
 
+    /// <summary>Пользователь разрешил потокам выходить в сеть.</summary>
+    public bool Network { get; set; }
+
     /// <summary>Чьи кассеты показывать; какую из серии — решает качество файла.</summary>
     public Hoditman.Core.Cassette.CassetteMaker CassetteMaker { get; set; }
 

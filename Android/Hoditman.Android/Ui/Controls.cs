@@ -578,3 +578,24 @@ public sealed class SwipeLayout : FrameLayout
         return true;
     }
 }
+
+/// <summary>Окно с вопросом: тёмное, кнопки цветом акцента.</summary>
+public static class Dialogs
+{
+    /// <param name="accept">true — закрыть окно; false — оставить (в поле ошибка).</param>
+    public static Android.App.AlertDialog Show(Context host, string title, string? text, View? content, string yes, Func<bool> accept)
+    {
+        var builder = new Android.App.AlertDialog.Builder(host, Android.Resource.Style.ThemeMaterialDialogAlert);
+        builder.SetTitle(title);
+        if (text is not null) builder.SetMessage(text);
+        if (content is not null) builder.SetView(content);
+        builder.SetPositiveButton(yes, (Android.Content.IDialogInterfaceOnClickListener?)null);
+        builder.SetNegativeButton(Tr.S(Resource.String.cancel), (Android.Content.IDialogInterfaceOnClickListener?)null);
+        var dialog = builder.Create()!;
+        dialog.Show();
+        dialog.Window?.SetBackgroundDrawable(Skin.Round(unchecked((int)0xFF1E1E1E), 18));
+        foreach (var which in new[] { DialogButtonType.Positive, DialogButtonType.Negative }) dialog.GetButton((int)which)?.SetTextColor(new Color(Skin.Accent));
+        dialog.GetButton((int)DialogButtonType.Positive)!.Click += (_, _) => { if (accept()) dialog.Dismiss(); };
+        return dialog;
+    }
+}

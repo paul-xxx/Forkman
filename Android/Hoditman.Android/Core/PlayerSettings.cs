@@ -35,6 +35,9 @@ public sealed class PlayerSettings
     /// <summary>Эксперимент: катушку можно придержать пальцем, плёнка от этого может порваться.</summary>
     public bool ReelTouch { get; set; }
 
+    /// <summary>Пользователь разрешил потокам выходить в сеть. До этого плеер ни к чему не подключается.</summary>
+    public bool Network { get; set; }
+
     /// <summary>Чьи кассеты показывать; какую из серии — решает качество файла.</summary>
     public Hoditman.Core.Cassette.CassetteMaker CassetteMaker { get; set; }
 
@@ -79,6 +82,7 @@ public sealed class SessionState
     public string Repeat { get; set; } = "Off";
     public bool Shuffle { get; set; }
     public List<string> Favorites { get; set; } = new();
+    public List<Hoditman.Core.Streams.RadioStation> Streams { get; set; } = new();
     /// <summary>Свой порядок треков в альбомах: ключ альбома → адреса.</summary>
     public Dictionary<string, List<string>> AlbumOrders { get; set; } = new();
     public double Volume { get; set; } = 95;

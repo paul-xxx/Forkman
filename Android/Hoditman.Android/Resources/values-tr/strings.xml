@@ -204,4 +204,21 @@
     <string name="visual_soon" formatted="false">yakında</string>
     <string name="visual_choose" formatted="false">Seç</string>
     <string name="visual_chosen" formatted="false">Seçildi</string>
+    <string name="tab_streams" formatted="false">Yayınlar</string>
+    <string name="stream_add" formatted="false">Bağlantı ekle</string>
+    <string name="stream_link" formatted="false">Yayın bağlantısı</string>
+    <string name="stream_name" formatted="false">Ad (isteğe bağlı)</string>
+    <string name="stream_save" formatted="false">Kaydet</string>
+    <string name="stream_bad_link" formatted="false">Bu bir yayın bağlantısı değil</string>
+    <string name="streams_empty" formatted="false">Henüz yayın yok</string>
+    <string name="streams_empty_hint" formatted="false">Bir radyo bağlantısı ekleyin: MP3, AAC, OGG, HLS veya RTSP. Çalma listesi bağlantısı da olur</string>
+    <string name="stream_rename" formatted="false">Yeniden adlandır</string>
+    <string name="stream_delete" formatted="false">Sil</string>
+    <string name="stream_connecting" formatted="false">Bağlanıyor…</string>
+    <string name="stream_failed" formatted="false">istasyon yanıt vermiyor</string>
+    <string name="stream_live" formatted="false">Canlı</string>
+    <string name="net_title" formatted="false">İnternet erişimine izin verilsin mi?</string>
+    <string name="net_text" formatted="false">Yayınlar internetten gelir. HODITMAN yalnızca çaldığınız istasyonlara bağlanır. Kendi müziğiniz için internet gerekmez.</string>
+    <string name="net_allow" formatted="false">İzin ver</string>
+    <string name="assemble_tape" formatted="false">Kaseti topla</string>
 </resources>

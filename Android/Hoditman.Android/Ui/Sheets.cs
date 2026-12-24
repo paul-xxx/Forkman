@@ -351,7 +351,7 @@ public sealed class SoundScreen : PageScreen
     private readonly ToggleSwitch _hfx, _vinyl, _dc, _normalizer, _direct;
     private readonly ToggleSwitch _tape, _tapeWow, _tapeHiss, _tapeDropouts, _tapeByCassette, _tapeRomantik, _tapeSideB, _trackWear, _tube;
     private readonly TrackSlider _hfxAmount, _vinylAmount, _vinylClicks, _tapeWear, _tubeHeat;
-    private readonly TextView _hfxValue, _vinylValue, _clicksValue, _tapeValue, _tubeValue, _wearState, _scars, _renew, _splice, _hfxInfo, _rxtMode;
+    private readonly TextView _hfxValue, _vinylValue, _clicksValue, _tapeValue, _tubeValue, _wearState, _scars, _renew, _splice, _assemble, _hfxInfo, _rxtMode;
     private readonly DarkCombo _vinylType, _dcType;
     private readonly LinearLayout _hfxBody, _vinylBody, _tapeBody, _wearBody, _tubeBody;
     private readonly RxtSceneView _rxtThumb;
@@ -504,6 +504,8 @@ public sealed class SoundScreen : PageScreen
         _renew = Skin.Pill(Tr.S(Resource.String.track_wear_renew), () => { Hub.Engine.Wear.Renew(); Hub.ApplySound(); ShowWear(); });
         _splice = Skin.Pill(Tr.S(Resource.String.splice_tape), () => { Hub.SpliceTape(); ShowWear(); });
         var pills = Skin.Row2();
+        _assemble = Skin.Pill(Tr.S(Resource.String.assemble_tape), () => { Hub.Assemble(); ShowWear(); });
+        pills.AddView(_assemble);
         pills.AddView(_splice);
         pills.AddView(_renew);
         var renewLp = Skin.Lp(-2, -2);
@@ -687,7 +689,8 @@ public sealed class SoundScreen : PageScreen
         _scars.Text = string.Join(" · ", parts);
         _scars.Visibility = parts.Count > 0 ? ViewStates.Visible : ViewStates.Gone;
         _splice.Visibility = wear.TornAt is null ? ViewStates.Gone : ViewStates.Visible;
-        Enable(_renew, S.TrackWear || parts.Count > 0);
+        _assemble.Visibility = wear.Apart ? ViewStates.Visible : ViewStates.Gone;
+        Enable(_renew, S.TrackWear || parts.Count > 0 || wear.Apart);
     }
 
     /// <summary>Переключатель внутри карточки.</summary>

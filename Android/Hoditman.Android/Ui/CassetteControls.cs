@@ -67,11 +67,13 @@ public sealed class CassetteControls : FrameLayout
         _total.Gravity = GravityFlags.Center;
 
         _play = new IconButton(context, "play", 64);
-        _play.Clicked += () => { _hub.TogglePlay(); Update(); };
+        var both = new BothKeys(on => _hub.Engine.Fast = on);
+        _play.Clicked += () => { if (both.Swallow) return; _hub.TogglePlay(); Update(); };
         _prev = new IconButton(context, "prev", 48);
         _prev.Clicked += () => { if (StepRequested is { } step) step(-1); else _hub.Previous(); };
         _next = new IconButton(context, "next", 48);
-        _next.Clicked += () => { if (StepRequested is { } step) step(1); else _hub.Next(); };
+        both.Watch(_play, _next);
+        _next.Clicked += () => { if (both.Swallow) return; if (StepRequested is { } step) step(1); else _hub.Next(); };
         _repeat = new IconButton(context, "repeat_all", 36);
         _repeat.Clicked += () => { _hub.CycleRepeat(); Update(); };
         _shuffle = new IconButton(context, "shuffle", 36);
@@ -137,7 +139,9 @@ public sealed class CassetteControls : FrameLayout
         _seek.Maximum = Math.Max(0.001, duration);
         _seek.Value = position;
         if (!_seek.IsDragging) _now.Text = Skin.Time(position);
-        _total.Text = Skin.Time(duration);
+        bool live = _hub.Engine.Radio is not null;
+        _seek.Visibility = live ? ViewStates.Invisible : ViewStates.Visible;
+        _total.Text = live ? Tr.S(Resource.String.stream_live) : Skin.Time(duration);
     }
 
     protected override void OnSizeChanged(int w, int h, int oldw, int oldh)

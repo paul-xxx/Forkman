@@ -80,7 +80,15 @@ public sealed class AudioEngine : IDisposable
     /// </summary>
     public bool IsPlaying => _thread is not null && !_paused;
     public bool IsPaused => _paused;
-    public bool HasTrack => _feed is not null && Duration > 0;
+    public bool HasTrack => _feed is not null && (Duration > 0 || Radio is not null);
+    /// <summary>Играет поток (null — обычный файл).</summary>
+    public Hoditman.Core.Streams.LiveRadio? Radio => _feed?.Radio;
+    /// <summary>У потока что-то сменилось: связь, песня. Приходит из фонового потока.</summary>
+    public event Action? RadioChanged;
+    private readonly Hoditman.Core.Audio.FastWind _wind = new();
+    /// <summary>Ускоренный ход ленты; у эфира его нет.</summary>
+    public bool Fast { set => _wind.On = value && Radio is null; }
+    public double WindSpeed => _wind.Speed;
     public string? LastError { get; private set; }
     public double LastBlockPeak { get; private set; }
     public long BlocksProcessed { get; private set; }
@@ -101,7 +109,7 @@ public sealed class AudioEngine : IDisposable
     {
         get
         {
-            double max = Math.Max(0, Duration);
+            double max = Radio is not null ? double.MaxValue : Math.Max(0, Duration);
             // остановлен, на паузе или ждёт перемотки — показываем запомненное место
             if (_thread is null || _paused || _seekPending) return Math.Clamp(_frozenPosition, 0, max);
             double fed = Interlocked.Read(ref _framesFed) / (double)SampleRate;
@@ -129,6 +137,9 @@ public sealed class AudioEngine : IDisposable
             {
                 var decoder = CreateDecoder(source);
                 var feed = new TrackFeed(decoder, format.Duration) { Source = source, Format = format, WearKey = wearKey, Cassette = cassette };
+                if (feed.Radio is { } radio) radio.Changed += () => RadioChanged?.Invoke();
+                _wind.On = false;
+                _wind.Reset();
                 SampleRate = decoder.SampleRate > 0 ? decoder.SampleRate : 44_100;
                 _join = new TrackJoiner<TrackFeed> { Mode = _joinMode, Overlap = (long)(_crossfade * SampleRate) };
                 _join.Open(feed);
@@ -173,6 +184,7 @@ public sealed class AudioEngine : IDisposable
         _chain.Tape.Cassette = feed.Cassette;
         // HFX: полоса среза и модель сети — по кодеку и битрейту, как в прошивке
         _chain.Hfx.SetSourceCodec(feed.Format.CodecName, feed.Format.BitRate, feed.Format.SampleRate);
+        _chain.Chew.Unbreakable = feed.Radio is not null;
         Wear.Enabled = Settings.TrackWear;
         Wear.Begin(feed.WearKey, feed.Duration);
         _chain.Tape.SetTrack(feed.WearKey, feed.Duration, Wear.Plays);
@@ -237,6 +249,7 @@ public sealed class AudioEngine : IDisposable
 
     internal static IAudioDecoder CreateDecoder(AudioSource source)
     {
+        if (source.StreamUrl is { } url) return new LiveDecoder(url);
         // 1) свои читалки: WAV/AIFF/DSD — платформа их либо не открывает, либо теряет разрядность
         var extension = System.IO.Path.GetExtension(source.DisplayName).ToLowerInvariant();
         bool wantOwn = extension is ".wav" or ".aif" or ".aiff" or ".aifc" or ".dsf" or ".dff";
@@ -366,7 +379,7 @@ public sealed class AudioEngine : IDisposable
 
     public void Seek(double seconds)
     {
-        if (_feed is null) return;
+        if (_feed is null || Radio is not null) return;
         // после конца трека перемотка снова «оживляет» его: Play продолжит с нового места
         _finished = false;
         RequestSeek(seconds);
@@ -398,6 +411,14 @@ public sealed class AudioEngine : IDisposable
         int fadeIn = FadeFrames;                  // первые миллисекунды — плавно, без щелчка
         int gaps = 0;                             // недогрузок уже записано в журнал
         bool? roomy = null;                       // какой запас сейчас у AudioTrack
+        TrackFeed? startedNow = null, finishedNow = null;
+        int Pull(float[] to, int count)
+        {
+            int n = run.Join.Read(to, count, out var s, out var f);
+            startedNow = s ?? startedNow;
+            if (f is not null) { DisposeLater(finishedNow); finishedNow = f; }
+            return n;
+        }
         try
         {
             // приоритет звукового потока Android (как у AudioTrack-клиентов в системных плеерах):
@@ -442,7 +463,9 @@ public sealed class AudioEngine : IDisposable
                     Reserve(track, roomy.Value);
                 }
                 long before = System.Environment.TickCount64;
-                int frames = run.Join.Read(block, ChunkFrames, out var started, out var finished);
+                int frames = _wind.Read(block, ChunkFrames, SampleRate, Pull);
+                TrackFeed? started = startedNow, finished = finishedNow;
+                startedNow = finishedNow = null;
                 long decoded = System.Environment.TickCount64;
                 DisposeLater(finished);
                 if (run.Stop) break;
@@ -575,7 +598,7 @@ public sealed class AudioEngine : IDisposable
     {
         double fed = Interlocked.Read(ref _framesFed) / (double)SampleRate;
         double latency = SampleRate > 0 ? _latencyFrames / (double)SampleRate : 0;
-        return Math.Clamp(Math.Max(_anchor, fed - latency), 0, Math.Max(0, Duration));
+        return Math.Clamp(Math.Max(_anchor, fed - latency), 0, Radio is not null ? double.MaxValue : Math.Max(0, Duration));
     }
 
     private void Start(TrackFeed feed)
@@ -761,6 +784,7 @@ public sealed class AudioEngine : IDisposable
         }
         catch (Exception) { }
         _feed?.Seek(target);
+        _wind.Reset();
         DisposeLater(run.Join.Moved((long)(target * SampleRate)));
         lock (_lock) _chain.Reset();
         // счётчик записанных кадров теперь отсчитывается от места перемотки

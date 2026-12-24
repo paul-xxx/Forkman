@@ -204,4 +204,21 @@
     <string name="visual_soon" formatted="false">presto</string>
     <string name="visual_choose" formatted="false">Scegli</string>
     <string name="visual_chosen" formatted="false">Scelta</string>
+    <string name="tab_streams" formatted="false">Stream</string>
+    <string name="stream_add" formatted="false">Aggiungi link</string>
+    <string name="stream_link" formatted="false">Link dello stream</string>
+    <string name="stream_name" formatted="false">Nome (facoltativo)</string>
+    <string name="stream_save" formatted="false">Salva</string>
+    <string name="stream_bad_link" formatted="false">Non è il link di uno stream</string>
+    <string name="streams_empty" formatted="false">Ancora nessuno stream</string>
+    <string name="streams_empty_hint" formatted="false">Aggiungi il link di una radio: MP3, AAC, OGG, HLS o RTSP. Va bene anche quello di una playlist</string>
+    <string name="stream_rename" formatted="false">Rinomina</string>
+    <string name="stream_delete" formatted="false">Elimina</string>
+    <string name="stream_connecting" formatted="false">Connessione…</string>
+    <string name="stream_failed" formatted="false">la stazione non risponde</string>
+    <string name="stream_live" formatted="false">Diretta</string>
+    <string name="net_title" formatted="false">Consentire l’accesso a internet?</string>
+    <string name="net_text" formatted="false">Gli stream arrivano da internet. HODITMAN si collegherà solo alle stazioni che ascolti. Per la tua musica internet non serve.</string>
+    <string name="net_allow" formatted="false">Consenti</string>
+    <string name="assemble_tape" formatted="false">Rimontare la cassetta</string>
 </resources>

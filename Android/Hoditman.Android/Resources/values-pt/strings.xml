@@ -204,4 +204,21 @@
     <string name="visual_soon" formatted="false">em breve</string>
     <string name="visual_choose" formatted="false">Escolher</string>
     <string name="visual_chosen" formatted="false">Escolhida</string>
+    <string name="tab_streams" formatted="false">Rádios</string>
+    <string name="stream_add" formatted="false">Adicionar link</string>
+    <string name="stream_link" formatted="false">Link da rádio</string>
+    <string name="stream_name" formatted="false">Nome (opcional)</string>
+    <string name="stream_save" formatted="false">Salvar</string>
+    <string name="stream_bad_link" formatted="false">Isto não é um link de rádio</string>
+    <string name="streams_empty" formatted="false">Ainda não há rádios</string>
+    <string name="streams_empty_hint" formatted="false">Adicione o link de uma rádio: MP3, AAC, OGG, HLS ou RTSP. O link de uma playlist também serve</string>
+    <string name="stream_rename" formatted="false">Renomear</string>
+    <string name="stream_delete" formatted="false">Excluir</string>
+    <string name="stream_connecting" formatted="false">Conectando…</string>
+    <string name="stream_failed" formatted="false">a rádio não responde</string>
+    <string name="stream_live" formatted="false">Ao vivo</string>
+    <string name="net_title" formatted="false">Permitir acesso à internet?</string>
+    <string name="net_text" formatted="false">As rádios vêm da internet. O HODITMAN só se conectará às que você tocar. A sua música não precisa de internet.</string>
+    <string name="net_allow" formatted="false">Permitir</string>
+    <string name="assemble_tape" formatted="false">Montar a fita</string>
 </resources>

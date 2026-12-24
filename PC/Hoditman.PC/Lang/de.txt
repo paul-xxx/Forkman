@@ -249,3 +249,20 @@ visual_vinyl|Schallplatte
 visual_soon|bald
 visual_choose|Auswählen
 visual_chosen|Ausgewählt
+tab_streams|Streams
+stream_add|Link hinzufügen
+stream_link|Stream-Link
+stream_name|Name (optional)
+stream_save|Speichern
+stream_bad_link|Das ist kein Stream-Link
+streams_empty|Noch keine Streams
+streams_empty_hint|Füge den Link eines Radiosenders hinzu: MP3, AAC, OGG, HLS oder RTSP. Ein Playlist-Link geht auch
+stream_rename|Umbenennen
+stream_delete|Löschen
+stream_connecting|Verbinden…
+stream_failed|der Sender antwortet nicht
+stream_live|Live
+net_title|Internetzugriff erlauben?
+net_text|Streams kommen aus dem Internet. HODITMAN verbindet sich nur mit Sendern, die du abspielst. Für deine eigene Musik ist kein Internet nötig.
+net_allow|Erlauben
+assemble_tape|Kassette zusammenbauen

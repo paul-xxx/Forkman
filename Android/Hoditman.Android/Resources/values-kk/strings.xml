@@ -204,4 +204,21 @@
     <string name="visual_soon" formatted="false">жақында</string>
     <string name="visual_choose" formatted="false">Таңдау</string>
     <string name="visual_chosen" formatted="false">Таңдалды</string>
+    <string name="tab_streams" formatted="false">Ағындар</string>
+    <string name="stream_add" formatted="false">Сілтеме қосу</string>
+    <string name="stream_link" formatted="false">Ағын сілтемесі</string>
+    <string name="stream_name" formatted="false">Атауы (міндетті емес)</string>
+    <string name="stream_save" formatted="false">Сақтау</string>
+    <string name="stream_bad_link" formatted="false">Бұл ағын сілтемесі емес</string>
+    <string name="streams_empty" formatted="false">Әзірге ағын жоқ</string>
+    <string name="streams_empty_hint" formatted="false">Радиостанция сілтемесін қосыңыз: MP3, AAC, OGG, HLS немесе RTSP. Плейлист сілтемесі де жарайды</string>
+    <string name="stream_rename" formatted="false">Атын өзгерту</string>
+    <string name="stream_delete" formatted="false">Жою</string>
+    <string name="stream_connecting" formatted="false">Қосылуда…</string>
+    <string name="stream_failed" formatted="false">станция жауап бермейді</string>
+    <string name="stream_live" formatted="false">Эфир</string>
+    <string name="net_title" formatted="false">Интернетке шығуға рұқсат бересіз бе?</string>
+    <string name="net_text" formatted="false">Ағындар интернеттен келеді. HODITMAN тек сіз қосқан станцияларға қосылады. Өз музыкаңызға интернет керек емес.</string>
+    <string name="net_allow" formatted="false">Рұқсат беру</string>
+    <string name="assemble_tape" formatted="false">Кассетаны жинау</string>
 </resources>

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading;
+using Hoditman.Core.Streams;
 using System.Threading.Tasks;
 using Hoditman.Core.Sound;
 using Hoditman.Droid.Audio;
@@ -145,6 +146,7 @@ public sealed class PlayerHub
         // как Dispatcher.InvokeAsync(OnTrackEnded) в Windows-плеере
         var main = new Android.OS.Handler(Android.OS.Looper.MainLooper!);
         Engine.Ended += (_, _) => main.Post(OnTrackEnded);
+        Engine.RadioChanged += () => main.Post(OnRadio);
         Engine.Advanced += feed => main.Post(() => OnAdvanced(feed));
         Engine.SetJoin(Settings.Join, Settings.CrossfadeSeconds);
         Engine.Wear.ScarsEnabled = Settings.ShakeChews || Settings.ReelTouch;
@@ -207,6 +209,7 @@ public sealed class PlayerHub
         Shuffle = session.Shuffle;
         Favorites.Clear();
         foreach (var uri in session.Favorites) Favorites.Add(uri);
+        Streams = session.Streams ?? new List<RadioStation>();
         AlbumOrders = new Dictionary<string, List<string>>(session.AlbumOrders, StringComparer.Ordinal);
         LibraryTrees.Clear();
         foreach (var tree in session.LibraryFolders) LibraryTrees.Add(tree);
@@ -264,11 +267,97 @@ public sealed class PlayerHub
         if (!await LoadIndexAsync(index, play: false)) return;
         if (resume && session.Position > 1 && Engine.Duration > 0)
             Engine.SetPositionWhilePaused(session.Position);
-        if (Settings.AutoPlay && !Engine.IsPlaying) TogglePlay(forcePlay: true);
+        if (Settings.AutoPlay && !Engine.IsPlaying && (Current is not { IsStream: true } || Settings.Network)) TogglePlay(forcePlay: true);
+    }
+
+    // ─── потоки ──────────────────────────────────────────────────────────────
+    public List<RadioStation> Streams { get; private set; } = new();
+    private readonly Dictionary<string, LibraryTrack> _streamTracks = new(StringComparer.Ordinal);
+
+    /// <summary>Поток просит сеть впервые: экран спрашивает и, если можно, зовёт переданное продолжение.</summary>
+    public event Action<Action>? NetworkNeeded;
+    /// <summary>Станция не ответила.</summary>
+    public event Action<string>? StreamFailed;
+
+    public List<LibraryTrack> StreamTracks() => Streams.Select(s => StreamTrack(s.Url)).ToList();
+
+    private LibraryTrack StreamTrack(string url)
+    {
+        if (_streamTracks.TryGetValue(url, out var known)) return known;
+        var track = new LibraryTrack { Uri = url, FileName = url, HasTags = true };
+        _streamTracks[url] = track;
+        Fill(track, Streams.Find(s => s.Url == url));
+        return track;
+    }
+
+    private static void Fill(LibraryTrack track, RadioStation? station)
+    {
+        track.Title = station is { Name.Length: > 0 } ? station.Name : RadioLink.HostOf(track.Uri);
+        track.Kind = station?.Line ?? "";
+        track.BitRate = (station?.Kbps ?? 0) * 1000;
+    }
+
+    /// <summary>Добавить ссылку (уже проверенную <see cref="RadioLink.Clean"/>); к сети это не обращается.</summary>
+    public void AddStream(string url, string name)
+    {
+        if (Streams.Find(s => s.Url == url) is not { } station) Streams.Add(station = new RadioStation { Url = url });
+        RenameStream(station, name);
+    }
+
+    public void RenameStream(RadioStation station, string name)
+    {
+        name = name.Trim();
+        station.Named = name.Length > 0;
+        if (name.Length > 0) station.Name = name;
+        Fill(StreamTrack(station.Url), station);
+        SaveSession();
+    }
+
+    public void RemoveStream(string url)
+    {
+        Streams.RemoveAll(s => s.Url == url);
+        SaveSession();
+    }
+
+    /// <summary>Можно ли играть этот трек прямо сейчас: поток без разрешения на сеть сначала спрашивает.</summary>
+    private bool AskNetwork(LibraryTrack? track, Action then)
+    {
+        if (track is not { IsStream: true } || Settings.Network) return false;
+        NetworkNeeded?.Invoke(() => { Settings.Network = true; SaveSession(); then(); });
+        return true;
+    }
+
+    private void OnRadio()
+    {
+        if (Engine.Radio is not { } radio || _loading || Current is not { } track || track.Uri != radio.Url) return;
+        if (Streams.Find(s => s.Url == radio.Url) is { } station
+            && ((!station.Named && radio.Name.Length > 0 && radio.Name != station.Name) || (radio.Codec.Length > 0 && radio.Codec != station.Codec) || (radio.Kbps > 0 && radio.Kbps != station.Kbps)))
+        {
+            if (!station.Named && radio.Name.Length > 0) station.Name = radio.Name;
+            if (radio.Codec.Length > 0) station.Codec = radio.Codec;
+            if (radio.Kbps > 0) station.Kbps = radio.Kbps;
+            Fill(track, station);
+            SaveSessionDelayed();
+            LibraryChanged?.Invoke(this, EventArgs.Empty);
+        }
+        ShowRadio(track, radio);
+        TrackChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Песня и исполнитель, если станция их сообщает, иначе её имя; пока связи нет — об этом.</summary>
+    private void ShowRadio(LibraryTrack track, LiveRadio radio)
+    {
+        var (artist, title) = RadioLink.Split(radio.Song);
+        TagTitle = title.Length > 0 ? title : track.Title;
+        TagArtist = title.Length == 0 ? "" : artist.Length > 0 ? artist : track.Title;
+        TagAlbum = artist.Length > 0 ? track.Title : "";
+        if (radio.State == LiveState.Connecting) TagArtist = Tr.S(Resource.String.stream_connecting);
+        else if (radio.State == LiveState.Failed) TagArtist = Tr.S(Resource.String.stream_failed);
     }
 
     private LibraryTrack? MakeTrackFromUri(string uri)
     {
+        if (RadioLink.Is(uri)) return StreamTrack(uri);
         try
         {
             var parsed = Android.Net.Uri.Parse(uri);
@@ -555,7 +644,7 @@ public sealed class PlayerHub
     /// Формат для экрана: пока трек грузится — то, что известно из библиотеки (кодек, частота,
     /// разрядность), чтобы при перелистывании сразу стояла строка нового трека, а не старого.
     /// </summary>
-    public TrackFormat Format => _preview ?? Engine.Format;
+    public TrackFormat Format => _preview ?? (Engine.Radio is { } radio ? new TrackFormat { CodecName = radio.Codec, BitRate = radio.Kbps * 1000 } : Engine.Format);
     private TrackFormat? _preview;
 
     /// <summary>Сразу показать известное о треке: название, исполнитель, альбом, обложка, формат.</summary>
@@ -582,6 +671,7 @@ public sealed class PlayerHub
     /// <summary>Параметры, теги и обложка (в фоне).</summary>
     private static Opened Open(LibraryTrack track)
     {
+        if (track.IsStream) return new Opened(track, AudioSource.FromStream(track.Uri), new TrackFormat { CodecName = track.Kind }, "", track.Cassette, null, track.Title, "", "");
         var source = AudioSource.FromUri(Android.Net.Uri.Parse(track.Uri)!);
         var probe = AudioProbe.Inspect(source, Files.CoverDir);
         var info = new Hoditman.Core.Library.TrackInfo { Path = track.FilePath ?? track.FileName };
@@ -624,6 +714,7 @@ public sealed class PlayerHub
         _preview = null;
         foreach (var item in Queue) item.IsCurrent = false;
         track.IsCurrent = true;
+        if (track.IsStream) return;
         track.SampleRate = opened.Format.SampleRate;
         track.BitDepth = opened.Format.BitDepth;
         track.BitRate = opened.Format.BitRate;
@@ -678,11 +769,12 @@ public sealed class PlayerHub
     /// <summary>Под конец трека — открыть следующий; передумали (очередь, повтор, перемешивание) — открыть другой.</summary>
     private void PlanNext()
     {
-        if (Settings.Join == JoinMode.Off || _loading || !Engine.IsPlaying) return;
+        if (Settings.Join == JoinMode.Off || _loading || !Engine.IsPlaying || Engine.Radio is not null) return;
         if (Engine.Duration - Engine.PositionSeconds > 20 + Settings.CrossfadeSeconds) { Forget(); return; }      // в том числе отмотали назад
         int index = ComingIndex();
         if (index < 0) { Forget(); return; }
         var next = Queue[index];
+        if (next.IsStream) { Forget(); return; }            // к станции подключаемся, только когда до неё дойдёт
         if (SameTrack(next, _preparing) || SameTrack(next, _unopened)) return;
         Forget();
         _preparing = next;
@@ -694,6 +786,7 @@ public sealed class PlayerHub
             try
             {
                 var o = Open(next);
+                if (Engine.Wear.IsApart(o.WearKey)) { _unopened = next; return; }        // разобранная не заиграет
                 Engine.PrepareNext(o.Source, o.Format, o.WearKey, o.Cassette, gapless, o);
             }
             catch (Exception ex)
@@ -725,6 +818,7 @@ public sealed class PlayerHub
     public async Task<bool> LoadIndexAsync(int index, bool play, int direction = 0)
     {
         if (index < 0 || index >= Queue.Count) return false;
+        if (play && AskNetwork(Queue[index], () => TogglePlay(forcePlay: true))) play = false;
         // экран переключается сразу — до того, как файл открылся
         CurrentIndex = index;
         var track = Queue[index];
@@ -770,7 +864,7 @@ public sealed class PlayerHub
 
         Show(opened);
 
-        if (play) Engine.Play();
+        if (play && !Engine.Wear.Apart) Engine.Play();
         TrackChanged?.Invoke(this, EventArgs.Empty);
         StateChanged?.Invoke(this, EventArgs.Empty);
         UpdateStatusLine();
@@ -781,7 +875,7 @@ public sealed class PlayerHub
     public void TogglePlay(bool forcePlay = false)
     {
         if (Queue.Count == 0) return;
-        if (Engine.Duration <= 0 || CurrentIndex < 0)
+        if (!Engine.HasTrack || CurrentIndex < 0)
         {
             _ = LoadIndexAsync(Math.Max(0, CurrentIndex), play: true);
             return;
@@ -792,6 +886,7 @@ public sealed class PlayerHub
         }
         else
         {
+            if (AskNetwork(Current, () => TogglePlay(forcePlay: true)) || Engine.Wear.Apart) return;
             Engine.Play();
         }
         StateChanged?.Invoke(this, EventArgs.Empty);
@@ -860,6 +955,7 @@ public sealed class PlayerHub
 
     public void Seek(double seconds)
     {
+        if (Engine.Radio is not null) return;
         Engine.Seek(seconds);
         PositionChanged?.Invoke(this, EventArgs.Empty);
         Seeked?.Invoke(this, EventArgs.Empty);
@@ -867,6 +963,7 @@ public sealed class PlayerHub
 
     public void SeekRelative(double seconds)
     {
+        if (Engine.Radio is not null) return;
         Engine.SeekRelative(seconds);
         PositionChanged?.Invoke(this, EventArgs.Empty);
         Seeked?.Invoke(this, EventArgs.Empty);
@@ -874,6 +971,15 @@ public sealed class PlayerHub
 
     private void OnTrackEnded()
     {
+        if (Engine.Radio is { State: LiveState.Failed } dead)
+        {
+            // станция молчит: остаёмся на ней, Play попробует ещё раз
+            Files.Log("stream: " + dead.Error);
+            Engine.Stop();
+            StateChanged?.Invoke(this, EventArgs.Empty);
+            StreamFailed?.Invoke(Current?.Title ?? "");
+            return;
+        }
         if (Repeat == RepeatMode.One && CurrentIndex >= 0)
         {
             _ = LoadIndexAsync(CurrentIndex, play: true);
@@ -961,6 +1067,23 @@ public sealed class PlayerHub
 
     /// <summary>Склеить порванную плёнку текущего трека.</summary>
     public bool SpliceTape() => Engine.Wear.Splice();
+
+    /// <summary>Выкрутили все винты: кассета развалилась, трек замолкает.</summary>
+    public bool TakeApart()
+    {
+        if (!Engine.HasTrack || Engine.Radio is not null || _loading || Engine.Wear.Apart) return false;
+        Engine.Wear.SetApart(true);
+        if (Engine.IsPlaying) Engine.Pause();
+        StateChanged?.Invoke(this, EventArgs.Empty);
+        return true;
+    }
+
+    public void Assemble()
+    {
+        Engine.Wear.SetApart(false);
+        ApplySound();
+        StateChanged?.Invoke(this, EventArgs.Empty);
+    }
 
     public void Shock(float power)
     {
@@ -1072,6 +1195,7 @@ public sealed class PlayerHub
             Repeat = Repeat.ToString(),
             Shuffle = Shuffle,
             Favorites = Favorites.ToList(),
+            Streams = Streams.ToList(),
             AlbumOrders = AlbumOrders.ToDictionary(p => p.Key, p => p.Value.ToList()),
             Volume = Volume,
             Muted = Muted,

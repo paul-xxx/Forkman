@@ -108,11 +108,16 @@ internal sealed class CassetteControls : Canvas
         ((Image)_shuffle.Content).Opacity = _window.ShuffleOpacity;
         double duration = _window.TrackSeconds;
         _seek.Maximum = Math.Max(0.001, duration);
-        _total.Text = MainWindow.Clock(duration);
+        bool live = _window.Live;
+        _seek.Visibility = live ? Visibility.Hidden : Visibility.Visible;
+        _total.Text = live ? Loc.T("stream_live") : MainWindow.Clock(duration);
+        if (live) { _now.Text = MainWindow.Clock(_window.PlayedSeconds); return; }
         if (_seeking) return;
         _seek.Value = Math.Clamp(_window.PlayedSeconds, 0, _seek.Maximum);
         _now.Text = MainWindow.Clock(_seek.Value);
     }
+
+    internal Button NextKey => _next;
 
     public void Toggle() => Show(!_shown);
 

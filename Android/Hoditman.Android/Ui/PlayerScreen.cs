@@ -241,6 +241,7 @@ public sealed class PlayerScreen
         {
             if (_cassette.Torn) return 1;
             double speed = _hub.Engine.Chain.Chew.Speed;
+            if (_hub.Engine.WindSpeed > 1) return _hub.Engine.WindSpeed;
             return speed < 1 ? Math.Max(0, 1 - (1 - speed) * 3) : 1 + (speed - 1) * 4;
         };
         var cassetteLp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.MatchParent);
@@ -287,14 +288,16 @@ public sealed class PlayerScreen
         var center = Skin.Row2();
         var prev = new IconButton(host, "prev", 48);
         prev.Clicked += () => Step(-1);
+        var both = new BothKeys(on => _hub.Engine.Fast = on);
         center.AddView(prev, Skin.Lp(Skin.Dp(48), Skin.Dp(48)));
         _play = new IconButton(host, "play", 64);
-        _play.Clicked += () => { _hub.TogglePlay(); UpdateTransport(animate: true); };
+        _play.Clicked += () => { if (both.Swallow) return; _hub.TogglePlay(); UpdateTransport(animate: true); };
         var playLp = Skin.Lp(Skin.Dp(64), Skin.Dp(64));
         playLp.LeftMargin = playLp.RightMargin = Skin.Dp(18);
         center.AddView(_play, playLp);
         var next = new IconButton(host, "next", 48);
-        next.Clicked += () => Step(1);
+        next.Clicked += () => { if (!both.Swallow) Step(1); };
+        both.Watch(_play, next);
         center.AddView(next, Skin.Lp(Skin.Dp(48), Skin.Dp(48)));
         transport.AddView(center, new FrameLayout.LayoutParams(-2, -2, GravityFlags.Center));
 
@@ -620,6 +623,7 @@ public sealed class PlayerScreen
 
     internal static Lyrics? ReadLyrics(LibraryTrack track)
     {
+        if (track.IsStream) return null;
         try
         {
             using var file = Hoditman.Droid.Audio.AudioSource.FromUri(Android.Net.Uri.Parse(track.Uri)!).OpenStream();
@@ -866,10 +870,12 @@ public sealed class PlayerScreen
         _seek.Maximum = Math.Max(0.001, duration);
         _seek.Value = position;
         if (!_seek.IsDragging) _timeNow.Text = Skin.Time(position);
-        _timeTotal.Text = Skin.Time(duration);
+        bool live = _hub.Engine.Radio is not null;
+        _seek.Visibility = live ? ViewStates.Invisible : ViewStates.Visible;
+        _timeTotal.Text = live ? Tr.S(Resource.String.stream_live) : Skin.Time(duration);
         int count = _hub.Queue.Count;
         _queuePosition.Text = count > 0 && _hub.CurrentIndex >= 0 ? (_hub.CurrentIndex + 1) + "/" + count : "";
-        _cassette.Played = duration > 0 ? position / duration : 0;
+        _cassette.Played = live ? 0.5 : duration > 0 ? position / duration : 0;       // у эфира нет конца: мотки стоят поровну
         _cassette.ReelsTouchable = _hub.Settings.ReelTouch && !_hub.Sound.DirectSource;
         CheckTorn();
     }
@@ -877,9 +883,21 @@ public sealed class PlayerScreen
     /// <summary>Ползунок перемотки в руке (секунды) или отпущен (null).</summary>
     private void ScrubCassette(double? seconds) => _cassette.Scrub(seconds is { } s ? s / Math.Max(0.001, _hub.Duration) : null);
 
+    /// <summary>Нажатие в точке экрана: не винт ли это.</summary>
+    public void TapScrew(float x, float y)
+    {
+        if (!_cassetteScreen || _lyricsShown || _hub.Engine.Radio is not null || _hub.Current is null || _cassette.Apart) return;
+        if (_cassette.Unscrew(x, y) is not { } last) return;
+        Haptics.Tick();
+        if (!last || !_hub.TakeApart()) return;
+        Haptics.Hit();
+        CheckTorn();
+    }
+
     /// <summary>Плёнка порвалась — катушка под пальцем дёрнулась; после обрыва одна крутится вхолостую.</summary>
     private void CheckTorn()
     {
+        _cassette.SetApart(_hub.Engine.Wear.Apart, _hub.Engine.Wear.CurrentKey);
         bool torn = _hub.TapeTorn;
         if (torn == _cassette.Torn) return;
         if (torn && _cassette.Holding) Haptics.Hit();

@@ -14,6 +14,7 @@ public sealed class LibraryTrack
     /// <summary>Настоящий путь, если он есть (MediaStore отдаёт data, SAF — нет).</summary>
     public string? FilePath { get; init; }
     public string FileName { get; init; } = "";
+    public bool IsStream => Hoditman.Core.Streams.RadioLink.Is(Uri);
     public string Folder { get; init; } = "";
     /// <summary>Кассета по качеству файла: «FLAC», «MP3»… — как в списке Windows-плеера.</summary>
     public string Kind { get; set; } = "";
@@ -80,6 +81,8 @@ public sealed class LibraryTrack
 
     public TrackInfo ToTrackInfo()
     {
+        // у эфира файла нет: кассета выбирается по битрейту, как для MP3
+        if (IsStream) return new TrackInfo { Path = "stream.mp3", SampleRate = 44_100, BitDepth = 16, Bitrate = BitRate > 0 ? BitRate : 128_000 };
         var info = new TrackInfo { Path = FilePath ?? FileName };
         if (SampleRate > 0) info.SampleRate = SampleRate;
         if (BitDepth > 0) info.BitDepth = BitDepth;

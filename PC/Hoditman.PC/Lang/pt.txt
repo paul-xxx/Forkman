@@ -249,3 +249,20 @@ visual_vinyl|Vinil
 visual_soon|em breve
 visual_choose|Escolher
 visual_chosen|Escolhida
+tab_streams|Rádios
+stream_add|Adicionar link
+stream_link|Link da rádio
+stream_name|Nome (opcional)
+stream_save|Salvar
+stream_bad_link|Isto não é um link de rádio
+streams_empty|Ainda não há rádios
+streams_empty_hint|Adicione o link de uma rádio: MP3, AAC, OGG, HLS ou RTSP. O link de uma playlist também serve
+stream_rename|Renomear
+stream_delete|Excluir
+stream_connecting|Conectando…
+stream_failed|a rádio não responde
+stream_live|Ao vivo
+net_title|Permitir acesso à internet?
+net_text|As rádios vêm da internet. O HODITMAN só se conectará às que você tocar. A sua música não precisa de internet.
+net_allow|Permitir
+assemble_tape|Montar a fita

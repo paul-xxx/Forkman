@@ -202,4 +202,21 @@
     <string name="visual_soon" formatted="false">준비 중</string>
     <string name="visual_choose" formatted="false">선택</string>
     <string name="visual_chosen" formatted="false">선택됨</string>
+    <string name="tab_streams" formatted="false">스트림</string>
+    <string name="stream_add" formatted="false">링크 추가</string>
+    <string name="stream_link" formatted="false">스트림 링크</string>
+    <string name="stream_name" formatted="false">이름(선택 사항)</string>
+    <string name="stream_save" formatted="false">저장</string>
+    <string name="stream_bad_link" formatted="false">스트림 링크가 아닙니다</string>
+    <string name="streams_empty" formatted="false">아직 스트림이 없습니다</string>
+    <string name="streams_empty_hint" formatted="false">라디오 방송국 링크를 추가하세요. MP3, AAC, OGG, HLS, RTSP를 지원하며 재생목록 링크도 됩니다</string>
+    <string name="stream_rename" formatted="false">이름 바꾸기</string>
+    <string name="stream_delete" formatted="false">삭제</string>
+    <string name="stream_connecting" formatted="false">연결 중…</string>
+    <string name="stream_failed" formatted="false">방송국이 응답하지 않습니다</string>
+    <string name="stream_live" formatted="false">라이브</string>
+    <string name="net_title" formatted="false">인터넷 접속을 허용할까요?</string>
+    <string name="net_text" formatted="false">스트림은 인터넷에서 재생됩니다. HODITMAN은 재생한 방송국에만 연결합니다. 내 음악에는 인터넷이 필요하지 않습니다.</string>
+    <string name="net_allow" formatted="false">허용</string>
+    <string name="assemble_tape" formatted="false">카세트 다시 조립</string>
 </resources>

@@ -13,7 +13,9 @@ namespace Hoditman.Droid.Audio;
 /// </summary>
 public sealed class MediaCodecDecoder : IAudioDecoder
 {
-    private readonly MediaExtractor _extractor;
+    private readonly MediaExtractor? _extractor;
+    private readonly Func<Java.Nio.ByteBuffer, int>? _feed;      // вместо файла — пакеты потока
+    private long _fed;
     private readonly MediaCodec _codec;
     private readonly MediaCodec.BufferInfo _info = new();
     private readonly int _sourceChannels;
@@ -100,6 +102,32 @@ public sealed class MediaCodecDecoder : IAudioDecoder
         catch (Exception ex) { Files.Log("decoder: output format unknown at start: " + ex.Message); }
     }
 
+    /// <summary>Поток: сжатые пакеты приносит <paramref name="feed"/> (−1 — больше не будет).</summary>
+    public MediaCodecDecoder(Hoditman.Core.Streams.PacketFormat packets, Func<Java.Nio.ByteBuffer, int> feed)
+    {
+        _feed = feed;
+        SampleRate = OutputRate = packets.Rate;
+        _sourceChannels = _outChannels = packets.Channels;
+        Mime = packets.Mime;
+        CodecName = CodecNameFromMime(Mime);
+        _widthChecks = 3;                     // меток времени у пакетов нет, сверять ширину не по чему
+        var format = MediaFormat.CreateAudioFormat(Mime, packets.Rate, packets.Channels);
+        for (int i = 0; i < packets.Setup.Length; i++) format.SetByteBuffer("csd-" + i, Java.Nio.ByteBuffer.Wrap(packets.Setup[i]));
+        format.SetInteger(MediaFormat.KeyMaxInputSize, 64 * 1024);
+        _codec = MediaCodec.CreateDecoderByType(Mime)!;
+        try
+        {
+            _codec.Configure(format, null, null, MediaCodecConfigFlags.None);
+            _codec.Start();
+        }
+        catch { _codec.Release(); throw; }
+        try { ApplyOutputFormat(_codec.OutputFormat, "start"); }
+        catch (Exception ex) { Files.Log("decoder: output format unknown at start: " + ex.Message); }
+    }
+
+    /// <summary>Частота, с которой звук выходит на самом деле: у HE-AAC она вдвое выше записанной в кадрах.</summary>
+    public int OutputRate { get; private set; }
+
     private void ApplyOutputFormat(MediaFormat? f, string when)
     {
         if (f is null) return;
@@ -120,6 +148,7 @@ public sealed class MediaCodecDecoder : IAudioDecoder
             if (ch > 0) _outChannels = ch;
         }
         int rate = f.ContainsKey(MediaFormat.KeySampleRate) ? f.GetInteger(MediaFormat.KeySampleRate) : 0;
+        if (rate > 0) OutputRate = rate;
         string name = "";
         try { name = _codec.Name ?? ""; } catch (Exception) { }
         Files.Log($"decoder {name} [{when}]: {Mime} {SampleRate} Hz {BitDepth} bit -> pcm {_sample}, {_outChannels} ch, {rate} Hz");
@@ -159,6 +188,16 @@ public sealed class MediaCodecDecoder : IAudioDecoder
         return produced;
     }
 
+    /// <summary>Сколько уже раскодировано, не дожидаясь полного буфера: частота внутри одного куска не меняется.</summary>
+    public int ReadSome(float[] buffer, int frames)
+    {
+        if (_pendingPos >= _pendingFrames && !FillPending()) return 0;
+        int n = Math.Min(frames, _pendingFrames - _pendingPos);
+        Array.Copy(_pending, _pendingPos * 2, buffer, 0, n * 2);
+        _pendingPos += n;
+        return n;
+    }
+
     private void FeedInput()
     {
         if (_inputDone) return;
@@ -166,7 +205,7 @@ public sealed class MediaCodecDecoder : IAudioDecoder
         if (index < 0) return;
         var buf = _codec.GetInputBuffer(index);
         if (buf is null) { _codec.QueueInputBuffer(index, 0, 0, 0, MediaCodecBufferFlags.None); return; }
-        int size = _extractor.ReadSampleData(buf, 0);
+        int size = _feed is not null ? _feed(buf) : _extractor!.ReadSampleData(buf, 0);
         if (size < 0)
         {
             _codec.QueueInputBuffer(index, 0, 0, 0, MediaCodecBufferFlags.EndOfStream);
@@ -174,8 +213,8 @@ public sealed class MediaCodecDecoder : IAudioDecoder
         }
         else
         {
-            _codec.QueueInputBuffer(index, 0, size, _extractor.SampleTime, MediaCodecBufferFlags.None);
-            _extractor.Advance();
+            _codec.QueueInputBuffer(index, 0, size, _extractor?.SampleTime ?? ++_fed * 20_000, MediaCodecBufferFlags.None);
+            _extractor?.Advance();
         }
     }
 
@@ -347,6 +386,7 @@ public sealed class MediaCodecDecoder : IAudioDecoder
 
     public bool Seek(double seconds)
     {
+        if (_extractor is null) return false;
         try
         {
             _extractor.SeekTo((long)(Math.Max(0, seconds) * 1_000_000), MediaExtractorSeekTo.ClosestSync);
@@ -370,6 +410,6 @@ public sealed class MediaCodecDecoder : IAudioDecoder
     {
         try { _codec.Stop(); } catch (Exception) { }
         try { _codec.Release(); } catch (Exception) { }
-        try { _extractor.Release(); } catch (Exception) { }
+        try { _extractor?.Release(); } catch (Exception) { }
     }
 }

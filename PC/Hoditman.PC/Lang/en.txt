@@ -249,3 +249,20 @@ visual_vinyl|Vinyl
 visual_soon|soon
 visual_choose|Select
 visual_chosen|Selected
+tab_streams|Streams
+stream_add|Add link
+stream_link|Stream link
+stream_name|Name (optional)
+stream_save|Save
+stream_bad_link|This is not a stream link
+streams_empty|No streams yet
+streams_empty_hint|Add a radio station link: MP3, AAC, OGG, HLS or RTSP. A playlist link works too
+stream_rename|Rename
+stream_delete|Delete
+stream_connecting|Connecting…
+stream_failed|the station is not responding
+stream_live|Live
+net_title|Allow internet access?
+net_text|Streams come from the internet. HODITMAN will connect only to the stations you play. Your own music does not need the internet.
+net_allow|Allow
+assemble_tape|Put the cassette together

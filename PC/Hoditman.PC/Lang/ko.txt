@@ -247,3 +247,20 @@ visual_vinyl|레코드판
 visual_soon|준비 중
 visual_choose|선택
 visual_chosen|선택됨
+tab_streams|스트림
+stream_add|링크 추가
+stream_link|스트림 링크
+stream_name|이름(선택 사항)
+stream_save|저장
+stream_bad_link|스트림 링크가 아닙니다
+streams_empty|아직 스트림이 없습니다
+streams_empty_hint|라디오 방송국 링크를 추가하세요. MP3, AAC, OGG, HLS, RTSP를 지원하며 재생목록 링크도 됩니다
+stream_rename|이름 바꾸기
+stream_delete|삭제
+stream_connecting|연결 중…
+stream_failed|방송국이 응답하지 않습니다
+stream_live|라이브
+net_title|인터넷 접속을 허용할까요?
+net_text|스트림은 인터넷에서 재생됩니다. HODITMAN은 재생한 방송국에만 연결합니다. 내 음악에는 인터넷이 필요하지 않습니다.
+net_allow|허용
+assemble_tape|카세트 다시 조립

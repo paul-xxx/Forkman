@@ -293,3 +293,41 @@ public sealed class IconButton : FrameLayout
         _glowAnim.Start();
     }
 }
+
+/// <summary>Две кнопки под двумя пальцами. Пока держат обе — включено, а обычные нажатия после этого не срабатывают.</summary>
+public sealed class BothKeys
+{
+    private readonly Action<bool> _hold;
+    private readonly bool[] _down = new bool[2];
+    private bool _used;
+    private long _released;
+
+    public BothKeys(Action<bool> hold) => _hold = hold;
+    public bool Swallow => _used || System.Environment.TickCount64 - _released < 250;
+
+    public void Watch(View first, View second)
+    {
+        var keys = new[] { first, second };
+        for (int i = 0; i < 2; i++)
+        {
+            int at = i;
+            keys[i].Touch += (_, e) =>
+            {
+                e.Handled = false;                // кнопка живёт как обычно
+                var action = e.Event!.ActionMasked;
+                if (action == MotionEventActions.Down) Set(at, true);
+                else if (action is MotionEventActions.Up or MotionEventActions.Cancel) Set(at, false);
+            };
+        }
+    }
+
+    private void Set(int key, bool down)
+    {
+        bool was = _down[0] && _down[1];
+        _down[key] = down;
+        bool now = _down[0] && _down[1];
+        if (now) _used = true;
+        if (now != was) _hold(now);
+        if (_used && !_down[0] && !_down[1]) { _used = false; _released = System.Environment.TickCount64; }
+    }
+}

@@ -244,6 +244,7 @@ public static class CoverLoader
 
     public static string? For(LibraryTrack track, int size = 512)
     {
+        if (track.IsStream) return null;
         lock (Lock)
         {
             if (Cache.TryGetValue(track.Uri, out var known)) return known;

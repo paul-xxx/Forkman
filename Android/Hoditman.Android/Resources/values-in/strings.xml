@@ -202,4 +202,21 @@
     <string name="visual_soon" formatted="false">segera</string>
     <string name="visual_choose" formatted="false">Pilih</string>
     <string name="visual_chosen" formatted="false">Dipilih</string>
+    <string name="tab_streams" formatted="false">Siaran</string>
+    <string name="stream_add" formatted="false">Tambah tautan</string>
+    <string name="stream_link" formatted="false">Tautan siaran</string>
+    <string name="stream_name" formatted="false">Nama (opsional)</string>
+    <string name="stream_save" formatted="false">Simpan</string>
+    <string name="stream_bad_link" formatted="false">Ini bukan tautan siaran</string>
+    <string name="streams_empty" formatted="false">Belum ada siaran</string>
+    <string name="streams_empty_hint" formatted="false">Tambahkan tautan stasiun radio: MP3, AAC, OGG, HLS, atau RTSP. Tautan daftar putar juga bisa</string>
+    <string name="stream_rename" formatted="false">Ganti nama</string>
+    <string name="stream_delete" formatted="false">Hapus</string>
+    <string name="stream_connecting" formatted="false">Menghubungkan…</string>
+    <string name="stream_failed" formatted="false">stasiun tidak merespons</string>
+    <string name="stream_live" formatted="false">Langsung</string>
+    <string name="net_title" formatted="false">Izinkan akses internet?</string>
+    <string name="net_text" formatted="false">Siaran berasal dari internet. HODITMAN hanya terhubung ke stasiun yang Anda putar. Musik Anda sendiri tidak memerlukan internet.</string>
+    <string name="net_allow" formatted="false">Izinkan</string>
+    <string name="assemble_tape" formatted="false">Rakit kaset lagi</string>
 </resources>

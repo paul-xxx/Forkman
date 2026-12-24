@@ -247,3 +247,20 @@ visual_vinyl|Piringan hitam
 visual_soon|segera
 visual_choose|Pilih
 visual_chosen|Dipilih
+tab_streams|Siaran
+stream_add|Tambah tautan
+stream_link|Tautan siaran
+stream_name|Nama (opsional)
+stream_save|Simpan
+stream_bad_link|Ini bukan tautan siaran
+streams_empty|Belum ada siaran
+streams_empty_hint|Tambahkan tautan stasiun radio: MP3, AAC, OGG, HLS, atau RTSP. Tautan daftar putar juga bisa
+stream_rename|Ganti nama
+stream_delete|Hapus
+stream_connecting|Menghubungkan…
+stream_failed|stasiun tidak merespons
+stream_live|Langsung
+net_title|Izinkan akses internet?
+net_text|Siaran berasal dari internet. HODITMAN hanya terhubung ke stasiun yang Anda putar. Musik Anda sendiri tidak memerlukan internet.
+net_allow|Izinkan
+assemble_tape|Rakit kaset lagi

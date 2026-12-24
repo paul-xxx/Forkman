@@ -249,3 +249,20 @@ visual_vinyl|Plak
 visual_soon|yakında
 visual_choose|Seç
 visual_chosen|Seçildi
+tab_streams|Yayınlar
+stream_add|Bağlantı ekle
+stream_link|Yayın bağlantısı
+stream_name|Ad (isteğe bağlı)
+stream_save|Kaydet
+stream_bad_link|Bu bir yayın bağlantısı değil
+streams_empty|Henüz yayın yok
+streams_empty_hint|Bir radyo bağlantısı ekleyin: MP3, AAC, OGG, HLS veya RTSP. Çalma listesi bağlantısı da olur
+stream_rename|Yeniden adlandır
+stream_delete|Sil
+stream_connecting|Bağlanıyor…
+stream_failed|istasyon yanıt vermiyor
+stream_live|Canlı
+net_title|İnternet erişimine izin verilsin mi?
+net_text|Yayınlar internetten gelir. HODITMAN yalnızca çaldığınız istasyonlara bağlanır. Kendi müziğiniz için internet gerekmez.
+net_allow|İzin ver
+assemble_tape|Kaseti topla

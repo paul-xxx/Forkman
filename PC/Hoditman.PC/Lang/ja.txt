@@ -247,3 +247,20 @@ visual_vinyl|レコード
 visual_soon|近日公開
 visual_choose|選択
 visual_chosen|選択中
+tab_streams|ストリーム
+stream_add|リンクを追加
+stream_link|ストリームのリンク
+stream_name|名前（任意）
+stream_save|保存
+stream_bad_link|ストリームのリンクではありません
+streams_empty|ストリームはまだありません
+streams_empty_hint|ラジオ局のリンクを追加してください。MP3、AAC、OGG、HLS、RTSP に対応し、プレイリストのリンクも使えます
+stream_rename|名前を変更
+stream_delete|削除
+stream_connecting|接続中…
+stream_failed|放送局が応答しません
+stream_live|ライブ
+net_title|インターネット接続を許可しますか？
+net_text|ストリームはインターネットから届きます。HODITMAN は再生した放送局にだけ接続します。お手持ちの音楽にインターネットは不要です。
+net_allow|許可
+assemble_tape|カセットを組み立てる

@@ -247,3 +247,20 @@ visual_vinyl|黑胶
 visual_soon|即将推出
 visual_choose|选择
 visual_chosen|已选
+tab_streams|电台
+stream_add|添加链接
+stream_link|电台链接
+stream_name|名称（可选）
+stream_save|保存
+stream_bad_link|这不是电台链接
+streams_empty|还没有电台
+streams_empty_hint|添加电台链接：MP3、AAC、OGG、HLS 或 RTSP，播放列表链接也可以
+stream_rename|重命名
+stream_delete|删除
+stream_connecting|正在连接…
+stream_failed|电台没有响应
+stream_live|直播
+net_title|允许访问互联网？
+net_text|电台来自互联网。HODITMAN 只会连接您播放的电台。播放您自己的音乐不需要联网。
+net_allow|允许
+assemble_tape|把磁带装回去

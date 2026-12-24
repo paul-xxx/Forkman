@@ -24,7 +24,7 @@ namespace Hoditman.PC;
 public partial class MainWindow : Window
 {
     private enum RepeatMode { Off, All, One }
-    private enum LibTab { Tracks, Albums, Artists, Folders, Favorites, Archive }
+    private enum LibTab { Tracks, Albums, Artists, Folders, Favorites, Archive, Streams }
 
     private static readonly string[] AudioExtensions =
     {
@@ -121,6 +121,7 @@ public partial class MainWindow : Window
         CassetteChoice.Maker = Settings.CassetteMaker;
         CassetteChoice.Pinned = CassetteChoice.ByName(Settings.PinnedCassette);
         App.SetAccent(Settings.Accent);
+        _engine.RadioChanged += () => Dispatcher.InvokeAsync(OnRadio);
         _engine.Advanced += deck => Dispatcher.InvokeAsync(() => OnAdvanced(deck));
         _engine.SetJoin(Settings.Join, Settings.CrossfadeSeconds);
         LevelBars.Source = () => _engine.Levels;
@@ -176,6 +177,7 @@ public partial class MainWindow : Window
         public string Repeat { get; set; } = "Off";
         public bool Shuffle { get; set; }
         public List<string> Favorites { get; set; } = new();
+        public List<Hoditman.Core.Streams.RadioStation> Streams { get; set; } = new();
         public double Volume { get; set; } = 95;
         public bool Muted { get; set; }
         public List<string> ExcludedFolders { get; set; } = new();   // подпапки, убранные из библиотеки
@@ -353,6 +355,7 @@ public partial class MainWindow : Window
                 Repeat = _repeat.ToString(),
                 Shuffle = _shuffle,
                 Favorites = _favorites.ToList(),
+                Streams = _streams.ToList(),
                 Volume = _volume,
                 Muted = _muted,
                 ExcludedFolders = _excludedFolders.ToList(),
@@ -404,6 +407,7 @@ public partial class MainWindow : Window
 
         ApplyRepeatState(Enum.TryParse<RepeatMode>(state.Repeat, true, out var mode) ? mode : RepeatMode.Off);
         ApplyShuffleState(state.Shuffle);
+        _streams = state.Streams ?? new();
         _favorites.Clear();
         foreach (var f in state.Favorites ?? new List<string>()) _favorites.Add(Norm(f));
         state.Track = string.IsNullOrEmpty(state.Track) ? null : Norm(state.Track);
@@ -438,9 +442,10 @@ public partial class MainWindow : Window
 
         // 2) очередь: сохранённая, а у старых сессий — вся библиотека
         var queuePaths = (state.Queue is { Count: > 0 } ? state.Queue.Select(Norm).ToList() : _library.Select(t => t.Path).ToList())
-            .Where(File.Exists).ToList();
-        if (queuePaths.Count == 0 && !string.IsNullOrEmpty(state.Track) && File.Exists(state.Track))
+            .Where(Playable).ToList();
+        if (queuePaths.Count == 0 && !string.IsNullOrEmpty(state.Track) && Playable(state.Track))
             queuePaths.Add(state.Track!);
+        foreach (string url in queuePaths.Where(Hoditman.Core.Streams.RadioLink.Is)) StreamTrack(url);
         var missing = queuePaths.Where(p => !_byPath.ContainsKey(p)).ToList();
         if (missing.Count > 0) Canon(await Task.Run(() => BuildItems(missing)));
         _items = queuePaths.Where(_byPath.ContainsKey).Select(p => _byPath[p]).ToList();
@@ -473,7 +478,7 @@ public partial class MainWindow : Window
             Seek.Value = Math.Clamp(_engine.PositionSeconds, 0, _engine.Duration);
             TimeNow.Text = Format(_engine.PositionSeconds);
         }
-        if (Settings.AutoPlay && !_engine.IsPlaying) Play_Click(this, new RoutedEventArgs());
+        if (Settings.AutoPlay && !_engine.IsPlaying && (_engine.Radio is null || Settings.Network)) Play_Click(this, new RoutedEventArgs());
         UpdateEffectStatus();
     }
 
@@ -543,6 +548,7 @@ public partial class MainWindow : Window
     /// <summary>Единый вид пути: «D:/a/b\c.flac» и «D:\a\b\c.flac» — один и тот же трек.</summary>
     private static string Norm(string path)
     {
+        if (Hoditman.Core.Streams.RadioLink.Is(path)) return path;
         try { return Path.GetFullPath(path); }
         catch (Exception) { return path; }
     }
@@ -649,6 +655,7 @@ public partial class MainWindow : Window
              : sender == TabFolders ? LibTab.Folders
              : sender == TabFavorites ? LibTab.Favorites
              : sender == TabArchive ? LibTab.Archive
+             : sender == TabStreams ? LibTab.Streams
              : LibTab.Tracks;
         _drill = null;
         ShowLibraryView();
@@ -656,7 +663,8 @@ public partial class MainWindow : Window
 
     private List<LibraryTrack> FavoriteTracks()
     {
-        var known = _favorites.Where(File.Exists).ToList();
+        var known = _favorites.Where(Playable).ToList();
+        foreach (string url in known.Where(Hoditman.Core.Streams.RadioLink.Is)) StreamTrack(url);
         var missing = known.Where(p => !_byPath.ContainsKey(p)).ToList();
         if (missing.Count > 0) Canon(BuildItems(missing));
         return known.Where(_byPath.ContainsKey).Select(p => _byPath[p])
@@ -673,6 +681,7 @@ public partial class MainWindow : Window
     private void ShowLibraryView(bool animate = true, int slide = 0)
     {
         DrillHeader.Visibility = _drill is null ? Visibility.Collapsed : Visibility.Visible;
+        AddStreamButton.Visibility = InStreams ? Visibility.Visible : Visibility.Collapsed;
         ShowPlaces();
         bool grid = _drill is null && _tab == LibTab.Albums;
         AlbumGrid.Visibility = grid ? Visibility.Visible : Visibility.Collapsed;
@@ -696,6 +705,7 @@ public partial class MainWindow : Window
                 LibTab.Folders => _folders,
                 LibTab.Favorites => FavoriteTracks(),
                 LibTab.Archive => _archived.Select(a => a.Track).ToList(),
+                LibTab.Streams => _streams.Select(s => StreamTrack(s.Url)).ToList(),
                 _ => _sortedTracks
             };
         }
@@ -710,7 +720,13 @@ public partial class MainWindow : Window
         bool empty = source.Count == 0;
         LibraryEmpty.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
         bool noLibrary = _library.Count == 0;
-        if (searching && !noLibrary)
+        if (InStreams && !searching)
+        {
+            LibraryEmptyText.Text = Loc.T("streams_empty");
+            LibraryEmptyHint.Text = Loc.T("streams_empty_hint");
+            LibraryEmptyButton.Visibility = Visibility.Collapsed;
+        }
+        else if (searching && !noLibrary)
         {
             LibraryEmptyText.Text = Loc.T("nothing_found");
             LibraryEmptyHint.Text = Loc.F("search_empty_hint", query);
@@ -911,6 +927,12 @@ public partial class MainWindow : Window
         if (_tab == LibTab.Archive && _drill is null && container?.DataContext is LibraryTrack archived)
         {
             ArchiveMenu(container, archived);
+            e.Handled = true;
+            return;
+        }
+        if (InStreams && container?.DataContext is LibraryTrack stream)
+        {
+            StreamMenu(container, stream);
             e.Handled = true;
             return;
         }
@@ -1445,7 +1467,7 @@ public partial class MainWindow : Window
         ApplyTrackPresentation();
         UpdateEffectStatus();
 
-        if (play)
+        if (play && !_engine.Wear.Apart && MayPlay(item.Path))
         {
             _engine.Play();
             SetPlayGlyphs(true);
@@ -1516,6 +1538,19 @@ public partial class MainWindow : Window
     {
         var track = _engine.Track!;
         var format = _engine.Format;
+        if (_engine.Radio is not null)
+        {
+            SetCover(null);
+            if (_currentTrack is not null) _currentTrack.IsCurrent = false;
+            _currentTrack = _currentIndex >= 0 && _currentIndex < _items.Count ? _items[_currentIndex] : null;
+            if (_currentTrack is not null) _currentTrack.IsCurrent = true;
+            HrBadge.Visibility = Visibility.Collapsed;
+            UpdateQueuePosition();
+            UpdateCassette(track.Decision.Kind);
+            UpdateFavoriteIcon(animate: false);
+            OnRadioShown();
+            return;
+        }
 
         string title = !string.IsNullOrWhiteSpace(_engine.TagTitle)
             ? _engine.TagTitle!
@@ -1618,6 +1653,10 @@ public partial class MainWindow : Window
                 OpenSearch();
                 e.Handled = true;
                 break;
+            case Key.Space when Keyboard.FocusedElement is not TextBox && (NextPressed || _fast):
+                SetFast(true);
+                e.Handled = true;
+                break;
             case Key.Space when Keyboard.FocusedElement is not TextBox:
                 Play_Click(this, new RoutedEventArgs());
                 e.Handled = true;
@@ -1691,7 +1730,7 @@ public partial class MainWindow : Window
     private void Play_Click(object sender, RoutedEventArgs e)
     {
         if (_items.Count == 0) return;
-        if (_engine.Duration <= 0 || _currentIndex < 0) { PlaySelected(); return; }
+        if (!_engine.HasTrack || _currentIndex < 0) { PlaySelected(); return; }
 
         if (_engine.IsPlaying)
         {
@@ -1701,6 +1740,7 @@ public partial class MainWindow : Window
         }
         else
         {
+            if (_engine.Wear.Apart || !MayPlay(_engine.CurrentPath)) return;
             _engine.Play();
             SetPlayGlyphs(true);
             Cassette.SetPlayState(PlayState.Playing);
@@ -1718,7 +1758,7 @@ public partial class MainWindow : Window
 
     private void Prev_Click(object sender, RoutedEventArgs e) { if (!StepCassette(-1)) StepTrack(-1); }
 
-    private void Next_Click(object sender, RoutedEventArgs e) { if (!StepCassette(1)) StepTrack(1); }
+    private void Next_Click(object sender, RoutedEventArgs e) { if (FastJustEnded) return; if (!StepCassette(1)) StepTrack(1); }
 
     private void StepTrack(int direction)
     {
@@ -1768,7 +1808,7 @@ public partial class MainWindow : Window
     /// <summary>Под конец трека — открыть следующий; передумали (очередь, повтор, перемешивание) — открыть другой.</summary>
     private void PlanNext()
     {
-        if (Settings.Join == Hoditman.Core.Sound.JoinMode.Off || _loading || !_engine.IsPlaying) return;
+        if (Settings.Join == Hoditman.Core.Sound.JoinMode.Off || _loading || !_engine.IsPlaying || _engine.Radio is not null) return;
         double left = _engine.Duration - _engine.PositionSeconds;
         if (left > 20 + Settings.CrossfadeSeconds)
         {
@@ -1779,6 +1819,7 @@ public partial class MainWindow : Window
         if (next < 0) { if (_engine.NextPath is not null) _engine.CancelNext(); return; }
         var now = _items[_currentIndex];
         var then = _items[next];
+        if (then.IsStream) { if (_engine.NextPath is not null) _engine.CancelNext(); return; }     // к станции подключаемся, только когда до неё дойдёт
         bool sameAlbum = now != then && now.Album.Length > 0 && now.Album == then.Album && now.Folder == then.Folder;
         _engine.PrepareNext(then.Path, gapless: Settings.AlbumsGapless && sameAlbum);
     }
@@ -1802,6 +1843,12 @@ public partial class MainWindow : Window
 
     private void OnTrackEnded()
     {
+        if (_engine.Radio is { State: Hoditman.Core.Streams.LiveState.Failed })
+        {
+            StopPlayback();                      // станция молчит: остаёмся на ней, Play попробует ещё раз
+            TrackArtist.Text = Loc.T("stream_failed");
+            return;
+        }
         if (_repeat == RepeatMode.One && _currentIndex >= 0)
         {
             Library.SelectedIndex = _currentIndex;
@@ -2204,7 +2251,15 @@ public partial class MainWindow : Window
     private void UpdateTransport()
     {
         CheckTorn();
-        Cassette.Played = _engine.Duration > 0 ? _engine.PositionSeconds / _engine.Duration : 0;
+        bool live = Live;
+        Seek.Visibility = live ? Visibility.Hidden : Visibility.Visible;
+        if (live)
+        {
+            TimeNow.Text = Format(_engine.PositionSeconds);
+            TimeTotal.Text = Loc.T("stream_live");
+            MiniProgress.ScaleX = 0;
+        }
+        Cassette.Played = live ? 0.5 : _engine.Duration > 0 ? _engine.PositionSeconds / _engine.Duration : 0;
         PlanNext();
         if (_engine.Duration > 0 && !_draggingSeek && _currentIndex >= 0)
         {
@@ -2241,9 +2296,9 @@ public partial class MainWindow : Window
         if (!enabled && _discord is null) return;
         Discord.Configure(enabled, DiscordPresence.EffectiveAppId(Settings.DiscordAppId));
         LibraryTrack? t = _currentIndex >= 0 && _currentIndex < _items.Count ? _items[_currentIndex] : null;
-        if (t is null || _engine.Duration <= 0) { Discord.Update(null); return; }
-        string? cover = enabled && Settings.DiscordCovers ? Covers.Get(t.Artist, t.Album, t.Title) : null;
-        Discord.Update(new DiscordPresence.NowPlaying(t.Title, t.Artist, t.Album, t.Kind,
+        if (t is null || !_engine.HasTrack) { Discord.Update(null); return; }
+        string? cover = enabled && Settings.DiscordCovers && !t.IsStream ? Covers.Get(t.Artist, t.Album, t.Title) : null;
+        Discord.Update(new DiscordPresence.NowPlaying(t.IsStream ? TrackTitle.Text : t.Title, t.IsStream ? t.Title : t.Artist, t.Album, t.Kind,
             _engine.IsPlaying, _engine.PositionSeconds, _engine.Duration, cover));
     }
 

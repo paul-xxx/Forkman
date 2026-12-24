@@ -204,4 +204,21 @@
     <string name="visual_soon" formatted="false">bientôt</string>
     <string name="visual_choose" formatted="false">Choisir</string>
     <string name="visual_chosen" formatted="false">Choisie</string>
+    <string name="tab_streams" formatted="false">Flux</string>
+    <string name="stream_add" formatted="false">Ajouter un lien</string>
+    <string name="stream_link" formatted="false">Lien du flux</string>
+    <string name="stream_name" formatted="false">Nom (facultatif)</string>
+    <string name="stream_save" formatted="false">Enregistrer</string>
+    <string name="stream_bad_link" formatted="false">Ce n’est pas un lien de flux</string>
+    <string name="streams_empty" formatted="false">Aucun flux pour l’instant</string>
+    <string name="streams_empty_hint" formatted="false">Ajoutez le lien d’une radio : MP3, AAC, OGG, HLS ou RTSP. Un lien de playlist convient aussi</string>
+    <string name="stream_rename" formatted="false">Renommer</string>
+    <string name="stream_delete" formatted="false">Supprimer</string>
+    <string name="stream_connecting" formatted="false">Connexion…</string>
+    <string name="stream_failed" formatted="false">la station ne répond pas</string>
+    <string name="stream_live" formatted="false">Direct</string>
+    <string name="net_title" formatted="false">Autoriser l’accès à internet ?</string>
+    <string name="net_text" formatted="false">Les flux viennent d’internet. HODITMAN se connectera seulement aux stations que vous écoutez. Votre musique n’a pas besoin d’internet.</string>
+    <string name="net_allow" formatted="false">Autoriser</string>
+    <string name="assemble_tape" formatted="false">Remonter la cassette</string>
 </resources>

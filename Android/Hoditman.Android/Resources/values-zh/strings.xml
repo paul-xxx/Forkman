@@ -202,4 +202,21 @@
     <string name="visual_soon" formatted="false">即将推出</string>
     <string name="visual_choose" formatted="false">选择</string>
     <string name="visual_chosen" formatted="false">已选</string>
+    <string name="tab_streams" formatted="false">电台</string>
+    <string name="stream_add" formatted="false">添加链接</string>
+    <string name="stream_link" formatted="false">电台链接</string>
+    <string name="stream_name" formatted="false">名称（可选）</string>
+    <string name="stream_save" formatted="false">保存</string>
+    <string name="stream_bad_link" formatted="false">这不是电台链接</string>
+    <string name="streams_empty" formatted="false">还没有电台</string>
+    <string name="streams_empty_hint" formatted="false">添加电台链接：MP3、AAC、OGG、HLS 或 RTSP，播放列表链接也可以</string>
+    <string name="stream_rename" formatted="false">重命名</string>
+    <string name="stream_delete" formatted="false">删除</string>
+    <string name="stream_connecting" formatted="false">正在连接…</string>
+    <string name="stream_failed" formatted="false">电台没有响应</string>
+    <string name="stream_live" formatted="false">直播</string>
+    <string name="net_title" formatted="false">允许访问互联网？</string>
+    <string name="net_text" formatted="false">电台来自互联网。HODITMAN 只会连接您播放的电台。播放您自己的音乐不需要联网。</string>
+    <string name="net_allow" formatted="false">允许</string>
+    <string name="assemble_tape" formatted="false">把磁带装回去</string>
 </resources>

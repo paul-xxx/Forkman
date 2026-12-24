@@ -99,6 +99,103 @@ public sealed class CassetteControl : FrameworkElement
         return cx > r.Left - 40 && cx < r.Left + r.Width + 40 && cy > r.Top - 20 && cy < r.Top + r.Height + 20;
     }
 
+    // ── винты и развалившаяся кассета ──────────────────────────────────────
+    private readonly Screws _screws = new();
+    private double _wreck;                               // секунды полёта; 0 — цела
+    private long _wreckAt;
+    private string? _wreckTrack;
+    private bool _flying;
+    public bool Apart { get; private set; }
+
+    /// <summary>Развалить или собрать. Другой трек — сразу готовый вид, без полёта.</summary>
+    public void SetApart(bool apart, string track)
+    {
+        if (track != _wreckTrack && _wreck != (apart ? Wreck.Length : 0)) { _wreck = apart ? Wreck.Length : 0; InvalidateVisual(); }
+        _wreckTrack = track;
+        if (_screws.Expire(_kind, Environment.TickCount64)) InvalidateVisual();
+        if (Apart == apart) return;
+        Apart = apart;
+        _wreckAt = Environment.TickCount64;
+        if (_flying) return;
+        _flying = true;
+        CompositionTarget.Rendering += Fly;
+    }
+
+    private void Fly(object? sender, EventArgs e)
+    {
+        long now = Environment.TickCount64;
+        double step = Math.Min(50, now - _wreckAt) / 1000.0, goal = Apart ? Wreck.Length : 0;
+        _wreckAt = now;
+        _wreck = Apart ? Math.Min(goal, _wreck + step) : Math.Max(goal, _wreck - step * 2.2);
+        InvalidateVisual();
+        if (_wreck != goal) return;
+        _flying = false;
+        CompositionTarget.Rendering -= Fly;
+    }
+
+    /// <summary>Точка элемента: null — не винт, true — выкручен последний.</summary>
+    public bool? Unscrew(Point p)
+    {
+        var hit = _screws.Tap(_kind, (p.X - _ox) / _scale, (p.Y - _oy) / _scale, Environment.TickCount64);
+        if (hit is not null) InvalidateVisual();
+        return hit;
+    }
+
+    /// <summary>Кассета лежит на боку: низ экрана там, где у холста правый край.</summary>
+    public bool OnSide { get; set; }
+
+    private void DrawWreck(DrawingContext dc)
+    {
+        bool open = OpenReels.Has(_kind);
+        var whole = new Rect(0, 0, CassetteLayout.CanvasWidth, CassetteLayout.CanvasHeight);
+        dc.PushTransform(new RotateTransform(Wreck.Tilt(_wreck), 360, 640));
+        var body = open ? null : Picture(CassetteChoice.FileName(_kind));
+        if (open && Layer(OpenReels.Back(_kind)) is { } back) dc.DrawImage(back, whole);
+        else if (body is not null)
+        {
+            dc.DrawImage(body, whole);                    // задняя половина — тот же корпус, но в тени
+            dc.DrawRectangle(new SolidColorBrush(Color.FromArgb(0xCC, 4, 4, 6)), null, whole);
+        }
+        dc.Pop();
+
+        var (r1, r2) = OpenReels.Packs(_kind, _played);
+        var (one, two) = Wreck.Reels(_wreck, OnSide, r1, r2);
+        var from = open ? _kind : CassetteKind.EcpExtra;
+        double h = OpenReels.HubSize(from) / 2;
+        foreach (var (p, r) in new[] { (one, r1), (two, r2) })
+        {
+            double s = r * OpenReels.PackSpread;
+            dc.PushTransform(new RotateTransform(p.Angle, p.X, p.Y));
+            if (Layer(OpenReels.Pack(_kind)) is { } pack) dc.DrawImage(pack, new Rect(p.X - s, p.Y - s, 2 * s, 2 * s));
+            if (Layer(OpenReels.Hub(from, false)) is { } hub) dc.DrawImage(hub, new Rect(p.X - h, p.Y - h, 2 * h, 2 * h));
+            dc.Pop();
+        }
+        uint c = OpenReels.TapeColor(_kind);
+        var points = Array.ConvertAll(Wreck.Tape(_wreck, one, two, r1, r2), p => new Point(p.X, p.Y));
+        var line = new StreamGeometry();
+        using (var g = line.Open()) { g.BeginFigure(points[0], false, false); g.PolyLineTo(points[1..], true, true); }
+        dc.DrawGeometry(null, new Pen(new SolidColorBrush(Color.FromRgb((byte)(c >> 16), (byte)(c >> 8), (byte)c)), 2) { LineJoin = PenLineJoin.Round }, line);
+
+        var front = Wreck.Front(_wreck, OnSide);
+        if (front.X > 1400 || front.Y > 2200) return;
+        dc.PushTransform(new TranslateTransform(front.X - 360, front.Y - 640));
+        dc.PushTransform(new RotateTransform(front.Angle, 360, 640));
+        if ((open ? Layer(OpenReels.Front(_kind)) : body) is { } face) dc.DrawImage(face, whole);
+        var model = CassetteLayout.TextModelFor(_kind);
+        DrawTapeText(dc, model, _title, model.TitleBaseline);
+        if (model.ArtistBaseline is int artist) DrawTapeText(dc, model, _artist, artist);
+        DrawHoles(dc, true);
+        dc.Pop();
+        dc.Pop();
+    }
+
+    private void DrawHoles(DrawingContext dc, bool all)
+    {
+        var places = Screws.Places(_kind);
+        for (int i = 0; i < places.Length; i++)
+            if (all || _screws.Out.Contains(i)) dc.DrawEllipse(new SolidColorBrush(Color.FromRgb(6, 6, 6)), null, new Point(places[i].X, places[i].Y), 16, 16);
+    }
+
     private readonly OpenReels _open = new();             // кассеты с прозрачным окном
     private double _played;
 
@@ -290,6 +387,8 @@ public sealed class CassetteControl : FrameworkElement
             ? new RectangleGeometry(fit, 18, 18)
             : new RectangleGeometry(new Rect(0, 0, CassetteLayout.CanvasWidth, CassetteLayout.CanvasHeight)));
 
+        if (_wreck > 0) { DrawWreck(dc); dc.Pop(); dc.Pop(); dc.Pop(); return; }
+
         // 1) корпус
         bool open = OpenReels.Has(_kind);
         if (open) DrawOpen(dc);
@@ -303,7 +402,7 @@ public sealed class CassetteControl : FrameworkElement
         if (model.ArtistBaseline is int artistBaseline) DrawTapeText(dc, model, _artist, artistBaseline);
 
         // 3) катушки поверх (у прозрачной они уже нарисованы)
-        if (open) { dc.Pop(); dc.Pop(); dc.Pop(); return; }
+        if (open) { DrawHoles(dc, false); dc.Pop(); dc.Pop(); dc.Pop(); return; }
         var frames = ReelFrames(CassetteChoice.ReelStyle(_kind));
         var frame = frames[Math.Clamp(_animator.Level, 0, frames.Length - 1)];
         var reel = CassetteLayout.ReelFrame;
@@ -321,6 +420,7 @@ public sealed class CassetteControl : FrameworkElement
         }
         else if (frame is not null) dc.DrawImage(frame, place);
         DrawWindow(dc);
+        DrawHoles(dc, false);
 
         dc.Pop();
         dc.Pop();

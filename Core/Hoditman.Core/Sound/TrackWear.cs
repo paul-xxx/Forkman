@@ -67,6 +67,7 @@ public sealed class TrackWear
     public void Approach(TapeChew chew, double from, double to)
     {
         chew.Cut = SilentAt(to);
+        chew.Apart = Apart;
         if (!ScarsEnabled) return;
         foreach (var scar in Volatile.Read(ref _here))
             if (scar.At >= from && scar.At < to)
@@ -108,6 +109,33 @@ public sealed class TrackWear
             Volatile.Write(ref _here, list.ToArray());
             SaveScars();
             SaveHistory();
+        }
+    }
+
+    private const string Unscrewed = "apart";
+
+    /// <summary>Кассета этого трека разобрана: пока не соберут, он не играет.</summary>
+    public bool IsApart(string key) { lock (_gate) return key.Length > 0 && _scars.TryGetValue(key, out var list) && list.Exists(s => s.Kind == Unscrewed); }
+    public bool Apart
+    {
+        get
+        {
+            foreach (var scar in Volatile.Read(ref _here)) if (scar.Kind == Unscrewed) return true;
+            return false;
+        }
+    }
+
+    public void SetApart(bool apart)
+    {
+        lock (_gate)
+        {
+            if (_key.Length == 0) return;
+            if (!_scars.TryGetValue(_key, out var list)) _scars[_key] = list = new List<Scar>();
+            list.RemoveAll(s => s.Kind == Unscrewed);
+            if (apart) list.Add(new Scar(0, 1, Unscrewed));
+            if (list.Count == 0) _scars.Remove(_key);
+            Volatile.Write(ref _here, list.ToArray());
+            SaveScars();
         }
     }
 

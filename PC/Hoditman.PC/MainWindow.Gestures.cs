@@ -49,6 +49,7 @@ public partial class MainWindow
         Cassette.Rate = () =>
         {
             if (Cassette.Torn) return 1;                      // порванная плёнка: катушка вхолостую
+            if (_engine.WindSpeed > 1) return _engine.WindSpeed;
             double speed = _engine.Chain.Chew.Speed;
             return speed < 1 ? Math.Max(0, 1 - (1 - speed) * 3) : 1 + (speed - 1) * 4;
         };
@@ -68,6 +69,7 @@ public partial class MainWindow
         PlayerLayer.Children.Add(_sideControls);
         Panel.SetZIndex(TopBar, 2);           // «свернуть», очередь и меню — поверх кассеты
 
+        InitScrews();
         InitLyrics();
         InitRowDrag();
         ArtArea.Background = Brushes.Transparent;             // ловит мышь и мимо обложки
@@ -220,6 +222,8 @@ public partial class MainWindow
 
     private void CheckTorn()
     {
+        Cassette.OnSide = _cassetteLandscape;
+        Cassette.SetApart(_engine.Wear.Apart, _engine.Wear.CurrentKey);
         bool torn = TapeTorn;
         if (Cassette.Torn != torn) Cassette.Torn = torn;
     }
@@ -513,6 +517,7 @@ public partial class MainWindow
     internal ImageSource RepeatPicture => RepeatIcon.Source;
     internal double RepeatOpacity => RepeatIcon.Opacity;
     internal double ShuffleOpacity => ShuffleIcon.Opacity;
+    internal bool Live => _engine.Radio is not null;
     internal double TrackSeconds => _engine.Duration;
     internal double PlayedSeconds => _engine.PositionSeconds;
     internal static string Clock(double seconds) => Format(seconds);

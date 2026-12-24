@@ -99,10 +99,11 @@ public static class MediaControl
         if (playing) RequestFocus();
         UpdateNoisy(playing);
         StayAwake(playing);
+        KeepWifi(playing && Hub.Engine.Radio is not null);
 
         long actions = PlaybackState.ActionPlay | PlaybackState.ActionPause | PlaybackState.ActionPlayPause
                      | PlaybackState.ActionSkipToNext | PlaybackState.ActionSkipToPrevious
-                     | PlaybackState.ActionSeekTo | PlaybackState.ActionStop;
+                     | (Hub.Engine.Radio is null ? PlaybackState.ActionSeekTo : 0) | PlaybackState.ActionStop;
         var state = new PlaybackState.Builder()
             .SetActions(actions)!
             .SetState(track is null ? PlaybackStateCode.None : playing ? PlaybackStateCode.Playing : PlaybackStateCode.Paused,
@@ -129,7 +130,7 @@ public static class MediaControl
             .PutString(MediaMetadata.MetadataKeyTitle, title)!
             .PutString(MediaMetadata.MetadataKeyArtist, artist)!
             .PutString(MediaMetadata.MetadataKeyAlbum, album)!
-            .PutLong(MediaMetadata.MetadataKeyDuration, (long)(Hub.Duration * 1000))!;
+            .PutLong(MediaMetadata.MetadataKeyDuration, Hub.Engine.Radio is null ? (long)(Hub.Duration * 1000) : -1)!;
         if (_art is not null) meta.PutBitmap(MediaMetadata.MetadataKeyAlbumArt, _art);
         _session.SetMetadata(meta.Build());
 
@@ -269,6 +270,22 @@ public static class MediaControl
         if (_awake is null || _awake.IsHeld == on) return;
         if (on) _awake.Acquire();
         else _awake.Release();
+    }
+
+    private static Android.Net.Wifi.WifiManager.WifiLock? _wifi;
+
+    /// <summary>Поток: при погасшем экране Wi-Fi не переходит в экономный режим.</summary>
+    private static void KeepWifi(bool on)
+    {
+        if (_wifi is null)
+        {
+            if (!on) return;
+            _wifi = ((Android.Net.Wifi.WifiManager?)_ctx.GetSystemService(Context.WifiService))?.CreateWifiLock(Android.Net.WifiMode.FullHighPerf, "hoditman:stream");
+            _wifi?.SetReferenceCounted(false);
+        }
+        if (_wifi is null || _wifi.IsHeld == on) return;
+        if (on) _wifi.Acquire();
+        else _wifi.Release();
     }
 
     // ── наушники отключили — пауза ─────────────────────────────────────────────

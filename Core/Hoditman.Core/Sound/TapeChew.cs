@@ -41,6 +41,10 @@ public sealed class TapeChew
     /// <summary>false — Direct: чистый звук не трогаем.</summary>
     public bool Allowed { get; set; } = true;
     public bool Active => _active;
+    /// <summary>У эфира плёнки нет: притормозить можно, порвать — нет.</summary>
+    public bool Unbreakable { get; set; }
+    /// <summary>Кассета разобрана: звука нет даже в Direct.</summary>
+    public bool Apart { get; set; }
     /// <summary>Сколько раз зажевало.</summary>
     public int Count { get; private set; }
     /// <summary>Сколько раз слабая встряска притормозила плёнку.</summary>
@@ -74,7 +78,7 @@ public sealed class TapeChew
         _sagAt = _sagLength = 0;
         _spliceAt = -1;
         _snapAt = -1;
-        _gain = _cut ? 0 : 1;
+        _gain = _cut || Apart ? 0 : 1;
         _idle = true;
     }
 
@@ -171,7 +175,7 @@ public sealed class TapeChew
             if (allowed) { _spliceAt = 0; _spliceLength = 0.11 * _rate; }
         }
         float hold = allowed ? _hold : 0;
-        bool cut = allowed && _cut;
+        bool cut = allowed && _cut || Apart;
 
         int mask = _l.Length - 1;
         _l[_write & mask] = left;
@@ -208,7 +212,7 @@ public sealed class TapeChew
         if (force <= 0 && _slack <= 0 && Math.Abs(_speed - 1) < 1e-4) _speed = 1;
 
         // держат сильно и долго — плёнка рвётся
-        if (hold >= 0.75f && !cut)
+        if (hold >= 0.75f && !cut && !Unbreakable)
         {
             _stress += 1;
             if (_stress >= SnapAfter * _rate) { _stress = 0; _cut = cut = true; _snapped = true; _snapAt = 0; }

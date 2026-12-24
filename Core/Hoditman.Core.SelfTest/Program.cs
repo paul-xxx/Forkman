@@ -1393,6 +1393,9 @@ LyricsChecks.Run((what, ok, info) => Check(what, ok, info ?? ""));
     Check("новые настройки сохраняются и читаются", again.RxtMode == old.RxtMode && again.DeepBassLevel == 7 && again.HfxEnabled);
 }
 
+Console.WriteLine("\n── Потоки, винты, ускорение");
+StreamChecks.Run((name, ok, note) => Check(name, ok, note));
+
 Console.WriteLine($"\n════ ИТОГО: {checks - failures} из {checks} проверок пройдено" + (failures == 0 ? " — всё зелёное" : $" — ПРОВАЛОВ {failures}"));
 return failures == 0 ? 0 : 1;
 

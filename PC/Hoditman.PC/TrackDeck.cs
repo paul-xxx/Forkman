@@ -33,6 +33,23 @@ public sealed class TrackDeck : ITrackFeed
     public string WearKey { get; }
     public string? Error { get; private set; }
 
+    /// <summary>Эфир: ни длины, ни перемотки, в память целиком не раскладывается.</summary>
+    public Hoditman.Core.Streams.LiveRadio? Radio { get; }
+
+    public TrackDeck(string url, int rate)
+    {
+        Path = url;
+        SampleRate = rate;
+        Format = new TrackFormat { SampleRate = rate, Channels = Channels };
+        _source = Array.Empty<float>();
+        _done = true;
+        Radio = new Hoditman.Core.Streams.LiveRadio(url, rate, (radio, stop) => new FfmpegRadio(radio, stop));
+        // кассета — как для MP3 128: файла, чтобы судить о качестве, нет
+        Track = new TrackInfo { Path = "stream.mp3", SampleRate = 44_100, BitDepth = 16, Bitrate = 128_000 };
+        Tags = new TrackTags("", "", "");
+        WearKey = "";
+    }
+
     public int Frames => _frames;
     public bool Done => _done;
     public double Duration => _frames / (double)SampleRate;
@@ -71,10 +88,11 @@ public sealed class TrackDeck : ITrackFeed
     }
 
     /// <summary>Встать на кадр: следующее чтение пойдёт отсюда.</summary>
-    public void Seek(int frame) => _at = Math.Clamp(frame, 0, Math.Max(0, _frames - 1));
+    public void Seek(int frame) { if (Radio is not null) Radio.Restart(); else _at = Math.Clamp(frame, 0, Math.Max(0, _frames - 1)); }
 
     public int Read(float[] buffer, int offset, int frames)
     {
+        if (Radio is not null) return Radio.Read(buffer, offset, frames);
         // порядок важен: если конец объявили между двумя чтениями, длина уже точная
         bool done = _done;
         int left = (done ? _frames : _decoded) - _at;
@@ -160,6 +178,7 @@ public sealed class TrackDeck : ITrackFeed
     public void Close()
     {
         _cancelled = true;
+        Radio?.Dispose();
         var process = _process;
         _process = null;
         try { if (process is { HasExited: false }) process.Kill(); } catch (Exception) { }

@@ -41,7 +41,10 @@ public sealed class LibraryTrack : Notifier
     public string Artist => _artist;
     public string Album => _album;
     public string ArtistOrUnknown => _artist.Length > 0 ? _artist : Loc.T("unknown_artist");
-    public string Subtitle => (_place.Length > 0 ? _place + "   ·   " : "") + (_artist.Length > 0 ? _artist : FolderName) + (Kind.Length > 0 ? "   ·   " + Kind : "");
+    public bool IsStream => Hoditman.Core.Streams.RadioLink.Is(Path);
+    /// <summary>Поток: кодек и битрейт вместо папки.</summary>
+    public string StreamLine { get; set; } = "";
+    public string Subtitle => IsStream ? StreamLine : (_place.Length > 0 ? _place + "   ·   " : "") + (_artist.Length > 0 ? _artist : FolderName) + (Kind.Length > 0 ? "   ·   " + Kind : "");
 
     public ImageSource? Cover { get => _cover; set { _cover = value; Raise(); } }
     public bool IsCurrent { get => _isCurrent; set { if (_isCurrent == value) return; _isCurrent = value; Raise(); } }

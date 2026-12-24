@@ -253,3 +253,20 @@ visual_vinyl|Пласцінка
 visual_soon|хутка
 visual_choose|Выбраць
 visual_chosen|Выбрана
+tab_streams|Патокі
+stream_add|Дадаць спасылку
+stream_link|Спасылка на паток
+stream_name|Назва (неабавязкова)
+stream_save|Захаваць
+stream_bad_link|Гэта не спасылка на паток
+streams_empty|Патокаў пакуль няма
+streams_empty_hint|Дадайце спасылку на радыёстанцыю: MP3, AAC, OGG, HLS або RTSP. Спасылка на плэйліст таксама падыдзе
+stream_rename|Перайменаваць
+stream_delete|Выдаліць
+stream_connecting|Злучэнне…
+stream_failed|станцыя не адказвае
+stream_live|Эфір
+net_title|Дазволіць выхад у інтэрнэт?
+net_text|Патокі ідуць з інтэрнэту. HODITMAN будзе злучацца толькі са станцыямі, якія вы ўключаеце. Для вашай музыкі інтэрнэт не патрэбны.
+net_allow|Дазволіць
+assemble_tape|Сабраць касету

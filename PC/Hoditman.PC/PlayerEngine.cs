@@ -64,7 +64,7 @@ public sealed class PlayerEngine : IDisposable
         OutputDevice = device;
         OutputNote = null;
         _out = CreateOutput(mode, device);
-        if (CurrentPath.Length == 0 || Frames == 0) return;
+        if (!HasTrack) return;
         int rate = RateFor(Format);
         if (rate != SampleRate)
         {
@@ -100,6 +100,16 @@ public sealed class PlayerEngine : IDisposable
     private double _crossfade = 5;
 
     private int Frames => _join.Current?.Frames ?? 0;
+    /// <summary>Играет поток (null — обычный файл).</summary>
+    public Hoditman.Core.Streams.LiveRadio? Radio => _join.Current?.Radio;
+    public bool HasTrack => Frames > 0 || Radio is not null;
+    /// <summary>У потока что-то сменилось: связь, песня. Приходит из фонового потока.</summary>
+    public event Action? RadioChanged;
+    private double End => Radio is not null ? double.MaxValue : Math.Max(0, Duration);
+    private readonly FastWind _wind = new();
+    /// <summary>Ускоренный ход ленты; у эфира его нет.</summary>
+    public bool Fast { set => _wind.On = value && Radio is null; }
+    public double WindSpeed => _wind.Speed;
     public string CurrentPath => _join.Current?.Path ?? "";
     public TrackInfo? Track => _join.Current?.Track;
     /// <summary>Параметры потока (кодек, частота, разрядность) — для строки формата на экране.</summary>
@@ -134,10 +144,10 @@ public sealed class PlayerEngine : IDisposable
     {
         get
         {
-            if (_cts is null) return Math.Clamp(_frozenPosition, 0, Math.Max(0, Duration));
+            if (_cts is null) return Math.Clamp(_frozenPosition, 0, End);
             double fed = Interlocked.Read(ref _framesFed) / (double)_trackRate;
             double latency = _out.LatencyMs / 1000.0;
-            return Math.Clamp(Math.Max(0, fed - latency), 0, Math.Max(0, Duration));
+            return Math.Clamp(Math.Max(0, fed - latency), 0, End);
         }
     }
 
@@ -185,9 +195,18 @@ public sealed class PlayerEngine : IDisposable
             {
                 // старый трек отпускаем до открытия нового: вместе они могли бы занять слишком много памяти
                 Close(_join.Open(null));
-                var format = MediaProbe.Probe(path);
-                ready = new TrackDeck(path, format, DecodeRate(format));
+                if (Hoditman.Core.Streams.RadioLink.Is(path))
+                {
+                    ready = new TrackDeck(path, DecodeRate(new TrackFormat { SampleRate = 48_000 }));
+                    ready.Radio!.Changed += () => RadioChanged?.Invoke();
+                }
+                else
+                {
+                    var format = MediaProbe.Probe(path);
+                    ready = new TrackDeck(path, format, DecodeRate(format));
+                }
             }
+            _wind.On = false;
             ready.Seek(0);
             SampleRate = RateFor(ready.Format);
             if (ReferenceEquals(_spare, ready)) _spare = null;
@@ -220,6 +239,7 @@ public sealed class PlayerEngine : IDisposable
         _chain.Tape.Cassette = deck.Track.Decision.Kind;
         // HFX: полоса среза и модель сети — по кодеку и битрейту, как в прошивке
         _chain.Hfx.SetSourceCodec(deck.Format.CodecName, deck.Format.BitRate, deck.Format.SampleRate);
+        _chain.Chew.Unbreakable = deck.Radio is not null;
         Wear.Enabled = Settings.TrackWear;
         Wear.Begin(deck.WearKey, deck.Duration);
         _chain.Tape.SetTrack(deck.WearKey, deck.Duration, Wear.Plays);
@@ -245,7 +265,9 @@ public sealed class PlayerEngine : IDisposable
     }
 
     /// <summary>Сшитый поток на частоте треков (под _lock).</summary>
-    private int Pull(float[] buffer, int frames)
+    private int Pull(float[] buffer, int frames) => _wind.Read(buffer, frames, _trackRate, Straight);
+
+    private int Straight(float[] buffer, int frames)
     {
         int n = _join.Read(buffer, frames, out var started, out var finished);
         if (started is not null) _started = started;
@@ -309,6 +331,7 @@ public sealed class PlayerEngine : IDisposable
             lock (_lock)
             {
                 if (deck is null || run != _prepareRun) { deck?.Close(); return; }
+                if (Wear.IsApart(deck.WearKey)) { _failedNext = path; deck.Close(); return; }        // разобранная не заиграет
                 if (deck.SampleRate == _trackRate && (blend || output == SampleRate || _out is not WasapiOut { Exclusive: true })) Close(_join.Prepare(deck, gapless));
                 else (_spare, _spareOutput) = (deck, output);
             }
@@ -346,7 +369,7 @@ public sealed class PlayerEngine : IDisposable
 
     public void Play()
     {
-        if (Frames == 0) return;
+        if (!HasTrack) return;
         if (_cts is not null)
         {
             _out.Resume();
@@ -417,12 +440,14 @@ public sealed class PlayerEngine : IDisposable
     {
         _join.Current?.Seek(frame);
         Close(_join.Moved(frame));
+        _wind.Reset();
         _resampler?.Reset();
         _endedSignalled = false;
     }
 
     public void Seek(double seconds)
     {
+        if (Radio is not null) return;
         int frame = (int)Math.Clamp(seconds * _trackRate, 0, Math.Max(0, Frames - 1));
         bool wasPlaying = _cts is not null;
         Stop();

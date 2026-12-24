@@ -204,4 +204,21 @@
     <string name="visual_soon" formatted="false">जल्द</string>
     <string name="visual_choose" formatted="false">चुनें</string>
     <string name="visual_chosen" formatted="false">चुना गया</string>
+    <string name="tab_streams" formatted="false">स्ट्रीम</string>
+    <string name="stream_add" formatted="false">लिंक जोड़ें</string>
+    <string name="stream_link" formatted="false">स्ट्रीम का लिंक</string>
+    <string name="stream_name" formatted="false">नाम (वैकल्पिक)</string>
+    <string name="stream_save" formatted="false">सहेजें</string>
+    <string name="stream_bad_link" formatted="false">यह स्ट्रीम का लिंक नहीं है</string>
+    <string name="streams_empty" formatted="false">अभी कोई स्ट्रीम नहीं</string>
+    <string name="streams_empty_hint" formatted="false">रेडियो स्टेशन का लिंक जोड़ें: MP3, AAC, OGG, HLS या RTSP. प्लेलिस्ट का लिंक भी चलेगा</string>
+    <string name="stream_rename" formatted="false">नाम बदलें</string>
+    <string name="stream_delete" formatted="false">हटाएँ</string>
+    <string name="stream_connecting" formatted="false">कनेक्ट हो रहा है…</string>
+    <string name="stream_failed" formatted="false">स्टेशन जवाब नहीं दे रहा</string>
+    <string name="stream_live" formatted="false">लाइव</string>
+    <string name="net_title" formatted="false">इंटरनेट की अनुमति दें?</string>
+    <string name="net_text" formatted="false">स्ट्रीम इंटरनेट से आती हैं. HODITMAN केवल उन्हीं स्टेशनों से जुड़ेगा जिन्हें आप चलाते हैं. आपके अपने संगीत के लिए इंटरनेट नहीं चाहिए.</string>
+    <string name="net_allow" formatted="false">अनुमति दें</string>
+    <string name="assemble_tape" formatted="false">कैसेट फिर से जोड़ें</string>
 </resources>

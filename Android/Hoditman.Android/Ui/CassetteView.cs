@@ -94,6 +94,104 @@ public sealed class CassetteView : View
         return picture;
     }
 
+    // ── винты и развалившаяся кассета ──────────────────────────────────────────
+    private readonly Screws _screws = new();
+    private double _wreck;                              // секунды полёта; 0 — цела
+    private long _wreckAt;
+    private Bitmap? _spareHub;
+    private string? _wreckTrack;
+    public bool Apart { get; private set; }
+
+    /// <summary>Развалить или собрать. Другой трек — сразу готовый вид, без полёта.</summary>
+    public void SetApart(bool apart, string track)
+    {
+        bool same = track == _wreckTrack;
+        _wreckTrack = track;
+        if (!same && _wreck != (apart ? Wreck.Length : 0)) { _wreck = apart ? Wreck.Length : 0; Invalidate(); }
+        if (Apart == apart) return;
+        Apart = apart;
+        _wreckAt = Android.OS.SystemClock.UptimeMillis();
+        Invalidate();
+    }
+
+    /// <summary>Точка экрана: null — не винт, true — выкручен последний.</summary>
+    public bool? Unscrew(float rawX, float rawY)
+    {
+        var at = new int[2];
+        GetLocationOnScreen(at);
+        bool side = Rotation != 0;
+        float x = side ? rawY - at[1] : rawX - at[0], y = side ? at[0] - rawX : rawY - at[1];
+        var hit = _screws.Tap(_kind, (x - _ox) / _scale, (y - _oy) / _scale, Android.OS.SystemClock.UptimeMillis());
+        if (hit is not null) { Invalidate(); PostDelayed(Invalidate, 12_100); }
+        return hit;
+    }
+
+    private void DrawWreck(Canvas canvas, Layers? l)
+    {
+        bool side = Rotation != 0, open = OpenReels.Has(_kind);
+        double t = _wreck;
+        var whole = new RectF(0, 0, CassetteLayout.CanvasWidth, CassetteLayout.CanvasHeight);
+        // задняя половина: у закрытой кассеты это тот же корпус, но в тени
+        int save = canvas.Save();
+        canvas.Rotate((float)Wreck.Tilt(t), 360, 640);
+        if (open && l?.Back is not null) canvas.DrawBitmap(l.Back, null, whole, _imagePaint);
+        else if (_body is not null)
+        {
+            using var dark = new LightingColorFilter(Color.Rgb(52, 52, 56), 0);
+            _imagePaint.SetColorFilter(dark);
+            canvas.DrawBitmap(_body, null, whole, _imagePaint);
+            _imagePaint.SetColorFilter(null);
+        }
+        canvas.RestoreToCount(save);
+
+        var (r1, r2) = OpenReels.Packs(_kind, _played);
+        var (one, two) = Wreck.Reels(t, side, r1, r2);
+        uint c = OpenReels.TapeColor(_kind);
+        _tapePaint.SetStyle(Paint.Style.Stroke);
+        _tapePaint.Color = new Color(unchecked((int)(0xFF000000 | c)));
+        _tapePaint.StrokeWidth = 2;
+        var hub = (open ? l?.Supply : null) ?? (_spareHub ??= Masked(OpenReels.Hub(CassetteKind.EcpExtra, false)));
+        float h = (float)(OpenReels.HubSize(open ? _kind : CassetteKind.EcpExtra) / 2);
+        foreach (var (p, r) in new[] { (one, r1), (two, r2) })
+        {
+            float x = (float)p.X, y = (float)p.Y, s = (float)(r * OpenReels.PackSpread);
+            int keep = canvas.Save();
+            canvas.Rotate((float)p.Angle, x, y);
+            if (l?.Pack is not null) canvas.DrawBitmap(l.Pack, null, new RectF(x - s, y - s, x + s, y + s), _imagePaint);
+            if (hub is not null) canvas.DrawBitmap(hub, null, new RectF(x - h, y - h, x + h, y + h), _imagePaint);
+            canvas.RestoreToCount(keep);
+        }
+        using var tape = new Path();
+        var points = Wreck.Tape(t, one, two, r1, r2);
+        tape.MoveTo((float)points[0].X, (float)points[0].Y);
+        for (int i = 1; i < points.Length; i++) tape.LineTo((float)points[i].X, (float)points[i].Y);
+        canvas.DrawPath(tape, _tapePaint);
+
+        // передняя половина уезжает вниз вместе с надписями
+        var front = Wreck.Front(t, side);
+        if (front.X > 1400 || front.Y > 2200) return;
+        save = canvas.Save();
+        canvas.Translate((float)(front.X - 360), (float)(front.Y - 640));
+        canvas.Rotate((float)front.Angle, 360, 640);
+        var face = open ? l?.Front : _body;
+        if (face is not null) canvas.DrawBitmap(face, null, whole, _imagePaint);
+        var model = CassetteLayout.TextModelFor(Kind);
+        DrawTapeText(canvas, model, _title, model.TitleBaseline);
+        if (model.ArtistBaseline is int line) DrawTapeText(canvas, model, _artist, line);
+        DrawHoles(canvas, true);
+        canvas.RestoreToCount(save);
+    }
+
+    /// <summary>На месте выкрученных винтов — тёмные отверстия.</summary>
+    private void DrawHoles(Canvas canvas, bool all)
+    {
+        var places = Screws.Places(_kind);
+        if (!all && _screws.Out.Count == 0) return;
+        using var hole = new Paint(PaintFlags.AntiAlias) { Color = new Color(unchecked((int)0xFF060606)) };
+        for (int i = 0; i < places.Length; i++)
+            if (all || System.Linq.Enumerable.Contains(_screws.Out, i)) canvas.DrawCircle((float)places[i].X, (float)places[i].Y, 16, hole);
+    }
+
     private double _played;
 
     private bool _scrubbing;
@@ -336,6 +434,17 @@ public sealed class CassetteView : View
         canvas.Translate(ox, oy);
         canvas.Scale(scale, scale);
 
+        long tick = Android.OS.SystemClock.UptimeMillis();
+        _screws.Expire(_kind, tick);
+        double goal = Apart ? Wreck.Length : 0;
+        if (_wreck != goal)
+        {
+            double step = Math.Min(50, tick - _wreckAt) / 1000.0;
+            _wreckAt = tick;
+            _wreck = Apart ? Math.Min(goal, _wreck + step) : Math.Max(goal, _wreck - step * 2.2);
+            PostInvalidateOnAnimation();
+        }
+
         var clip = new Path();
         var clipRect = new RectF(0, 0, CassetteLayout.CanvasWidth, CassetteLayout.CanvasHeight);
         if (CropToBody) clipRect = fit;
@@ -344,6 +453,13 @@ public sealed class CassetteView : View
 
         // 1) корпус
         var layers = _layers is { } ready && ready.Kind == _kind ? ready : null;
+        if (_wreck > 0)
+        {
+            DrawWreck(canvas, layers);
+            canvas.RestoreToCount(save);
+            _animating = false;
+            return;
+        }
         if (layers is not null && OpenReels.Has(_kind)) DrawOpen(canvas, layers);
         else if (_body is not null)
             canvas.DrawBitmap(_body, null,
@@ -375,6 +491,7 @@ public sealed class CassetteView : View
             else if (frame is not null) canvas.DrawBitmap(frame, null, place, _imagePaint);
             if (layers is not null) DrawWindow(canvas, layers);
         }
+        DrawHoles(canvas, false);
 
         canvas.RestoreToCount(save);
 

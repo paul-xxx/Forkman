@@ -59,6 +59,7 @@ public partial class MainWindow
     /// <summary>Текст из самого файла; рядом может лежать «песня.lrc» — караоке из него важнее обычного текста.</summary>
     internal static Lyrics? ReadLyrics(string path)
     {
+        if (Hoditman.Core.Streams.RadioLink.Is(path)) return null;
         Lyrics? inside = null;
         try
         {

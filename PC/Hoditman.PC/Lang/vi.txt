@@ -247,3 +247,20 @@ visual_vinyl|Đĩa than
 visual_soon|sắp có
 visual_choose|Chọn
 visual_chosen|Đã chọn
+tab_streams|Luồng phát
+stream_add|Thêm liên kết
+stream_link|Liên kết luồng phát
+stream_name|Tên (không bắt buộc)
+stream_save|Lưu
+stream_bad_link|Đây không phải liên kết luồng phát
+streams_empty|Chưa có luồng phát nào
+streams_empty_hint|Thêm liên kết đài phát thanh: MP3, AAC, OGG, HLS hoặc RTSP. Liên kết danh sách phát cũng được
+stream_rename|Đổi tên
+stream_delete|Xóa
+stream_connecting|Đang kết nối…
+stream_failed|đài không phản hồi
+stream_live|Trực tiếp
+net_title|Cho phép truy cập internet?
+net_text|Luồng phát đến từ internet. HODITMAN chỉ kết nối tới đài bạn phát. Nhạc của bạn không cần internet.
+net_allow|Cho phép
+assemble_tape|Lắp lại băng

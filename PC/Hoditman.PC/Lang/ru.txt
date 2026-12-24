@@ -253,3 +253,20 @@ visual_vinyl|Пластинка
 visual_soon|скоро
 visual_choose|Выбрать
 visual_chosen|Выбрана
+tab_streams|Потоки
+stream_add|Добавить ссылку
+stream_link|Ссылка на поток
+stream_name|Название (не обязательно)
+stream_save|Сохранить
+stream_bad_link|Это не ссылка на поток
+streams_empty|Потоков пока нет
+streams_empty_hint|Добавьте ссылку на радиостанцию: MP3, AAC, OGG, HLS или RTSP. Ссылка на плейлист тоже подойдёт
+stream_rename|Переименовать
+stream_delete|Удалить
+stream_connecting|Подключение…
+stream_failed|станция не отвечает
+stream_live|Эфир
+net_title|Разрешить выход в интернет?
+net_text|Потоки идут из интернета. HODITMAN будет подключаться только к станциям, которые вы включаете. Для вашей музыки интернет не нужен.
+net_allow|Разрешить
+assemble_tape|Собрать кассету

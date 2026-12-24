@@ -104,6 +104,8 @@ public class MainActivity : Activity
         _player.DragReleased += OnPlayerDragReleased;
         _player.FullCassetteChanged += HideSystemBars;
         _hub.Chewed += _player.Chew;
+        _hub.NetworkNeeded += AskNetwork;
+        _hub.StreamFailed += SayStreamFailed;
         _stage.AddView(_player.Root, Fill());
         _flight = new CoverFlight(this, _stage, _player, _library);
 
@@ -374,6 +376,12 @@ public class MainActivity : Activity
         _ticker.PostDelayed(_tick, 200);
     }
 
+    /// <summary>Первый поток: только здесь плеер просит сеть, при запуске и для своих файлов она не нужна.</summary>
+    private void AskNetwork(Action then)
+        => Dialogs.Show(this, Tr.S(Resource.String.net_title), Tr.S(Resource.String.net_text), null, Tr.S(Resource.String.net_allow), () => { then(); return true; });
+
+    private void SayStreamFailed(string name) => Toast.MakeText(this, name + ": " + Tr.S(Resource.String.stream_failed), ToastLength.Long)?.Show();
+
     private void OnTrackChanged()
     {
         _shownTrack = _hub.Current;
@@ -537,6 +545,20 @@ public class MainActivity : Activity
         _shake?.Listen(on);
     }
 
+    private float _tapX, _tapY;
+
+    /// <summary>Короткое нажатие видит и кассета, что бы ни лежало сверху.</summary>
+    public override bool DispatchTouchEvent(MotionEvent? e)
+    {
+        if (e is { PointerCount: 1 } && _playerOpen && !_queue.Visible && !_sound.Visible && !_settings.Visible && !_folders.Visible && !_themes.Visible)
+        {
+            if (e.ActionMasked == MotionEventActions.Down) (_tapX, _tapY) = (e.RawX, e.RawY);
+            else if (e.ActionMasked == MotionEventActions.Up && e.EventTime - e.DownTime < 400
+                && Math.Abs(e.RawX - _tapX) + Math.Abs(e.RawY - _tapY) < ViewConfiguration.Get(this)!.ScaledTouchSlop) _player.TapScrew(e.RawX, e.RawY);
+        }
+        return base.DispatchTouchEvent(e);
+    }
+
     protected override void OnResume()
     {
         base.OnResume();
@@ -560,6 +582,8 @@ public class MainActivity : Activity
         _ticker.RemoveCallbacksAndMessages(null);
         // Activity пересоздаётся при смене языка: старые подписки не должны трогать старые экраны
         _hub.TrackChanged -= _onTrack;
+        _hub.NetworkNeeded -= AskNetwork;
+        _hub.StreamFailed -= SayStreamFailed;
         _hub.StateChanged -= _onState;
         _hub.Chewed -= _player.Chew;
         _shake?.Listen(false);

@@ -16,6 +16,9 @@ public sealed class AudioSource
     public Android.Net.Uri? Uri { get; }
     /// <summary>Для строки формата и выбора кассеты — имя файла.</summary>
     public string DisplayName { get; }
+    /// <summary>Ссылка на поток из сети, а не файл.</summary>
+    public string? StreamUrl { get; private init; }
+    public static AudioSource FromStream(string url) => new(null, Android.Net.Uri.Parse(url)) { StreamUrl = url };
 
     private AudioSource(string? path, Android.Net.Uri? uri)
     {

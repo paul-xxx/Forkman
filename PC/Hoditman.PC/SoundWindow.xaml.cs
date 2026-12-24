@@ -504,7 +504,14 @@ public partial class SoundWindow : Window
         if (ScarState.Text != text2) ScarState.Text = text2;
         ScarState.Visibility = parts.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         SpliceButton.Visibility = wear.TornAt is null ? Visibility.Collapsed : Visibility.Visible;
-        RenewButton.IsEnabled = _engine.Settings.TrackWear || parts.Count > 0;
+        AssembleButton.Visibility = wear.Apart ? Visibility.Visible : Visibility.Collapsed;
+        RenewButton.IsEnabled = _engine.Settings.TrackWear || parts.Count > 0 || wear.Apart;
+    }
+
+    private void Assemble_Click(object sender, RoutedEventArgs e)
+    {
+        _engine.Wear.SetApart(false);
+        ShowWear();
     }
 
     private void Splice_Click(object sender, RoutedEventArgs e)

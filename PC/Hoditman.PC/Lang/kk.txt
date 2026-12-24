@@ -249,3 +249,20 @@ visual_vinyl|Күйтабақ
 visual_soon|жақында
 visual_choose|Таңдау
 visual_chosen|Таңдалды
+tab_streams|Ағындар
+stream_add|Сілтеме қосу
+stream_link|Ағын сілтемесі
+stream_name|Атауы (міндетті емес)
+stream_save|Сақтау
+stream_bad_link|Бұл ағын сілтемесі емес
+streams_empty|Әзірге ағын жоқ
+streams_empty_hint|Радиостанция сілтемесін қосыңыз: MP3, AAC, OGG, HLS немесе RTSP. Плейлист сілтемесі де жарайды
+stream_rename|Атын өзгерту
+stream_delete|Жою
+stream_connecting|Қосылуда…
+stream_failed|станция жауап бермейді
+stream_live|Эфир
+net_title|Интернетке шығуға рұқсат бересіз бе?
+net_text|Ағындар интернеттен келеді. HODITMAN тек сіз қосқан станцияларға қосылады. Өз музыкаңызға интернет керек емес.
+net_allow|Рұқсат беру
+assemble_tape|Кассетаны жинау

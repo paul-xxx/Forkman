@@ -249,3 +249,20 @@ visual_vinyl|विनाइल
 visual_soon|जल्द
 visual_choose|चुनें
 visual_chosen|चुना गया
+tab_streams|स्ट्रीम
+stream_add|लिंक जोड़ें
+stream_link|स्ट्रीम का लिंक
+stream_name|नाम (वैकल्पिक)
+stream_save|सहेजें
+stream_bad_link|यह स्ट्रीम का लिंक नहीं है
+streams_empty|अभी कोई स्ट्रीम नहीं
+streams_empty_hint|रेडियो स्टेशन का लिंक जोड़ें: MP3, AAC, OGG, HLS या RTSP. प्लेलिस्ट का लिंक भी चलेगा
+stream_rename|नाम बदलें
+stream_delete|हटाएँ
+stream_connecting|कनेक्ट हो रहा है…
+stream_failed|स्टेशन जवाब नहीं दे रहा
+stream_live|लाइव
+net_title|इंटरनेट की अनुमति दें?
+net_text|स्ट्रीम इंटरनेट से आती हैं. HODITMAN केवल उन्हीं स्टेशनों से जुड़ेगा जिन्हें आप चलाते हैं. आपके अपने संगीत के लिए इंटरनेट नहीं चाहिए.
+net_allow|अनुमति दें
+assemble_tape|कैसेट फिर से जोड़ें

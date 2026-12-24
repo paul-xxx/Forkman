@@ -208,4 +208,21 @@
     <string name="visual_soon" formatted="false">хутка</string>
     <string name="visual_choose" formatted="false">Выбраць</string>
     <string name="visual_chosen" formatted="false">Выбрана</string>
+    <string name="tab_streams" formatted="false">Патокі</string>
+    <string name="stream_add" formatted="false">Дадаць спасылку</string>
+    <string name="stream_link" formatted="false">Спасылка на паток</string>
+    <string name="stream_name" formatted="false">Назва (неабавязкова)</string>
+    <string name="stream_save" formatted="false">Захаваць</string>
+    <string name="stream_bad_link" formatted="false">Гэта не спасылка на паток</string>
+    <string name="streams_empty" formatted="false">Патокаў пакуль няма</string>
+    <string name="streams_empty_hint" formatted="false">Дадайце спасылку на радыёстанцыю: MP3, AAC, OGG, HLS або RTSP. Спасылка на плэйліст таксама падыдзе</string>
+    <string name="stream_rename" formatted="false">Перайменаваць</string>
+    <string name="stream_delete" formatted="false">Выдаліць</string>
+    <string name="stream_connecting" formatted="false">Злучэнне…</string>
+    <string name="stream_failed" formatted="false">станцыя не адказвае</string>
+    <string name="stream_live" formatted="false">Эфір</string>
+    <string name="net_title" formatted="false">Дазволіць выхад у інтэрнэт?</string>
+    <string name="net_text" formatted="false">Патокі ідуць з інтэрнэту. HODITMAN будзе злучацца толькі са станцыямі, якія вы ўключаеце. Для вашай музыкі інтэрнэт не патрэбны.</string>
+    <string name="net_allow" formatted="false">Дазволіць</string>
+    <string name="assemble_tape" formatted="false">Сабраць касету</string>
 </resources>

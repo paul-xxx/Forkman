@@ -19,7 +19,7 @@ namespace Hoditman.Droid.Ui;
 /// </summary>
 public sealed class LibraryScreen
 {
-    private static string[] TabNames => new[] { Tr.S(Resource.String.tab_tracks), Tr.S(Resource.String.tab_albums), Tr.S(Resource.String.tab_artists), Tr.S(Resource.String.tab_folders), Tr.S(Resource.String.tab_favorites), Tr.S(Resource.String.tab_archive) };
+    private static string[] TabNames => new[] { Tr.S(Resource.String.tab_tracks), Tr.S(Resource.String.tab_albums), Tr.S(Resource.String.tab_artists), Tr.S(Resource.String.tab_folders), Tr.S(Resource.String.tab_favorites), Tr.S(Resource.String.tab_archive), Tr.S(Resource.String.tab_streams) };
 
     private readonly Activity _host;
     private readonly PlayerHub _hub = PlayerHub.Instance;
@@ -31,12 +31,14 @@ public sealed class LibraryScreen
     private readonly LinearLayout _searchBar;
     private readonly EditText _searchBox;
     private readonly IconButton _searchButton;
-    private readonly TextView[] _tabTexts = new TextView[6];
-    private readonly View[] _tabCells = new View[6];
+    private readonly TextView[] _tabTexts = new TextView[7];
+    private readonly View[] _tabCells = new View[7];
     private readonly HorizontalScrollView _tabsScroll;
-    private readonly View[] _tabLines = new View[6];
+    private readonly View[] _tabLines = new View[7];
     private List<Hoditman.Core.Sound.TrackWear.Entry> _archive = new();      // вкладка «Архив»: по строке на трек
     private readonly LinearLayout _drillHeader;
+    private readonly LinearLayout _streamBar;       // вкладка «Потоки»: «Добавить ссылку»
+    private const int StreamsTab = 6;
     private readonly TextView _drillTitle;
     private readonly TextView _drillSubtitle;
     private readonly ListView _list;
@@ -122,7 +124,7 @@ public sealed class LibraryScreen
         _searchButton.Clicked += OpenSearch;
         icons.AddView(_searchButton, Skin.Lp(Skin.Dp(40), Skin.Dp(40)));
         var add = new IconButton(host, Icon.Plus);
-        add.Clicked += () => AddFolderRequested?.Invoke();
+        add.Clicked += () => { if (InStreams) EditStream(null); else AddFolderRequested?.Invoke(); };
         icons.AddView(add, Skin.Lp(Skin.Dp(40), Skin.Dp(40)));
         var gear = new IconButton(host, Icon.Gear);
         gear.Clicked += () => SettingsRequested?.Invoke();
@@ -200,6 +202,13 @@ public sealed class LibraryScreen
         var drillLp = Skin.Lp(-1, -2);
         drillLp.SetMargins(Skin.Dp(8), Skin.Dp(6), Skin.Dp(16), Skin.Dp(2));
         _column.AddView(_drillHeader, drillLp);
+
+        _streamBar = Skin.Row2();
+        _streamBar.Visibility = ViewStates.Gone;
+        _streamBar.AddView(Skin.Pill("+  " + Tr.S(Resource.String.stream_add), () => EditStream(null)));
+        var streamLp = Skin.Lp(-1, -2);
+        streamLp.SetMargins(Skin.Dp(16), Skin.Dp(10), Skin.Dp(16), Skin.Dp(4));
+        _column.AddView(_streamBar, streamLp);
 
         // ── список / пустое состояние ───────────────────────────────────────────
         // страницы листаются пальцем вбок; внутри альбома свайп вправо — назад
@@ -409,6 +418,7 @@ public sealed class LibraryScreen
 #endif
 
         _drillHeader.Visibility = drilled ? ViewStates.Visible : ViewStates.Gone;
+        _streamBar.Visibility = InStreams ? ViewStates.Visible : ViewStates.Gone;
         if (_dragger.Active) return;                   // строку держат пальцем: список обновится, когда её отпустят
         if (drilled && _drill!.Key.Length > 0)         // библиотеку пересобрали — берём свежую группу
             _drill = _hub.Albums.FirstOrDefault(g => g.Key == _drill.Key) ?? _drill;
@@ -443,6 +453,7 @@ public sealed class LibraryScreen
                 case 2: _groups = _hub.Artists.ToList(); break;
                 case 3: _groups = _hub.Folders.ToList(); break;
                 case 4: _tracks = _hub.FavoriteTracks(); break;
+                case StreamsTab: _tracks = _hub.StreamTracks(); break;
                 default: (_tracks, _archive) = Archived(); break;
             }
         }
@@ -455,7 +466,12 @@ public sealed class LibraryScreen
 
         if (empty)
         {
-            if (_hub.IsScanning)
+            if (InStreams)
+            {
+                _emptyText.Text = Tr.S(Resource.String.streams_empty);
+                _emptyHint.Text = Tr.S(Resource.String.streams_empty_hint);
+            }
+            else if (_hub.IsScanning)
             {
                 _emptyText.Text = Tr.S(Resource.String.scanning_title);
                 _emptyHint.Text = _hub.LibraryScanStatus;
@@ -618,6 +634,40 @@ public sealed class LibraryScreen
     /// <summary>Перерисовать строки (сменился играющий трек, подтянулись обложки).</summary>
     public void Invalidate() => _adapter.NotifyDataSetChanged();
 
+    private bool InStreams => _drill is null && _query.Trim().Length == 0 && _tab == StreamsTab;
+
+    /// <summary>Новая ссылка или новое имя станции. Подключения здесь нет: оно только при прослушивании.</summary>
+    private void EditStream(Hoditman.Core.Streams.RadioStation? station)
+    {
+        var form = Skin.Column();
+        form.SetPadding(Skin.Dp(22), Skin.Dp(12), Skin.Dp(22), 0);
+        EditText Field(int hint, string text)
+        {
+            var box = new EditText(_host) { Hint = Tr.S(hint), Text = text };
+            box.SetSingleLine(true);
+            box.SetTextSize(Android.Util.ComplexUnitType.Sp, 15);
+            box.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(new Color(Skin.Accent));
+            form.AddView(box, Skin.Lp(-1, -2));
+            return box;
+        }
+        var link = station is null ? Field(Resource.String.stream_link, "") : null;
+        if (link is not null) link.InputType = InputTypes.ClassText | InputTypes.TextVariationUri;
+        var name = Field(Resource.String.stream_name, station?.Name ?? "");
+        var dialog = Dialogs.Show(_host, Tr.S(station is null ? Resource.String.stream_add : Resource.String.stream_rename), null, form, Tr.S(Resource.String.stream_save), () =>
+        {
+            if (station is not null) _hub.RenameStream(station, name.Text ?? "");
+            else
+            {
+                if (Hoditman.Core.Streams.RadioLink.Clean(link!.Text) is not { } url) { link.Error = Tr.S(Resource.String.stream_bad_link); return false; }
+                _hub.AddStream(url, name.Text ?? "");
+            }
+            Refresh();
+            return true;
+        });
+        dialog.Window?.SetSoftInputMode(SoftInput.StateVisible);
+        (link ?? name).RequestFocus();
+    }
+
     private bool InArchive => _drill is null && _query.Trim().Length == 0 && _tab == 5;
 
     /// <summary>Треки с историей плёнки и их записи; трек ищется в библиотеке по тому же ключу, что у износа.</summary>
@@ -698,6 +748,16 @@ public sealed class LibraryScreen
                 (Tr.S(Resource.String.archive_forget), () => { _hub.Engine.Wear.Forget(key); _hub.ApplySound(); Refresh(); }),
                 (null, null),
                 (Tr.S(Resource.String.files_not_deleted), null)
+            });
+            return;
+        }
+        if (InStreams && position < _tracks.Count)
+        {
+            string url = _tracks[position].Uri;
+            Popups.ShowLight(row, new List<(string?, Action?)>
+            {
+                (Tr.S(Resource.String.stream_rename), () => EditStream(_hub.Streams.Find(s => s.Url == url))),
+                (Tr.S(Resource.String.stream_delete), () => { _hub.RemoveStream(url); Refresh(); })
             });
             return;
         }
