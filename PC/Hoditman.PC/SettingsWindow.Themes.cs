@@ -22,7 +22,7 @@ public partial class SettingsWindow
     {
         if (on && MakerCards.Children.Count == 0)
         {
-            AddMaker(CassetteMaker.Suka, "SUKA", CassetteKind.Chf, CassetteKind.Ahf, CassetteKind.UcxS, CassetteKind.Metal);
+            AddMaker(CassetteMaker.Sony, "SONY", CassetteKind.Chf, CassetteKind.Ahf, CassetteKind.UcxS, CassetteKind.Metal);
             AddMaker(CassetteMaker.Basf, "BASF", CassetteKind.BasfSuper, CassetteKind.BasfChrome, CassetteKind.BasfReference, CassetteKind.BasfMetal);
             MarkMaker();
             FillAccents();

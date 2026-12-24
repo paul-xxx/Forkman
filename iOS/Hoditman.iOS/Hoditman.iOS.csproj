@@ -1,0 +1,60 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- iOS-версия плеера: ядро, декодеры и библиотека те же, что на Android (файлы подключены ссылкой),
+       свои только вывод звука (AVAudioEngine) и экраны (UIKit).
+       Код проверяется сборкой на Windows, сам .ipa собирается на Mac (.github/workflows/ios.yml). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-ios26.2</TargetFramework>
+    <SupportedOSPlatformVersion>26.0</SupportedOSPlatformVersion>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>Hoditman.Touch</RootNamespace>
+    <AssemblyName>HoditmanPlayer</AssemblyName>
+    <ApplicationId>org.hoditman.player</ApplicationId>
+    <ApplicationTitle>HODITMAN</ApplicationTitle>
+    <ApplicationDisplayVersion>0.6.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- настройки и библиотека пишутся JSON через отражение -->
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+    <TrimMode>partial</TrimMode>
+    <!-- весь код заранее собран в машинный; интерпретатор — только на то, что AOT не увидел -->
+    <MtouchInterpreter>-all</MtouchInterpreter>
+    <NoWarn>$(NoWarn);CA1422;CA1416</NoWarn>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <MtouchUseLlvm>true</MtouchUseLlvm>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\Android\Hoditman.Android\Audio\IAudioDecoder.cs" Link="Shared\IAudioDecoder.cs" />
+    <Compile Include="..\..\Android\Hoditman.Android\Audio\TrackFormat.cs" Link="Shared\TrackFormat.cs" />
+    <Compile Include="..\..\Android\Hoditman.Android\Audio\TrackFeed.cs" Link="Shared\TrackFeed.cs" />
+    <Compile Include="..\..\Android\Hoditman.Android\Audio\PcmFileDecoder.cs" Link="Shared\PcmFileDecoder.cs" />
+    <Compile Include="..\..\Android\Hoditman.Android\Audio\DsdDecoder.cs" Link="Shared\DsdDecoder.cs" />
+    <Compile Include="..\..\Android\Hoditman.Android\Core\LibraryTrack.cs" Link="Shared\LibraryTrack.cs" />
+    <!-- ядро — исходниками: у проекта ядра .NET 8, а iOS 26 есть только в .NET 10, и общий obj они бы делили -->
+    <Compile Include="..\..\Core\Hoditman.Core\**\*.cs" Exclude="..\..\Core\Hoditman.Core\bin\**;..\..\Core\Hoditman.Core\obj\**" LinkBase="Core" />
+    <Using Include="System;System.IO;System.Linq;System.Collections.Generic;System.Threading;System.Threading.Tasks" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <BundleResource Include="..\..\assets\cassette\**\*.jpg" LogicalName="cassette/%(RecursiveDir)%(Filename)%(Extension)" />
+    <BundleResource Include="..\..\assets\data\*" LogicalName="data/%(Filename)%(Extension)" />
+    <BundleResource Include="..\..\assets\ui\no_track.png" LogicalName="ui/no_track.png" />
+    <!-- тексты на 18 языках — те же, что у плеера для Windows -->
+    <EmbeddedResource Include="..\..\PC\Hoditman.PC\Lang\*.txt" LogicalName="Lang.%(Filename).txt" />
+  </ItemGroup>
+
+  <!-- проверка кода на Windows без интернета: взять установленный набор .NET, а не тот, что просит workload -->
+  <Target Name="UseInstalledRefPack" BeforeTargets="ProcessFrameworkReferences" Condition="'$(LocalRefPack)' != ''">
+    <ItemGroup>
+      <KnownFrameworkReference Condition="'%(Identity)' == 'Microsoft.NETCore.App' And '%(KnownFrameworkReference.TargetFramework)' == 'net10.0'">
+        <TargetingPackVersion>$(LocalRefPack)</TargetingPackVersion>
+      </KnownFrameworkReference>
+    </ItemGroup>
+  </Target>
+
+</Project>

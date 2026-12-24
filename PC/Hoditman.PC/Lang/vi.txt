@@ -238,3 +238,4 @@ theme_visualizer|Trình hiển thị
 theme_player|Trình phát
 theme_accent|Màu nhấn
 theme_accent_desc|Nút, thẻ và bài đang phát
+shake_phone_desc|Lắc nhẹ thì băng chậm lại, lắc mạnh thì băng bị nhăn. Chỉ khi trình phát đang mở và đang phát, không áp dụng ở Direct. Chỗ bị nhăn ở lại trong bài đó cho đến khi thay băng mới: cài đặt âm thanh, thẻ độ mòn

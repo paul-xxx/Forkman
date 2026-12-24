@@ -240,3 +240,4 @@ theme_visualizer|Visualiseur
 theme_player|Lecteur
 theme_accent|Couleur d’accent
 theme_accent_desc|Boutons, onglets et morceau en cours
+shake_phone_desc|Une petite secousse ralentit la bande, une forte la froisse. Seulement lecteur ouvert et musique en cours, pas en Direct. Le passage reste abîmé pour ce morceau jusqu’à une nouvelle cassette : réglages du son, carte de l’usure

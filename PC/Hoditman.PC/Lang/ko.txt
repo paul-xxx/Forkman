@@ -238,3 +238,4 @@ theme_visualizer|비주얼라이저
 theme_player|플레이어
 theme_accent|강조 색상
 theme_accent_desc|버튼, 탭, 재생 중인 곡
+shake_phone_desc|살짝 흔들면 테이프가 느려지고, 세게 흔들면 테이프가 씹힙니다. 플레이어가 열려 있고 재생 중일 때만, Direct에서는 동작하지 않습니다. 손상된 곳은 새 테이프로 바꿀 때까지 그 곡에 남습니다: 사운드 설정의 마모 카드

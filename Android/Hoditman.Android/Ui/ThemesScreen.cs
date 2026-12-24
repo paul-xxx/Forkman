@@ -50,7 +50,7 @@ public sealed class ThemesScreen : PageScreen
         _visualizer = Skin.Column();
         Cards.AddView(_visualizer, Skin.Lp(-1, -2));
         _visualizer.AddView(Skin.CardText(Tr.S(Resource.String.cassette_maker_desc)), Skin.Lp(-1, -2));
-        AddMaker(host, CassetteMaker.Suka, "SUKA", CassetteKind.Chf, CassetteKind.Ahf, CassetteKind.UcxS, CassetteKind.Metal);
+        AddMaker(host, CassetteMaker.Sony, "SONY", CassetteKind.Chf, CassetteKind.Ahf, CassetteKind.UcxS, CassetteKind.Metal);
         AddMaker(host, CassetteMaker.Basf, "BASF", CassetteKind.BasfSuper, CassetteKind.BasfChrome, CassetteKind.BasfReference, CassetteKind.BasfMetal);
         _open = new ToggleSwitch(host);
         _open.Toggled += on => { Hub.Settings.StartOnCassette = on; Hub.SaveSession(); };

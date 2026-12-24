@@ -238,3 +238,4 @@ theme_visualizer|ビジュアライザー
 theme_player|プレーヤー
 theme_accent|アクセントカラー
 theme_accent_desc|ボタン、タブ、再生中の曲
+shake_phone_desc|軽く振るとテープが遅れ、強く振るとテープが巻き込まれます。プレーヤーを開いて再生中のときだけ、Direct では無効です。傷んだ箇所は、新しいテープに替えるまでその曲に残ります：サウンド設定の摩耗カード

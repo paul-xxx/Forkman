@@ -240,3 +240,4 @@ theme_visualizer|Görselleştirici
 theme_player|Oynatıcı
 theme_accent|Vurgu rengi
 theme_accent_desc|Düğmeler, sekmeler ve çalan şarkı
+shake_phone_desc|Hafif sallayınca bant yavaşlar, sert sallayınca buruşur. Yalnızca oynatıcı açıkken ve müzik çalarken, Direct modunda değil. Hasarlı yer, yeni kaset takana kadar o şarkıda kalır: ses ayarları, aşınma kartı

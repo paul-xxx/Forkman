@@ -238,3 +238,4 @@ theme_visualizer|Visualisator
 theme_player|Pemutar
 theme_accent|Warna aksen
 theme_accent_desc|Tombol, tab, dan lagu yang diputar
+shake_phone_desc|Goyangan pelan memperlambat pita, goyangan keras membuatnya kusut. Hanya saat pemutar terbuka dan memutar musik, tidak di Direct. Bagian kusut tetap ada di lagu itu sampai pita diganti: pengaturan suara, kartu keausan

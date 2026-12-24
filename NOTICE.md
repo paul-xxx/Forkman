@@ -78,9 +78,10 @@ description and a link in the catalog, and the author next to the chosen profile
 `assets/cassette/` and `assets/ui/` hold the graphics the player draws (cassette shells, reel
 frames, transport icons, the application icon). Most of them come from the same
 reference material and carry the same status as the data files above: not licensed to this
-project, not covered by the MIT licence, removed on request. The cassette shells are the
-original pictures with the maker's name replaced by "SUKA"; that makes them modified copies,
-not new artwork. The application mark and the "no cover" picture were drawn for this project.
+project, not covered by the MIT licence, removed on request. The nine SONY cassette shells are the
+original pictures, unchanged. The four BASF ones reuse one of those shells with a label drawn by
+`tools/cassettes/basf.py`. SONY and BASF are trademarks of their owners; neither company is
+connected with this project. The application mark and the "no cover" picture were drawn for this project.
 
 ## 5. Third-party components
 

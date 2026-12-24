@@ -238,3 +238,4 @@ theme_visualizer|可视化
 theme_player|播放器
 theme_accent|强调色
 theme_accent_desc|按钮、标签页和正在播放的歌曲
+shake_phone_desc|轻轻一晃，磁带会慢一下；用力摇，磁带会被卷带。仅在播放器打开且正在播放时有效，Direct 模式下无效。受损处会一直留在这首歌里，直到换上新磁带：声音设置中的磨损卡片

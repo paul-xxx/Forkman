@@ -240,3 +240,4 @@ theme_visualizer|Visualizer
 theme_player|Player
 theme_accent|Akzentfarbe
 theme_accent_desc|Tasten, Tabs und der laufende Titel
+shake_phone_desc|Leicht geschüttelt bremst das Band, kräftig geschüttelt wird es zerknittert. Nur bei offenem Player und laufender Musik, nicht in Direct. Die Stelle bleibt in diesem Titel, bis eine neue Kassette eingelegt wird: Klangeinstellungen, Bereich mit der Abnutzung

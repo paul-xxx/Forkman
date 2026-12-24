@@ -240,3 +240,4 @@ theme_visualizer|Visualizzatore
 theme_player|Lettore
 theme_accent|Colore d’accento
 theme_accent_desc|Pulsanti, schede e brano in riproduzione
+shake_phone_desc|Una scossa leggera rallenta il nastro, una forte lo rovina. Solo con il lettore aperto e in riproduzione, non in Direct. Il punto resta rovinato in quel brano finché non metti un nastro nuovo: impostazioni audio, scheda dell’usura

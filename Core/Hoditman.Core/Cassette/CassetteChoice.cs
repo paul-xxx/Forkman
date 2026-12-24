@@ -10,7 +10,7 @@ public enum CassetteKind
 }
 
 /// <summary>Чьи кассеты показывать. Какую именно из серии — решает качество файла.</summary>
-public enum CassetteMaker { Suka, Basf }
+public enum CassetteMaker { Sony, Basf }
 
 /// <summary>Кодек из медиатеки Sony (порядок как в com.sony.songpal.localplayer.mediadb.provider.MediaFile$Codec).</summary>
 public enum Codec
@@ -29,7 +29,7 @@ public readonly record struct CassetteDecision(CassetteKind Kind, string Reason,
 public static class CassetteChoice
 {
     /// <summary>Выбранная серия кассет (настройка, одна на весь плеер).</summary>
-    public static CassetteMaker Maker { get; set; } = CassetteMaker.Suka;
+    public static CassetteMaker Maker { get; set; } = CassetteMaker.Sony;
 
     /// <summary>Та же ступень качества, но в выбранной серии.</summary>
     public static CassetteKind Dress(CassetteKind kind) => Dress(kind, Maker);

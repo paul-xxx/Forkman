@@ -240,3 +240,4 @@ theme_visualizer|Visualizador
 theme_player|Player
 theme_accent|Cor de destaque
 theme_accent_desc|Botões, abas e a música que está tocando
+shake_phone_desc|Uma sacudida leve freia a fita, uma forte a amassa. Só com o player aberto e tocando, não em Direct. O trecho fica assim nessa música até colocar uma fita nova: ajustes de som, cartão de desgaste

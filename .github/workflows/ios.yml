@@ -1,0 +1,73 @@
+name: ios
+
+# Сборка для iPhone: только из ветки ios или кнопкой. Релизов не делает — .ipa лежит в Artifacts прогона.
+# Файл без подписи: на телефон ставится через Sideloadly / AltStore со своим Apple ID.
+on:
+  push:
+    branches: [ios]
+  workflow_dispatch:
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+  VERSION: '0.6.0'
+
+jobs:
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: allow nuget.org
+        run: dotnet nuget add source https://api.nuget.org/v3/index.json -n nuget.org --configfile NuGet.config
+
+      - name: newest Xcode 26 and the iOS workload
+        working-directory: iOS
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -n 1)"
+          xcodebuild -version
+          dotnet workload install ios
+          dotnet workload list
+
+      - name: build for iPhone (unsigned)
+        working-directory: iOS
+        run: |
+          dotnet build Hoditman.iOS -c Release -r ios-arm64 -p:NuGetAudit=false -p:ValidateXcodeVersion=false \
+            -p:EnableCodeSigning=false -p:ApplicationVersion=${{ github.run_number }} -p:ApplicationDisplayVersion=$VERSION
+          app=$(find Hoditman.iOS/bin/Release -name 'HoditmanPlayer.app' -type d | head -n 1)
+          mkdir -p ../out/Payload
+          cp -R "$app" ../out/Payload/
+          cd ../out && zip -qry "HODITMAN-$VERSION.${{ github.run_number }}-ios-unsigned.ipa" Payload && rm -r Payload && ls -la
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios
+          path: out/*.ipa
+
+      # запускается ли вообще: снимок экрана с симулятора
+      - name: launch in the simulator
+        continue-on-error: true
+        timeout-minutes: 20
+        working-directory: iOS
+        run: |
+          dotnet build Hoditman.iOS -c Debug -r iossimulator-arm64 -p:NuGetAudit=false -p:ValidateXcodeVersion=false
+          app=$(find Hoditman.iOS/bin/Debug -name 'HoditmanPlayer.app' -type d | head -n 1)
+          id=$(xcrun simctl list devices available | grep -m1 'iPhone 17' | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" -b
+          xcrun simctl install "$id" "$app"
+          mkdir -p ../shots
+          (xcrun simctl launch --console "$id" org.hoditman.player > ../shots/console.txt 2>&1 &)
+          sleep 15
+          xcrun simctl io "$id" screenshot ../shots/launch.png
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simulator
+          path: shots/*
+          if-no-files-found: ignore
