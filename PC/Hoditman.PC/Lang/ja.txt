@@ -230,3 +230,11 @@ archive_restore|{0} のテープに戻す（再生 {1} · 切断 {2}）
 archive_forget|アーカイブから削除
 archive_empty|アーカイブは空です
 archive_empty_hint_win|テープの履歴がある曲がここに表示されます：摩耗オン時の再生回数、切断、つなぎ目、古いテープ。曲を右クリックすると古いテープに戻したり削除したりできます
+cassette_maker|カセット
+cassette_maker_desc|シリーズのどのカセットが表示されるかは音質で決まります。テープ効果をオンにすると、音もシリーズごとに変わります
+themes_title|テーマ
+themes_desc|カセットとプレーヤーの色
+theme_visualizer|ビジュアライザー
+theme_player|プレーヤー
+theme_accent|アクセントカラー
+theme_accent_desc|ボタン、タブ、再生中の曲

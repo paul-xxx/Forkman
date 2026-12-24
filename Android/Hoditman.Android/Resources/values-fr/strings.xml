@@ -188,4 +188,12 @@
     <string name="archive_forget" formatted="false">Retirer des archives</string>
     <string name="archive_empty" formatted="false">Les archives sont vides</string>
     <string name="archive_empty_hint" formatted="false">Ici apparaissent les morceaux qui ont une histoire de bande : écoutes avec l’usure activée, cassures, collages et anciennes cassettes. Touchez un morceau pour remettre une ancienne cassette, maintenez pour le retirer</string>
+    <string name="cassette_maker" formatted="false">Cassettes</string>
+    <string name="cassette_maker_desc" formatted="false">La cassette affichée dans la série dépend de la qualité du fichier. Avec l’effet de bande, les séries sonnent aussi différemment</string>
+    <string name="themes_title" formatted="false">Thèmes</string>
+    <string name="themes_desc" formatted="false">Cassettes et couleur du lecteur</string>
+    <string name="theme_visualizer" formatted="false">Visualiseur</string>
+    <string name="theme_player" formatted="false">Lecteur</string>
+    <string name="theme_accent" formatted="false">Couleur d’accent</string>
+    <string name="theme_accent_desc" formatted="false">Boutons, onglets et morceau en cours</string>
 </resources>

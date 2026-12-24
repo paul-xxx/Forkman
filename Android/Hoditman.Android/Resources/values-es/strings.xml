@@ -188,4 +188,12 @@
     <string name="archive_forget" formatted="false">Quitar del archivo</string>
     <string name="archive_empty" formatted="false">El archivo está vacío</string>
     <string name="archive_empty_hint" formatted="false">Aquí aparecen las canciones con historia de cinta: escuchas con el desgaste activado, roturas, empalmes y cintas viejas. Toca una canción para recuperar una cinta vieja, mantén pulsado para quitarla</string>
+    <string name="cassette_maker" formatted="false">Casetes</string>
+    <string name="cassette_maker_desc" formatted="false">Qué casete de la serie se muestra depende de la calidad del archivo. Con el efecto de cinta, las series también suenan distinto</string>
+    <string name="themes_title" formatted="false">Temas</string>
+    <string name="themes_desc" formatted="false">Casetes y color del reproductor</string>
+    <string name="theme_visualizer" formatted="false">Visualizador</string>
+    <string name="theme_player" formatted="false">Reproductor</string>
+    <string name="theme_accent" formatted="false">Color de acento</string>
+    <string name="theme_accent_desc" formatted="false">Botones, pestañas y la canción que suena</string>
 </resources>

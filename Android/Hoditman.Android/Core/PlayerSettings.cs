@@ -35,6 +35,12 @@ public sealed class PlayerSettings
     /// <summary>Эксперимент: катушку можно придержать пальцем, плёнка от этого может порваться.</summary>
     public bool ReelTouch { get; set; }
 
+    /// <summary>Чьи кассеты показывать; какую из серии — решает качество файла.</summary>
+    public Hoditman.Core.Cassette.CassetteMaker CassetteMaker { get; set; }
+
+    /// <summary>Цвет акцента: ключ из <see cref="Hoditman.Core.Library.AccentTheme"/>.</summary>
+    public string Accent { get; set; } = "gold";
+
     /// <summary>Показывать уведомление с управлением (иначе плеер живёт без foreground-сервиса).</summary>
     public bool Notification { get; set; } = true;
 

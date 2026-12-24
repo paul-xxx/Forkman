@@ -719,10 +719,10 @@ public sealed class PlayerScreen
         jolt.Start();
     }
 
-    private void UpdateCassette()
+    public void UpdateCassette()
     {
         var track = _hub.Current;
-        _cassette.Kind = track?.Cassette ?? CassetteKind.Chf;
+        _cassette.Kind = CassetteChoice.Dress(track?.Cassette ?? CassetteKind.Chf);
         _cassette.TitleText = _title.Text ?? "";
         _cassette.ArtistText = _artist.Text ?? "";
         _cassette.PlayState = _hub.IsPlaying ? PlayState.Playing : PlayState.Paused;

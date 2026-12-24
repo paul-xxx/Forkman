@@ -194,7 +194,7 @@ public sealed class ResponseView : View
     private readonly Paint _faint = Skin.Stroke(unchecked((int)0x1AFFFFFF), 1f);
     private readonly Paint _zero = Skin.Stroke(unchecked((int)0x4DFFFFFF), 1f);
     private readonly Paint _line = Skin.Stroke(Skin.Accent, 2f);
-    private readonly Paint _fill = Skin.Fill(unchecked((int)0x2EC0A565));
+    private readonly Paint _fill = Skin.Fill(Skin.AccentA(0x2E));
     private double[] _values = Array.Empty<double>();
 
     public ResponseView(Context context) : base(context) => _line.StrokeJoin = Paint.Join.Round;

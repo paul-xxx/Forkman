@@ -188,4 +188,12 @@
     <string name="archive_forget" formatted="false">Arşivden kaldır</string>
     <string name="archive_empty" formatted="false">Arşiv boş</string>
     <string name="archive_empty_hint" formatted="false">Bant geçmişi olan şarkılar burada görünür: aşınma açıkken dinlemeler, kopmalar, yapıştırmalar ve eski kasetler. Eski bir kaseti geri getirmek için şarkıya dokunun, kaldırmak için basılı tutun</string>
+    <string name="cassette_maker" formatted="false">Kasetler</string>
+    <string name="cassette_maker_desc" formatted="false">Serideki hangi kasetin görüneceği dosya kalitesine bağlıdır. Bant efekti açıkken seriler farklı da duyulur</string>
+    <string name="themes_title" formatted="false">Temalar</string>
+    <string name="themes_desc" formatted="false">Kasetler ve oynatıcı rengi</string>
+    <string name="theme_visualizer" formatted="false">Görselleştirici</string>
+    <string name="theme_player" formatted="false">Oynatıcı</string>
+    <string name="theme_accent" formatted="false">Vurgu rengi</string>
+    <string name="theme_accent_desc" formatted="false">Düğmeler, sekmeler ve çalan şarkı</string>
 </resources>

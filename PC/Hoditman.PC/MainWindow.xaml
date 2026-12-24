@@ -46,7 +46,7 @@
                                 <Setter TargetName="bd" Property="Background" Value="#33FFFFFF" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="#4DC0A565" />
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource Accent4D}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -54,64 +54,6 @@
             </Setter>
         </Style>
 
-        <!-- вкладки библиотеки: серый текст, у выбранной — белый и золотая черта, которая «вырастает» -->
-        <Style x:Key="TabButton" TargetType="RadioButton">
-            <Setter Property="Foreground" Value="#80FFFFFF" />
-            <Setter Property="FontSize" Value="14.5" />
-            <Setter Property="Margin" Value="0,0,22,0" />
-            <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Focusable" Value="False" />
-            <Setter Property="GroupName" Value="LibraryTabs" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="RadioButton">
-                        <Grid Background="Transparent">
-                            <StackPanel>
-                                <ContentPresenter Margin="0,10,0,8" HorizontalAlignment="Center" />
-                                <Border x:Name="Line" Height="2" CornerRadius="1" Background="{StaticResource Accent}"
-                                        Opacity="0" RenderTransformOrigin="0.5,0.5">
-                                    <Border.RenderTransform>
-                                        <ScaleTransform x:Name="LineScale" ScaleX="0.2" />
-                                    </Border.RenderTransform>
-                                </Border>
-                            </StackPanel>
-                        </Grid>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Foreground" Value="#CCFFFFFF" />
-                            </Trigger>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter Property="Foreground" Value="#FFFFFFFF" />
-                                <Trigger.EnterActions>
-                                    <BeginStoryboard>
-                                        <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetName="Line" Storyboard.TargetProperty="Opacity"
-                                                             To="1" Duration="0:0:0.2" />
-                                            <DoubleAnimation Storyboard.TargetName="LineScale" Storyboard.TargetProperty="ScaleX"
-                                                             To="1" Duration="0:0:0.28">
-                                                <DoubleAnimation.EasingFunction>
-                                                    <CubicEase EasingMode="EaseOut" />
-                                                </DoubleAnimation.EasingFunction>
-                                            </DoubleAnimation>
-                                        </Storyboard>
-                                    </BeginStoryboard>
-                                </Trigger.EnterActions>
-                                <Trigger.ExitActions>
-                                    <BeginStoryboard>
-                                        <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetName="Line" Storyboard.TargetProperty="Opacity"
-                                                             To="0" Duration="0:0:0.15" />
-                                            <DoubleAnimation Storyboard.TargetName="LineScale" Storyboard.TargetProperty="ScaleX"
-                                                             To="0.2" Duration="0:0:0.15" />
-                                        </Storyboard>
-                                    </BeginStoryboard>
-                                </Trigger.ExitActions>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
 
         <!-- прозрачные списки: строки без фона, мягкая подсветка при наведении -->
         <Style x:Key="GlassList" TargetType="ListBox">
@@ -181,7 +123,7 @@
             </Grid>
             <DataTemplate.Triggers>
                 <DataTrigger Binding="{Binding IsCurrent}" Value="True">
-                    <Setter TargetName="T" Property="Foreground" Value="{StaticResource Accent}" />
+                    <Setter TargetName="T" Property="Foreground" Value="{DynamicResource Accent}" />
                     <Setter TargetName="Bars" Property="Visibility" Value="Visible" />
                 </DataTrigger>
             </DataTemplate.Triggers>
@@ -424,7 +366,7 @@
                 <Border x:Name="MiniPlayer" Grid.Row="3" Background="#F2161616" BorderBrush="#1FFFFFFF"
                         BorderThickness="0,1,0,0" Cursor="Hand" MouseLeftButtonUp="MiniPlayer_Click" Visibility="Collapsed">
                     <Grid>
-                        <Rectangle Height="2" Fill="{StaticResource Accent}" VerticalAlignment="Top" HorizontalAlignment="Stretch"
+                        <Rectangle Height="2" Fill="{DynamicResource Accent}" VerticalAlignment="Top" HorizontalAlignment="Stretch"
                                    RenderTransformOrigin="0,0.5">
                             <Rectangle.RenderTransform>
                                 <ScaleTransform x:Name="MiniProgress" ScaleX="0" />
@@ -572,7 +514,7 @@
                             </Border>
 
                             <StackPanel x:Name="FormatRow" Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,24,0,0">
-                                <TextBlock x:Name="FormatLine" Text="" FontSize="13" Foreground="{StaticResource Accent}"
+                                <TextBlock x:Name="FormatLine" Text="" FontSize="13" Foreground="{DynamicResource Accent}"
                                            VerticalAlignment="Center" />
                                 <Image x:Name="HrBadge" Source="assets/ui/hr_mark.png" Width="24" Height="14" Margin="7,1,0,0"
                                        VerticalAlignment="Center" Visibility="Collapsed" />
@@ -605,7 +547,7 @@
                                                     HorizontalAlignment="Center"
                                                     IsMoveToPointEnabled="True" ValueChanged="VolumeSlider_ValueChanged" />
                                             <TextBlock x:Name="VolumeText" Grid.Row="0" Text="95" FontSize="11.5"
-                                                       Foreground="{StaticResource Accent}" HorizontalAlignment="Center"
+                                                       Foreground="{DynamicResource Accent}" HorizontalAlignment="Center"
                                                        VerticalAlignment="Bottom" Margin="0,0,0,2" Opacity="0" />
                                             <Button x:Name="VolumeButton" Grid.Row="1" Style="{StaticResource IconButton}" Width="42" Height="42"
                                                     Click="VolumeButton_Click" ToolTip="{local:Tr volume_tip}">
@@ -720,10 +662,10 @@
 
         <!-- подсказка при перетаскивании файла на окно -->
         <Border x:Name="DropHint" Background="#CC000000" Visibility="Collapsed" IsHitTestVisible="False">
-            <Border BorderBrush="#FFC0A565" BorderThickness="2" CornerRadius="6" Margin="24">
+            <Border BorderBrush="{DynamicResource Accent}" BorderThickness="2" CornerRadius="6" Margin="24">
                 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
                     <TextBlock Text="{local:Tr drop_title}" FontSize="20" FontWeight="Medium"
-                               Foreground="#FFC0A565" HorizontalAlignment="Center" />
+                               Foreground="{DynamicResource Accent}" HorizontalAlignment="Center" />
                     <TextBlock Text="{local:Tr drop_hint}" FontSize="13"
                                Foreground="#99FFFFFF" Margin="0,8,0,0" HorizontalAlignment="Center" />
                 </StackPanel>

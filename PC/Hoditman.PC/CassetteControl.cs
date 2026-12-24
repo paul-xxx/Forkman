@@ -205,8 +205,9 @@ public sealed class CassetteControl : FrameworkElement
         string upper = string.IsNullOrWhiteSpace(text) ? CassetteLayout.UnknownTitle : text.ToUpperInvariant();
         double available = model.Frame.Height;
 
+        var ink = new SolidColorBrush(Color.FromRgb((byte)(model.Color >> 16), (byte)(model.Color >> 8), (byte)model.Color));
         var formatted = new FormattedText(upper, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
-            _typeface, model.TextSize, new SolidColorBrush(Color.FromRgb(20, 20, 20)), 1.0);
+            _typeface, model.TextSize, ink, 1.0);
 
         if (formatted.Width > available)
         {
@@ -214,7 +215,7 @@ public sealed class CassetteControl : FrameworkElement
             {
                 upper = upper[..^1];
                 formatted = new FormattedText(upper + "…", CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
-                    _typeface, model.TextSize, new SolidColorBrush(Color.FromRgb(20, 20, 20)), 1.0);
+                    _typeface, model.TextSize, ink, 1.0);
                 if (formatted.Width <= available) break;
             }
         }

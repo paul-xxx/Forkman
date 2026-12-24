@@ -159,6 +159,11 @@ public sealed class TapeEmulator
         CassetteKind.Ucx => 0.55,
         CassetteKind.UcxS => 0.46,
         CassetteKind.Metal => 0.32,
+        // BASF — хром: шипит меньше обычной ленты той же ступени
+        CassetteKind.BasfSuper => 0.80,
+        CassetteKind.BasfChrome => 0.62,
+        CassetteKind.BasfReference => 0.42,
+        CassetteKind.BasfMetal => 0.27,
         _ => 0.22
     };
 
@@ -167,7 +172,7 @@ public sealed class TapeEmulator
     {
         get
         {
-            double wear = _on ? Math.Clamp(Amount * (ByCassette ? Grade(Cassette) : 1), 0, 1) : 0;
+            double wear = _on ? Math.Clamp(Amount * (ByCassette ? Grade(CassetteChoice.Dress(Cassette)) : 1), 0, 1) : 0;
             if (Mono) wear = Math.Max(0.45, wear);
             return Aged ? wear + (1 - wear) * Worn(Plays) : wear;
         }

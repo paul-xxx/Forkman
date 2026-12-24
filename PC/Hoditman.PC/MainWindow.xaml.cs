@@ -118,6 +118,8 @@ public partial class MainWindow : Window
         StartupTrace.Mark("данные прошивки (Vinyl CSV + модель HFX)");
         _engine.Ended += (_, _) => Dispatcher.InvokeAsync(OnTrackEnded);
         _engine.Wear.ScarsEnabled = Settings.ShakeChews || Settings.ReelTouch;
+        CassetteChoice.Maker = Settings.CassetteMaker;
+        App.SetAccent(Settings.Accent);
         _engine.Advanced += deck => Dispatcher.InvokeAsync(() => OnAdvanced(deck));
         _engine.SetJoin(Settings.Join, Settings.CrossfadeSeconds);
         LevelBars.Source = () => _engine.Levels;
@@ -187,6 +189,12 @@ public partial class MainWindow : Window
     {
         _engine.Wear.ScarsEnabled = Settings.ShakeChews || Settings.ReelTouch;
         if (!Settings.ReelTouch) _engine.Chain.Chew.Hold(0);
+        if (CassetteChoice.Maker != Settings.CassetteMaker)
+        {
+            CassetteChoice.Maker = Settings.CassetteMaker;
+            Cassette.Kind = CassetteChoice.Dress(_cassetteKind);
+            _engine.ApplySettings();
+        }
         _engine.SetOutput(Settings.OutputMode, Settings.OutputDevice);
         _engine.SetJoin(Settings.Join, Settings.CrossfadeSeconds);
         SaveSession();
@@ -1645,9 +1653,12 @@ public partial class MainWindow : Window
         }
     }
 
+    private CassetteKind _cassetteKind = CassetteKind.Chf;      // по качеству файла, до выбора серии
+
     private void UpdateCassette(CassetteKind kind)
     {
-        Cassette.Kind = kind;
+        _cassetteKind = kind;
+        Cassette.Kind = CassetteChoice.Dress(kind);
         Cassette.TitleText = TrackTitle.Text;
         Cassette.ArtistText = TrackArtist.Text;
     }

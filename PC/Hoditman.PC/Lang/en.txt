@@ -232,3 +232,11 @@ archive_restore|Bring back the tape from {0} (played {1} · snapped {2})
 archive_forget|Remove from archive
 archive_empty|The archive is empty
 archive_empty_hint_win|Songs with a tape history show up here: plays while Track wear is on, snaps, splices and old tapes. Right-click a song to bring back an old tape or remove it
+cassette_maker|Cassettes
+cassette_maker_desc|Which one from the series is shown depends on the file quality. With “Worn tape” on, the series sounds different too
+themes_title|Themes
+themes_desc|Cassettes and player colour
+theme_visualizer|Visualizer
+theme_player|Player
+theme_accent|Accent colour
+theme_accent_desc|Buttons, tabs and the song that is playing

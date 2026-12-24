@@ -289,6 +289,7 @@ public sealed class CassetteView : View
         string upper = string.IsNullOrWhiteSpace(text) ? CassetteLayout.UnknownTitle : text.ToUpperInvariant();
         float available = model.Frame.Height;
         _textPaint.TextSize = model.TextSize;
+        _textPaint.Color = new Color(unchecked((int)model.Color));
 
         string shown = upper;
         if (_textPaint.MeasureText(shown) > available)

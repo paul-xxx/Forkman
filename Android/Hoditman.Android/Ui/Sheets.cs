@@ -548,7 +548,7 @@ public sealed class SoundScreen : PageScreen
         rxtRow.AddView(chevron, chevLp);
         rxt.AddView(rxtRow);
         rxt.Background = Skin.Pressable(Skin.Round(Skin.CardBg, 14, 1, Skin.CardBorder),
-                                        Skin.Round(unchecked((int)0x1FFFFFFF), 14, 1, unchecked((int)0x66C0A565)));
+                                        Skin.Round(unchecked((int)0x1FFFFFFF), 14, 1, Skin.AccentA(0x66)));
         rxt.Clickable = true;
         rxt.Click += (_, _) => _rxtPanel!.Show();
 
@@ -940,8 +940,8 @@ public sealed class SoundScreen : PageScreen
             buttons.AddView(cancel, Skin.Lp(0, -1, 1f));
             var apply = Skin.Label(Tr.S(Resource.String.apply), 14, Skin.Accent, Skin.Medium);
             apply.Gravity = GravityFlags.Center;
-            apply.Background = Skin.Pressable(new ColorDrawable(new Color(unchecked((int)0x1AC0A565))),
-                                              new ColorDrawable(new Color(unchecked((int)0x4DC0A565))));
+            apply.Background = Skin.Pressable(new ColorDrawable(new Color(Skin.AccentA(0x1A))),
+                                              new ColorDrawable(new Color(Skin.AccentA(0x4D))));
             apply.Clickable = true;
             apply.Click += (_, _) => Close();
             buttons.AddView(apply, Skin.Lp(0, -1, 1f));
@@ -1014,7 +1014,7 @@ public sealed class SoundScreen : PageScreen
 /// <summary>Настройки — перенос SettingsWindow.xaml (то, что имеет смысл на телефоне): разделы и карточки.</summary>
 public sealed class SettingsScreen : PageScreen
 {
-    private readonly ToggleSwitch _resume, _autoPlay, _cassette, _tags, _albums, _shake, _reels;
+    private readonly ToggleSwitch _resume, _autoPlay, _tags, _albums, _shake, _reels;
     private readonly DarkCombo _join;
     private readonly TextView _joinHint, _crossfadeText;
     private readonly TrackSlider _crossfade;
@@ -1030,6 +1030,7 @@ public sealed class SettingsScreen : PageScreen
     public event Action<string>? LanguageChanged;
     private readonly TextView _visibleInfo;
     private readonly DarkCombo _language;
+    public event Action? ThemesRequested;
 
     public SettingsScreen(Activity host) : base(host, Tr.S(Resource.String.settings_title))
     {
@@ -1071,9 +1072,12 @@ public sealed class SettingsScreen : PageScreen
         output.AddView(_output, Top(6));
 
         Cards.AddView(Skin.Section(Tr.S(Resource.String.sec_screen)));
-        _cassette = new ToggleSwitch(host);
-        _cassette.Toggled += on => { Hub.Settings.StartOnCassette = on; Hub.SaveSession(); };
-        AddCard().AddView(TitleRow(Tr.S(Resource.String.open_cassette), Tr.S(Resource.String.open_cassette_desc), _cassette));
+        var themes = AddCard();
+        themes.AddView(TitleRow(Tr.S(Resource.String.themes_title), Tr.S(Resource.String.themes_desc),
+                                new IconView(host, Icon.Chevron, unchecked((int)0x66FFFFFF))));
+        themes.Background = Skin.Pressable(Skin.Round(Skin.CardBg, 14, 1, Skin.CardBorder), Skin.Round(unchecked((int)0x1FFFFFFF), 14, 1, Skin.AccentA(0x66)));
+        themes.Clickable = true;
+        themes.Click += (_, _) => ThemesRequested?.Invoke();
 
         Cards.AddView(Skin.Section(Tr.S(Resource.String.sec_library)));
         _tags = new ToggleSwitch(host);
@@ -1091,7 +1095,7 @@ public sealed class SettingsScreen : PageScreen
         visibleRow.AddView(new IconView(host, Icon.Chevron, unchecked((int)0x66FFFFFF)), Skin.Lp(Skin.Dp(16), Skin.Dp(16)));
         visible.AddView(visibleRow);
         visible.Background = Skin.Pressable(Skin.Round(Skin.CardBg, 14, 1, Skin.CardBorder),
-                                            Skin.Round(unchecked((int)0x1FFFFFFF), 14, 1, unchecked((int)0x66C0A565)));
+                                            Skin.Round(unchecked((int)0x1FFFFFFF), 14, 1, Skin.AccentA(0x66)));
         visible.Clickable = true;
         visible.Click += (_, _) => FoldersRequested?.Invoke();
 
@@ -1177,7 +1181,6 @@ public sealed class SettingsScreen : PageScreen
         _language.SetItems(names, current < 0 ? 0 : current + 1);
         _resume.Checked = s.ResumePosition;
         _autoPlay.Checked = s.AutoPlay;
-        _cassette.Checked = s.StartOnCassette;
         _shake.Checked = s.ShakeChews;
         _reels.Checked = s.ReelTouch;
         _tags.Checked = s.ScanTags;

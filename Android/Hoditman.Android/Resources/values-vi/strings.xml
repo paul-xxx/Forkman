@@ -186,4 +186,12 @@
     <string name="archive_forget" formatted="false">Xóa khỏi lưu trữ</string>
     <string name="archive_empty" formatted="false">Lưu trữ trống</string>
     <string name="archive_empty_hint" formatted="false">Các bài có lịch sử băng sẽ hiện ở đây: lượt nghe khi bật độ mòn, lần đứt, chỗ nối và băng cũ. Chạm vào bài để lấy lại băng cũ, nhấn giữ để xóa</string>
+    <string name="cassette_maker" formatted="false">Băng cassette</string>
+    <string name="cassette_maker_desc" formatted="false">Cuộn nào trong bộ được hiển thị tùy vào chất lượng tệp. Khi bật hiệu ứng băng, mỗi bộ cũng có âm thanh khác nhau</string>
+    <string name="themes_title" formatted="false">Chủ đề</string>
+    <string name="themes_desc" formatted="false">Băng cassette và màu trình phát</string>
+    <string name="theme_visualizer" formatted="false">Trình hiển thị</string>
+    <string name="theme_player" formatted="false">Trình phát</string>
+    <string name="theme_accent" formatted="false">Màu nhấn</string>
+    <string name="theme_accent_desc" formatted="false">Nút, thẻ và bài đang phát</string>
 </resources>

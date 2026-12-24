@@ -230,3 +230,11 @@ archive_restore|Lấy lại băng từ {0} (đã nghe {1} · đứt {2})
 archive_forget|Xóa khỏi lưu trữ
 archive_empty|Lưu trữ trống
 archive_empty_hint_win|Các bài có lịch sử băng sẽ hiện ở đây: lượt nghe khi bật độ mòn, lần đứt, chỗ nối và băng cũ. Nhấp chuột phải vào bài để lấy lại băng cũ hoặc xóa nó
+cassette_maker|Băng cassette
+cassette_maker_desc|Cuộn nào trong bộ được hiển thị tùy vào chất lượng tệp. Khi bật hiệu ứng băng, mỗi bộ cũng có âm thanh khác nhau
+themes_title|Chủ đề
+themes_desc|Băng cassette và màu trình phát
+theme_visualizer|Trình hiển thị
+theme_player|Trình phát
+theme_accent|Màu nhấn
+theme_accent_desc|Nút, thẻ và bài đang phát

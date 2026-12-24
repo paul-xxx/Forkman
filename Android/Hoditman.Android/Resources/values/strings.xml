@@ -188,4 +188,12 @@
     <string name="archive_forget" formatted="false">Remove from archive</string>
     <string name="archive_empty" formatted="false">The archive is empty</string>
     <string name="archive_empty_hint" formatted="false">Songs with a tape history show up here: plays while Track wear is on, snaps, splices and old tapes. Tap a song to bring back an old tape, press and hold to remove it</string>
+    <string name="cassette_maker" formatted="false">Cassettes</string>
+    <string name="cassette_maker_desc" formatted="false">Which one from the series is shown depends on the file quality. With “Worn tape” on, the series sounds different too</string>
+    <string name="themes_title" formatted="false">Themes</string>
+    <string name="themes_desc" formatted="false">Cassettes and player colour</string>
+    <string name="theme_visualizer" formatted="false">Visualizer</string>
+    <string name="theme_player" formatted="false">Player</string>
+    <string name="theme_accent" formatted="false">Accent colour</string>
+    <string name="theme_accent_desc" formatted="false">Buttons, tabs and the song that is playing</string>
 </resources>

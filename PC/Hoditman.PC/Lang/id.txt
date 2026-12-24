@@ -230,3 +230,11 @@ archive_restore|Kembalikan pita dari {0} (diputar {1} · putus {2})
 archive_forget|Hapus dari arsip
 archive_empty|Arsip kosong
 archive_empty_hint_win|Lagu dengan riwayat pita muncul di sini: pemutaran saat keausan aktif, putus, sambungan, dan pita lama. Klik kanan lagu untuk mengembalikan pita lama atau menghapusnya
+cassette_maker|Kaset
+cassette_maker_desc|Kaset mana dari seri yang tampil bergantung pada kualitas file. Dengan efek pita aktif, tiap seri juga terdengar berbeda
+themes_title|Tema
+themes_desc|Kaset dan warna pemutar
+theme_visualizer|Visualisator
+theme_player|Pemutar
+theme_accent|Warna aksen
+theme_accent_desc|Tombol, tab, dan lagu yang diputar

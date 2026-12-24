@@ -197,7 +197,7 @@ public sealed class ToggleSwitch : View
 /// </summary>
 public sealed class EqSlider : View
 {
-    private readonly Paint _low = Skin.Fill(unchecked((int)0x8CC0A565));
+    private readonly Paint _low = Skin.Fill(Skin.AccentA(0x8C));
     private readonly Paint _high = Skin.Fill(unchecked((int)0x26FFFFFF));
     private readonly Paint _knob = Skin.Fill(unchecked((int)0xFFFFFFFF));
     private readonly Paint _shadow = Skin.Fill(unchecked((int)0x40000000));
@@ -314,7 +314,7 @@ public sealed class EqCurve : View
         fill.LineTo(pts[0].X, h / 2);
         fill.Close();
         _fill.SetShader(new LinearGradient(0, 0, 0, h,
-            new Color(unchecked((int)0x5AC0A565)), new Color(unchecked((int)0x0AC0A565)), Shader.TileMode.Clamp));
+            new Color(Skin.AccentA(0x5A)), new Color(Skin.AccentA(0x0A)), Shader.TileMode.Clamp));
         canvas.DrawPath(fill, _fill);
         canvas.DrawPath(line, _line);
         foreach (var p in pts)
@@ -339,7 +339,7 @@ public sealed class DarkCombo : LinearLayout
         Orientation = Orientation.Horizontal;
         SetGravity(GravityFlags.CenterVertical);
         Background = Skin.Pressable(Skin.Round(unchecked((int)0x1AFFFFFF), 8, 1, unchecked((int)0x26FFFFFF)),
-                                    Skin.Round(unchecked((int)0x29FFFFFF), 8, 1, unchecked((int)0x99C0A565)));
+                                    Skin.Round(unchecked((int)0x29FFFFFF), 8, 1, Skin.AccentA(0x99)));
         SetPadding(Skin.Dp(12), 0, Skin.Dp(10), 0);
         _text = Skin.Label("", 13, Skin.Text);
         _text.SetSingleLine(true);

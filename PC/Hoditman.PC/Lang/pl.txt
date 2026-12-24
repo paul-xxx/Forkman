@@ -236,3 +236,11 @@ archive_restore|Przywróć kasetę z {0} (odsłuchano {1} · zerwań {2})
 archive_forget|Usuń z archiwum
 archive_empty|Archiwum jest puste
 archive_empty_hint_win|Tu pojawią się utwory z historią taśmy: odsłuchy z włączonym zużyciem, zerwania, sklejenia i stare kasety. Prawym przyciskiem przywrócisz starą kasetę albo usuniesz utwór
+cassette_maker|Kasety
+cassette_maker_desc|To, która kaseta z serii się pojawi, zależy od jakości pliku. Z efektem taśmy serie także brzmią inaczej
+themes_title|Motywy
+themes_desc|Kasety i kolor odtwarzacza
+theme_visualizer|Wizualizator
+theme_player|Odtwarzacz
+theme_accent|Kolor akcentu
+theme_accent_desc|Przyciski, karty i odtwarzany utwór

@@ -232,3 +232,11 @@ archive_restore|Trazer de volta a fita de {0} (ouvida {1} · arrebentou {2})
 archive_forget|Remover do arquivo
 archive_empty|O arquivo está vazio
 archive_empty_hint_win|Aqui aparecem as músicas com histórico de fita: audições com o desgaste ligado, rupturas, emendas e fitas antigas. Com o botão direito você traz de volta uma fita antiga ou remove a música
+cassette_maker|Cassetes
+cassette_maker_desc|Qual cassete da série aparece depende da qualidade do arquivo. Com o efeito de fita, as séries também soam diferentes
+themes_title|Temas
+themes_desc|Cassetes e cor do player
+theme_visualizer|Visualizador
+theme_player|Player
+theme_accent|Cor de destaque
+theme_accent_desc|Botões, abas e a música que está tocando

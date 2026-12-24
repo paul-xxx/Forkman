@@ -61,7 +61,7 @@
                         <StackPanel>
                             <Grid>
                                 <TextBlock Text="Deep Bass" Style="{StaticResource CardTitle}" />
-                                <TextBlock x:Name="BassLabel" Text="" FontSize="14" Foreground="{StaticResource Accent}"
+                                <TextBlock x:Name="BassLabel" Text="" FontSize="14" Foreground="{DynamicResource Accent}"
                                            HorizontalAlignment="Right" VerticalAlignment="Center" />
                             </Grid>
                             <Slider x:Name="BassSlider" Minimum="-10" Maximum="10" TickFrequency="1" IsSnapToTickEnabled="True"
@@ -89,7 +89,7 @@
                             <StackPanel IsEnabled="{Binding IsChecked, ElementName=HfxBox}" Margin="0,12,0,0">
                                 <Grid>
                                     <TextBlock Text="{local:Tr strength}" FontSize="13" Foreground="#CCFFFFFF" />
-                                    <TextBlock x:Name="HfxAmountLabel" Text="" FontSize="13" Foreground="{StaticResource Accent}"
+                                    <TextBlock x:Name="HfxAmountLabel" Text="" FontSize="13" Foreground="{DynamicResource Accent}"
                                                HorizontalAlignment="Right" />
                                 </Grid>
                                 <Slider x:Name="HfxAmount" Minimum="-12" Maximum="12" TickFrequency="1" IsSnapToTickEnabled="True"
@@ -117,7 +117,7 @@
                             <StackPanel IsEnabled="{Binding IsChecked, ElementName=VinylBox}" Margin="0,12,0,0">
                                 <Grid>
                                     <TextBlock Text="{local:Tr amount}" FontSize="13" Foreground="#CCFFFFFF" />
-                                    <TextBlock x:Name="VinylAmountLabel" Text="50 %" FontSize="13" Foreground="{StaticResource Accent}"
+                                    <TextBlock x:Name="VinylAmountLabel" Text="50 %" FontSize="13" Foreground="{DynamicResource Accent}"
                                                HorizontalAlignment="Right" />
                                 </Grid>
                                 <Slider x:Name="VinylAmount" Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True"
@@ -127,7 +127,7 @@
                                            Style="{StaticResource CardText}" FontSize="11" Foreground="#61FFFFFF" />
                                 <Grid Margin="0,12,0,0">
                                     <TextBlock Text="{local:Tr vinyl_clicks}" FontSize="13" Foreground="#CCFFFFFF" />
-                                    <TextBlock x:Name="VinylClicksLabel" FontSize="13" Foreground="{StaticResource Accent}" HorizontalAlignment="Right" />
+                                    <TextBlock x:Name="VinylClicksLabel" FontSize="13" Foreground="{DynamicResource Accent}" HorizontalAlignment="Right" />
                                 </Grid>
                                 <Slider x:Name="VinylClicks" Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True"
                                         Style="{StaticResource TrackSlider}" IsMoveToPointEnabled="True" Margin="0,4,0,0"
@@ -150,7 +150,7 @@
                             <StackPanel IsEnabled="{Binding IsChecked, ElementName=TapeBox}">
                                 <Grid Margin="0,12,0,0">
                                     <TextBlock Text="{local:Tr tape_wear}" FontSize="13" Foreground="#CCFFFFFF" />
-                                    <TextBlock x:Name="TapeWearLabel" FontSize="13" Foreground="{StaticResource Accent}" HorizontalAlignment="Right" />
+                                    <TextBlock x:Name="TapeWearLabel" FontSize="13" Foreground="{DynamicResource Accent}" HorizontalAlignment="Right" />
                                 </Grid>
                                 <Slider x:Name="TapeWear" Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True"
                                         Style="{StaticResource TrackSlider}" IsMoveToPointEnabled="True" Margin="0,4,0,0"
@@ -209,11 +209,11 @@
                                 <CheckBox x:Name="WearBox" Style="{StaticResource Switch}" HorizontalAlignment="Right" Click="Analog_Click" />
                             </Grid>
                             <StackPanel IsEnabled="{Binding IsChecked, ElementName=WearBox}" Margin="0,12,0,0">
-                                <TextBlock x:Name="WearState" FontSize="13" Foreground="{StaticResource Accent}" />
+                                <TextBlock x:Name="WearState" FontSize="13" Foreground="{DynamicResource Accent}" />
                                 <TextBlock Text="{local:Tr track_wear_hint}" Style="{StaticResource CardText}" FontSize="11" Foreground="#61FFFFFF" Margin="0,4,0,0" />
                             </StackPanel>
                             <!-- зажёванные встряской места есть и без счёта прослушиваний -->
-                            <TextBlock x:Name="ScarState" FontSize="13" Foreground="{StaticResource Accent}" Margin="0,8,0,0" Visibility="Collapsed" />
+                            <TextBlock x:Name="ScarState" FontSize="13" Foreground="{DynamicResource Accent}" Margin="0,8,0,0" Visibility="Collapsed" />
                             <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
                                 <Button x:Name="SpliceButton" Content="{local:Tr splice_tape}" Style="{StaticResource CardButton}" Margin="0,0,10,0"
                                         Click="Splice_Click" Visibility="Collapsed" />
@@ -236,7 +236,7 @@
                             <StackPanel IsEnabled="{Binding IsChecked, ElementName=TubeBox}">
                                 <Grid Margin="0,12,0,0">
                                     <TextBlock Text="{local:Tr tube_heat}" FontSize="13" Foreground="#CCFFFFFF" />
-                                    <TextBlock x:Name="TubeHeatLabel" FontSize="13" Foreground="{StaticResource Accent}" HorizontalAlignment="Right" />
+                                    <TextBlock x:Name="TubeHeatLabel" FontSize="13" Foreground="{DynamicResource Accent}" HorizontalAlignment="Right" />
                                 </Grid>
                                 <Slider x:Name="TubeHeat" Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True"
                                         Style="{StaticResource TrackSlider}" IsMoveToPointEnabled="True" Margin="0,4,0,0"
@@ -273,7 +273,7 @@
                                 <TextBlock Text="{local:Tr rxt_title}" Style="{StaticResource CardTitle}" />
                                 <TextBlock Text="{local:Tr rxt_desc}"
                                            Style="{StaticResource CardText}" Margin="0,3,8,0" TextWrapping="Wrap" />
-                                <TextBlock x:Name="RxtModeText" FontSize="16" Foreground="{StaticResource Accent}" Margin="0,8,0,0" />
+                                <TextBlock x:Name="RxtModeText" FontSize="16" Foreground="{DynamicResource Accent}" Margin="0,8,0,0" />
                             </StackPanel>
                             <Border Grid.Column="1" BorderBrush="#66FFFFFF" BorderThickness="1" Width="128" Height="80">
                                 <Image x:Name="RxtThumb" Stretch="Uniform" />
@@ -307,7 +307,7 @@
                                 </Border>
                                 <TextBlock x:Name="HpAuthor" FontSize="14" Foreground="#FFFFFFFF" Margin="2,10,0,0" TextWrapping="Wrap" />
                                 <TextBlock Style="{StaticResource CardText}" FontSize="11" Margin="2,2,0,0">
-                                    <Hyperlink Foreground="{StaticResource Accent}" Click="HpLink_Click"><Run Text="{local:Tr hp_via}" /></Hyperlink>
+                                    <Hyperlink Foreground="{DynamicResource Accent}" Click="HpLink_Click"><Run Text="{local:Tr hp_via}" /></Hyperlink>
                                 </TextBlock>
                                 <TextBlock x:Name="HpLevel" Style="{StaticResource CardText}" FontSize="11" Margin="2,6,0,0" TextWrapping="Wrap" />
                             </StackPanel>

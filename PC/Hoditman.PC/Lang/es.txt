@@ -232,3 +232,11 @@ archive_restore|Recuperar la cinta del {0} (escuchada {1} · rota {2})
 archive_forget|Quitar del archivo
 archive_empty|El archivo está vacío
 archive_empty_hint_win|Aquí aparecen las canciones con historia de cinta: escuchas con el desgaste activado, roturas, empalmes y cintas viejas. Con clic derecho recuperas una cinta vieja o quitas la canción
+cassette_maker|Casetes
+cassette_maker_desc|Qué casete de la serie se muestra depende de la calidad del archivo. Con el efecto de cinta, las series también suenan distinto
+themes_title|Temas
+themes_desc|Casetes y color del reproductor
+theme_visualizer|Visualizador
+theme_player|Reproductor
+theme_accent|Color de acento
+theme_accent_desc|Botones, pestañas y la canción que suena

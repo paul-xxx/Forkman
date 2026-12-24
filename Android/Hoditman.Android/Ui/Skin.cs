@@ -18,8 +18,12 @@ public static class Skin
     public const int Bg = unchecked((int)0xFF000000);          // @color/B0 windowBackground
     public const int Surface = unchecked((int)0xFF282828);     // @color/B1 диалоги/попапы
     public const int Row = unchecked((int)0xFF2A2A2A);         // @color/B2 строки списков
-    public const int Accent = unchecked((int)0xFFC0A565);      // @color/A1 золото Hoditman
-    public const int AccentDim = unchecked((int)0x66C0A565);
+    /// <summary>Акцент: по умолчанию @color/A1, золото Hoditman; меняется в «Темах».</summary>
+    public static int Accent { get; private set; } = unchecked((int)0xFFC0A565);
+    public static int AccentDim => AccentA(0x66);
+    /// <summary>Акцент с прозрачностью 0…255.</summary>
+    public static int AccentA(int alpha) => (alpha << 24) | (Accent & 0xFFFFFF);
+    public static void SetAccent(string? key) => Accent = unchecked((int)(0xFF000000 | Hoditman.Core.Library.AccentTheme.Rgb(key)));
     public const int Text = unchecked((int)0xFFFFFFFF);        // C1
     public const int Text2 = unchecked((int)0x99FFFFFF);       // C2
     public const int Text3 = unchecked((int)0x61FFFFFF);       // C3
@@ -30,7 +34,7 @@ public static class Skin
     public const int CardBorder = unchecked((int)0x1AFFFFFF);
     public const int PillBg = unchecked((int)0x1AFFFFFF);
     public const int PillBorder = unchecked((int)0x26FFFFFF);
-    public const int SectionTitle = Accent;
+    public static int SectionTitle => Accent;
 
     // фон сцены (библиотека): тёмный градиент сверху вниз
     public static readonly int[] SceneColors = { unchecked((int)0xFF1C1C1C), unchecked((int)0xFF0A0A0A), Bg };
@@ -142,7 +146,7 @@ public static class Skin
     {
         var b = Label(text, 13, Text);
         b.Gravity = GravityFlags.Center;
-        b.Background = Pressable(Round(PillBg, 16, 1, PillBorder), Round(unchecked((int)0x4DC0A565), 16, 1, PillBorder));
+        b.Background = Pressable(Round(PillBg, 16, 1, PillBorder), Round(AccentA(0x4D), 16, 1, PillBorder));
         b.SetPadding(Dp(16), Dp(8), Dp(16), Dp(8));
         b.Clickable = true;
         b.Click += (_, _) => click();
@@ -156,7 +160,7 @@ public static class Skin
     public static TextView CardButton(string text, Action click)
     {
         var b = Label(text, 13, Text);
-        b.Background = Pressable(Round(PillBg, 10, 1, PillBorder), Round(unchecked((int)0x29FFFFFF), 10, 1, unchecked((int)0x99C0A565)));
+        b.Background = Pressable(Round(PillBg, 10, 1, PillBorder), Round(unchecked((int)0x29FFFFFF), 10, 1, AccentA(0x99)));
         b.SetPadding(Dp(14), Dp(9), Dp(14), Dp(9));
         b.Clickable = true;
         b.Click += (_, _) => click();

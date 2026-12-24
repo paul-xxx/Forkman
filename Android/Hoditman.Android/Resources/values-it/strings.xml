@@ -188,4 +188,12 @@
     <string name="archive_forget" formatted="false">Rimuovi dall’archivio</string>
     <string name="archive_empty" formatted="false">L’archivio è vuoto</string>
     <string name="archive_empty_hint" formatted="false">Qui compaiono i brani con una storia del nastro: ascolti con l’usura attiva, rotture, giunte e nastri vecchi. Tocca un brano per rimettere un nastro vecchio, tieni premuto per rimuoverlo</string>
+    <string name="cassette_maker" formatted="false">Cassette</string>
+    <string name="cassette_maker_desc" formatted="false">Quale cassetta della serie appare dipende dalla qualità del file. Con l’effetto nastro le serie suonano anche diverse</string>
+    <string name="themes_title" formatted="false">Temi</string>
+    <string name="themes_desc" formatted="false">Cassette e colore del lettore</string>
+    <string name="theme_visualizer" formatted="false">Visualizzatore</string>
+    <string name="theme_player" formatted="false">Lettore</string>
+    <string name="theme_accent" formatted="false">Colore d’accento</string>
+    <string name="theme_accent_desc" formatted="false">Pulsanti, schede e brano in riproduzione</string>
 </resources>

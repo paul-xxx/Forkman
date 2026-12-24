@@ -188,4 +188,12 @@
     <string name="archive_forget" formatted="false">Мұрағаттан жою</string>
     <string name="archive_empty" formatted="false">Мұрағат бос</string>
     <string name="archive_empty_hint" formatted="false">Мұнда таспа тарихы бар әндер шығады: тректің тозуы қосулы кездегі тыңдаулар, үзілулер, желімдеулер және ескі кассеталар. Ескі кассетаны қайтару үшін әнді басыңыз, жою үшін басып тұрыңыз</string>
+    <string name="cassette_maker" formatted="false">Кассеталар</string>
+    <string name="cassette_maker_desc" formatted="false">Сериядан қай кассета көрсетілетіні файл сапасына байланысты. Таспа әсері қосулы болса, сериялардың дыбысы да әртүрлі</string>
+    <string name="themes_title" formatted="false">Тақырыптар</string>
+    <string name="themes_desc" formatted="false">Кассеталар және плеер түсі</string>
+    <string name="theme_visualizer" formatted="false">Визуализатор</string>
+    <string name="theme_player" formatted="false">Плеер</string>
+    <string name="theme_accent" formatted="false">Екпін түсі</string>
+    <string name="theme_accent_desc" formatted="false">Батырмалар, қойындылар және ойнап тұрған трек</string>
 </resources>

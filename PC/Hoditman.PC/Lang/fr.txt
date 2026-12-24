@@ -232,3 +232,11 @@ archive_restore|Remettre la cassette du {0} (écouté {1} · cassé {2})
 archive_forget|Retirer des archives
 archive_empty|Les archives sont vides
 archive_empty_hint_win|Ici apparaissent les morceaux qui ont une histoire de bande : écoutes avec l’usure activée, cassures, collages et anciennes cassettes. Clic droit sur un morceau pour remettre une ancienne cassette ou le retirer
+cassette_maker|Cassettes
+cassette_maker_desc|La cassette affichée dans la série dépend de la qualité du fichier. Avec l’effet de bande, les séries sonnent aussi différemment
+themes_title|Thèmes
+themes_desc|Cassettes et couleur du lecteur
+theme_visualizer|Visualiseur
+theme_player|Lecteur
+theme_accent|Couleur d’accent
+theme_accent_desc|Boutons, onglets et morceau en cours

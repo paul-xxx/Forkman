@@ -192,4 +192,12 @@
     <string name="archive_forget" formatted="false">Видалити з архіву</string>
     <string name="archive_empty" formatted="false">Архів порожній</string>
     <string name="archive_empty_hint" formatted="false">Тут з\'являться пісні з історією плівки: прослуховування з увімкненим «Зносом треку», обриви, склейки й старі касети. Натисніть на пісню, щоб повернути стару касету, утримуйте, щоб видалити</string>
+    <string name="cassette_maker" formatted="false">Касети</string>
+    <string name="cassette_maker_desc" formatted="false">Яка касета із серії на екрані, вирішує якість файлу. З увімкненою плівкою серії й звучать по-різному</string>
+    <string name="themes_title" formatted="false">Теми</string>
+    <string name="themes_desc" formatted="false">Касети й колір плеєра</string>
+    <string name="theme_visualizer" formatted="false">Візуалізатор</string>
+    <string name="theme_player" formatted="false">Плеєр</string>
+    <string name="theme_accent" formatted="false">Колір акценту</string>
+    <string name="theme_accent_desc" formatted="false">Кнопки, вкладки й трек, що грає</string>
 </resources>

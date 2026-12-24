@@ -192,4 +192,12 @@
     <string name="archive_forget" formatted="false">Удалить из архива</string>
     <string name="archive_empty" formatted="false">Архив пуст</string>
     <string name="archive_empty_hint" formatted="false">Здесь появятся песни с историей плёнки: прослушивания при включённом «Износе трека», обрывы, склейки и старые кассеты. Нажмите на песню, чтобы вернуть старую кассету, удерживайте, чтобы удалить</string>
+    <string name="cassette_maker" formatted="false">Кассеты</string>
+    <string name="cassette_maker_desc" formatted="false">Какая кассета из серии на экране, решает качество файла. Если включена «Плёнка», серии и звучат по-разному</string>
+    <string name="themes_title" formatted="false">Темы</string>
+    <string name="themes_desc" formatted="false">Кассеты и цвет плеера</string>
+    <string name="theme_visualizer" formatted="false">Визуализатор</string>
+    <string name="theme_player" formatted="false">Плеер</string>
+    <string name="theme_accent" formatted="false">Цвет акцента</string>
+    <string name="theme_accent_desc" formatted="false">Кнопки, вкладки и трек, который играет</string>
 </resources>

@@ -10,7 +10,11 @@ public readonly record struct RectI(int Left, int Top, int Right, int Bottom)
 }
 
 /// <summary>Куда и каким кеглем писать текст на наклейке (порт CassetteTapeTitle*DataParts).</summary>
-public sealed record CassetteTextModel(RectI Frame, int? TitleBaseline, int? ArtistBaseline, float TextSize);
+public sealed record CassetteTextModel(RectI Frame, int? TitleBaseline, int? ArtistBaseline, float TextSize)
+{
+    /// <summary>Цвет надписи, ARGB: на светлой наклейке почти чёрный, на тёмной — светлый.</summary>
+    public uint Color { get; init; } = 0xFF141414;
+}
 
 /// <summary>
 /// Геометрия экрана кассеты — все числа сняты с байткода CassetteTape*Parts
@@ -47,11 +51,16 @@ public static class CassetteLayout
     public static readonly CassetteTextModel MetalMaster =
         new(new RectI(108, 558, 159, 1170), 41, null, 40f);
 
+    /// <summary>BASF: тёмная наклейка, две строки между названием кассеты и окном.</summary>
+    public static readonly CassetteTextModel Basf =
+        new(new RectI(145, 200, 235, 1160), 41, 79, 31.5f) { Color = 0xFFE9E4D6 };
+
     public static CassetteTextModel TextModelFor(CassetteKind kind) => CassetteChoice.TextStyle(kind) switch
     {
         "metal_master" => MetalMaster,
         "metal" => Metal,
         "ucx" => Ucx,
+        "basf" => Basf,
         _ => Other
     };
 

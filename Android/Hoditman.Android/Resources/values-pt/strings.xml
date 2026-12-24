@@ -188,4 +188,12 @@
     <string name="archive_forget" formatted="false">Remover do arquivo</string>
     <string name="archive_empty" formatted="false">O arquivo está vazio</string>
     <string name="archive_empty_hint" formatted="false">Aqui aparecem as músicas com histórico de fita: audições com o desgaste ligado, rupturas, emendas e fitas antigas. Toque numa música para trazer de volta uma fita antiga, segure para removê-la</string>
+    <string name="cassette_maker" formatted="false">Cassetes</string>
+    <string name="cassette_maker_desc" formatted="false">Qual cassete da série aparece depende da qualidade do arquivo. Com o efeito de fita, as séries também soam diferentes</string>
+    <string name="themes_title" formatted="false">Temas</string>
+    <string name="themes_desc" formatted="false">Cassetes e cor do player</string>
+    <string name="theme_visualizer" formatted="false">Visualizador</string>
+    <string name="theme_player" formatted="false">Player</string>
+    <string name="theme_accent" formatted="false">Cor de destaque</string>
+    <string name="theme_accent_desc" formatted="false">Botões, abas e a música que está tocando</string>
 </resources>

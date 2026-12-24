@@ -45,6 +45,10 @@ foreach (var (hires, codec, container, bitrate, want) in table)
 }
 
 Check("Metal Master — единственная без исполнителя", CassetteLayout.TextModelFor(CassetteKind.MetalMaster).ArtistBaseline is null);
+Check("BASF: все девять ступеней ложатся на четыре кассеты", Enum.GetValues<CassetteKind>().Take(9).Select(k => CassetteChoice.Dress(k, CassetteMaker.Basf)).Distinct().Count() == 4
+    && Enum.GetValues<CassetteKind>().All(k => CassetteChoice.Dress(k, CassetteMaker.Suka) == k));
+foreach (var basf in new[] { CassetteKind.BasfSuper, CassetteKind.BasfChrome, CassetteKind.BasfReference, CassetteKind.BasfMetal })
+    Check("BASF: " + basf + " — своя картинка, тёмная наклейка со светлым текстом", CassetteChoice.FileName(basf).StartsWith("basf_") && CassetteLayout.TextModelFor(basf).Color != 0xFF141414);
 Check("катушки: chf → chf", CassetteChoice.ReelStyle(CassetteKind.Chf) == "chf");
 Check("катушки: metal → other", CassetteChoice.ReelStyle(CassetteKind.Metal) == "other");
 Check("катушки: metal_master → metal_master", CassetteChoice.ReelStyle(CassetteKind.MetalMaster) == "metal_master");

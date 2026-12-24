@@ -192,4 +192,12 @@
     <string name="archive_forget" formatted="false">Usuń z archiwum</string>
     <string name="archive_empty" formatted="false">Archiwum jest puste</string>
     <string name="archive_empty_hint" formatted="false">Tu pojawią się utwory z historią taśmy: odsłuchy z włączonym zużyciem, zerwania, sklejenia i stare kasety. Stuknij utwór, aby przywrócić starą kasetę, przytrzymaj, aby go usunąć</string>
+    <string name="cassette_maker" formatted="false">Kasety</string>
+    <string name="cassette_maker_desc" formatted="false">To, która kaseta z serii się pojawi, zależy od jakości pliku. Z efektem taśmy serie także brzmią inaczej</string>
+    <string name="themes_title" formatted="false">Motywy</string>
+    <string name="themes_desc" formatted="false">Kasety i kolor odtwarzacza</string>
+    <string name="theme_visualizer" formatted="false">Wizualizator</string>
+    <string name="theme_player" formatted="false">Odtwarzacz</string>
+    <string name="theme_accent" formatted="false">Kolor akcentu</string>
+    <string name="theme_accent_desc" formatted="false">Przyciski, karty i odtwarzany utwór</string>
 </resources>

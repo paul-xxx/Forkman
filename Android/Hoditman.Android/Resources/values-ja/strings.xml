@@ -186,4 +186,12 @@
     <string name="archive_forget" formatted="false">アーカイブから削除</string>
     <string name="archive_empty" formatted="false">アーカイブは空です</string>
     <string name="archive_empty_hint" formatted="false">テープの履歴がある曲がここに表示されます：摩耗オン時の再生回数、切断、つなぎ目、古いテープ。曲をタップすると古いテープに戻せます。長押しで削除します</string>
+    <string name="cassette_maker" formatted="false">カセット</string>
+    <string name="cassette_maker_desc" formatted="false">シリーズのどのカセットが表示されるかは音質で決まります。テープ効果をオンにすると、音もシリーズごとに変わります</string>
+    <string name="themes_title" formatted="false">テーマ</string>
+    <string name="themes_desc" formatted="false">カセットとプレーヤーの色</string>
+    <string name="theme_visualizer" formatted="false">ビジュアライザー</string>
+    <string name="theme_player" formatted="false">プレーヤー</string>
+    <string name="theme_accent" formatted="false">アクセントカラー</string>
+    <string name="theme_accent_desc" formatted="false">ボタン、タブ、再生中の曲</string>
 </resources>

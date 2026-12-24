@@ -232,3 +232,11 @@ archive_restore|Rimetti il nastro del {0} (ascoltato {1} · spezzato {2})
 archive_forget|Rimuovi dall’archivio
 archive_empty|L’archivio è vuoto
 archive_empty_hint_win|Qui compaiono i brani con una storia del nastro: ascolti con l’usura attiva, rotture, giunte e nastri vecchi. Con il tasto destro rimetti un nastro vecchio o rimuovi il brano
+cassette_maker|Cassette
+cassette_maker_desc|Quale cassetta della serie appare dipende dalla qualità del file. Con l’effetto nastro le serie suonano anche diverse
+themes_title|Temi
+themes_desc|Cassette e colore del lettore
+theme_visualizer|Visualizzatore
+theme_player|Lettore
+theme_accent|Colore d’accento
+theme_accent_desc|Pulsanti, schede e brano in riproduzione

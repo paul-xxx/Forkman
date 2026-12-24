@@ -188,4 +188,12 @@
     <string name="archive_forget" formatted="false">Aus dem Archiv entfernen</string>
     <string name="archive_empty" formatted="false">Das Archiv ist leer</string>
     <string name="archive_empty_hint" formatted="false">Hier erscheinen Titel mit einer Bandgeschichte: Wiedergaben bei eingeschalteter Abnutzung, Risse, Klebestellen und alte Kassetten. Tippen, um eine alte Kassette zurückzuholen, gedrückt halten, um den Titel zu entfernen</string>
+    <string name="cassette_maker" formatted="false">Kassetten</string>
+    <string name="cassette_maker_desc" formatted="false">Welche Kassette der Serie erscheint, hängt von der Dateiqualität ab. Mit Bandeffekt klingen die Serien auch verschieden</string>
+    <string name="themes_title" formatted="false">Designs</string>
+    <string name="themes_desc" formatted="false">Kassetten und Farbe des Players</string>
+    <string name="theme_visualizer" formatted="false">Visualizer</string>
+    <string name="theme_player" formatted="false">Player</string>
+    <string name="theme_accent" formatted="false">Akzentfarbe</string>
+    <string name="theme_accent_desc" formatted="false">Tasten, Tabs und der laufende Titel</string>
 </resources>

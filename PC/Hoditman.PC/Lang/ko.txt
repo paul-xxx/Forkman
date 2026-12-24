@@ -230,3 +230,11 @@ archive_restore|{0}의 테이프로 되돌리기 (재생 {1} · 끊김 {2})
 archive_forget|보관함에서 삭제
 archive_empty|보관함이 비어 있습니다
 archive_empty_hint_win|테이프 기록이 있는 곡이 여기에 표시됩니다: 마모를 켰을 때의 재생, 끊김, 이은 곳, 예전 테이프. 곡을 마우스 오른쪽 버튼으로 눌러 예전 테이프로 되돌리거나 삭제할 수 있습니다
+cassette_maker|카세트
+cassette_maker_desc|시리즈 중 어떤 카세트가 표시되는지는 파일 음질에 따라 달라집니다. 테이프 효과를 켜면 시리즈마다 소리도 다릅니다
+themes_title|테마
+themes_desc|카세트와 플레이어 색상
+theme_visualizer|비주얼라이저
+theme_player|플레이어
+theme_accent|강조 색상
+theme_accent_desc|버튼, 탭, 재생 중인 곡

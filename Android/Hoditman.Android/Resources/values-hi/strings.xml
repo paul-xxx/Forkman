@@ -188,4 +188,12 @@
     <string name="archive_forget" formatted="false">संग्रह से हटाएँ</string>
     <string name="archive_empty" formatted="false">संग्रह खाली है</string>
     <string name="archive_empty_hint" formatted="false">टेप के इतिहास वाले गाने यहाँ दिखेंगे: घिसाव चालू रहते सुने गए, टूटना, जोड़ और पुरानी टेपें। पुरानी टेप वापस लगाने के लिए गाने पर टैप करें, हटाने के लिए दबाए रखें</string>
+    <string name="cassette_maker" formatted="false">कैसेट</string>
+    <string name="cassette_maker_desc" formatted="false">सीरीज़ की कौन-सी कैसेट दिखेगी, यह फ़ाइल की गुणवत्ता पर निर्भर है। टेप इफ़ेक्ट चालू होने पर हर सीरीज़ की आवाज़ भी अलग होती है</string>
+    <string name="themes_title" formatted="false">थीम</string>
+    <string name="themes_desc" formatted="false">कैसेट और प्लेयर का रंग</string>
+    <string name="theme_visualizer" formatted="false">विज़ुअलाइज़र</string>
+    <string name="theme_player" formatted="false">प्लेयर</string>
+    <string name="theme_accent" formatted="false">एक्सेंट रंग</string>
+    <string name="theme_accent_desc" formatted="false">बटन, टैब और चल रहा गाना</string>
 </resources>

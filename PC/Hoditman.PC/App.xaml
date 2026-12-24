@@ -7,7 +7,70 @@
         <SolidColorBrush x:Key="Surface" Color="#FF282828" />     <!-- @color/B1 диалоги/попапы -->
         <SolidColorBrush x:Key="Row" Color="#FF2A2A2A" />         <!-- @color/B2 строки списков -->
         <SolidColorBrush x:Key="Accent" Color="#FFC0A565" />      <!-- @color/A1 золото Hoditman -->
+        <SolidColorBrush x:Key="CardIdle" Color="#1AFFFFFF" />
         <SolidColorBrush x:Key="AccentDim" Color="#66C0A565" />
+        <SolidColorBrush x:Key="Accent33" Color="#33C0A565" />
+        <SolidColorBrush x:Key="Accent4D" Color="#4DC0A565" />
+        <SolidColorBrush x:Key="Accent8C" Color="#8CC0A565" />
+        <SolidColorBrush x:Key="Accent99" Color="#99C0A565" />
+        <!-- вкладки библиотеки: серый текст, у выбранной — белый и золотая черта, которая «вырастает» -->
+        <Style x:Key="TabButton" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="#80FFFFFF" />
+            <Setter Property="FontSize" Value="14.5" />
+            <Setter Property="Margin" Value="0,0,22,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="GroupName" Value="LibraryTabs" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Grid Background="Transparent">
+                            <StackPanel>
+                                <ContentPresenter Margin="0,10,0,8" HorizontalAlignment="Center" />
+                                <Border x:Name="Line" Height="2" CornerRadius="1" Background="{DynamicResource Accent}"
+                                        Opacity="0" RenderTransformOrigin="0.5,0.5">
+                                    <Border.RenderTransform>
+                                        <ScaleTransform x:Name="LineScale" ScaleX="0.2" />
+                                    </Border.RenderTransform>
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="#CCFFFFFF" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter Property="Foreground" Value="#FFFFFFFF" />
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Line" Storyboard.TargetProperty="Opacity"
+                                                             To="1" Duration="0:0:0.2" />
+                                            <DoubleAnimation Storyboard.TargetName="LineScale" Storyboard.TargetProperty="ScaleX"
+                                                             To="1" Duration="0:0:0.28">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <CubicEase EasingMode="EaseOut" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Line" Storyboard.TargetProperty="Opacity"
+                                                             To="0" Duration="0:0:0.15" />
+                                            <DoubleAnimation Storyboard.TargetName="LineScale" Storyboard.TargetProperty="ScaleX"
+                                                             To="0.2" Duration="0:0:0.15" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <SolidColorBrush x:Key="Text" Color="#FFFFFFFF" />        <!-- C1 -->
         <SolidColorBrush x:Key="Text2" Color="#99FFFFFF" />       <!-- C2 -->
         <SolidColorBrush x:Key="Text3" Color="#61FFFFFF" />       <!-- C3 -->
@@ -36,7 +99,7 @@
         <Style x:Key="Section" TargetType="TextBlock">
             <Setter Property="FontSize" Value="12" />
             <Setter Property="FontWeight" Value="Medium" />
-            <Setter Property="Foreground" Value="{StaticResource Accent}" />
+            <Setter Property="Foreground" Value="{DynamicResource Accent}" />
             <Setter Property="Margin" Value="0,16,0,4" />
         </Style>
 
@@ -126,7 +189,7 @@
                                 <Setter TargetName="bd" Property="Background" Value="{StaticResource Ripple}" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="{StaticResource AccentDim}" />
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentDim}" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Foreground" Value="{StaticResource Text3}" />
@@ -232,7 +295,7 @@
                                         <RepeatButton.Template>
                                             <ControlTemplate TargetType="RepeatButton">
                                                 <Grid Background="Transparent">
-                                                    <Border Width="3" CornerRadius="1.5" Background="#8CC0A565" HorizontalAlignment="Center" />
+                                                    <Border Width="3" CornerRadius="1.5" Background="{DynamicResource Accent8C}" HorizontalAlignment="Center" />
                                                 </Grid>
                                             </ControlTemplate>
                                         </RepeatButton.Template>
@@ -262,7 +325,7 @@
                                                         <Setter TargetName="Dot" Property="Height" Value="18" />
                                                     </Trigger>
                                                     <Trigger Property="IsDragging" Value="True">
-                                                        <Setter TargetName="Dot" Property="Fill" Value="{StaticResource Accent}" />
+                                                        <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource Accent}" />
                                                     </Trigger>
                                                 </ControlTemplate.Triggers>
                                             </ControlTemplate>
@@ -277,8 +340,8 @@
         </Style>
 
         <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-            <Setter Property="Foreground" Value="{StaticResource Accent}" />
-            <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+            <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
             <Setter Property="FontWeight" Value="Medium" />
         </Style>
 
@@ -308,7 +371,7 @@
         </Style>
 
         <Style TargetType="Slider">
-            <Setter Property="Foreground" Value="{StaticResource Accent}" />
+            <Setter Property="Foreground" Value="{DynamicResource Accent}" />
         </Style>
 
         <!-- Полосы прокрутки: чёрный жёлоб и белая «точка» захвата.
@@ -326,7 +389,7 @@
                                 <Setter TargetName="grip" Property="Background" Value="#99FFFFFF" />
                             </Trigger>
                             <Trigger Property="IsDragging" Value="True">
-                                <Setter TargetName="grip" Property="Background" Value="#FFC0A565" />
+                                <Setter TargetName="grip" Property="Background" Value="{DynamicResource Accent}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -452,7 +515,7 @@
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
                                 <Setter TargetName="bd" Property="Background" Value="{StaticResource Row}" />
-                                <Setter Property="Foreground" Value="{StaticResource Accent}" />
+                                <Setter Property="Foreground" Value="{DynamicResource Accent}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -486,7 +549,7 @@
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="bd" Property="Background" Value="#29FFFFFF" />
-                                <Setter TargetName="bd" Property="BorderBrush" Value="#99C0A565" />
+                                <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource Accent99}" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.4" />
@@ -533,15 +596,16 @@
                                         <Storyboard>
                                             <DoubleAnimation Storyboard.TargetName="KnobShift" Storyboard.TargetProperty="X"
                                                              To="18" Duration="0" />
-                                            <ColorAnimation Storyboard.TargetName="TrackBg"
-                                                            Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
-                                                            To="#FFC0A565" Duration="0" />
+                                            <DoubleAnimation Storyboard.TargetName="TrackOn" Storyboard.TargetProperty="Opacity"
+                                                             To="1" Duration="0" />
                                         </Storyboard>
                                     </VisualState>
                                     <VisualState x:Name="Unchecked" />
                                     <VisualState x:Name="Indeterminate" />
                                 </VisualStateGroup>
                             </VisualStateManager.VisualStateGroups>
+                            <Grid>
+                            <Border x:Name="TrackOn" CornerRadius="12" Background="{DynamicResource Accent}" Opacity="0" />
                             <Ellipse x:Name="Knob" Width="18" Height="18" Fill="#FFFFFFFF" HorizontalAlignment="Left"
                                      Margin="3,0,0,0">
                                 <Ellipse.RenderTransform>
@@ -551,6 +615,7 @@
                                     <DropShadowEffect BlurRadius="4" ShadowDepth="1" Opacity="0.35" />
                                 </Ellipse.Effect>
                             </Ellipse>
+                            </Grid>
                         </Border>
                     </ControlTemplate>
                 </Setter.Value>
@@ -579,7 +644,7 @@
                                             <Setter TargetName="bd" Property="Background" Value="#24FFFFFF" />
                                         </Trigger>
                                         <Trigger Property="IsSelected" Value="True">
-                                            <Setter Property="Foreground" Value="{StaticResource Accent}" />
+                                            <Setter Property="Foreground" Value="{DynamicResource Accent}" />
                                         </Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>
@@ -605,7 +670,7 @@
                                                 <Setter TargetName="bd" Property="Background" Value="#29FFFFFF" />
                                             </Trigger>
                                             <Trigger Property="IsChecked" Value="True">
-                                                <Setter TargetName="bd" Property="BorderBrush" Value="#99C0A565" />
+                                                <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource Accent99}" />
                                             </Trigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>

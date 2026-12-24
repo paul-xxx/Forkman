@@ -326,6 +326,22 @@ public partial class App : Application
         }
     }
 
+    /// <summary>Цвет акцента во всём плеере, сразу: кисти в ресурсах подключены как DynamicResource.</summary>
+    public static void SetAccent(string? key)
+    {
+        uint rgb = Hoditman.Core.Library.AccentTheme.Rgb(key);
+        var resources = Current.Resources;
+        foreach (string name in System.Linq.Enumerable.ToArray(System.Linq.Enumerable.OfType<string>(resources.Keys)))
+        {
+            if (!name.StartsWith("Accent", StringComparison.Ordinal)) continue;
+            string tail = name["Accent".Length..];
+            byte alpha = tail.Length == 0 ? (byte)255 : tail == "Dim" ? (byte)0x66 : Convert.ToByte(tail, 16);
+            var brush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(alpha, (byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb));
+            brush.Freeze();
+            resources[name] = brush;
+        }
+    }
+
     // ─── одна копия плеера и передача файлов работающему окну ───────────────
 #if DEBUG
     // Debug-сборка живёт отдельно от Release: свой mutex и своё событие, иначе запуск

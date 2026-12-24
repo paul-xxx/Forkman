@@ -45,6 +45,7 @@ public class MainActivity : Activity
     private SoundScreen _sound = null!;
     private SettingsScreen _settings = null!;
     private FoldersScreen _folders = null!;
+    private ThemesScreen _themes = null!;
 
     private bool _playerOpen;
     private CoverFlight _flight = null!;
@@ -76,6 +77,7 @@ public class MainActivity : Activity
         _stage = new FrameLayout(this);
         _root.AddView(_stage, Fill());
 
+        Skin.SetAccent(_hub.Settings.Accent);
         _library = new LibraryScreen(this);
 #if TESTBUILD
         LibraryForTest = _library;
@@ -119,11 +121,22 @@ public class MainActivity : Activity
         _settings.RescanRequested += () => _ = RescanAsync();
         _settings.FoldersRequested += () => _folders.Show();
         _settings.LanguageChanged += ChangeLanguage;
+        _settings.ThemesRequested += () => _themes.Show();
         _root.AddView(_settings.Root, Fill());
 
         _folders = new FoldersScreen(this);
         _folders.Changed += () => { _library.Refresh(); _settings.Refresh(); };
         _root.AddView(_folders.Root, Fill());
+        _themes = new ThemesScreen(this);
+        _themes.CassetteChanged += () => _player.UpdateCassette();
+        _themes.AccentChanged += () => { Skin.SetAccent(_hub.Settings.Accent); Recreate(); };
+        _root.AddView(_themes.Root, Fill());
+        if (ThemesScreen.Reopen)
+        {
+            ThemesScreen.Reopen = false;
+            _themes.ShowTab(1);
+            _root.Post(() => { _settings.Show(); _themes.Show(); });
+        }
 
         _root.SetOnApplyWindowInsetsListener(new InsetsListener(ApplyInsets));
         SetContentView(_root);
@@ -166,6 +179,7 @@ public class MainActivity : Activity
         _sound.ApplyInsets(top, bottom);
         _settings.ApplyInsets(top, bottom);
         _folders.ApplyInsets(top, bottom);
+        _themes.ApplyInsets(top, bottom);
     }
 
     private sealed class InsetsListener : Java.Lang.Object, View.IOnApplyWindowInsetsListener
@@ -570,6 +584,7 @@ public class MainActivity : Activity
     {
         if (_player.VolumeOpen) { _player.CloseVolume(); return; }
         if (_folders.Visible) { _folders.Hide(); return; }
+        if (_themes.Visible) { _themes.Hide(); return; }
         if (_sound.Visible) { if (!_sound.Back()) _sound.Hide(); return; }
         if (_settings.Visible) { _settings.Hide(); return; }
         if (_queue.Visible) { _queue.Hide(); return; }

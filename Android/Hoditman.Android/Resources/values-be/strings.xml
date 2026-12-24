@@ -192,4 +192,12 @@
     <string name="archive_forget" formatted="false">Выдаліць з архіва</string>
     <string name="archive_empty" formatted="false">Архіў пусты</string>
     <string name="archive_empty_hint" formatted="false">Тут з\'явяцца песні з гісторыяй стужкі: праслухоўванні з уключаным «Зносам трэка», абрывы, склейкі і старыя касеты. Націсніце на песню, каб вярнуць старую касету, утрымлівайце, каб выдаліць</string>
+    <string name="cassette_maker" formatted="false">Касеты</string>
+    <string name="cassette_maker_desc" formatted="false">Якая касета з серыі на экране, вырашае якасць файла. З уключанай стужкай серыі і гучаць па-рознаму</string>
+    <string name="themes_title" formatted="false">Тэмы</string>
+    <string name="themes_desc" formatted="false">Касеты і колер плэера</string>
+    <string name="theme_visualizer" formatted="false">Візуалізатар</string>
+    <string name="theme_player" formatted="false">Плэер</string>
+    <string name="theme_accent" formatted="false">Колер акцэнту</string>
+    <string name="theme_accent_desc" formatted="false">Кнопкі, укладкі і трэк, які грае</string>
 </resources>

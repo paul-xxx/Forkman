@@ -42,6 +42,12 @@ public sealed class PlayerSettings
     /// <summary>Эксперимент: катушку можно придержать мышью, плёнка от этого может порваться.</summary>
     public bool ReelTouch { get; set; }
 
+    /// <summary>Чьи кассеты показывать; какую из серии — решает качество файла.</summary>
+    public Hoditman.Core.Cassette.CassetteMaker CassetteMaker { get; set; }
+
+    /// <summary>Цвет акцента: ключ из <see cref="Hoditman.Core.Library.AccentTheme"/>.</summary>
+    public string Accent { get; set; } = "gold";
+
     /// <summary>Язык интерфейса (код из <see cref="Loc.Languages"/>; пусто — как в системе).</summary>
     public string Language { get; set; } = "";
 }

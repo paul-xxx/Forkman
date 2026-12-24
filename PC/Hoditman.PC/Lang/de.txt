@@ -232,3 +232,11 @@ archive_restore|Kassette vom {0} zurückholen (gehört {1} · gerissen {2})
 archive_forget|Aus dem Archiv entfernen
 archive_empty|Das Archiv ist leer
 archive_empty_hint_win|Hier erscheinen Titel mit einer Bandgeschichte: Wiedergaben bei eingeschalteter Abnutzung, Risse, Klebestellen und alte Kassetten. Mit Rechtsklick holt man eine alte Kassette zurück oder entfernt den Titel
+cassette_maker|Kassetten
+cassette_maker_desc|Welche Kassette der Serie erscheint, hängt von der Dateiqualität ab. Mit Bandeffekt klingen die Serien auch verschieden
+themes_title|Designs
+themes_desc|Kassetten und Farbe des Players
+theme_visualizer|Visualizer
+theme_player|Player
+theme_accent|Akzentfarbe
+theme_accent_desc|Tasten, Tabs und der laufende Titel

@@ -2,11 +2,15 @@ using System;
 
 namespace Hoditman.Core.Cassette;
 
-/// <summary>Девять кассет, которые умеет рисовать плеер Hoditman (NW-A100 / NW-A300).</summary>
+/// <summary>Девять кассет плеера Hoditman (NW-A100 / NW-A300) и четыре кассеты BASF.</summary>
 public enum CassetteKind
 {
-    Ahf, Bhf, Chf, Duad, Jhf, MetalMaster, Metal, Ucx, UcxS
+    Ahf, Bhf, Chf, Duad, Jhf, MetalMaster, Metal, Ucx, UcxS,
+    BasfSuper, BasfChrome, BasfReference, BasfMetal
 }
+
+/// <summary>Чьи кассеты показывать. Какую именно из серии — решает качество файла.</summary>
+public enum CassetteMaker { Suka, Basf }
 
 /// <summary>Кодек из медиатеки Sony (порядок как в com.sony.songpal.localplayer.mediadb.provider.MediaFile$Codec).</summary>
 public enum Codec
@@ -24,6 +28,25 @@ public readonly record struct CassetteDecision(CassetteKind Kind, string Reason,
 /// </summary>
 public static class CassetteChoice
 {
+    /// <summary>Выбранная серия кассет (настройка, одна на весь плеер).</summary>
+    public static CassetteMaker Maker { get; set; } = CassetteMaker.Suka;
+
+    /// <summary>Та же ступень качества, но в выбранной серии.</summary>
+    public static CassetteKind Dress(CassetteKind kind) => Dress(kind, Maker);
+
+    public static CassetteKind Dress(CassetteKind kind, CassetteMaker maker)
+    {
+        if (maker != CassetteMaker.Basf) return kind;
+        return kind switch
+        {
+            CassetteKind.Chf or CassetteKind.Bhf => CassetteKind.BasfSuper,          // сжатое до 160 кбит/с
+            CassetteKind.Ahf or CassetteKind.Jhf => CassetteKind.BasfChrome,         // сжатое получше
+            CassetteKind.Duad or CassetteKind.Ucx or CassetteKind.UcxS => CassetteKind.BasfReference,   // без потерь
+            CassetteKind.Metal or CassetteKind.MetalMaster => CassetteKind.BasfMetal,                   // hi-res
+            _ => kind
+        };
+    }
+
     public static CassetteDecision Choose(bool isHires, Codec codec, Container container = Container.Other, int bitrate = 0)
     {
         bool compressed = codec is Codec.Mp3 or Codec.AacLc or Codec.HeAac or Codec.Wma;
@@ -87,6 +110,7 @@ public static class CassetteChoice
         CassetteKind.MetalMaster => "metal_master",
         CassetteKind.Metal => "metal",
         CassetteKind.Ucx or CassetteKind.UcxS => "ucx",
+        CassetteKind.BasfSuper or CassetteKind.BasfChrome or CassetteKind.BasfReference or CassetteKind.BasfMetal => "basf",
         _ => "other"
     };
 
@@ -101,6 +125,10 @@ public static class CassetteChoice
         CassetteKind.Metal => "metal",
         CassetteKind.Ucx => "ucx",
         CassetteKind.UcxS => "ucx_s",
+        CassetteKind.BasfSuper => "basf_super",
+        CassetteKind.BasfChrome => "basf_chrome",
+        CassetteKind.BasfReference => "basf_reference",
+        CassetteKind.BasfMetal => "basf_metal",
         _ => "chf"
     };
 }
