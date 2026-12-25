@@ -208,6 +208,9 @@ public sealed class ThemesController : PageController
             tabs.AddArrangedSubview(cell);
         }
         tabs.AddArrangedSubview(new UIView());
+        // вкладки под заголовком окна, а не под краем карточек
+        tabs.LayoutMarginsRelativeArrangement = true;
+        tabs.DirectionalLayoutMargins = new NSDirectionalEdgeInsets(0, 4, 0, 0);
         Cards.AddArrangedSubview(tabs);
         Cards.AddArrangedSubview(_visualizer);
         Cards.AddArrangedSubview(_player);
@@ -237,6 +240,7 @@ public sealed class ThemesController : PageController
         _take = new Pill("", Take, 14.5, 30, 11, 21);
         _take.Label.Font = UIFont.SystemFontOfSize((nfloat)14.5, UIFontWeight.Medium);
         Middle(_take);
+        _visualizer.SetCustomSpacing(18, _take.Superview!);
 
         _pin = new ToggleSwitch(CassetteChoice.Pinned is not null);
         _pin.Toggled += on => { if (on) Choose(_maker, _kinds[_front]); else Choose(P.Settings.CassetteMaker, null); };
