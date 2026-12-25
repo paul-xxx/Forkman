@@ -70,11 +70,13 @@ jobs:
           xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" -b
           xcrun simctl install "$id" "$app"
           mkdir -p ../shots
-          (xcrun simctl launch --console "$id" org.hoditman.player > ../shots/console.txt 2>&1 &)
-          sleep 15
+          (SIMCTL_CHILD_HODITMAN_TOUR=1 xcrun simctl launch --console "$id" org.hoditman.player > ../shots/console.txt 2>&1 &)
+          # приложение само обходит экраны и снимает каждый (iOS/Hoditman.iOS/Tour.cs)
+          for i in $(seq 1 30); do sleep 3; grep -q 'tour: done' ../shots/console.txt && break; done
           xcrun simctl io "$id" screenshot ../shots/launch.png
+          cp "$(xcrun simctl get_app_container "$id" org.hoditman.player data)/Library/Application Support/shots/"*.png ../shots/ || true
           alive=$(xcrun simctl spawn "$id" launchctl list | grep -c org.hoditman.player || true)
-          echo "::notice::running: $alive; console: $(tail -c 1500 ../shots/console.txt | tr '\n' '|')"
+          echo "::notice::running: $alive; console: $(tail -c 3000 ../shots/console.txt | tr '\n' '|')"
 
       - uses: actions/upload-artifact@v4
         if: always()

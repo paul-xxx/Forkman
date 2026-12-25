@@ -63,9 +63,20 @@ public static class Tr
         return n.ToString(_culture);
     }
 
-    private static Dictionary<string, string> Table(string code)
+    /// <summary>Строки, которые есть только у телефонной версии: strings.xml плеера для Android.</summary>
+    private static Dictionary<string, string> Android(string code)
     {
         var table = new Dictionary<string, string>(StringComparer.Ordinal);
+        using var stream = typeof(Tr).Assembly.GetManifestResourceStream("Strings." + (code == "en" ? "values" : "values-" + (code == "id" ? "in" : code)) + ".xml");
+        if (stream is null) return table;
+        foreach (var item in System.Xml.Linq.XDocument.Load(stream).Root!.Elements("string"))
+            if (item.Attribute("name")?.Value is { } key) table[key] = item.Value.Replace("\\n", "\n").Replace("\\'", "'").Replace("\\\"", "\"");
+        return table;
+    }
+
+    private static Dictionary<string, string> Table(string code)
+    {
+        var table = Android(code);
         using var stream = typeof(Tr).Assembly.GetManifestResourceStream($"Lang.{code}.txt");
         if (stream is null) return table;
         using var reader = new StreamReader(stream);

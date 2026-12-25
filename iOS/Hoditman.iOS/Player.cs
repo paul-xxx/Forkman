@@ -30,6 +30,13 @@ public sealed class PlayerSettings
     public bool ShakeChews { get; set; }
     public bool ReelTouch { get; set; }
     public CassetteMaker CassetteMaker { get; set; }
+    /// <summary>Одна кассета для всех файлов: имя картинки; пусто — по качеству файла.</summary>
+    public string PinnedCassette { get; set; } = "";
+    public bool ResumePosition { get; set; } = true;
+    public bool AutoPlay { get; set; }
+    /// <summary>Свои пресеты эквалайзера.</summary>
+    public int[] EqCustom1 { get; set; } = new int[10];
+    public int[] EqCustom2 { get; set; } = new int[10];
     public string Accent { get; set; } = "gold";
     public string Language { get; set; } = "";
 }
@@ -52,6 +59,8 @@ public sealed class Player
         public bool Shuffle { get; set; }
         public RepeatMode Repeat { get; set; }
         public bool Cassette { get; set; }
+        public double Volume { get; set; } = 95;
+        public bool Muted { get; set; }
     }
 
     private readonly string _sessionFile = Path.Combine(Files.Data, "session.json"), _libraryFile = Path.Combine(Files.Data, "library.json");
@@ -78,7 +87,10 @@ public sealed class Player
     public double Position => Engine.Position;
     public double Duration => Engine.Duration;
     public string FormatLabel => Engine.Track?.Format.Label ?? "";
+    public bool HiRes => Engine.Track?.Format.IsHiRes ?? false;
     public bool Scanning { get; private set; }
+    public double Volume { get; private set; } = 95;
+    public bool Muted { get; private set; }
 
     /// <summary>Сменился трек или список; играет/пауза; библиотека; такт раз в четверть секунды.</summary>
     public event Action? TrackChanged, StateChanged, LibraryChanged, Tick, SettingsChanged;
@@ -92,6 +104,8 @@ public sealed class Player
         Tr.Set(Settings.Language);
         try { if (session.Sound.Length > 0) Engine.Settings = SoundSettings.FromJson(session.Sound); } catch (Exception) { }
         CassetteChoice.Maker = Settings.CassetteMaker;
+        CassetteChoice.Pinned = CassetteChoice.ByName(Settings.PinnedCassette);
+        (Volume, Muted) = (session.Volume, session.Muted);
         CassetteScreen = Settings.StartOnCassette || session.Cassette;
         (Shuffle, Repeat) = (session.Shuffle, session.Repeat);
         _favorites.UnionWith(session.Favorites);
@@ -108,10 +122,11 @@ public sealed class Player
         var byUri = Library.ToDictionary(t => t.Uri);
         Queue = session.Queue.Where(byUri.ContainsKey).Select(u => byUri[u]).ToList();
         if (Queue.Count > 0 && session.Queue.Count == Queue.Count && session.Index >= 0 && session.Index < Queue.Count)
-            _ = LoadAsync(session.Index, false, session.Position);
+            _ = LoadAsync(session.Index, Settings.AutoPlay, Settings.ResumePosition ? session.Position : 0);
 
         var audio = AVAudioSession.SharedInstance();
         audio.SetCategory(AVAudioSessionCategory.Playback);
+        Loudness();
         AVAudioSession.Notifications.ObserveInterruption((_, e) => UI(() =>
         {
             if (e.InterruptionType == AVAudioSessionInterruptionType.Began) { _resumeAfterCall = IsPlaying; Pause(); }
@@ -269,7 +284,7 @@ public sealed class Player
                 Engine.Load(feed);
                 Engine.SetJoin(Settings.Join, Settings.CrossfadeSeconds);
                 if (position > 1) Engine.Seek(position);
-                if (play && run == _loadRun) Engine.Play();
+                if (play && run == _loadRun && !Engine.Wear.Apart) Engine.Play();
             });
         }
         catch (Exception ex) { Failed?.Invoke(track.FileTitle + ": " + ex.Message); }
@@ -288,7 +303,7 @@ public sealed class Player
         Tick?.Invoke();
     }
 
-    public void Play() { Engine.Play(); Changed(); }
+    public void Play() { if (!Engine.Wear.Apart) Engine.Play(); Changed(); }
     public void Pause() { Engine.Pause(); Changed(); }
     public void Toggle() { if (IsPlaying) Pause(); else Play(); }
     public void Seek(double seconds) { Engine.Seek(seconds); NowPlaying(); Tick?.Invoke(); }
@@ -338,6 +353,7 @@ public sealed class Player
         int index = Coming();
         if (index < 0) return;
         var next = _planned = Queue[index];
+        if (Engine.Wear.IsApart(KeyOf(next))) return;             // разобранная сама не заиграет
         bool sameAlbum = Settings.AlbumsGapless && next.Album.Length > 0 && next.Album == Current.Album;
         int rate = Engine.SampleRate, run = _loadRun;
         bool fade = Settings.Join == JoinMode.Crossfade && !sameAlbum;
@@ -374,7 +390,8 @@ public sealed class Player
     /// <summary>Что-то поменяли в настройках: применить и запомнить.</summary>
     public void Apply()
     {
-        if (CassetteChoice.Maker != Settings.CassetteMaker) CassetteChoice.Maker = Settings.CassetteMaker;
+        CassetteChoice.Maker = Settings.CassetteMaker;
+        CassetteChoice.Pinned = CassetteChoice.ByName(Settings.PinnedCassette);
         Engine.Wear.ScarsEnabled = Settings.ShakeChews || Settings.ReelTouch;
         if (!Settings.ReelTouch) Engine.Chain.Chew.Hold(0);
         Engine.SetJoin(Settings.Join, Settings.CrossfadeSeconds);
@@ -387,6 +404,32 @@ public sealed class Player
     public void SetActive(bool active) { _active = active; Listen(); if (!active) SaveSession(); }
 
     public void HoldReel(float force) => Engine.Chain.Chew.Hold(Settings.ReelTouch && IsPlaying && !Sound.DirectSource ? force : 0);
+    /// <summary>Выкрутили все винты: кассета развалилась, трек замолкает.</summary>
+    public bool TakeApart()
+    {
+        if (Engine.Track is null || Engine.Wear.Apart) return false;
+        Engine.Wear.SetApart(true);
+        Engine.Pause();
+        Changed();
+        return true;
+    }
+
+    public void Assemble() { Engine.Wear.SetApart(false); Apply(); Changed(); }
+
+    private void Loudness() => Engine.Volume = Muted ? 0 : Math.Pow(Volume / 100, 2);
+    public void SetVolume(double value) { Volume = Math.Clamp(Math.Round(value), 0, 100); if (Volume > 0) Muted = false; Loudness(); }
+    public void ToggleMute() { Muted = !Muted; if (!Muted && Volume <= 0) Volume = 30; Loudness(); SaveSession(); }
+
+    public void ClearQueue()
+    {
+        _loadRun++;
+        Engine.Pause();
+        Forget();
+        (Queue, Index) = (new(), -1);
+        Changed();
+        TrackChanged?.Invoke();
+    }
+
     public bool TapeTorn => Engine.Track is not null && Engine.Wear.SilentAt(Position);
 
     /// <summary>Датчик нужен, только когда эксперимент включён, плеер на экране и играет.</summary>
@@ -425,7 +468,8 @@ public sealed class Player
     public void SaveSession() => Save(_sessionFile, new Session
     {
         Settings = Settings, Sound = Sound.ToJson(), Favorites = _favorites.ToList(), Queue = Queue.Select(t => t.Uri).ToList(), Index = Index,
-        Position = Position, Shuffle = Shuffle, Repeat = Repeat, Cassette = CassetteScreen
+        Position = Position, Shuffle = Shuffle, Repeat = Repeat, Cassette = CassetteScreen,
+        Volume = Volume, Muted = Muted
     });
 
     // ─── экран блокировки, пункт управления, наушники ────────────────────────

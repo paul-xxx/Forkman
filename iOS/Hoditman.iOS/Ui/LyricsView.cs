@@ -9,12 +9,12 @@ using UIKit;
 
 namespace Hoditman.Touch.Ui;
 
-/// <summary>Текст песни из тегов: строка, которая поётся, светится, спетые слова — цветом акцента; нажатие — перемотка.</summary>
+/// <summary>Текст песни из тегов: строка, которая поётся, светится, спетые слова ярче; второй голос теплее; нажатие — перемотка.</summary>
 public sealed class LyricsView : UITableView, IUITableViewDataSource, IUITableViewDelegate
 {
     private Lyrics? _lyrics;
     private LibraryTrack? _track;
-    private int _line = -1;
+    private int _line = -1, _sung = -1;
 
     public bool HasText => _lyrics is not null;
     public event Action? Loaded;
@@ -55,9 +55,10 @@ public sealed class LyricsView : UITableView, IUITableViewDataSource, IUITableVi
 
     public void Update(bool animated = true)
     {
-        if (_lyrics is not { Synced: true } lyrics || Hidden) return;
-        int line = lyrics.LineAt(Player.I.Position), old = _line;
-        _line = line;
+        if (_lyrics is not { Synced: true } lyrics || Superview is { Hidden: true }) return;
+        int line = lyrics.LineAt(Player.I.Position), old = _line, sung = line >= 0 ? Lyrics.Sung(lyrics.Lines[line], Player.I.Position) : -1;
+        if (line == old && sung == _sung) return;
+        (_line, _sung) = (line, sung);
         foreach (var path in IndexPathsForVisibleRows ?? Array.Empty<NSIndexPath>())
             if ((path.Row == line || path.Row == old) && CellAt(path) is { } cell) Fill(cell, path.Row);
         if (line != old && line >= 0 && !Dragging && !Decelerating)
@@ -68,12 +69,13 @@ public sealed class LyricsView : UITableView, IUITableViewDataSource, IUITableVi
     {
         var line = _lyrics!.Lines[row];
         bool now = row == _line || !_lyrics.Synced;
-        var text = new NSMutableAttributedString(line.Text.Length > 0 ? line.Text : "♪", UIFont.SystemFontOfSize(now ? 22 : 19, now ? UIFontWeight.Semibold : UIFontWeight.Regular),
-            now ? UIColor.White : UIColor.FromWhiteAlpha(1, 0.38f));
+        var lit = line.Voice > 1 ? Skin.Rgb(0xF0D595) : UIColor.White;
+        var text = new NSMutableAttributedString(line.Text.Length > 0 ? line.Text : "♪", UIFont.SystemFontOfSize(_lyrics.Synced ? 21 : 16),
+            !_lyrics.Synced ? Skin.White(0xE6) : now ? lit : Skin.White(0x66));
         if (_lyrics.Synced && now && line.Words.Count > 1)
         {
             int sung = Math.Clamp(Lyrics.Sung(line, Player.I.Position), 0, line.Text.Length);
-            if (sung > 0) text.AddAttribute(UIStringAttributeKey.ForegroundColor, Skin.Accent, new NSRange(0, sung));
+            if (sung < line.Text.Length) text.AddAttribute(UIStringAttributeKey.ForegroundColor, Skin.White(0x8C), new NSRange(sung, line.Text.Length - sung));
         }
         var content = UIListContentConfiguration.CellConfiguration;
         content.AttributedText = text;

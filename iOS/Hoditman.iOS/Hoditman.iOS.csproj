@@ -43,11 +43,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <BundleResource Include="..\..\assets\cassette\**\*.jpg" Exclude="..\..\assets\cassette\layers\**" LogicalName="cassette/%(RecursiveDir)%(Filename)%(Extension)" />
+    <BundleResource Include="..\..\assets\cassette\**\*.jpg;..\..\assets\cassette\**\*.png" LogicalName="cassette/%(RecursiveDir)%(Filename)%(Extension)" />
     <BundleResource Include="..\..\assets\data\*" LogicalName="data/%(Filename)%(Extension)" />
-    <BundleResource Include="..\..\assets\ui\no_track.png" LogicalName="ui/no_track.png" />
+    <BundleResource Include="..\..\assets\ui\*.png" LogicalName="ui/%(Filename)%(Extension)" />
     <!-- тексты на 18 языках — те же, что у плеера для Windows -->
     <EmbeddedResource Include="..\..\PC\Hoditman.PC\Lang\*.txt" LogicalName="Lang.%(Filename).txt" />
+    <EmbeddedResource Include="..\..\Android\Hoditman.Android\Resources\values*\strings.xml" LogicalName="Strings.$([System.IO.Path]::GetFileName($([System.IO.Path]::GetDirectoryName('%(FullPath)')))).xml" />
   </ItemGroup>
 
   <!-- проверка кода на Windows без интернета: взять установленный набор .NET, а не тот, что просит workload -->

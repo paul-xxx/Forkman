@@ -41,6 +41,9 @@ public sealed class SceneDelegate : UIResponder, IUIWindowSceneDelegate
         Window = new UIWindow(windowScene) { OverrideUserInterfaceStyle = UIUserInterfaceStyle.Dark };
         Rebuild();
         Window.MakeKeyAndVisible();
+#if DEBUG
+        Tour.StartIfAsked(Window);
+#endif
     }
 
     /// <summary>Собрать экраны заново: после смены языка или цвета.</summary>
@@ -48,7 +51,11 @@ public sealed class SceneDelegate : UIResponder, IUIWindowSceneDelegate
     {
         Ui.Skin.SetAccent(Player.I.Settings.Accent);
         Window!.TintColor = Ui.Skin.Accent;
-        Window.RootViewController = new Ui.RootController();
+        var root = new Ui.RootController();
+        Window.RootViewController = root;
+        if (!Ui.ThemesController.Reopen) return;
+        Ui.ThemesController.Reopen = false;
+        root.PresentViewController(new Ui.ThemesController(1), false, null);
     }
 
     [Export("sceneDidBecomeActive:")]
