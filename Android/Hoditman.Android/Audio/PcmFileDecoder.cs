@@ -101,7 +101,7 @@ public sealed class PcmFileDecoder : IAudioDecoder
                 dataLength = size;
             }
             if (dataStart >= 0 && format != 0) break;
-            if (next <= _stream.Position) break;
+            if (next < _stream.Position) break;
             _stream.Position = next;
         }
 
