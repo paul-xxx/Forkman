@@ -61,7 +61,7 @@ public partial class MainWindow
         await Task.Delay(500);
         _sideControls.Toggle();                           // только кассета, без кнопок
         await Until(() => TopBar.Opacity < 0.01);
-        await Cassette(CassetteMaker.Sony, 3, "cassette");
+        await Cassette(CassetteMaker.Sony, 3, "main");
         await Cassette(CassetteMaker.Ecp, 1, "cassette_open");
         CassetteChoice.Maker = CassetteMaker.Sony;
         Width = 470;

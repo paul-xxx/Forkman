@@ -4,7 +4,7 @@ A cassette player for music files, for Windows and Android.
 
 [Русский](README.ru.md) | [Қазақша](README.kk.md)
 
-![The cassette screen](docs/screens/cassette.jpg)
+![The cassette screen](docs/screens/main.jpg)
 
 The track plays on a cassette: the title and the artist are written on the label, the reels turn, and the quality of the file decides which tape you get. Under the hood there is an equalizer and a set of effects that can make a clean file sound like a worn tape, a vinyl record or a tube amplifier.
 
