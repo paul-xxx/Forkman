@@ -187,7 +187,7 @@
             </StackPanel>
         </DataTemplate>
 
-        <!-- Метаданные в A300: тонкое начертание (font_weight_Li = 300), второстепенный текст #b3ffffff -->
+        <!-- Метаданные: тонкое начертание (font_weight_Li = 300), второстепенный текст #b3ffffff -->
         <SolidColorBrush x:Key="MetaText" Color="#B3FFFFFF" />
     </Window.Resources>
 

@@ -363,7 +363,7 @@ Check("Normalizer подтягивает тихий сигнал вверх", pe
 }
 
 // ── 6. Vinyl Processor по настоящему vinyl_types.csv ─────────────────────────
-Console.WriteLine("\n6. Vinyl Processor: коэффициенты из vendor/etc/vinyl_types.csv");
+Console.WriteLine("\n6. Vinyl Processor: коэффициенты из vinyl_types.csv");
 string csvPath = Path.Combine(AppContext.BaseDirectory, "vinyl_types.csv");
 if (!File.Exists(csvPath)) csvPath = Path.Combine("..", "..", "..", "..", "..", "vendor", "etc", "vinyl_types.csv");
 if (File.Exists(csvPath))
@@ -499,8 +499,8 @@ OrderChecks.Run((what, ok) => Check(what, ok));
 FlacChecks.Run((what, ok, info) => Check(what, ok, info));
 ShakeChecks.Run((what, ok, info) => Check(what, ok, info));
 
-// ── 6c. RXT: сверка с кодом Sony (эталон из эмулятора) ──────────────────────
-Console.WriteLine("\n6c. RXT: _out/rxt/rxt_rooms.bin + эталон rxt_ref48.bin (код Sony в эмуляторе ARM64)");
+// ── 6c. RXT: сверка с эталоном ──────────────────────
+Console.WriteLine("\n6c. RXT: _out/rxt/rxt_rooms.bin + эталон rxt_ref48.bin");
 {
     string? dir = null;
     for (var d = new DirectoryInfo(AppContext.BaseDirectory); d is not null && dir is null; d = d.Parent)
@@ -538,7 +538,7 @@ Console.WriteLine("\n6c. RXT: _out/rxt/rxt_rooms.bin + эталон rxt_ref48.bi
                     err += e * e; sig += expect[2 * n + c] * expect[2 * n + c];
                 }
             double db = 10 * Math.Log10(err / sig + 1e-30);
-            Check($"RXT {mode}: повторяет код Sony (ошибка < {limit} дБ)", db < limit, $"{db:F1} дБ");
+            Check($"RXT {mode}: совпадает с эталоном (ошибка < {limit} дБ)", db < limit, $"{db:F1} дБ");
         }
         // выключено — без изменений и без задержки
         var off = new RxtProcessor(); off.Load(irBytes); off.Configure(48_000);
@@ -629,8 +629,8 @@ Check(".aiff → UCX-S", t6.Decision.Kind == CassetteKind.UcxS);
 Check("APE не декодируется платформой", !TrackInfo.IsPlayableByPlatform("x.ape") && TrackInfo.IsPlayableByPlatform("x.flac"));
 
 
-// ── 9. HFX AI: настоящая модель из прошивки ────────────────────────────────
-Console.WriteLine("\n9. HFX AI: разбор vendor/etc/hfx_net.bin и прогон сети");
+// ── 9. HFX AI: настоящая модель ────────────────────────────────
+Console.WriteLine("\n9. HFX AI: разбор hfx_net.bin и прогон сети");
 string binPath = Path.Combine(AppContext.BaseDirectory, "hfx_net.bin");
 string dcfgPath = Path.Combine(AppContext.BaseDirectory, "hfx_net.cfg");
 if (!File.Exists(binPath))
@@ -757,7 +757,7 @@ if (File.Exists(binPath))
         double flat = Flatness(aligned, 16_500, 20_000);
         double probePeak = aligned.Max(v => Math.Abs(v));
 
-        // синтез начинается с полосы Sony (Fs/32) не выше настоящего среза: 16 кГц → полоса 10 = 15,0 кГц
+        // синтез начинается с полосы Fs/32 не выше настоящего среза: 16 кГц → полоса 10 = 15,0 кГц
         Check("HFX: срез найден, синтез с полосы под ним (≈15 кГц)", probeExt.LastCutoffHz > 13_400 && probeExt.LastCutoffHz <= 16_000, $"{probeExt.LastCutoffHz / 1000:F1} кГц, полоса {probeExt.DebugCutoffBand}");
         Check("HFX: низ (2 кГц) не тронут", Math.Abs(lowAfter - lowBefore) < 0.3, $"{lowBefore:F2} → {lowAfter:F2} дБ");
         Check("HFX: верх 17–19 кГц восстановлен продолжением спектра",
@@ -766,7 +766,7 @@ if (File.Exists(binPath))
         Check("HFX: восстановленный верх шумоподобный, без тональных линий", flat > 0.3, $"плоскостность {flat:F2} (шум ≈ 0,5, линии → 0)");
         Check("HFX: без клиппинга", probePeak < 0.99, $"пик {probePeak:F2}");
 
-        // банк анализа Sony: синус в центре полосы m даёт максимум именно в полосе m
+        // банк анализа: синус в центре полосы m даёт максимум именно в полосе m
         {
             bool allOk = true; string worst = "";
             for (int m = 0; m < 16; m++)
@@ -780,16 +780,16 @@ if (File.Exists(binPath))
                 double expect = m is 0 or 15 ? -10.33 : -12.65;
                 if (best != m || Math.Abs(lvl - expect) > 0.5) { allOk = false; worst = $"m={m}: максимум в {best}, {lvl:F1} дБ"; }
             }
-            Check("HFX: банк Sony — синус в полосе m ↦ максимум в m, уровень −12,65 дБ (как в прошивке)", allOk, allOk ? "16/16" : worst);
+            Check("HFX: банк анализа — синус в полосе m ↦ максимум в m, уровень −12,65 дБ", allOk, allOk ? "16/16" : worst);
         }
 
-        // таблицы прошивки: кодек и битрейт → полоса среза (модель сети set1_(полоса−8))
+        // таблица: кодек и битрейт → полоса среза (модель сети set1_(полоса−8))
         {
             var t = Hoditman.Core.Sound.Hfx.HfxCodecTable.CutoffBand;
             bool ok = t("mp3", 128_000) == 11 && t("mp3", 320_000) == 13 && t("mp3", 64_000) == 8 && t("mp3", 32_000) == 16
                    && t("aac", 256_000) == 14 && t("aac", 128_000) == 11 && t("aac", 64_000) == 8
                    && t("flac", 900_000) == 16 && t("vorbis", 192_000) == -1;
-            Check("HFX: таблица кодек/битрейт → полоса среза как в прошивке", ok,
+            Check("HFX: таблица кодек/битрейт → полоса среза", ok,
                 $"mp3 128→{t("mp3", 128_000)}, 320→{t("mp3", 320_000)}, 64→{t("mp3", 64_000)}; aac 256→{t("aac", 256_000)}, 128→{t("aac", 128_000)}; flac→{t("flac", 0)}");
         }
 
@@ -1383,14 +1383,12 @@ LyricsChecks.Run((what, ok, info) => Check(what, ok, info ?? ""));
     }
 }
 
-// ─── настройки, сохранённые до переименования эффектов ─────────────────────
+// ─── настройки звука туда и обратно ────────────────────────────────────────
 {
-    var old = SoundSettings.FromJson("""{ "VptMode": 2, "DseeEnabled": true, "DseeLevelDb": 4, "DseeStrength": 0.5, "ClearPhaseEnabled": true, "ClearBassLevel": 7, "DcPhaseEnabled": true, "DcPhaseType": 8, "VinylEnabled": true }""");
-    Check("старые настройки читаются под новыми именами",
-        (int)old.RxtMode == 2 && old.HfxEnabled && old.HfxLevelDb == 4 && Math.Abs(old.HfxStrength - 0.5) < 1e-6
-        && old.DeepBassLevel == 7 && old.BassPhaseEnabled && (int)old.BassPhaseType == 8 && old.VinylEnabled);
-    var again = SoundSettings.FromJson(old.ToJson());
-    Check("новые настройки сохраняются и читаются", again.RxtMode == old.RxtMode && again.DeepBassLevel == 7 && again.HfxEnabled);
+    var saved = new SoundSettings { RxtMode = RxtMode.Club, HfxEnabled = true, HfxLevelDb = 4, DeepBassLevel = 7, BassPhaseEnabled = true, BassPhaseType = BassPhaseType.TypeCHigh, VinylEnabled = true };
+    var again = SoundSettings.FromJson(saved.ToJson());
+    Check("настройки сохраняются и читаются", again.RxtMode == saved.RxtMode && again.HfxEnabled && again.HfxLevelDb == 4 && again.DeepBassLevel == 7
+        && again.BassPhaseEnabled && again.BassPhaseType == saved.BassPhaseType && again.VinylEnabled);
 }
 
 Console.WriteLine("\n── Потоки, винты, ускорение");

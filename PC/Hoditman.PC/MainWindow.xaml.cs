@@ -115,7 +115,7 @@ public partial class MainWindow : Window
         if (early?.Sound is { } sound) _engine.Settings = sound;
         _engine.SetOutput(Settings.OutputMode, Settings.OutputDevice);
         LoadEffectData(firstRun: early?.Sound is null);
-        StartupTrace.Mark("данные прошивки (Vinyl CSV + модель HFX)");
+        StartupTrace.Mark("данные эффектов (Vinyl CSV + модель HFX)");
         _engine.Ended += (_, _) => Dispatcher.InvokeAsync(OnTrackEnded);
         _engine.Wear.ScarsEnabled = Settings.ShakeChews || Settings.ReelTouch;
         CassetteChoice.Maker = Settings.CassetteMaker;
@@ -285,30 +285,12 @@ public partial class MainWindow : Window
     /// <summary>Подменить файл состояния (автотесты не должны трогать настройки пользователя).</summary>
     public static void OverrideSessionPath(string? path) => _sessionPath = path;
 
-    /// <summary>
-    /// Первый запуск под новым именем: настройки, библиотека, теги и счётчики износа прежнего
-    /// плеера копируются сюда. Старая папка остаётся как была.
-    /// </summary>
-    internal static void AdoptOldSettings(string target, string? source = null)
-    {
-        source ??= Path.Combine(Path.GetDirectoryName(target) ?? "", "WalkmanPlayer");
-        if (Directory.Exists(target) || !Directory.Exists(source)) return;
-        try
-        {
-            Directory.CreateDirectory(target);
-            foreach (string file in Directory.GetFiles(source, "*.json"))
-                File.Copy(file, Path.Combine(target, Path.GetFileName(file)), overwrite: false);
-        }
-        catch (Exception) { }          // не вышло — начинаем с чистых настроек
-    }
-
     private static string ResolveSessionPath()
     {
         try
         {
             string local = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HoditmanPlayer");
-            AdoptOldSettings(local);
             Directory.CreateDirectory(local);
             string probe = Path.Combine(local, ".write-test");
             File.WriteAllText(probe, "1");
@@ -331,7 +313,7 @@ public partial class MainWindow : Window
         try
         {
             if (!File.Exists(SessionPath)) { SessionLoadError = "нет файла " + SessionPath; return null; }
-            return JsonSerializer.Deserialize<SessionState>(Hoditman.Core.Sound.SoundSettings.Upgrade(File.ReadAllText(SessionPath)));
+            return JsonSerializer.Deserialize<SessionState>(File.ReadAllText(SessionPath));
         }
         catch (Exception ex)
         {
@@ -482,7 +464,7 @@ public partial class MainWindow : Window
         UpdateEffectStatus();
     }
 
-    // ─── данные из прошивки ────────────────────────────────────────────────
+    // ─── данные эффектов ────────────────────────────────────────────────
     private void LoadEffectData(bool firstRun)
     {
         try
@@ -1586,7 +1568,7 @@ public partial class MainWindow : Window
         TopTitle.Text = "";
     }
 
-    // ─── картинки экрана Now Playing (из APK NW-A300, drawable-xxhdpi) ─────
+    // ─── картинки экрана Now Playing ─────
     private static readonly Dictionary<string, BitmapImage> UiImages = new();
 
     private static BitmapImage Ui(string name)
@@ -1627,7 +1609,7 @@ public partial class MainWindow : Window
     {
         bool on = !string.IsNullOrEmpty(_engine.CurrentPath) && _favorites.Contains(_engine.CurrentPath);
         FavoriteIcon.Source = Ui(on ? "favorite_on" : "favorite_off");
-        FavoriteIcon.Opacity = on ? 1.0 : 0.7;     // в A300 выключенная звезда тонируется primary_disable
+        FavoriteIcon.Opacity = on ? 1.0 : 0.7;     // выключенная звезда приглушена
         if (!animate) return;
 
         // звезда «выпрыгивает» при включении и чуть проседает при выключении
@@ -1711,7 +1693,7 @@ public partial class MainWindow : Window
         Cassette.ArtistText = TrackArtist.Text;
     }
 
-    /// <summary>Play/pause: картинки A300, при смене — короткий «отскок».</summary>
+    /// <summary>Play/pause: картинки, при смене — короткий «отскок».</summary>
     private void SetPlayGlyphs(bool playing)
     {
         var image = Ui(playing ? "pause" : "play");
@@ -1884,7 +1866,7 @@ public partial class MainWindow : Window
     private void ApplyRepeatState(RepeatMode mode)
     {
         _repeat = mode;
-        // как в A300: «все» и «выкл» — одна картинка (выкл приглушена), «один» — со значком 1
+        // «все» и «выкл» — одна картинка (выкл приглушена), «один» — со значком 1
         RepeatIcon.Source = Ui(mode == RepeatMode.One ? "repeat_one" : "repeat_all");
         RepeatIcon.BeginAnimation(OpacityProperty,
             new DoubleAnimation { To = mode == RepeatMode.Off ? 0.5 : 1.0, Duration = TimeSpan.FromMilliseconds(200) });

@@ -5,14 +5,13 @@ using Hoditman.Core.Sound.Hfx;
 namespace Hoditman.Core.Sound;
 
 /// <summary>
-/// HFX (Digital Sound Enhancement Engine) с НАСТОЯЩЕЙ моделью из прошивки.
+/// HFX: восстанавливает верха, срезанные сжатием, небольшой нейросетью.
 ///
 /// Три режима:
 ///  * <see cref="Mode.Off"/> — сквозной;
 ///  * <see cref="Mode.Emulated"/> — своя быстрая эмуляция: ×2 апсемплер + гармоники;
-///  * <see cref="Mode.NetModel"/> — сеть Sony из `vendor/etc/hfx_net.bin`:
-///    разбор контейнера и веса настоящие (см. <see cref="HfxAiContainer"/>), анализ/синтез
-///    полос — наш (в прошивке там рантайм-фильтры банка DSX).
+///  * <see cref="Mode.NetModel"/> — нейросеть из `hfx_net.bin`
+///    (см. <see cref="HfxAiContainer"/>), анализ и синтез полос — <see cref="HfxBandExtender"/>.
 /// </summary>
 public sealed class HfxProcessor
 {
@@ -74,11 +73,11 @@ public sealed class HfxProcessor
     private double _cutoffHintHz = double.NaN;
     private int _sourceRate;
 
-    /// <summary>Полоса среза из таблицы прошивки для текущего трека (8…16) или −1 — кодек неизвестен.</summary>
+    /// <summary>Полоса среза из таблицы для текущего трека (8…16) или −1 — кодек неизвестен.</summary>
     public int SourceCutoffBand { get; private set; } = -1;
 
     /// <summary>
-    /// Кодек и битрейт текущего трека → полоса среза по таблицам прошивки (<see cref="Hfx.HfxCodecTable"/>):
+    /// Кодек и битрейт текущего трека → полоса среза по таблице (<see cref="Hfx.HfxCodecTable"/>):
     /// по ней выбирается модель сети set1_(полоса−8). Lossless — синтез выключен.
     /// </summary>
     public void SetSourceCodec(string? codec, int bitRateBps, int sourceSampleRate)

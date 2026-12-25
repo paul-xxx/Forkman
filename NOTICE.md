@@ -11,10 +11,9 @@ the interface of a classic portable cassette player can be reproduced on modern 
 and how far a small CPU-only DSP chain can go at restoring the top end of lossy audio.
 
 **It is not affiliated with, endorsed by, sponsored by, authorised by or in any way connected
-to Sony Corporation or any other consumer-electronics manufacturer.** "Walkman" and any other
-product names that appear in this repository are trademarks of their respective owners. They
-are used only in their descriptive, nominative sense — to say *which device's behaviour was
-studied* — never as a name, brand or designation of this software.
+to Sony Corporation or any other consumer-electronics manufacturer.** The brand names printed on
+the cassettes are trademarks of their respective owners. They only say which cassette is drawn and
+are never used as a name, brand or designation of this software.
 
 ## 2. What this repository does not contain
 
@@ -26,21 +25,16 @@ studied* — never as a name, brand or designation of this software.
 * No DRM circumvention of any kind: the player plays files you already own and can already
   play in any other player, it does not decrypt or unlock anything.
 
-The technical notes in `docs/` were written before the project was renamed, so they use the
-manufacturer's names. They describe how the reference device behaves and how the
-reimplementation was measured against it. They contain measurements, method descriptions
-and conclusions, not vendor code.
-
 ## 3. The data files in `assets/data/`
 
 The files and the effects carry this project's own names. That is only naming: the contents
-are the manufacturer's, and the table says where each one comes from.
+of these three files were not made here. They come from a commercial portable player.
 
-| File | What it is | Original |
-|---|---|---|
-| `hfx_net.bin`, `.cfg` | int8 convolution weights and configuration of a 12-layer top-end restoration network (HFX) | `DseeAi_ICX1293.bin`, `.dcfg` |
-| `vinyl_types.csv` | IIR coefficients for 20 vinyl-simulation variants | `vinylcoeff.csv` |
-| `rxt_rooms.bin` | impulse responses of the RXT room modes | measured from the VPT effect |
+| File | What it is |
+|---|---|
+| `hfx_net.bin`, `.cfg` | int8 convolution weights and configuration of a 12-layer top-end restoration network (HFX) |
+| `vinyl_types.csv` | IIR coefficients for 20 vinyl-simulation variants |
+| `rxt_rooms.bin` | impulse responses of the RXT room modes, measured |
 
 They were read out of a device **owned by the author of this project**, so that the player can
 interoperate with it and so that the reimplementation can be compared against a reference.

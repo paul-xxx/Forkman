@@ -164,7 +164,7 @@ public sealed class PlayerHub
         if (session is not null) RestoreFrom(session);
     }
 
-    /// <summary>Данные из прошивки: Vinyl CSV, модель HFX, отклики RXT.</summary>
+    /// <summary>Данные эффектов: Vinyl CSV, модель HFX, отклики RXT.</summary>
     private void LoadEffectData()
     {
         try

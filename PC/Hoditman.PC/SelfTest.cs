@@ -256,7 +256,7 @@ public static class SelfTest
             var chain = new DspChain();
             chain.Configure(48_000);
 
-            // 1) данные из прошивки
+            // 1) данные эффектов
             const string csv = "assets/data/vinyl_types.csv";
             using var csvStream = AppAssets.Open(csv);
             if (csvStream is not null)

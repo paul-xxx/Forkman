@@ -20,11 +20,11 @@ queue_empty|vuota
 db|{0} dB
 equalizer|Equalizzatore
 eq_hint|10 bande da 31 Hz a 16 kHz, passo di 1 dB, ±20 dB
-hfx_desc|Ripristina gli alti dei file compressi (rete neurale del firmware)
+hfx_desc|Ripristina gli alti dei file compressi (rete neurale)
 strength|Intensità
 vinyl_desc|Suono caldo del giradischi: risonanza del braccio, rumore di superficie
 amount|Intensità
-vinyl_hint|0 % — esattamente come nel firmware (molto sottile). Di più — alti più brillanti, colorazione più forte, fruscio e crepitii
+vinyl_hint|0 % — molto sottile. Di più — alti più brillanti, colorazione più forte, fruscio e crepitii
 vinyl_clicks|Scricchiolii
 vinyl_clicks_hint|0 % — disco nuovo, 100 % — consumato
 tape_title|Nastro usurato

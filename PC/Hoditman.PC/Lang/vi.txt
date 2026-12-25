@@ -20,11 +20,11 @@ queue_empty|trống
 db|{0} dB
 equalizer|Bộ cân bằng
 eq_hint|10 dải từ 31 Hz đến 16 kHz, bước 1 dB, ±20 dB
-hfx_desc|Khôi phục âm cao của tệp nén (mạng nơ-ron từ firmware)
+hfx_desc|Khôi phục âm cao của tệp nén (mạng nơ-ron)
 strength|Cường độ
 vinyl_desc|Âm thanh ấm của máy hát đĩa than: cộng hưởng cần đọc, tiếng ồn mặt đĩa
 amount|Mức độ
-vinyl_hint|0 % — đúng như firmware (rất nhẹ). Cao hơn — âm cao sáng hơn, màu âm đậm hơn, tiếng ồn và tiếng lách tách
+vinyl_hint|0 % — rất nhẹ. Cao hơn — âm cao sáng hơn, màu âm đậm hơn, tiếng ồn và tiếng lách tách
 vinyl_clicks|Tiếng lách tách
 vinyl_clicks_hint|0 % — đĩa mới, 100 % — đĩa mòn
 tape_title|Băng cũ

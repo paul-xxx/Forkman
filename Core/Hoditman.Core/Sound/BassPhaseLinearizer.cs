@@ -3,7 +3,7 @@ using Hoditman.Core.Audio;
 
 namespace Hoditman.Core.Sound;
 
-/// <summary>РўРёРїС‹ Bass Phase РёР· @array/dc_phase_linearizer_filter_type_array.</summary>
+/// <summary>Типы Bass Phase.</summary>
 public enum BassPhaseType
 {
     TypeALow = 0, TypeAStandard = 1, TypeAHigh = 2,
@@ -12,10 +12,8 @@ public enum BassPhaseType
 }
 
 /// <summary>
-/// Bass Phase. Р’ РїСЂРѕС€РёРІРєРµ СЌС‚Рѕ С„РёР»СЊС‚СЂ РІ HAL РїРѕ ro.effect.dc_phase_linearizer.{enabled,type}.
-/// Р—РґРµСЃСЊ вЂ” С„Р°Р·РѕРІР°СЏ РєРѕСЂСЂРµРєС†РёСЏ РќР§ РЅР° С†РµРїРѕС‡РєРµ allpass + Р»С‘РіРєРёР№ РЅРёР·РєРѕС‡Р°СЃС‚РѕС‚РЅС‹Р№ РЅР°РєР»РѕРЅ:
-/// В«AВ» вЂ” РјРёРЅРёРјР°Р»СЊРЅР°СЏ РєРѕСЂСЂРµРєС†РёСЏ, В«CВ» вЂ” РјР°РєСЃРёРјР°Р»СЊРЅР°СЏ, Low/Standard/High СЃРґРІРёРіР°СЋС‚ С‡Р°СЃС‚РѕС‚Сѓ.
-/// Р§РµСЃС‚РЅР°СЏ РїРѕРјРµС‚РєР°: С‚РѕС‡РЅС‹Рµ РєРѕСЌС„С„РёС†РёРµРЅС‚С‹ Sony РЅРµ СЂР°Р·РѕР±СЂР°РЅС‹, РїРѕРІРµРґРµРЅРёРµ Р°РїРїСЂРѕРєСЃРёРјРёСЂРѕРІР°РЅРѕ.
+/// Bass Phase: фазовая коррекция НЧ на цепочке allpass + лёгкий низкочастотный наклон:
+/// «A» — минимальная коррекция, «C» — максимальная, Low/Standard/High сдвигают частоту.
 /// </summary>
 public sealed class BassPhaseLinearizer
 {
@@ -103,7 +101,7 @@ public sealed class BassPhaseLinearizer
     public double ResponseDb(double frequency)
         => Enabled ? 20 * Math.Log10(Math.Max(_shelf.MagnitudeAt(frequency, _sampleRate), 1e-9)) : 0;
 
-    /// <summary>Р“СЂСѓРїРїРѕРІР°СЏ Р·Р°РґРµСЂР¶РєР° РЅР° С‡Р°СЃС‚РѕС‚Рµ, РјСЃ (СЃРјС‹СЃР» СЌС„С„РµРєС‚Р° вЂ” РІС‹СЂР°РІРЅРёРІР°РЅРёРµ С„Р°Р·С‹ РќР§).</summary>
+    /// <summary>Групповая задержка на частоте, мс (смысл эффекта — выравнивание фазы НЧ).</summary>
     public double GroupDelayMs(double frequency)
     {
         const double delta = 1.0;

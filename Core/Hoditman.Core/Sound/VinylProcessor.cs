@@ -6,7 +6,7 @@ using Hoditman.Core.Audio;
 
 namespace Hoditman.Core.Sound;
 
-/// <summary>Типы Vinyl Processor — как в приложении: `defs.VinylProcessorType` (A300 v3.0.2).</summary>
+/// <summary>Типы пластинки.</summary>
 public enum VinylType
 {
     /// <summary>TYPE_STANDARD, id = 1</summary>
@@ -44,7 +44,7 @@ public sealed record StylusHarmonic(int Waveform, double Freq, double Gain, doub
 public sealed record SurfaceNoise(bool Enabled, double Gain, int Mode, uint Lfsr31, uint Lfsr29,
     int Tap31, int Tap29, int Shift);
 
-/// <summary>Профиль Vinyl Processor = одна строка vendor/etc/vinyl_types.csv.</summary>
+/// <summary>Профиль Vinyl Processor = одна строка vinyl_types.csv.</summary>
 public sealed class VinylProfile
 {
     public int Index { get; init; }
@@ -78,22 +78,18 @@ public sealed class VinylProfile
 }
 
 /// <summary>
-/// Vinyl Processor по настоящему `vendor/etc/vinyl_types.csv`.
+/// Пластинка по таблице `vinyl_types.csv`.
 ///
-/// Подтверждено разбором прошивки (`_out/hfx/vinyl_mapping.md`):
-///  * строка выбирается по ключу первого столбца = номер типа; HAL берёт параметр
-///    `izm_vinyl_processor_type`, допустимы типы 0…19 (`VinylProcessorParam::Valid` @0xfac38);
-///  * приложение отдаёт id перечисления: STANDARD=1, ARM_RESONANCE=2, TURNTABLE_RESONANCE=3,
-///    SURFACE_NOISE=4 (мой разбор `<clinit>` + `getInt()` в SoundEffectApp v3.0.2) — значит строки 1..4;
+///  * строка выбирается по первому столбцу — номеру типа 0…19 (<see cref="VinylType"/> — строки 1…4);
 ///  * CSV содержит 5 блоков: vinyl_vib, arm_resonance, stylus_scratch, surface_noise, cartridge;
-///  * биквады считаются в рантайме из type/order/fc/gain/qval (`EffectCalcCoefVinyl` @0x1268e4).
+///  * биквады считаются на ходу из type/order/fc/gain/qval.
 ///
-/// Своё здесь только порядок применения блоков (в HAL его задаёт DSP): cartridge → vib → arm →
+/// Порядок блоков: cartridge → vib → arm →
 /// стилус/шум → финальные усиления.
 /// </summary>
 public sealed class VinylProcessor
 {
-    /// <summary>Тип → номер строки CSV (совпадает с id из перечисления приложения).</summary>
+    /// <summary>Тип → номер строки CSV.</summary>
     public static int RowFor(VinylType type) => (int)type;
 
     private readonly List<Biquad> _cartL = new(), _cartR = new();
@@ -113,7 +109,7 @@ public sealed class VinylProcessor
 
     /// <summary>
     /// Подъём добавок (вибрация, резонансы, игла, шум) относительно уровней CSV. 0 дБ — как в
-    /// прошивке. Раньше было +6 дБ, а шум ещё и −30 дБ «поправкой» — эффект почти пропадал.
+    /// таблице. Раньше было +6 дБ, а шум ещё и −30 дБ «поправкой» — эффект почти пропадал.
     /// </summary>
     public double WetBoostDb { get; set; } = 0.0;
     private double _wetBoost = 1.0;
@@ -314,8 +310,7 @@ public sealed class VinylProcessor
         }
 
         // генераторы иглы: waveform 0 — слот не используется; 9 — щелчок раз за период
-        // (0.7 Гц ≈ оборот пластинки на 45 об/мин); прочие — синус. Своя трактовка: формы
-        // сигналов в прошивке не разобраны.
+        // (0.7 Гц ≈ оборот пластинки на 45 об/мин); прочие — синус.
         if (!keepState) _pulses.Clear();
         if (!keepState && p.Stylus.Enabled)
             foreach (var h in p.Harmonics)

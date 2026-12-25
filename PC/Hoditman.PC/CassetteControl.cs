@@ -13,7 +13,7 @@ namespace Hoditman.PC;
 
 /// <summary>
 /// Экран кассеты — порт отрисовки плеера Hoditman.
-/// Рисуем в системе координат 720×1280 (как SurfaceView в прошивке) и растягиваем на элемент.
+/// Рисуем в системе координат 720×1280 и растягиваем на элемент.
 /// </summary>
 public sealed class CassetteControl : FrameworkElement
 {
@@ -62,7 +62,7 @@ public sealed class CassetteControl : FrameworkElement
 
     /// <summary>
     /// Вписывать по корпусу кассеты, без чёрных полей картинки (корпус на холсте 720×1280
-    /// занимает строки 104…1260 во всех jpg из прошивки).
+    /// занимает строки 104…1260 во всех картинках).
     /// </summary>
     public bool CropToBody { get; set; }
 

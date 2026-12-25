@@ -20,11 +20,11 @@ queue_empty|vacía
 db|{0} dB
 equalizer|Ecualizador
 eq_hint|10 bandas de 31 Hz a 16 kHz, paso de 1 dB, ±20 dB
-hfx_desc|Recupera los agudos de los archivos comprimidos (red neuronal del firmware)
+hfx_desc|Recupera los agudos de los archivos comprimidos (red neuronal)
 strength|Intensidad
 vinyl_desc|Sonido cálido de tocadiscos: resonancia del brazo, ruido de superficie
 amount|Intensidad
-vinyl_hint|0 %: exactamente como en el firmware (muy sutil). Más: agudos más brillantes, más coloración, ruido y chasquidos
+vinyl_hint|0 %: muy sutil. Más: agudos más brillantes, más coloración, ruido y chasquidos
 vinyl_clicks|Chasquidos
 vinyl_clicks_hint|0 % — disco nuevo, 100 % — muy gastado
 tape_title|Cinta gastada

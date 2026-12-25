@@ -110,7 +110,7 @@ public static class SessionStore
         {
             if (!File.Exists(Files.SessionPath)) return null;
             string text = File.ReadAllText(Files.SessionPath);
-            return JsonSerializer.Deserialize<SessionState>(Hoditman.Core.Sound.SoundSettings.Upgrade(text), Json);
+            return JsonSerializer.Deserialize<SessionState>(text, Json);
         }
         catch (Exception ex)
         {

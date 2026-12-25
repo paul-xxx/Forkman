@@ -234,7 +234,7 @@ public sealed class IconButton : FrameLayout
         AddView(Vector, new LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.MatchParent));
     }
 
-    /// <summary>Кнопка с картинкой A300 (play, prev, next…) размером imageDp внутри кнопки.</summary>
+    /// <summary>Кнопка с картинкой (play, prev, next…) размером imageDp внутри кнопки.</summary>
     public IconButton(Context context, string asset, int imageDp) : this(context)
     {
         Image = new ImageView(context);

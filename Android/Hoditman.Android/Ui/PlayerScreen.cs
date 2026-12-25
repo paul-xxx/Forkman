@@ -825,7 +825,7 @@ public sealed class PlayerScreen
             _cassette.PlayState = playing ? PlayState.Playing : PlayState.Paused;
         }
 
-        // как в A300: «все» и «выкл» — одна картинка (выкл приглушена), «один» — со значком 1
+        // «все» и «выкл» — одна картинка (выкл приглушена), «один» — со значком 1
         _repeat.SetAsset(_hub.Repeat == RepeatMode.One ? "repeat_one" : "repeat_all");
         float repeatAlpha = _hub.Repeat == RepeatMode.Off ? 0.5f : 1f;
         float shuffleAlpha = _hub.Shuffle ? 1f : 0.5f;

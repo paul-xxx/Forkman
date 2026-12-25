@@ -20,11 +20,11 @@ queue_empty|leer
 db|{0} dB
 equalizer|Equalizer
 eq_hint|10 Bänder von 31 Hz bis 16 kHz, 1-dB-Schritte, ±20 dB
-hfx_desc|Stellt die Höhen komprimierter Dateien wieder her (neuronales Netz aus der Firmware)
+hfx_desc|Stellt die Höhen komprimierter Dateien wieder her (neuronales Netz)
 strength|Stärke
 vinyl_desc|Warmer Plattenspielerklang: Tonarmresonanz, Oberflächenrauschen
 amount|Ausprägung
-vinyl_hint|0 % – genau wie in der Firmware (sehr dezent). Mehr – hellere Höhen, stärkere Färbung, Rauschen und Knistern
+vinyl_hint|0 % – sehr dezent. Mehr – hellere Höhen, stärkere Färbung, Rauschen und Knistern
 vinyl_clicks|Knistern
 vinyl_clicks_hint|0 % — neue Platte, 100 % — abgenutzt
 tape_title|Altes Band

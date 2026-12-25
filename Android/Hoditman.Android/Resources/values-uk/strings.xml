@@ -69,7 +69,7 @@
     <string name="sound_title" formatted="false">Налаштування звуку</string>
     <string name="equalizer" formatted="false">Еквалайзер</string>
     <string name="eq_hint" formatted="false">10 смуг від 31 Гц до 16 кГц, крок 1 дБ, ±20 дБ</string>
-    <string name="hfx_desc" formatted="false">Відновлює верхні частоти стиснених файлів (нейромережа з прошивки)</string>
+    <string name="hfx_desc" formatted="false">Відновлює верхні частоти стиснених файлів (нейромережа)</string>
     <string name="strength" formatted="false">Сила</string>
     <string name="vinyl_desc" formatted="false">Теплий звук програвача: резонанс тонарма, шум поверхні</string>
     <string name="amount" formatted="false">Виразність</string>

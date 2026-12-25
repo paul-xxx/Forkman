@@ -31,17 +31,6 @@ public partial class MainWindow
         void Shot(string name) => Snapshot(Path.Combine(folder, name + ".png"));
         double X() => SideShift.X;
 
-        // переезд настроек прежнего плеера: копируются один раз и чужого не затирают
-        string before = Path.Combine(folder, "old"), after = Path.Combine(folder, "new");
-        Directory.CreateDirectory(before);
-        File.WriteAllText(Path.Combine(before, "wear.json"), "1");
-        AdoptOldSettings(after, before);
-        bool moved = File.Exists(Path.Combine(after, "wear.json"));
-        File.WriteAllText(Path.Combine(before, "wear.json"), "2");
-        AdoptOldSettings(after, before);
-        Check(moved && File.ReadAllText(Path.Combine(after, "wear.json")) == "1" && File.Exists(Path.Combine(before, "wear.json")),
-            "настройки прежнего плеера перенесены один раз, старые на месте");
-
         Check(await Until(() => _items.Count >= 3 && !_loading && _engine.Duration > 0, 20000), $"очередь: {_items.Count} треков");
         ShowPlayer(true, animate: false);
         UpdateLayout();

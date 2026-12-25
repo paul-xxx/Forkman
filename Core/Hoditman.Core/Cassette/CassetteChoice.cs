@@ -2,7 +2,7 @@ using System;
 
 namespace Hoditman.Core.Cassette;
 
-/// <summary>Девять кассет плеера Hoditman (NW-A100 / NW-A300) и серии BASF, ECP, Samsung, Pioneer, Kenwood.</summary>
+/// <summary>Кассеты плеера: SONY, BASF, ECP, Samsung, Pioneer, Kenwood.</summary>
 public enum CassetteKind
 {
     Ahf, Bhf, Chf, Duad, Jhf, MetalMaster, Metal, Ucx, UcxS,
@@ -17,7 +17,7 @@ public enum CassetteKind
 /// <summary>Чьи кассеты показывать. Какую именно из серии — решает качество файла.</summary>
 public enum CassetteMaker { Sony, Basf, Ecp, Samsung, Pioneer, Kenwood }
 
-/// <summary>Кодек из медиатеки Sony (порядок как в com.sony.songpal.localplayer.mediadb.provider.MediaFile$Codec).</summary>
+/// <summary>Кодек файла.</summary>
 public enum Codec
 {
     Flac, MqaFlac, Alac, Pcm, Ape, Dsd, Unknown, Mp3, AacLc, HeAac, Wma
@@ -28,8 +28,7 @@ public enum Container { Other, Aiff }
 public readonly record struct CassetteDecision(CassetteKind Kind, string Reason, string? Log = null);
 
 /// <summary>
-/// Порт CassetteTapeParts.calculateCassetteTapeImage(): какая кассета показывается
-/// в зависимости от качества файла. Правила сняты с байткода плеера, см. _out/CASSETTE.md.
+/// Какая кассета показывается в зависимости от качества файла.
 /// </summary>
 public static class CassetteChoice
 {
@@ -93,7 +92,7 @@ public static class CassetteChoice
         _ => ""
     };
 
-    // ступени качества прошивки, от простой к лучшей: сжатое ≤128, ≤160, ≤256, выше; WAV, FLAC, AIFF; hi-res; DSD
+    // ступени качества, от простой к лучшей: сжатое ≤128, ≤160, ≤256, выше; WAV, FLAC, AIFF; hi-res; DSD
     private static readonly CassetteKind[] Steps =
         { CassetteKind.Chf, CassetteKind.Bhf, CassetteKind.Ahf, CassetteKind.Jhf, CassetteKind.Duad, CassetteKind.Ucx, CassetteKind.UcxS, CassetteKind.Metal, CassetteKind.MetalMaster };
 
@@ -157,8 +156,7 @@ public static class CassetteChoice
     }
 
     /// <summary>
-    /// В прошивке «hi-res» — флаг из медиатеки (TrackInfo.mIsHires). В порте его нет,
-    /// поэтому считаем по параметрам потока так, как это понимает Sony.
+    /// Высокое разрешение: больше 16 бит или 48 кГц, а также DSD.
     /// </summary>
     public static bool IsHiresByStream(Codec codec, int bitDepth, int sampleRate)
         => codec == Codec.Dsd || bitDepth > 16 || sampleRate > 48_000;

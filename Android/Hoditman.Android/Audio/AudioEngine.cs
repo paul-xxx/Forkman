@@ -182,7 +182,7 @@ public sealed class AudioEngine : IDisposable
         _durationSeconds = feed.Duration;
         // плёнка «по типу кассеты» звучит как та кассета, что нарисована для этого трека
         _chain.Tape.Cassette = feed.Cassette;
-        // HFX: полоса среза и модель сети — по кодеку и битрейту, как в прошивке
+        // HFX: полоса среза и модель сети — по кодеку и битрейту
         _chain.Hfx.SetSourceCodec(feed.Format.CodecName, feed.Format.BitRate, feed.Format.SampleRate);
         _chain.Chew.Unbreakable = feed.Radio is not null;
         Wear.Enabled = Settings.TrackWear;

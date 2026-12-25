@@ -254,6 +254,19 @@ public partial class App : Application
             });
         }
 
+        // снимки для README, без звука
+        int shotsIndex = Array.FindIndex(e.Args, a => a.Equals("--shots", StringComparison.OrdinalIgnoreCase));
+        if (shotsIndex >= 0 && shotsIndex + 1 < e.Args.Length)
+        {
+            string folder = e.Args[shotsIndex + 1];
+            window.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, async () =>
+            {
+                try { await window.ShotsAsync(folder); }
+                catch (Exception ex) { System.IO.File.WriteAllText(System.IO.Path.Combine(folder, "error.txt"), ex.ToString()); }
+                Shutdown(0);
+            });
+        }
+
         // тексты песен: караоке, обычный, без текста — без звука, снимки и отчёт в папку
         int lyricsIndex = Array.FindIndex(e.Args, a => a.Equals("--lyricstest", StringComparison.OrdinalIgnoreCase));
         if (lyricsIndex >= 0 && lyricsIndex + 1 < e.Args.Length)

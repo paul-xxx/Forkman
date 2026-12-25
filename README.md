@@ -17,8 +17,6 @@ Both files are on the [releases page](https://github.com/paul-xxx/Forkman/releas
 - **Windows 10/11, 64-bit**: the `.exe`. One file, no installer.
 - **Android 11 or newer**: the `.apk`. Open it on the phone and allow the installation.
 
-Looking for the old WALKMAN build? It is still there: [v0.2.0.14](https://github.com/paul-xxx/Forkman/releases/tag/v0.2.0.14). HODITMAN installs next to it and does not touch it.
-
 ## Screenshots
 
 | Now playing | Library | Queue |
@@ -29,9 +27,11 @@ Looking for the old WALKMAN build? It is still there: [v0.2.0.14](https://github
 |---|---|---|
 | ![Lyrics](docs/screens/lyrics.jpg) | ![Headphone correction](docs/screens/headphones.jpg) | ![Equalizer](docs/screens/equalizer.jpg) |
 
-| Tape and tube | Room modes |
-|---|---|
-| ![Tape and tube](docs/screens/tape.jpg) | ![Room modes](docs/screens/rooms.jpg) |
+| Tape and tube | Room modes | Cassette showcase |
+|---|---|---|
+| ![Tape and tube](docs/screens/tape.jpg) | ![Room modes](docs/screens/rooms.jpg) | ![Cassette showcase](docs/screens/themes.jpg) |
+
+![A see-through cassette: the tape runs from one reel to the other](docs/screens/cassette_open.jpg)
 
 ## Player
 
@@ -113,13 +113,13 @@ PC/        Windows player (WPF)
 Android/   Android player (.NET for Android)
 assets/    cassettes, icons, effect data, headphone profiles
 tools/     scripts for builds and artwork
-docs/      working notes in Russian, written before the rename
+docs/      plans, in Russian, and screenshots
 ```
 
 ## Legal
 
 The code is under the [MIT licence](LICENSE). Headphone profiles come from [OPRA](https://github.com/opra-project/OPRA) and are licensed under CC BY-SA 4.0; sources and authors are in [ATTRIBUTION.md](assets/opra/ATTRIBUTION.md).
 
-The data for several other effects, the cassette pictures and most of the interface icons come from a Sony player. They are not covered by that licence, and nobody gave permission to use them. [NOTICE.md](NOTICE.md) lists them file by file.
+The data for several other effects, the cassette pictures and most of the interface icons were not made for this project: they come from a commercial portable player. They are not covered by that licence, and nobody gave permission to use them. [NOTICE.md](NOTICE.md) lists them file by file.
 
 This is a free hobby project. It is not affiliated with Sony.

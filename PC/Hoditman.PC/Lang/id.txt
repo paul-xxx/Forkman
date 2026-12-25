@@ -20,11 +20,11 @@ queue_empty|kosong
 db|{0} dB
 equalizer|Equalizer
 eq_hint|10 band dari 31 Hz hingga 16 kHz, langkah 1 dB, ±20 dB
-hfx_desc|Memulihkan nada tinggi file terkompresi (jaringan saraf dari firmware)
+hfx_desc|Memulihkan nada tinggi file terkompresi (jaringan saraf)
 strength|Kekuatan
 vinyl_desc|Suara hangat piringan hitam: resonansi lengan, derau permukaan
 amount|Intensitas
-vinyl_hint|0 % — persis seperti di firmware (sangat halus). Lebih tinggi — nada tinggi lebih cerah, warna lebih kuat, derau dan bunyi klik
+vinyl_hint|0 % — sangat halus. Lebih tinggi — nada tinggi lebih cerah, warna lebih kuat, derau dan bunyi klik
 vinyl_clicks|Gemeretak
 vinyl_clicks_hint|0 % — piringan baru, 100 % — sudah aus
 tape_title|Pita usang

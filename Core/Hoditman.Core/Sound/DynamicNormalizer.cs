@@ -3,10 +3,8 @@ using System;
 namespace Hoditman.Core.Sound;
 
 /// <summary>
-/// Dynamic Normalizer: выравнивает громкость между треками.
-/// В прошивке — ro.effect.dynamic_normalizer.enabled + таблицы vendor/etc/Drangepara*.bin,
-/// которые подбираются под кодек и битрейт (MP3 128/160/192, AAC 64/128/256).
-/// Здесь — AGC с упреждением; когда разберём Drange-таблицы, подставим их параметры.
+/// Normalizer: выравнивает громкость между треками.
+/// Автоматическая регулировка усиления с упреждением.
 /// </summary>
 public sealed class DynamicNormalizer
 {

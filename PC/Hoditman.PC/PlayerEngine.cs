@@ -237,7 +237,7 @@ public sealed class PlayerEngine : IDisposable
     {
         // плёнка «по типу кассеты» звучит как та кассета, что нарисована для этого трека
         _chain.Tape.Cassette = deck.Track.Decision.Kind;
-        // HFX: полоса среза и модель сети — по кодеку и битрейту, как в прошивке
+        // HFX: полоса среза и модель сети — по кодеку и битрейту
         _chain.Hfx.SetSourceCodec(deck.Format.CodecName, deck.Format.BitRate, deck.Format.SampleRate);
         _chain.Chew.Unbreakable = deck.Radio is not null;
         Wear.Enabled = Settings.TrackWear;

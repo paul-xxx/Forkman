@@ -20,6 +20,8 @@ public partial class SettingsWindow
     private void Themes_Open(object sender, MouseButtonEventArgs e) => ShowThemes(true);
     private void Themes_Close(object sender, RoutedEventArgs e) => ShowThemes(false);
 
+    internal void ShowThemesForTest(CassetteMaker maker, int front) { ShowThemes(true); Open(maker, front); }
+
     private void ShowThemes(bool on)
     {
         if (on && MakerChips.Children.Count == 0)

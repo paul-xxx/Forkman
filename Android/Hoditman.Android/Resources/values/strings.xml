@@ -69,11 +69,11 @@
     <string name="sound_title" formatted="false">Sound adjustment</string>
     <string name="equalizer" formatted="false">Equalizer</string>
     <string name="eq_hint" formatted="false">10 bands from 31 Hz to 16 kHz, 1 dB step, ±20 dB</string>
-    <string name="hfx_desc" formatted="false">Restores the highs of compressed files (neural network from the firmware)</string>
+    <string name="hfx_desc" formatted="false">Restores the highs of compressed files (neural network)</string>
     <string name="strength" formatted="false">Strength</string>
     <string name="vinyl_desc" formatted="false">Warm turntable sound: tonearm resonance, surface noise</string>
     <string name="amount" formatted="false">Intensity</string>
-    <string name="vinyl_hint" formatted="false">0 % — exactly as in the firmware (very subtle). More — brighter highs, stronger coloration, noise and clicks</string>
+    <string name="vinyl_hint" formatted="false">0 % — very subtle. More — brighter highs, stronger coloration, noise and clicks</string>
     <string name="vinyl_clicks" formatted="false">Crackle</string>
     <string name="vinyl_clicks_hint" formatted="false">0 % — a new record, 100 % — worn out</string>
     <string name="tape_title" formatted="false">Worn tape</string>

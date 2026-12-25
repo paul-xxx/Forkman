@@ -20,11 +20,11 @@ queue_empty|vide
 db|{0} dB
 equalizer|Égaliseur
 eq_hint|10 bandes de 31 Hz à 16 kHz, pas de 1 dB, ±20 dB
-hfx_desc|Restaure les aigus des fichiers compressés (réseau neuronal du firmware)
+hfx_desc|Restaure les aigus des fichiers compressés (réseau neuronal)
 strength|Intensité
 vinyl_desc|Son chaleureux de platine : résonance du bras, bruit de surface
 amount|Intensité
-vinyl_hint|0 % — exactement comme dans le firmware (très subtil). Plus — aigus plus brillants, coloration plus forte, souffle et craquements
+vinyl_hint|0 % — très subtil. Plus — aigus plus brillants, coloration plus forte, souffle et craquements
 vinyl_clicks|Craquements
 vinyl_clicks_hint|0 % — disque neuf, 100 % — disque usé
 tape_title|Bande usée

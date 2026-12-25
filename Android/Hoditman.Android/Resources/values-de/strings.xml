@@ -69,11 +69,11 @@
     <string name="sound_title" formatted="false">Klangeinstellungen</string>
     <string name="equalizer" formatted="false">Equalizer</string>
     <string name="eq_hint" formatted="false">10 Bänder von 31 Hz bis 16 kHz, 1-dB-Schritte, ±20 dB</string>
-    <string name="hfx_desc" formatted="false">Stellt die Höhen komprimierter Dateien wieder her (neuronales Netz aus der Firmware)</string>
+    <string name="hfx_desc" formatted="false">Stellt die Höhen komprimierter Dateien wieder her (neuronales Netz)</string>
     <string name="strength" formatted="false">Stärke</string>
     <string name="vinyl_desc" formatted="false">Warmer Plattenspielerklang: Tonarmresonanz, Oberflächenrauschen</string>
     <string name="amount" formatted="false">Ausprägung</string>
-    <string name="vinyl_hint" formatted="false">0 % – genau wie in der Firmware (sehr dezent). Mehr – hellere Höhen, stärkere Färbung, Rauschen und Knistern</string>
+    <string name="vinyl_hint" formatted="false">0 % – sehr dezent. Mehr – hellere Höhen, stärkere Färbung, Rauschen und Knistern</string>
     <string name="vinyl_clicks" formatted="false">Knistern</string>
     <string name="vinyl_clicks_hint" formatted="false">0 % — neue Platte, 100 % — abgenutzt</string>
     <string name="tape_title" formatted="false">Altes Band</string>

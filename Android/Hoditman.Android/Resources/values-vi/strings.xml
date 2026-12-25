@@ -69,11 +69,11 @@
     <string name="sound_title" formatted="false">Cài đặt âm thanh</string>
     <string name="equalizer" formatted="false">Bộ cân bằng</string>
     <string name="eq_hint" formatted="false">10 dải từ 31 Hz đến 16 kHz, bước 1 dB, ±20 dB</string>
-    <string name="hfx_desc" formatted="false">Khôi phục âm cao của tệp nén (mạng nơ-ron từ firmware)</string>
+    <string name="hfx_desc" formatted="false">Khôi phục âm cao của tệp nén (mạng nơ-ron)</string>
     <string name="strength" formatted="false">Cường độ</string>
     <string name="vinyl_desc" formatted="false">Âm thanh ấm của máy hát đĩa than: cộng hưởng cần đọc, tiếng ồn mặt đĩa</string>
     <string name="amount" formatted="false">Mức độ</string>
-    <string name="vinyl_hint" formatted="false">0 % — đúng như firmware (rất nhẹ). Cao hơn — âm cao sáng hơn, màu âm đậm hơn, tiếng ồn và tiếng lách tách</string>
+    <string name="vinyl_hint" formatted="false">0 % — rất nhẹ. Cao hơn — âm cao sáng hơn, màu âm đậm hơn, tiếng ồn và tiếng lách tách</string>
     <string name="vinyl_clicks" formatted="false">Tiếng lách tách</string>
     <string name="vinyl_clicks_hint" formatted="false">0 % — đĩa mới, 100 % — đĩa mòn</string>
     <string name="tape_title" formatted="false">Băng cũ</string>

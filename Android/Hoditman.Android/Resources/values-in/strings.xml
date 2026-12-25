@@ -69,11 +69,11 @@
     <string name="sound_title" formatted="false">Pengaturan suara</string>
     <string name="equalizer" formatted="false">Equalizer</string>
     <string name="eq_hint" formatted="false">10 band dari 31 Hz hingga 16 kHz, langkah 1 dB, ±20 dB</string>
-    <string name="hfx_desc" formatted="false">Memulihkan nada tinggi file terkompresi (jaringan saraf dari firmware)</string>
+    <string name="hfx_desc" formatted="false">Memulihkan nada tinggi file terkompresi (jaringan saraf)</string>
     <string name="strength" formatted="false">Kekuatan</string>
     <string name="vinyl_desc" formatted="false">Suara hangat piringan hitam: resonansi lengan, derau permukaan</string>
     <string name="amount" formatted="false">Intensitas</string>
-    <string name="vinyl_hint" formatted="false">0 % — persis seperti di firmware (sangat halus). Lebih tinggi — nada tinggi lebih cerah, warna lebih kuat, derau dan bunyi klik</string>
+    <string name="vinyl_hint" formatted="false">0 % — sangat halus. Lebih tinggi — nada tinggi lebih cerah, warna lebih kuat, derau dan bunyi klik</string>
     <string name="vinyl_clicks" formatted="false">Gemeretak</string>
     <string name="vinyl_clicks_hint" formatted="false">0 % — piringan baru, 100 % — sudah aus</string>
     <string name="tape_title" formatted="false">Pita usang</string>

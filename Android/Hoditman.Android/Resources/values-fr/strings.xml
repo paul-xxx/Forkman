@@ -69,11 +69,11 @@
     <string name="sound_title" formatted="false">Réglages du son</string>
     <string name="equalizer" formatted="false">Égaliseur</string>
     <string name="eq_hint" formatted="false">10 bandes de 31 Hz à 16 kHz, pas de 1 dB, ±20 dB</string>
-    <string name="hfx_desc" formatted="false">Restaure les aigus des fichiers compressés (réseau neuronal du firmware)</string>
+    <string name="hfx_desc" formatted="false">Restaure les aigus des fichiers compressés (réseau neuronal)</string>
     <string name="strength" formatted="false">Intensité</string>
     <string name="vinyl_desc" formatted="false">Son chaleureux de platine : résonance du bras, bruit de surface</string>
     <string name="amount" formatted="false">Intensité</string>
-    <string name="vinyl_hint" formatted="false">0 % — exactement comme dans le firmware (très subtil). Plus — aigus plus brillants, coloration plus forte, souffle et craquements</string>
+    <string name="vinyl_hint" formatted="false">0 % — très subtil. Plus — aigus plus brillants, coloration plus forte, souffle et craquements</string>
     <string name="vinyl_clicks" formatted="false">Craquements</string>
     <string name="vinyl_clicks_hint" formatted="false">0 % — disque neuf, 100 % — disque usé</string>
     <string name="tape_title" formatted="false">Bande usée</string>

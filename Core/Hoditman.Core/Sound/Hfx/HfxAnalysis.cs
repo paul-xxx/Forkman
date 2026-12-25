@@ -4,8 +4,7 @@ using System.Collections.Generic;
 namespace Hoditman.Core.Sound.Hfx;
 
 /// <summary>
-/// Полоса среза HFX по кодеку и битрейту — таблицы прошивки (`dsx_set_config` @0x1161f0,
-/// пары {полоса, порог кбит/с} @0x162dec…0x162f0c, выбор по `DsxParam::ResolveCodecType` @0xf63a8).
+/// Полоса среза HFX по кодеку и битрейту: пары {полоса, порог кбит/с}.
 ///
 /// Полоса считается в единицах Fs/32: полоса 11 при 44,1 кГц = 15,16 кГц. Всё выше синтезируется,
 /// 8 полос ниже — вход сети. 16 = до Найквиста, синтезировать нечего (lossless).
@@ -14,14 +13,12 @@ namespace Hoditman.Core.Sound.Hfx;
 /// </summary>
 public static class HfxCodecTable
 {
-    // TrackConfig::CodecType 3 (MP3) → таблица 2, 6 (AAC) → таблица 3 (коды подтверждены картой DRX:
-    // там 3 → MP3, 6 → AAC)
     private static readonly (int Band, int Kbps)[] Mp3 = { (13, 256), (12, 224), (11, 128), (10, 96), (9, 80), (8, 60) };
     private static readonly (int Band, int Kbps)[] Aac = { (14, 256), (13, 192), (11, 160), (11, 80), (8, 48) };
 
     /// <summary>
     /// Полоса среза (8…16) или −1, если кодек не из таблиц (тогда — только по измеренной границе).
-    /// Битрейт ниже последнего порога прошивка считает «не к чему применять» → 16 (выключено).
+    /// Битрейт ниже последнего порога восстанавливать нечего → 16 (выключено).
     /// </summary>
     public static int CutoffBand(string? codec, int bitRateBps)
     {
@@ -55,9 +52,8 @@ public static class HfxCodecTable
 }
 
 /// <summary>
-/// Банк анализа Sony: `dsx_v2_lpf_to_bpf` @0x118fec + `dsx_v2_4band_filtering` @0x12d9cc.
-/// 16 полос шириной Fs/32 (центр (2m+1)·Fs/64), каждая — 41-точечный симметричный КИХ:
-/// h_m[n] = 2·lpf[n]·cos(2π(2m+1)/64·(n − 20)), прототип — 21 полуотвод из `.rodata` @0x162fa4.
+/// Банк анализа: 16 полос шириной Fs/32 (центр (2m+1)·Fs/64), каждая — 41-точечный симметричный КИХ:
+/// h_m[n] = 2·lpf[n]·cos(2π(2m+1)/64·(n − 20)), прототип — 21 полуотвод.
 /// Блок 128 отсчётов, выход каждый 8-й (16 на блок), уровень = 10·lg(Σy²/16), пол 1e-12.
 /// </summary>
 public sealed class NetBandAnalyzer
@@ -138,7 +134,7 @@ public sealed class NetBandAnalyzer
 
 /// <summary>
 /// Сеть HFX AI в потоке, как её исполняет libnn (`SequentialModel`):
-///   Delta (v = 0): 8 уровней → [x, Δx, Δ²x] = 24 (история 2 кадра, `DeltaLayer::process` @0x130df4);
+///   Delta (v = 0): 8 уровней → [x, Δx, Δ²x] = 24 (история 2 кадра);
 ///   стандартизация (x − mean)/σ;
 ///   12 свёрток ядра 3 по времени — каждая задерживает на 1 кадр, CReLU между ними;
 ///   ResDelay(12): вход, задержанный на те же 12 кадров;

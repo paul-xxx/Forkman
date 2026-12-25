@@ -69,11 +69,11 @@
     <string name="sound_title" formatted="false">Ajustes de som</string>
     <string name="equalizer" formatted="false">Equalizador</string>
     <string name="eq_hint" formatted="false">10 bandas de 31 Hz a 16 kHz, passo de 1 dB, ±20 dB</string>
-    <string name="hfx_desc" formatted="false">Recupera os agudos de arquivos comprimidos (rede neural do firmware)</string>
+    <string name="hfx_desc" formatted="false">Recupera os agudos de arquivos comprimidos (rede neural)</string>
     <string name="strength" formatted="false">Intensidade</string>
     <string name="vinyl_desc" formatted="false">Som quente de toca-discos: ressonância do braço, ruído de superfície</string>
     <string name="amount" formatted="false">Intensidade</string>
-    <string name="vinyl_hint" formatted="false">0 % — exatamente como no firmware (bem sutil). Mais — agudos mais brilhantes, mais coloração, ruído e estalos</string>
+    <string name="vinyl_hint" formatted="false">0 % — bem sutil. Mais — agudos mais brilhantes, mais coloração, ruído e estalos</string>
     <string name="vinyl_clicks" formatted="false">Estalidos</string>
     <string name="vinyl_clicks_hint" formatted="false">0 % — disco novo, 100 % — muito gasto</string>
     <string name="tape_title" formatted="false">Fita gasta</string>

@@ -38,7 +38,7 @@
     </ItemGroup>
   </Target>
   <ItemGroup>
-    <!-- Иконки экрана Now Playing из APK NW-A300 v3.0.4 (drawable-xxhdpi):
+    <!-- Иконки экрана Now Playing:
          play/pause/prev/next, повтор, перемешивание, избранное, значок HR, затемнение фона -->
     <Resource Include="assets\ui\*.png" />
   </ItemGroup>
@@ -47,7 +47,7 @@
     <EmbeddedResource Include="Lang\*.txt" LogicalName="Lang.%(Filename).txt" />
   </ItemGroup>
   <ItemGroup>
-    <!-- Ассеты кассеты и данные из прошивки зашиты в exe (имя ресурса = путь assets/…), см. AppAssets.cs -->
+    <!-- Ассеты кассеты и данные эффектов зашиты в exe (имя ресурса = путь assets/…), см. AppAssets.cs -->
     <EmbeddedResource Include="$(MSBuildThisFileDirectory)..\..\assets\cassette\pictures\*.jpg"
           LogicalName="assets/cassette/pictures/%(Filename)%(Extension)" />
     <EmbeddedResource Include="$(MSBuildThisFileDirectory)..\..\assets\cassette\layers\*"
@@ -58,7 +58,7 @@
           LogicalName="assets/cassette/reels/metal_master/%(Filename)%(Extension)" />
     <EmbeddedResource Include="$(MSBuildThisFileDirectory)..\..\assets\cassette\reels\other\*.jpg"
           LogicalName="assets/cassette/reels/other/%(Filename)%(Extension)" />
-    <!-- RXT: отклики Студия/Клуб/Зал, снятые с кода Sony (_work/rxt/export.py) -->
+    <!-- RXT: отклики Студия/Клуб/Зал -->
     <EmbeddedResource Include="$(MSBuildThisFileDirectory)..\..\assets\data\rxt_rooms.bin"
           LogicalName="assets/data/rxt_rooms.bin" />
     <!-- каталог наушников OPRA (CC BY-SA 4.0) вместе с лицензией и списком авторов -->

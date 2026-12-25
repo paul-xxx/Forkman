@@ -216,7 +216,7 @@ def hub(red, clip=None, teeth=(236, 234, 226)):
         a = math.radians(i * 60 + 30); q = lambda r, w: (c + (math.cos(a) * r - math.sin(a) * w) * k, c + (math.sin(a) * r + math.cos(a) * w) * k)
         for im in (crown, tooth): ImageDraw.Draw(im).polygon([q(58, -8.5), q(34, -6), q(34, 6), q(58, 8.5)], fill=255)
     ImageDraw.Draw(grip).arc((c - 111 * k, c - 111 * k, c + 111 * k, c + 111 * k), -62, -8, fill=255, width=25 * k)
-    # вал магнитофона, как у кассет из прошивки: чёрный диск, три тёмных плеча упираются в зубцы, на торце — белые лапки
+    # вал магнитофона, как у кассет SONY: чёрный диск, три тёмных плеча упираются в зубцы, на торце — белые лапки
     arms, paws, shaft = field(), field(), field(); d, e = ImageDraw.Draw(arms), ImageDraw.Draw(paws)
     for i in range(3):
         a = math.radians(i * 120 + 47); d.line(P(20, a) + P(45, a), fill=255, width=9 * k)

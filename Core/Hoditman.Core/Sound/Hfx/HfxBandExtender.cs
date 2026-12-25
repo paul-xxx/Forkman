@@ -52,17 +52,14 @@ internal static class Fft
 }
 
 /// <summary>
-/// HFX AI: обвязка вокруг сети из прошивки.
+/// HFX AI: обвязка вокруг нейросети.
 ///
-/// НАСТОЯЩЕЕ (из Sony): сама сеть — 12 свёрток 8×3 + CReLU + линейная регрессия на 24 полосы,
+/// СЕТЬ — 12 свёрток 8×3 + CReLU + линейная регрессия на 24 полосы,
 /// веса int8 с пер-слойным 2^G, bias float32, стандартизация.
 ///
-/// СИНТЕЗ — как в прошивке (разобрано по `dsx_v2_envelope_extrapolation` @0x129654 и
-/// `dsx_v2_FIR_2band_filtering` @0x12d094): верх строится НЕ из гармоник, а из настоящего
-/// материала полосы под границей среза. В прошивке это зеркальный образ при ×2-интерполяции
-/// (полифазный 41-точечный КИХ), а КИХ каждый кадр собирается из коэффициентов полос:
-/// усиление полосы = 10^((цель − уровень полосы-источника)/20), с ограничением скорости
-/// изменения цели за кадр и потолком. Здесь то же в STFT:
+/// СИНТЕЗ: верх строится НЕ из гармоник, а из настоящего
+/// материала полосы под границей среза. Усиление полосы = 10^((цель − уровень полосы-источника)/20), с ограничением скорости
+/// изменения цели за кадр и потолком. По шагам, в STFT:
 ///
 ///   1. граница среза — по бинам, с удержанием максимума ~3 с (не прыгает от кадра к кадру);
 ///   2. полоса под границей копируется вверх со сдвигом, кратным 4 бинам — при шаге N/4
@@ -116,12 +113,12 @@ public sealed class HfxBandExtender
     private int _holdFrames;
     private readonly int _framesPerSegment;
     private int _cutoffBin;                             // 0 — граница ещё не найдена
-    // ─── анализ Sony: 16 полос Fs/32 на блоках 128 отсчётов → сеть set1_(w20−8) ─────
+    // ─── анализ: 16 полос Fs/32 на блоках 128 отсчётов → сеть set1_(w20−8) ─────
     private NetBandAnalyzer _analyzer = new();
     private int _sourceRate;
 
     /// <summary>
-    /// Частота дискретизации файла. Полосы Sony (Fs/32) строятся на её сетке, даже если тракт
+    /// Частота дискретизации файла. Полосы анализа (Fs/32) строятся на её сетке, даже если тракт
     /// работает на 48 кГц: модели обучены на полосах частоты файла (на сетке 48 кГц у 44,1 кГц MP3
     /// верх выходил на 2…7 дБ ярче). 0 — равна частоте обработки.
     /// </summary>
@@ -140,7 +137,7 @@ public sealed class HfxBandExtender
         }
     }
 
-    /// <summary>Ширина полосы Sony в бинах STFT (32 при равных частотах).</summary>
+    /// <summary>Ширина полосы анализа в бинах STFT (32 при равных частотах).</summary>
     private double BandBins => FftSize / 32.0 * SourceSampleRate / _sampleRate;
     private readonly HfxStreamNet?[] _nets = new HfxStreamNet?[8];
     private readonly float[][] _levelHistory = CreateHistory();
@@ -160,7 +157,7 @@ public sealed class HfxBandExtender
     }
 
     /// <summary>
-    /// Подсказка кодека: частота среза по таблице прошивки (<see cref="HfxCodecTable"/>), Гц.
+    /// Подсказка кодека: частота среза по таблице (<see cref="HfxCodecTable"/>), Гц.
     /// NaN — кодек неизвестен (только измеренная граница), +∞ — lossless, синтез выключен.
     /// </summary>
     public double CutoffHintHz { get; set; } = double.NaN;
@@ -414,7 +411,7 @@ public sealed class HfxBandExtender
         return _nets[idx] ??= new HfxStreamNet(_container.StandardModels[idx]);
     }
 
-    /// <summary>Блок 128 отсчётов готов: уровни 16 полос Sony → сеть текущей полосы среза.</summary>
+    /// <summary>Блок 128 отсчётов готов: уровни 16 полос → сеть текущей полосы среза.</summary>
     private void OnAnalysisBlock()
     {
         var levels = _analyzer.LevelDb;
@@ -434,7 +431,7 @@ public sealed class HfxBandExtender
     }
 
     /// <summary>
-    /// Полоса среза (Fs/32) для этого кадра: подсказка кодека (таблица прошивки) и измеренная
+    /// Полоса среза (Fs/32) для этого кадра: подсказка кодека (таблица) и измеренная
     /// граница — берётся меньшая, чтобы вход сети не попадал в зону спада фильтра кодека.
     /// −1 — синтезировать не нужно.
     /// </summary>
@@ -460,9 +457,9 @@ public sealed class HfxBandExtender
     }
 
     /// <summary>
-    /// Синтез верхних полос (`envelope_extrapolation` + `FIR_2band_filtering`): полосы над срезом
-    /// w20 — копии 4 полос под ним (карта источников 0,1,2,3,0,1,2 из `set_ibmap`), усиление
-    /// полосы = предсказание сети − уровень источника (оба в единицах банка анализа Sony).
+    /// Синтез верхних полос: полосы над срезом
+    /// w20 — копии 4 полос под ним (карта источников 0,1,2,3,0,1,2), усиление
+    /// полосы = предсказание сети − уровень источника (оба в единицах банка анализа).
     /// Полосы ниже среза не изменяются; где у оригинала над срезом уже есть сигнал, копия
     /// добавляет только недостающее.
     /// </summary>
@@ -524,7 +521,7 @@ public sealed class HfxBandExtender
             float target = predicted + OutputTrimDb + strengthDb;
             float gain = Math.Clamp(target - _netLevels[s], -60f, 12f);
             float previous = _gainDb[j];
-            // как в прошивке: изменение за кадр ограничено
+            // изменение за кадр ограничено
             _gainDb[j] = float.IsNaN(previous) ? gain : previous + Math.Clamp(gain - previous, -SlewDownDb, SlewUpDb);
             DebugTargetDb[j] = target;
             DebugResultDb[j] = _netLevels[s] + _gainDb[j];

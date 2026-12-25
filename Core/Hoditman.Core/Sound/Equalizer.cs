@@ -3,15 +3,14 @@ using Hoditman.Core.Audio;
 
 namespace Hoditman.Core.Sound;
 
-/// <summary>Пресеты из @array/equalizer_preset_array (A300 v3.0.2), индексы как в прошивке.</summary>
+/// <summary>Пресеты эквалайзера. Номера хранятся в настройках.</summary>
 public enum EqPreset
 {
     Off = 0, Bright = 1, Excited = 2, Mellow = 3, Relaxed = 4, Vocal = 5, Custom1 = 6, Custom2 = 7
 }
 
 /// <summary>
-/// Эквалайзер Hoditman: 10 полос 31…16 кГц, ±20 дБ, шаг 1 дБ
-/// (AudioManagerEnum$Eq10BandFreq / MIN_EQ10_GAIN / MAX_EQ10_GAIN).
+/// Эквалайзер Hoditman: 10 полос 31…16 кГц, ±20 дБ, шаг 1 дБ.
 /// </summary>
 public sealed class Equalizer10
 {
@@ -56,7 +55,7 @@ public sealed class Equalizer10
         Rebuild();
     }
 
-    /// <summary>Шаг квантования в прошивке — 1 дБ (AIDL setEq10BandGain(int freqIndex, int gainDb)).</summary>
+    /// <summary>Усиление полосы, шаг 1 дБ.</summary>
     public void SetGain(int band, int gainDb)
     {
         if (band < 0 || band >= Bands) return;
@@ -180,10 +179,7 @@ public sealed class Equalizer10
 }
 
 /// <summary>
-/// Кривые пресетов. ВНИМАНИЕ: в APK числовых кривых нет — их считает аудиосервис
-/// (см. _out/SOUNDADJUSTMENT.md §10, вопрос 2). Пока это наши кривые, подобранные
-/// по смыслу названий; когда разберём таблицы DPFHEQ из audio.primary.icx1293.so,
-/// подставим настоящие значения — форма класса от этого не изменится.
+/// Кривые пресетов: свои, подобраны по смыслу названий.
 /// </summary>
 public static class EqPresets
 {

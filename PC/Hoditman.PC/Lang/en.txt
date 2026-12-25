@@ -20,11 +20,11 @@ queue_empty|empty
 db|{0} dB
 equalizer|Equalizer
 eq_hint|10 bands from 31 Hz to 16 kHz, 1 dB step, ±20 dB
-hfx_desc|Restores the highs of compressed files (neural network from the firmware)
+hfx_desc|Restores the highs of compressed files (neural network)
 strength|Strength
 vinyl_desc|Warm turntable sound: tonearm resonance, surface noise
 amount|Intensity
-vinyl_hint|0 % — exactly as in the firmware (very subtle). More — brighter highs, stronger coloration, noise and clicks
+vinyl_hint|0 % — very subtle. More — brighter highs, stronger coloration, noise and clicks
 vinyl_clicks|Crackle
 vinyl_clicks_hint|0 % — a new record, 100 % — worn out
 tape_title|Worn tape

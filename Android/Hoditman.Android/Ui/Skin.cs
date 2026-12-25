@@ -9,8 +9,8 @@ using Android.Widget;
 namespace Hoditman.Droid.Ui;
 
 /// <summary>
-/// Токены дизайна NW-A300 v3.0.4 (из App.xaml Windows-плеера и _out/a300/design_tokens.json).
-/// Всё, что рисуется в приложении, берёт цвета, кегли и отступы отсюда — как в оригинале.
+/// Цвета, кегли и отступы, те же, что в App.xaml Windows-плеера.
+/// Всё, что рисуется в приложении, берёт цвета, кегли и отступы отсюда.
 /// </summary>
 public static class Skin
 {
@@ -27,7 +27,7 @@ public static class Skin
     public const int Text = unchecked((int)0xFFFFFFFF);        // C1
     public const int Text2 = unchecked((int)0x99FFFFFF);       // C2
     public const int Text3 = unchecked((int)0x61FFFFFF);       // C3
-    public const int MetaText = unchecked((int)0xB3FFFFFF);    // второстепенный текст A300
+    public const int MetaText = unchecked((int)0xB3FFFFFF);    // второстепенный текст
     public const int DividerColor = unchecked((int)0x33FFFFFF);     // White1
     public const int Ripple = unchecked((int)0x52FFFFFF);      // R1
     public const int CardBg = unchecked((int)0x12FFFFFF);

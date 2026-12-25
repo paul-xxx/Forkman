@@ -41,7 +41,7 @@ public static class Boot
     }
 }
 
-/// <summary>Ассеты из APK: кассета, иконки экрана, данные прошивки.</summary>
+/// <summary>Ассеты из APK: кассета, иконки экрана, данные эффектов.</summary>
 public static class Assets
 {
     public static Stream? Open(string path)

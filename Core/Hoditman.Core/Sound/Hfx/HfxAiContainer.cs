@@ -4,7 +4,7 @@ using System.Collections.Generic;
 
 namespace Hoditman.Core.Sound.Hfx;
 
-/// <summary>Один слой сети (типы из таблицы §4.3 отчёта `_out/hfx/DSEE_AI.md`).</summary>
+/// <summary>Один слой сети.</summary>
 public enum LayerType : byte
 {
     End = 0, Convolution = 1, Celu = 2, Pooling = 3, UpSampling = 4,
@@ -155,8 +155,7 @@ public sealed record ResDelayRecord(int Reference, int Frames);
 public sealed record ClipRecord(float Low, float High);
 
 /// <summary>
-/// Разбор `hfx_net.bin` — ровно как в прошивке (dsx_init @0x113be8, get_ai_cfg @0x117334,
-/// SequentialModel::init @0x11d9e8). Формат восстановлен дизассемблированием, см. `_out/hfx/DSEE_AI.md`.
+/// Разбор `hfx_net.bin`: заголовок, список слоёв и веса сетей.
 /// </summary>
 public sealed class HfxAiContainer
 {

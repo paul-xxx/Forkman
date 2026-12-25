@@ -17,8 +17,7 @@ public sealed record CassetteTextModel(RectI Frame, int? TitleBaseline, int? Art
 }
 
 /// <summary>
-/// Геометрия экрана кассеты — все числа сняты с байткода CassetteTape*Parts
-/// (совпадают в сборке NW-A100 из прошивки и в NW-A300 v3.0.4).
+/// Геометрия экрана кассеты.
 /// </summary>
 public static class CassetteLayout
 {
@@ -83,14 +82,14 @@ public static class CassetteLayout
         _ => Other
     };
 
-    /// <summary>Подстановка вместо пустого названия: @string/ID500008.</summary>
+    /// <summary>Подстановка вместо пустого названия.</summary>
     public const string UnknownTitle = "Unknown";
 }
 
 public enum PlayState { Paused, Playing, FastForward, Rewind, PausedFF, PausedRewind }
 
 /// <summary>
-/// Порт CassetteTapeAxisAnimator + CassetteTapeAxis: 57 кадров = полный оборот,
+/// Катушки: 57 кадров = полный оборот,
 /// play 3000 мс/оборот, перемотка 1000 мс (назад — в обратную сторону), пауза — стоп.
 /// </summary>
 public sealed class ReelAnimator
@@ -188,7 +187,7 @@ public sealed class ReelAnimator
     }
 
     /// <summary>
-    /// Порт calculateCurrentFrame(int): уровень без смещения по времени (нужен для тестов).
+    /// Уровень без смещения по времени (нужен для тестов).
     /// </summary>
     public static int FrameAfter(int level, int frames, bool reversed)
         => reversed ? Mod(level - frames, FrameCount) : Mod(level + frames, FrameCount);

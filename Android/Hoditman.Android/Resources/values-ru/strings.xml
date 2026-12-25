@@ -69,11 +69,11 @@
     <string name="sound_title" formatted="false">Настройки звука</string>
     <string name="equalizer" formatted="false">Эквалайзер</string>
     <string name="eq_hint" formatted="false">10 полос от 31 Гц до 16 кГц, шаг 1 дБ, ±20 дБ</string>
-    <string name="hfx_desc" formatted="false">Восстанавливает верха сжатых файлов (сеть из прошивки)</string>
+    <string name="hfx_desc" formatted="false">Восстанавливает верха сжатых файлов (нейросеть)</string>
     <string name="strength" formatted="false">Сила</string>
     <string name="vinyl_desc" formatted="false">Тёплый звук проигрывателя: резонанс тонарма, шум поверхности</string>
     <string name="amount" formatted="false">Выраженность</string>
-    <string name="vinyl_hint" formatted="false">0 % — строго как в прошивке (очень тонко). Больше — ярче верха, сильнее окраска, шум и щелчки</string>
+    <string name="vinyl_hint" formatted="false">0 % — очень тонко. Больше — ярче верха, сильнее окраска, шум и щелчки</string>
     <string name="vinyl_clicks" formatted="false">Щелчки</string>
     <string name="vinyl_clicks_hint" formatted="false">0 % — новая пластинка, 100 % — заезженная</string>
     <string name="tape_title" formatted="false">Плёнка</string>

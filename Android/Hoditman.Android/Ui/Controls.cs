@@ -381,7 +381,7 @@ public sealed class DarkCombo : LinearLayout
     }
 }
 
-/// <summary>Всплывающие списки: тёмный (пункты DarkCombo) и светлое меню A300 (ContextMenu Windows-плеера).</summary>
+/// <summary>Всплывающие списки: тёмный (пункты DarkCombo) и светлое меню (ContextMenu Windows-плеера).</summary>
 public static class Popups
 {
     /// <summary>Тёмный выпадающий список под полем: пункты 13 sp, отступ 12×8, выбранный — золотом.</summary>
@@ -422,7 +422,7 @@ public static class Popups
     }
 
     /// <summary>
-    /// Светлое меню A300: фон #F6F6F6, рамка #40000000, скругление 2, пункты 13 sp чёрным
+    /// Светлое меню: фон #F6F6F6, рамка #40000000, скругление 2, пункты 13 sp чёрным
     /// с отступом 16×8, подсветка #E4E4E4. null в списке — разделитель.
     /// </summary>
     public static void ShowLight(View anchor, IList<(string? Text, Action? Action)> items)

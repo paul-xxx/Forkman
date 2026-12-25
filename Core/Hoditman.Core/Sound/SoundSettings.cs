@@ -67,20 +67,8 @@ public sealed class SoundSettings
 
     public string ToJson() => JsonSerializer.Serialize(this, Json);
 
-    /// <summary>
-    /// Сессии до переименования эффектов: те же настройки под прежними именами. Меняются только
-    /// имена полей, поэтому функция годится и для всего файла сессии.
-    /// </summary>
-    public static string Upgrade(string json) => System.Text.RegularExpressions.Regex.Replace(json,
-        "\"(Vpt|Dsee|ClearBass|DcPhase)(Mode|Enabled|Ai|LevelDb|Strength|Level|Type)\"(?=\\s*:)",
-        m => "\"" + m.Groups[1].Value switch
-        {
-            "Vpt" => "Rxt", "Dsee" => "Hfx", "ClearBass" => "DeepBass", _ => "BassPhase"
-        } + m.Groups[2].Value + "\"");
-
     public static SoundSettings FromJson(string json)
     {
-        json = Upgrade(json);
         try { return JsonSerializer.Deserialize<SoundSettings>(json, Json) ?? new SoundSettings(); }
         catch (JsonException) { return new SoundSettings(); }
     }
@@ -136,7 +124,7 @@ public sealed class SoundSettings
         chain.Tube.SetAmount(TubeHeat / 100.0);
         chain.Tube.SetEnabled(TubeEnabled);
         chain.HeadphoneEq.SetProfile(HeadphoneEqActive ? HeadphoneProfile : null);
-        // если модель из прошивки загружена — работаем ею; эмуляция только как запасной путь
+        // нейросеть загружена — работаем ею; эмуляция только как запасной путь
         chain.Hfx.OutputTrimDb = HfxLevelDb;
         chain.Hfx.Strength = HfxStrength;
         chain.Hfx.SetMode(HfxEnabled

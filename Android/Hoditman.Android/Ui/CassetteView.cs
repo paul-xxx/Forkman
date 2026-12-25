@@ -10,7 +10,7 @@ using Path = Android.Graphics.Path;
 namespace Hoditman.Droid.Ui;
 
 /// <summary>
-/// Экран кассеты — порт отрисовки плеера Hoditman (CassetteTape*Parts из прошивки).
+/// Экран кассеты.
 /// Рисуем в системе координат 720×1280 и вписываем в размер вида без искажений,
 /// обрезая по корпусу (строки 104…1260 холста) — как CassetteControl в Windows-версии.
 /// </summary>
@@ -573,7 +573,7 @@ public sealed class CassetteView : View
     }
 
     /// <summary>
-    /// Порт drawMetaData(): translate(frame.left, frame.bottom) → rotate(−90°) → drawText(0, baseline).
+    /// Надпись: translate(frame.left, frame.bottom) → rotate(−90°) → drawText(0, baseline).
     /// Текст идёт снизу вверх, baseline отсчитывается вправо от левой границы рамки.
     /// </summary>
     private void DrawTapeText(Canvas canvas, CassetteTextModel model, string text, int? baseline)

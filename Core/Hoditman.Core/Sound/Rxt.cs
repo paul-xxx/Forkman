@@ -5,7 +5,7 @@ using Hoditman.Core.Sound.Hfx;
 
 namespace Hoditman.Core.Sound;
 
-/// <summary>Окружение RXT (Virtual Phones Technology). Номера — как в `rxt_set` Sony.</summary>
+/// <summary>Окружение RXT. Номера — как в `rxt_rooms.bin`.</summary>
 public enum RxtMode
 {
     Off = 4,
@@ -15,12 +15,10 @@ public enum RxtMode
 }
 
 /// <summary>
-/// Отклики RXT, снятые с кода Sony (`libspmedia.so` из add-on sony-equializer, `rxt_proc` @0x1b839c)
-/// в эмуляторе ARM64: `_work/rxt/emu.py`, `measure*.py`, выгрузка `export.py` → `_out/rxt/rxt_rooms.bin`.
+/// Отклики помещений RXT, файл `rxt_rooms.bin`.
 ///
 /// Формат: 'RXTI', u32 версия, u32 записей; запись: i32 fs, i32 режим, i32 входов, i32 длина,
-/// float32[входов][2][длина]. Режимы 0/1 (Студия/Клуб) — сквозной 2×2: обработка Sony там линейна
-/// (ошибка модели −48…−52 дБ). Режим 3 (Зал) — 6×2 после апмикса (L, R, SL, SR, C, LFE);
+/// float32[входов][2][длина]. Режимы 0/1 (Студия/Клуб) — сквозной 2×2. Режим 3 (Зал) — 6×2 после апмикса (L, R, SL, SR, C, LFE);
 /// −3 — линеаризация Зала (апмикс в покое) только для графика и запаса по уровню.
 /// </summary>
 public sealed class RxtData
@@ -61,9 +59,9 @@ public sealed class RxtData
 /// <summary>
 /// RXT — Room eXTension, расширение комнаты: Студия / Клуб / Концертный зал — виртуальные колонки в комнате для наушников.
 ///
-/// Студия и Клуб — свёртка 2×2 с откликами из кода Sony. Зал — сначала активный апмикс
-/// `rxt_upmix` (стерео → L, R, SL, SR, C, LFE; см. <see cref="RxtUpmix"/>), затем свёртка 6×2.
-/// Свёртка — равномерно-партиционная FFT (блок 512, как `rxt_main`: БПФ 1024, кольцо партиций),
+/// Студия и Клуб — свёртка 2×2 с откликами помещения. Зал — сначала активный апмикс
+/// (стерео → L, R, SL, SR, C, LFE; см. <see cref="RxtUpmix"/>), затем свёртка 6×2.
+/// Свёртка — равномерно-партиционная FFT (блок 512: БПФ 1024, кольцо партиций),
 /// задержка тракта 512 отсчётов. Отклики заданы для 44,1/48 кГц; на других частотах они
 /// пересчитываются (полосно-ограниченная интерполяция), коэффициенты апмикса — билинейным
 /// переносом аналоговых прототипов.
@@ -314,15 +312,13 @@ public sealed class RxtProcessor
 }
 
 /// <summary>
-/// `rxt_upmix` Sony (@0x1b99f0, `rxt_upmix_main` @0x1ba3dc, `_before` @0x1b9de8, `_after` @0x1b9fec):
-/// активный матричный декодер стерео → L, R, SL, SR, C, LFE. Блок 8 кадров:
+/// Активный матричный декодер стерео → L, R, SL, SR, C, LFE. Блок 8 кадров:
 ///   before — усиления тылов и фронта по сглаженному направлению;
 ///   main   — матрица (Lo, C, Ro, S), огибающие (после ФВЧ+полосового), тылы через полку и
 ///            задержку 10 мс ×2,5, LFE = ФНЧ(0,15·(L+R));
 ///   after  — направление lr/cs по огибающим, две скорости сглаживания, матрица
 ///            M0 + lr·M1|M2 + cs·M3|M4.
-/// Сверено с кодом Sony в эмуляторе: −70…−130 дБ на всех каналах (`_work/rxt/test_upmix.py`).
-/// Вход — как в `rxt_main`: сигнал уже поделён на 2 (`rxt_er_main`).
+/// Вход: сигнал уже поделён на 2.
 /// </summary>
 public sealed class RxtUpmix
 {
@@ -376,7 +372,7 @@ public sealed class RxtUpmix
         _fast = OnePole(t.Fast, r);
         _delay = Math.Max(1, (int)Math.Round(t.Delay * r));
         _ring = new[] { new double[_delay], new double[_delay] };
-        // полка тылов: `rxt_upmix_main_set` @0x1ba318, K = tan(314.159/fs)
+        // полка тылов: K = tan(314.159/fs)
         double k = Math.Tan(314.15927 / sampleRate);
         double d = Math.Pow(1 + 1.3335215 * k, 2);
         _sh = new[] { -2 * (1 - 1.7782794 * k * k) / d, Math.Pow(1 - 1.3335215 * k, 2) / d,
@@ -393,7 +389,7 @@ public sealed class RxtUpmix
     }
 
     /// <summary>
-    /// Биквад в форме Sony [a1, a2, b0, b1, b2] с fs0 на fs: обратная билинейная → аналоговый
+    /// Биквад в форме [a1, a2, b0, b1, b2] с fs0 на fs: обратная билинейная → аналоговый
     /// прототип → билинейная на новой частоте (без предыскажения: фильтры низкочастотные).
     /// </summary>
     internal static double[] Rebilinear(double[] c, double fs0, double fs)
@@ -440,7 +436,7 @@ public sealed class RxtUpmix
             Before();
             for (int n = 0; n < 8; n++)
             {
-                // вход Sony: int32 >> 1 (rxt_er), затем ×2^-31·0,7071
+                // вход матрицы: половина уровня и ещё 0,7071
                 x[2 * n] = left[b + n] * 0.5 * 0.70710677;
                 x[2 * n + 1] = right[b + n] * 0.5 * 0.70710677;
             }

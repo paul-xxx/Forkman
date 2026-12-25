@@ -3,10 +3,9 @@ using System;
 namespace Hoditman.Core.Sound;
 
 /// <summary>
-/// Цепочка эффектов порта: запас по уровню → HFX → EQ → Deep Bass → Bass Phase → RXT →
+/// Цепочка эффектов: запас по уровню → HFX → EQ → Deep Bass → Bass Phase → RXT →
 /// плёнка → Vinyl (с живым треском) → ламповый усилитель → коррекция наушников → Normalizer → ограничитель.
-/// Порядок — наш (в прошивке его задаёт HAL, точный порядок DPF-эффектов неизвестен),
-/// поэтому он вынесен в одно место и легко меняется.
+/// Порядок вынесен в одно место и легко меняется.
 /// </summary>
 public sealed class DspChain
 {
@@ -31,7 +30,7 @@ public sealed class DspChain
     /// Запас: если EQ / Deep Bass / Bass Phase поднимают какую-то полосу на B дБ, весь сигнал
     /// заранее опускается на B/2 (не больше 6 дБ). Вторую половину подъёма и всё остальное
     /// (HFX, Vinyl, пики от фазовых фильтров) ловит ограничитель — так подъём баса слышен,
-    /// а громкий трек не хрипит. Своё решение порта: в прошивке уровни ведёт DSP.
+    /// а громкий трек не хрипит.
     /// </summary>
     public double HeadroomDb { get; private set; }
     public const double MaxHeadroomDb = 6;
@@ -151,7 +150,7 @@ public sealed class DspChain
         }
         _preGain = targetPre;
 
-        // HFX с моделью из прошивки работает блоками (STFT), поэтому идёт до пост-отсчётных эффектов
+        // HFX с нейросетью работает блоками (STFT), поэтому идёт до пост-отсчётных эффектов
         Hfx.ProcessBlock(buffer);
 
         Limiter.BeginBlock();
