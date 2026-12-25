@@ -50,7 +50,7 @@ public abstract class PageController : UIViewController
             Scroll.LeadingAnchor.ConstraintEqualTo(safe.LeadingAnchor), Scroll.TrailingAnchor.ConstraintEqualTo(safe.TrailingAnchor),
             Cards.TopAnchor.ConstraintEqualTo(Scroll.ContentLayoutGuide.TopAnchor, 4), Cards.BottomAnchor.ConstraintEqualTo(Scroll.ContentLayoutGuide.BottomAnchor, -12),
             Cards.LeadingAnchor.ConstraintEqualTo(Scroll.ContentLayoutGuide.LeadingAnchor, Side), Cards.TrailingAnchor.ConstraintEqualTo(Scroll.ContentLayoutGuide.TrailingAnchor, -Side),
-            Cards.WidthAnchor.ConstraintEqualTo(Scroll.FrameLayoutGuide.WidthAnchor, -2 * Side)
+            Cards.WidthAnchor.ConstraintEqualTo(Scroll.FrameLayoutGuide.WidthAnchor, 1, -2 * Side)
         });
         Build();
     }
