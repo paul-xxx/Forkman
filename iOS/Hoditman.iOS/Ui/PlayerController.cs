@@ -432,12 +432,22 @@ public sealed class PlayerController : UIViewController
         _lyricsShown = show;
         UpdateFull();
         UIView host = _cassette ? _host : _group;
-        if (show) { _lyricsPage.Alpha = 0; _lyricsPage.Hidden = false; _lyrics.Update(false); } else host.Hidden = false;
-        UIView.Animate(0.32, 0, UIViewAnimationOptions.BeginFromCurrentState, () =>
+        if (show)
+        {
+            _lyricsPage.Transform = CGAffineTransform.MakeTranslation(0, 24);
+            _lyricsPage.Alpha = 0;
+            _lyricsPage.Hidden = false;
+            _lyrics.LayoutIfNeeded();
+            _lyrics.Update(false);
+        }
+        else (host.Hidden, host.Transform) = (false, CGAffineTransform.MakeIdentity());
+        // текст выезжает снизу и проявляется, обложка под ним гаснет чуть раньше, фон — чуть позже
+        UIView.Animate(0.42, 0, UIViewAnimationOptions.BeginFromCurrentState, () => _backdrop.Alpha = show || !_cassette ? 1 : 0, () => { });
+        UIView.Animate(0.26, 0, UIViewAnimationOptions.BeginFromCurrentState, () => host.Alpha = show ? 0 : 1, () => { });
+        UIView.Animate(0.32, 0, UIViewAnimationOptions.BeginFromCurrentState | UIViewAnimationOptions.CurveEaseOut, () =>
         {
             _lyricsPage.Alpha = show ? 1 : 0;
-            host.Alpha = show ? 0 : 1;
-            _backdrop.Alpha = show || !_cassette ? 1 : 0;
+            _lyricsPage.Transform = CGAffineTransform.MakeIdentity();
         }, () =>
         {
             if (_lyricsShown != show) return;
@@ -539,7 +549,14 @@ public sealed class PlayerController : UIViewController
         });
     }
 
-    private void AnimateIn(int direction) { if (!_throwing && ShowsCover) Enter(direction, 44, 0.34, false); }
+    /// <summary>Новый трек без свайпа: обложка и подписи въезжают сбоку друг за другом, фон проявляется.</summary>
+    private void AnimateIn(int direction)
+    {
+        if (_throwing || !ShowsCover) return;
+        Enter(direction, 44, 0.34, false);
+        _blurred.Alpha = 0.2f;
+        UIView.Animate(0.6, () => _blurred.Alpha = 0.6f);
+    }
 
     /// <summary>Новая обложка (или кассета) въезжает с той стороны, куда листали.</summary>
     private void Enter(int direction, double from, double seconds, bool byRatio = true)

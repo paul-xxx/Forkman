@@ -43,14 +43,14 @@ public sealed class LyricsView : UIView
     {
         if (ReferenceEquals(track, _track)) return;
         _track = track;
-        Show(null);
-        if (track is null) return;
+        if (track is null) { Show(null); return; }
         var found = await Task.Run(() =>
         {
             try { using var file = File.OpenRead(Player.PathOf(track)); return LyricsReader.Read(file); }
             catch (Exception) { return null; }
         });
-        if (ReferenceEquals(track, _track) && found is not null) Show(found);
+        // прежний текст стоит, пока не прочитан новый: иначе между песнями мелькала бы обложка
+        if (ReferenceEquals(track, _track)) Show(found);
     }
 
     private void Show(Lyrics? lyrics)
