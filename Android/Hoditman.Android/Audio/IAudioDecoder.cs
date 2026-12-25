@@ -18,6 +18,8 @@ public interface IAudioDecoder : IDisposable
     bool Seekable { get; }
     /// <summary>Имя кодека для строки формата: FLAC, MP3, WAV…</summary>
     string CodecName { get; }
+    /// <summary>Эфир, если играет поток; у файлов — ничего.</summary>
+    Hoditman.Core.Streams.LiveRadio? Radio => null;
 
     /// <summary>Читает до <paramref name="frames"/> кадров. 0 — конец файла.</summary>
     int Read(float[] buffer, int frames);

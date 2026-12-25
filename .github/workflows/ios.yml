@@ -10,7 +10,7 @@ on:
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
   DOTNET_NOLOGO: '1'
-  VERSION: '0.6.0'
+  VERSION: '0.7.0'
 
 jobs:
   ios:

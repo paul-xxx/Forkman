@@ -23,7 +23,7 @@ public sealed class TrackFeed : ITrackFeed, IDisposable
     public object? Info { get; init; }
 
     /// <summary>Эфир: ни длины, ни перемотки.</summary>
-    public Hoditman.Core.Streams.LiveRadio? Radio => (_decoder as LiveDecoder)?.Radio;
+    public Hoditman.Core.Streams.LiveRadio? Radio => _decoder.Radio;
     public int SampleRate => _decoder.SampleRate;
     public double Duration { get; }
     public long TotalFrames => (long)Math.Round(Duration * SampleRate);

@@ -16,7 +16,7 @@
     <AssemblyName>HoditmanPlayer</AssemblyName>
     <ApplicationId>org.hoditman.player</ApplicationId>
     <ApplicationTitle>HODITMAN</ApplicationTitle>
-    <ApplicationDisplayVersion>0.6.0</ApplicationDisplayVersion>
+    <ApplicationDisplayVersion>0.7.0</ApplicationDisplayVersion>
     <ApplicationVersion>1</ApplicationVersion>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <!-- настройки и библиотека пишутся JSON через отражение -->
@@ -43,7 +43,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <BundleResource Include="..\..\assets\cassette\**\*.jpg" LogicalName="cassette/%(RecursiveDir)%(Filename)%(Extension)" />
+    <BundleResource Include="..\..\assets\cassette\**\*.jpg" Exclude="..\..\assets\cassette\layers\**" LogicalName="cassette/%(RecursiveDir)%(Filename)%(Extension)" />
     <BundleResource Include="..\..\assets\data\*" LogicalName="data/%(Filename)%(Extension)" />
     <BundleResource Include="..\..\assets\ui\no_track.png" LogicalName="ui/no_track.png" />
     <!-- тексты на 18 языках — те же, что у плеера для Windows -->
