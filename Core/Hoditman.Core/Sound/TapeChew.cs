@@ -204,7 +204,7 @@ public sealed class TapeChew
         }
         double force = Math.Max(hold, sag);
         double seconds = _slack / _rate;
-        double target = force > 0 ? 1 - 0.32 * force : _slack > 0 ? 1 + Math.Clamp(0.25 * seconds, 0.008, 0.05) : 1;
+        double target = force > 0 ? 1 - 0.32 * force : _slack > 0 ? 1 + Math.Clamp(0.5 * seconds, 0.015, 0.09) : 1;
         _speed += (target - _speed) * _inertia;
         _slack += 1 - _speed;
         if (_slack <= 0) { _slack = 0; if (force <= 0 && _speed > 1) _speed = 1; }
