@@ -107,8 +107,8 @@ public sealed class CassetteControls : UIView
         Place(_now, cx - half + 26, seek, 52, 20);
         Place(_total, cx + half - 26, seek, 52, 20);
         Place(_seek, cx, seek, 2 * half - 112, 28);
-        // вырез экрана боком: значки держатся от него подальше
-        double left = 30 + SafeAreaInsets.Left, right = w - 30 - SafeAreaInsets.Right;
+        // вырез экрана — посередине боковой стороны, в углах ему не помешать: значки стоят на чёрном поле, а не на наклейке
+        double left = 30, right = w - 30;
         Place(_collapse, left, 30, 40, 40);
         Place(_menu, right, 30, 40, 40);
         Place(_queue, right - 44, 30, 40, 40);
