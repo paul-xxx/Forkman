@@ -104,8 +104,10 @@ public sealed class LibraryController : UIViewController, IUITableViewDataSource
         _stage.AddSubview(_table);
         _emptyText.Font = UIFont.SystemFontOfSize(16, UIFontWeight.Light);
         _emptyButton = new Pill(Tr.S("add_music_folder"), Import);
-        var middle = Skin.Column(8, _emptyText, _emptyHint, _emptyButton);
-        middle.Alignment = UIStackViewAlignment.Center;
+        // надписи во всю ширину: по центру их ширину задал бы первый, ещё пустой расчёт экрана
+        var button = Skin.Column(0, _emptyButton);
+        button.Alignment = UIStackViewAlignment.Center;
+        var middle = Skin.Column(8, _emptyText, _emptyHint, button);
         middle.SetCustomSpacing(18, _emptyHint);
         _empty.AddSubview(middle);
         NSLayoutConstraint.ActivateConstraints(new[]
